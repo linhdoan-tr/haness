@@ -1,0 +1,339 @@
+#!/usr/bin/env pwsh
+<#
+.SYNOPSIS
+    Build (and optionally run) the Paperclip web admin on Windows.
+
+.DESCRIPTION
+    The Paperclip "web admin" is the @paperclipai/ui package (Vite SPA) that the
+    @paperclipai/server serves together with the onboarding/console pages at
+    http://localhost:3100. This script sequences the repo's own pnpm scripts in
+    the right order for a fresh Windows checkout and bakes in every Windows
+    workaround this machine needs, so the admin can be built end to end with one
+    command.
+
+    Applied workarounds (documented in the project notes):
+      * pnpm resolved from PATH, else the Corepack shim.
+      * Long-path .npmrc (virtual-store-dir=C:\pv, max-length=60) is verified.
+      * POSIX build steps run through Git Bash via .npmrc script-shell.
+      * git core.longpaths is enabled; core.autocrlf=false is checked.
+      * Embedded Postgres is bypassed: DATABASE_URL points at the external
+        Docker Postgres on port 5433 (container: paperclip-postgres).
+      * The native Rust runner (paperclip-runnerd) is NOT built here; a
+        placeholder binary is used via PAPERCLIP_RUNNER_BINARY so dev can boot.
+        Agent task execution stays non-functional until a real runner is built
+        (install Rust via rustup) or a prebuilt binary is supplied.
+      * @paperclipai/plugin-sdk is pre-built to avoid ERR_MODULE_NOT_FOUND.
+
+    Stages (controlled by -Stage):
+        check     prerequisites + Windows environment checks only
+        install   pnpm install + pre-build plugin-sdk
+        web       vite build of @paperclipai/ui  -> ui/dist   (the web admin)
+        server    build @paperclipai/server (optional; may need the Rust runner)
+        run       launch the admin (dev stack by default) at -Port
+
+    Default (-Stage all) runs: check -> install -> web.
+    Add -Run to start the admin after building. Use -Stage run to only run.
+
+.PARAMETER Stage
+    Which stage to run: all, check, install, web, server, run. Default: all.
+
+.PARAMETER Run
+    After a successful build, start the web admin (see -RunMode).
+
+.PARAMETER RunMode
+    How to run the admin:
+        dev       Full dev stack (server + UI) at -Port via 'pnpm dev'. Default.
+                  This is how http://localhost:3100/onboarding is served.
+        ui-only   Only the Vite UI dev server ('pnpm dev:ui'), no backend.
+        preview   Serve the built ui/dist with 'vite preview' (needs 'web' first).
+
+.PARAMETER Port
+    Port for the dev stack. Default: 3100.
+
+.PARAMETER DatabaseUrl
+    External Postgres connection string used for the run stage.
+    Default: postgres://paperclip:paperclip@localhost:5433/paperclip
+
+.PARAMETER RunnerBinary
+    Path to the paperclip-runnerd binary (or placeholder) set as
+    PAPERCLIP_RUNNER_BINARY. Default: C:\pv\paperclip-runnerd.placeholder.exe
+    (created empty if missing).
+
+.PARAMETER NoFrozenLockfile
+    Run 'pnpm install' without --frozen-lockfile (allows lockfile updates).
+
+.PARAMETER SkipInstall
+    Skip the install stage (use when node_modules is already current).
+
+.EXAMPLE
+    pwsh -File scripts/build-web-admin-windows.ps1
+    Check env, install deps, build the web admin (ui/dist).
+
+.EXAMPLE
+    pwsh -File scripts/build-web-admin-windows.ps1 -Run
+    Build the web admin, then start the dev stack at http://localhost:3100.
+
+.EXAMPLE
+    pwsh -File scripts/build-web-admin-windows.ps1 -Stage run -SkipInstall
+    Just run the already-built admin (dev stack) without rebuilding.
+
+.EXAMPLE
+    pwsh -File scripts/build-web-admin-windows.ps1 -Stage web -SkipInstall
+    Only produce the production UI bundle (ui/dist).
+#>
+[CmdletBinding()]
+param(
+    [ValidateSet('all', 'check', 'install', 'web', 'server', 'run')]
+    [string]$Stage = 'all',
+
+    [switch]$Run,
+
+    [ValidateSet('dev', 'ui-only', 'preview')]
+    [string]$RunMode = 'dev',
+
+    [int]$Port = 3100,
+
+    [string]$DatabaseUrl = 'postgres://paperclip:paperclip@localhost:5433/paperclip',
+
+    [string]$RunnerBinary = 'C:\pv\paperclip-runnerd.placeholder.exe',
+
+    [switch]$NoFrozenLockfile,
+
+    [switch]$SkipInstall
+)
+
+# Fail fast on any error.
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+# Repository root = parent of this script's directory (paperclip/).
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $RepoRoot
+
+# ----- helpers --------------------------------------------------------------
+
+function Write-Stage {
+    param([string]$Message)
+    Write-Host ''
+    Write-Host "==> $Message" -ForegroundColor Cyan
+}
+
+function Write-Ok {
+    param([string]$Message)
+    Write-Host "    $Message" -ForegroundColor Green
+}
+
+function Write-Warn {
+    param([string]$Message)
+    Write-Host "    $Message" -ForegroundColor Yellow
+}
+
+# Resolve the pnpm invocation: prefer a pnpm on PATH, else Corepack's shim.
+$script:PnpmExe = $null
+$script:PnpmArgsPrefix = @()
+function Resolve-Pnpm {
+    $onPath = Get-Command pnpm -ErrorAction SilentlyContinue
+    if ($onPath) {
+        $script:PnpmExe = $onPath.Source
+        $script:PnpmArgsPrefix = @()
+        Write-Ok "Using pnpm: $($onPath.Source)"
+        return
+    }
+    $corepack = Get-Command corepack -ErrorAction SilentlyContinue
+    if ($corepack) {
+        $script:PnpmExe = $corepack.Source
+        $script:PnpmArgsPrefix = @('pnpm')
+        Write-Warn "pnpm not on PATH; using Corepack shim ($($corepack.Source) pnpm)."
+        Write-Warn "Tip: 'corepack enable' installs a persistent pnpm shim."
+        return
+    }
+    throw "Neither 'pnpm' nor 'corepack' was found on PATH. Install Node 24 (ships Corepack) or pnpm."
+}
+
+# Run a pnpm command and stop the whole script if it exits non-zero.
+function Invoke-Pnpm {
+    param([Parameter(Mandatory, ValueFromRemainingArguments)] [string[]]$PnpmArgs)
+    $allArgs = $script:PnpmArgsPrefix + $PnpmArgs
+    Write-Host "    > $script:PnpmExe $($allArgs -join ' ')" -ForegroundColor DarkGray
+    & $script:PnpmExe @allArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "Command failed (exit $LASTEXITCODE): pnpm $($PnpmArgs -join ' ')"
+    }
+}
+
+# ----- prerequisite + environment checks ------------------------------------
+
+function Test-Prerequisites {
+    Write-Stage 'Checking prerequisites and Windows environment'
+
+    # Node (repo pins .nvmrc = 24).
+    $node = Get-Command node -ErrorAction SilentlyContinue
+    if (-not $node) { throw "Node.js was not found on PATH. Install Node 24 (see .nvmrc)." }
+    $nodeVersion = (& node -v).TrimStart('v')
+    $major = [int](($nodeVersion -split '\.')[0])
+    Write-Ok "Node $nodeVersion"
+    if ($major -ne 24) {
+        Write-Warn "Node $nodeVersion is not the pinned major (.nvmrc = 24). Build may still work; prefer Node 24."
+    }
+
+    Resolve-Pnpm
+
+    # Git Bash backs the .npmrc script-shell; POSIX build steps need it.
+    $gitBash = 'C:/Program Files/Git/bin/bash.exe'
+    if (Test-Path $gitBash) { Write-Ok "Git Bash present (script-shell): $gitBash" }
+    else { Write-Warn "Git Bash not found at $gitBash; POSIX build steps (mkdir -p, cp, &&) may fail. Install Git for Windows." }
+
+    # .npmrc long-path + script-shell workarounds.
+    $npmrc = Join-Path $RepoRoot '.npmrc'
+    if (Test-Path $npmrc) {
+        $npmrcText = Get-Content $npmrc -Raw
+        if ($npmrcText -match 'virtual-store-dir') { Write-Ok ".npmrc long-path workaround present." }
+        else { Write-Warn ".npmrc has no virtual-store-dir; long paths may hit ENAMETOOLONG during install." }
+        if ($npmrcText -match 'script-shell') { Write-Ok ".npmrc script-shell (Git Bash) present." }
+        else { Write-Warn ".npmrc has no script-shell; POSIX build steps may fail under cmd.exe." }
+    }
+    else {
+        Write-Warn ".npmrc missing; expected virtual-store-dir=C:\pv and script-shell=Git Bash."
+    }
+
+    # Git long paths (patched deps have very deep trees).
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        & git config core.longpaths true 2>$null
+        Write-Ok "git core.longpaths enabled."
+        $autocrlf = (& git config --get core.autocrlf 2>$null)
+        if ($autocrlf -and $autocrlf -ne 'false') {
+            Write-Warn "git core.autocrlf=$autocrlf. CRLF can corrupt .sql migration hashes; prefer 'git config core.autocrlf false'."
+        }
+    }
+    else {
+        Write-Warn "git not found on PATH; some generators/gates may fail."
+    }
+
+    # External Postgres reachability (run stage needs it; build does not).
+    $pgPort = 5433
+    try {
+        $probe = Test-NetConnection -ComputerName 'localhost' -Port $pgPort -WarningAction SilentlyContinue
+        if ($probe.TcpTestSucceeded) { Write-Ok "External Postgres reachable on localhost:$pgPort." }
+        else { Write-Warn "No listener on localhost:$pgPort. Start it (docker start paperclip-postgres) before the run stage." }
+    }
+    catch {
+        Write-Warn "Could not probe Postgres on localhost:$pgPort."
+    }
+}
+
+# ----- shared environment for build + run -----------------------------------
+
+function Set-PaperclipEnv {
+    # Ensure the Rust-runner placeholder exists, then wire the env the dev stack
+    # reads. Harmless for the build stages; required for the run stage.
+    $runnerDir = Split-Path -Parent $RunnerBinary
+    if ($runnerDir -and -not (Test-Path $runnerDir)) {
+        New-Item -ItemType Directory -Force -Path $runnerDir | Out-Null
+    }
+    if (-not (Test-Path $RunnerBinary)) {
+        New-Item -ItemType File -Path $RunnerBinary | Out-Null
+        Write-Warn "Created empty runner placeholder: $RunnerBinary"
+        Write-Warn "Agent task execution will NOT work until a real paperclip-runnerd is built (install Rust)."
+    }
+    $env:PAPERCLIP_RUNNER_BINARY = $RunnerBinary
+    $env:DATABASE_URL = $DatabaseUrl
+    $env:PORT = "$Port"
+    Write-Ok "PAPERCLIP_RUNNER_BINARY = $env:PAPERCLIP_RUNNER_BINARY"
+    Write-Ok "DATABASE_URL           = $env:DATABASE_URL"
+    Write-Ok "PORT                   = $env:PORT"
+}
+
+# ----- stages ---------------------------------------------------------------
+
+function Invoke-Install {
+    Write-Stage 'Installing dependencies (pnpm install)'
+    if ($NoFrozenLockfile) { Invoke-Pnpm install }
+    else { Invoke-Pnpm install --frozen-lockfile }
+    Write-Ok 'Dependencies installed.'
+
+    # dev-runner builds the runner before plugin-sdk, so a fresh clone otherwise
+    # hits ERR_MODULE_NOT_FOUND on plugin-sdk/dist. Pre-build it here.
+    Write-Stage 'Pre-building @paperclipai/plugin-sdk'
+    Invoke-Pnpm --filter '@paperclipai/plugin-sdk' build
+    Write-Ok 'plugin-sdk built.'
+}
+
+function Invoke-Web {
+    Write-Stage 'Building the web admin (@paperclipai/ui -> ui/dist)'
+    Invoke-Pnpm --filter '@paperclipai/ui' build
+    $dist = Join-Path $RepoRoot 'ui/dist'
+    if (Test-Path $dist) { Write-Ok "Web admin bundle built: $dist" }
+    else { Write-Warn "Expected $dist was not found; check the Vite output above." }
+}
+
+function Invoke-ServerBuild {
+    Write-Stage 'Building @paperclipai/server (optional)'
+    Write-Warn "The server build prepares the runner vendor bundle; without a real"
+    Write-Warn "Rust runner this stage can fail. Skip it if you only need the UI."
+    Invoke-Pnpm --filter '@paperclipai/server' build
+    Write-Ok 'Server built (server/dist).'
+}
+
+function Invoke-RunStage {
+    Set-PaperclipEnv
+    switch ($RunMode) {
+        'dev' {
+            Write-Stage "Starting the web admin dev stack at http://localhost:$Port"
+            Write-Ok "Onboarding: http://localhost:$Port/onboarding   (Ctrl+C to stop)"
+            Invoke-Pnpm dev
+        }
+        'ui-only' {
+            Write-Stage 'Starting the Vite UI dev server only (no backend)'
+            Invoke-Pnpm dev:ui
+        }
+        'preview' {
+            Write-Stage 'Serving the built ui/dist (vite preview)'
+            if (-not (Test-Path (Join-Path $RepoRoot 'ui/dist'))) {
+                throw "ui/dist not found. Run the 'web' stage first (build the admin)."
+            }
+            Invoke-Pnpm --filter '@paperclipai/ui' preview
+        }
+    }
+}
+
+# ----- driver ---------------------------------------------------------------
+
+$started = Get-Date
+Write-Host "Paperclip web admin - Windows build" -ForegroundColor White
+Write-Host "Repo: $RepoRoot" -ForegroundColor DarkGray
+Write-Host "Stage: $Stage | Run: $($Run.IsPresent) | RunMode: $RunMode | Port: $Port" -ForegroundColor DarkGray
+
+Test-Prerequisites
+
+switch ($Stage) {
+    'check' { } # checks already ran above
+    'install' { Invoke-Install }
+    'web' {
+        if (-not $SkipInstall) { Invoke-Install } else { Write-Warn 'Skipping install (-SkipInstall).' }
+        Invoke-Web
+    }
+    'server' {
+        if (-not $SkipInstall) { Invoke-Install } else { Write-Warn 'Skipping install (-SkipInstall).' }
+        Invoke-ServerBuild
+    }
+    'run' { Invoke-RunStage }
+    'all' {
+        if (-not $SkipInstall) { Invoke-Install } else { Write-Warn 'Skipping install (-SkipInstall).' }
+        Invoke-Web
+    }
+}
+
+# Optional run after a build stage.
+if ($Run -and $Stage -ne 'run') {
+    Invoke-RunStage
+}
+
+$elapsed = (Get-Date) - $started
+Write-Host ''
+if ($Stage -eq 'run' -or $Run) {
+    Write-Host ("Session ended after {0:mm\:ss}." -f $elapsed) -ForegroundColor Green
+}
+else {
+    Write-Host ("Done in {0:mm\:ss}." -f $elapsed) -ForegroundColor Green
+    Write-Host "Next: run the admin with  pwsh -File scripts/build-web-admin-windows.ps1 -Stage run -SkipInstall" -ForegroundColor DarkGray
+}
