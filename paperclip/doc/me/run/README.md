@@ -28,6 +28,14 @@ Mở trình duyệt: **http://localhost:3100** (onboarding: `http://localhost:31
 > `pnpm` trên PATH** (chỉ có Corepack); stage `run` tự tạo wrapper `pnpm` tạm
 > trong `.paperclip/pnpm-bin/` và chạy dev stack qua Git Bash, nên không cần cài
 > pnpm thủ công.
+>
+> **Log khi crash:** stage `run` ghi toàn bộ output ra
+> **`paperclip/.paperclip/dev-run.log`** (qua `tee` — vừa hiện màn hình vừa lưu
+> file). dev-runner spawn server + UI với `stdio:"inherit"` nên output của chúng
+> cũng vào chung log này. Nếu cửa sổ Git Bash con bật lên rồi đóng/crash
+> ("Session ended") chưa kịp đọc, mở file log đó để biết nguyên nhân. Các cửa sổ
+> Git Bash thoáng qua là do `.npmrc script-shell=bash` chạy từng script pnpm —
+> bình thường.
 
 ---
 

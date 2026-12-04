@@ -326,7 +326,16 @@ function Invoke-RunStage {
             # Put the shim dir on PATH for both the Git Bash chain (POSIX form) and
             # any Windows child cmd.exe (Git Bash converts PATH when launching exes).
             $env:PATH = "$shimDir;$env:PATH"
-            & $gitBash -lc "export PATH=`"${shimPosix}:`$PATH`"; pnpm dev"
+            # Capture ALL output to a persistent log via `tee` (inside Git Bash so
+            # PS5.1 doesn't wrap native stderr). dev-runner spawns its children with
+            # stdio:"inherit", so the server + UI output flows into this same stream
+            # and is saved too. If a window flashes and closes on a crash, the cause
+            # survives in this file. Output still streams live to the terminal.
+            $logWin = Join-Path $RepoRoot '.paperclip\dev-run.log'
+            $logPosix = '/' + $logWin.Substring(0, 1).ToLower() + ($logWin.Substring(2) -replace '\\', '/')
+            Write-Ok "Log (xem tại đây nếu cửa sổ crash/đóng): $logWin"
+            & $gitBash -lc "export PATH=`"${shimPosix}:`$PATH`"; pnpm dev 2>&1 | tee `"${logPosix}`""
+            Write-Warn "Dev stack đã dừng. Log đầy đủ: $logWin"
         }
         'ui-only' {
             Write-Stage 'Starting the Vite UI dev server only (no backend)'
