@@ -113,9 +113,17 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-# Repository root = parent of this script's directory (paperclip/).
-$RepoRoot = Split-Path -Parent $PSScriptRoot
+# Repository root. This script lives in paperclip/doc/me/run/, so the repo root
+# (paperclip/) is three directory levels up from $PSScriptRoot.
+$RepoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 Set-Location $RepoRoot
+
+# Nested pnpm invocations in the repo's scripts run through the Git Bash
+# script-shell (.npmrc) and call bare `pnpm`; that child shell only finds pnpm if
+# the Corepack pnpm shim is on PATH. Without this, `pnpm dev` dies with
+# "/usr/bin/bash: pnpm: command not found". Prepend the shim dir if present.
+$PnpmShimDir = Join-Path $env:LOCALAPPDATA 'pnpm-shim'
+$env:PATH = "$PnpmShimDir;$env:PATH"
 
 # ----- helpers --------------------------------------------------------------
 
@@ -291,7 +299,34 @@ function Invoke-RunStage {
         'dev' {
             Write-Stage "Starting the web admin dev stack at http://localhost:$Port"
             Write-Ok "Onboarding: http://localhost:$Port/onboarding   (Ctrl+C to stop)"
-            Invoke-Pnpm dev
+            # The repo's `dev` script re-invokes `pnpm` through the Git Bash
+            # script-shell (.npmrc); that child shell is a login shell that resets
+            # PATH, so a shim only on the PowerShell PATH is lost and `pnpm` is
+            # "command not found". Run the whole stack inside Git Bash with the
+            # pnpm shim exported on PATH. Env set by Set-PaperclipEnv (DATABASE_URL,
+            # PORT, runner, RAG) is inherited by this child process.
+            $gitBash = 'C:\Program Files\Git\bin\bash.exe'
+            if (-not (Test-Path $gitBash)) { throw "Git Bash not found at $gitBash; required to run the dev stack." }
+            # This machine has no `pnpm` on PATH (only Corepack). The repo's dev
+            # script re-enters via the Git Bash script-shell and calls bare `pnpm`,
+            # which then fails with "pnpm: command not found". Create a real pnpm
+            # wrapper that delegates to Corepack and put its dir on the Git Bash
+            # PATH, so every bare `pnpm` in the chain resolves. No admin needed.
+            $corepackCmd = Join-Path $env:ProgramFiles 'nodejs\corepack.cmd'
+            $corepackPosix = '/' + $env:ProgramFiles.Substring(0, 1).ToLower() + ($env:ProgramFiles.Substring(2) -replace '\\', '/') + '/nodejs/corepack'
+            $shimDir = Join-Path $RepoRoot '.paperclip\pnpm-bin'
+            New-Item -ItemType Directory -Force -Path $shimDir | Out-Null
+            # dev-runner invokes pnpm from Git Bash (bare `pnpm`), from Node with
+            # shell:true on Windows (`pnpm.cmd` via cmd.exe), and sometimes via
+            # PowerShell (`pnpm.ps1`). Provide all three, each delegating to Corepack.
+            [System.IO.File]::WriteAllText((Join-Path $shimDir 'pnpm'), "#!/bin/sh`nexec '$corepackPosix' pnpm `"`$@`"`n")
+            [System.IO.File]::WriteAllText((Join-Path $shimDir 'pnpm.cmd'), "@echo off`r`n`"$corepackCmd`" pnpm %*`r`n")
+            [System.IO.File]::WriteAllText((Join-Path $shimDir 'pnpm.ps1'), "& `"$corepackCmd`" pnpm @args`r`n")
+            $shimPosix = '/' + $shimDir.Substring(0, 1).ToLower() + ($shimDir.Substring(2) -replace '\\', '/')
+            # Put the shim dir on PATH for both the Git Bash chain (POSIX form) and
+            # any Windows child cmd.exe (Git Bash converts PATH when launching exes).
+            $env:PATH = "$shimDir;$env:PATH"
+            & $gitBash -lc "export PATH=`"${shimPosix}:`$PATH`"; pnpm dev"
         }
         'ui-only' {
             Write-Stage 'Starting the Vite UI dev server only (no backend)'

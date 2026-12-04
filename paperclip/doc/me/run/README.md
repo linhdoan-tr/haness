@@ -12,15 +12,22 @@ Script đã bake sẵn mọi workaround Windows cần thiết (xem phần [Worka
 
 ```powershell
 # Lần đầu: check môi trường + cài deps + build UI (ra ui/dist)
-pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1
+powershell -ExecutionPolicy Bypass -File paperclip/doc/me/run/build-web-admin-windows.ps1
 
 # Chạy app (dev stack: server + UI) tại http://localhost:3100
-pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage run -SkipInstall
+powershell -ExecutionPolicy Bypass -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage run -SkipInstall
 ```
 
 Mở trình duyệt: **http://localhost:3100** (onboarding: `http://localhost:3100/onboarding`).
 
 > Chạy script từ thư mục gốc repo. Đường dẫn ở trên là tương đối tới `paperclip/`.
+>
+> **Lưu ý cách gọi:** máy này dùng Windows PowerShell 5.1 (không có `pwsh`), và
+> script `.ps1` bị chặn bởi ExecutionPolicy — nên phải gọi bằng
+> `powershell -ExecutionPolicy Bypass -File ...` như trên. Máy cũng **không có
+> `pnpm` trên PATH** (chỉ có Corepack); stage `run` tự tạo wrapper `pnpm` tạm
+> trong `.paperclip/pnpm-bin/` và chạy dev stack qua Git Bash, nên không cần cài
+> pnpm thủ công.
 
 ---
 
@@ -36,7 +43,7 @@ Mở trình duyệt: **http://localhost:3100** (onboarding: `http://localhost:31
 Chạy riêng bước kiểm tra môi trường:
 
 ```powershell
-pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage check
+powershell -ExecutionPolicy Bypass -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage check
 ```
 
 ---
@@ -74,25 +81,25 @@ Cờ bổ sung:
 **1. Build lần đầu (fresh checkout):**
 
 ```powershell
-pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1
+powershell -ExecutionPolicy Bypass -File paperclip/doc/me/run/build-web-admin-windows.ps1
 ```
 
 **2. Chạy app:**
 
 ```powershell
-pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage run -SkipInstall
+powershell -ExecutionPolicy Bypass -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage run -SkipInstall
 ```
 
 **3. Build xong chạy luôn trong một lệnh:**
 
 ```powershell
-pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Run
+powershell -ExecutionPolicy Bypass -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Run
 ```
 
 **4. Chỉ build lại bundle UI (không cài lại deps):**
 
 ```powershell
-pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage web -SkipInstall
+powershell -ExecutionPolicy Bypass -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage web -SkipInstall
 ```
 
 Dừng server: `Ctrl+C` trong cửa sổ đang chạy.
