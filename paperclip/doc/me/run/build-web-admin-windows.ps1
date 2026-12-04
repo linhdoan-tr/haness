@@ -272,7 +272,7 @@ function Invoke-Install {
 function Invoke-Web {
     Write-Stage 'Building the web admin (@paperclipai/ui -> ui/dist)'
     Invoke-Pnpm --filter '@paperclipai/ui' build
-    $dist = Join-Path $RepoRoot 'ui/dist'
+    $dist = Join-Path $RepoRoot 'frontend/dist'
     if (Test-Path $dist) { Write-Ok "Web admin bundle built: $dist" }
     else { Write-Warn "Expected $dist was not found; check the Vite output above." }
 }
@@ -299,7 +299,7 @@ function Invoke-RunStage {
         }
         'preview' {
             Write-Stage 'Serving the built ui/dist (vite preview)'
-            if (-not (Test-Path (Join-Path $RepoRoot 'ui/dist'))) {
+            if (-not (Test-Path (Join-Path $RepoRoot 'frontend/dist'))) {
                 throw "ui/dist not found. Run the 'web' stage first (build the admin)."
             }
             Invoke-Pnpm --filter '@paperclipai/ui' preview
