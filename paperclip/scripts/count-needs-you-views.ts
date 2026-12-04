@@ -26,15 +26,15 @@ import {
   companies as companiesTable,
 } from "../packages/db/src/index.js";
 import type { AttentionFeedView } from "../packages/shared/src/index.js";
-import { attentionService } from "../server/src/services/attention.js";
-import { attentionReceiptService } from "../server/src/services/attention-receipts.js";
-import { decisionHistoryService } from "../server/src/services/decision-history.js";
-import { issueService } from "../server/src/services/issues.js";
-import { expirePendingInteractionsOnClosedIssues } from "../server/src/services/closed-issue-interaction-sweep.js";
+import { attentionService } from "../backend/src/services/attention.js";
+import { attentionReceiptService } from "../backend/src/services/attention-receipts.js";
+import { decisionHistoryService } from "../backend/src/services/decision-history.js";
+import { issueService } from "../backend/src/services/issues.js";
+import { expirePendingInteractionsOnClosedIssues } from "../backend/src/services/closed-issue-interaction-sweep.js";
 
 // Repo-root scripts can't resolve server-only bare deps directly, so pull
 // drizzle's helpers through the server package (see the seed script).
-const serverRequire = createRequire(new URL("../server/package.json", import.meta.url));
+const serverRequire = createRequire(new URL("../backend/package.json", import.meta.url));
 const { eq, inArray } = serverRequire("drizzle-orm") as typeof import("drizzle-orm");
 
 const DEMO_COMPANY_NAME = "Needs You Demo";
@@ -49,7 +49,7 @@ async function main() {
   const tempDb = await startEmbeddedPostgresTestDatabase("needs-you-counts-");
   try {
     const seedScript = fileURLToPath(new URL("./seed-needs-you-demo.ts", import.meta.url));
-    const tsxBin = fileURLToPath(new URL("../server/node_modules/tsx/dist/cli.mjs", import.meta.url));
+    const tsxBin = fileURLToPath(new URL("../backend/node_modules/tsx/dist/cli.mjs", import.meta.url));
     const seedRun = spawnSync(process.execPath, [tsxBin, seedScript], {
       env: { ...process.env, DATABASE_URL: tempDb.connectionString },
       stdio: "inherit",

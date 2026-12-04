@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { applyPendingMigrations, createDb, startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import { seedGitHubReviewWait } from "../server/src/__tests__/helpers/github-review-wait.js";
+import { seedGitHubReviewWait } from "../backend/src/__tests__/helpers/github-review-wait.js";
 
 const size = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
 const OTHER_ACTIONS = size("OTHER_ACTIONS", 300_000), OTHER_PAYLOAD_KIB = size("OTHER_PAYLOAD_KIB", 4);

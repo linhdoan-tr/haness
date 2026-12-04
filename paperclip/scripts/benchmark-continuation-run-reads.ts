@@ -6,8 +6,8 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { agents, applyPendingMigrations, companies, createDb, heartbeatRuns, issueComments, issueRecoveryActions, issues,
   nativeRunFinalizations, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { admitExplicitNativeContinuation } from "../server/src/services/explicit-native-continuation.js";
-import { resolveExternalTestDatabaseUrl } from "../server/src/__tests__/helpers/external-test-database.js";
+import { admitExplicitNativeContinuation } from "../backend/src/services/explicit-native-continuation.js";
+import { resolveExternalTestDatabaseUrl } from "../backend/src/__tests__/helpers/external-test-database.js";
 
 type Query = { sql: string; params: unknown[] };
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
@@ -27,8 +27,8 @@ try {
     database = { connectionString: externalUrl, cleanup: async () => {} };
   } else database = await startEmbeddedPostgresTestDatabase("continuation-read-benchmark-");
   db = createDb(database.connectionString);
-  const original = new URL("../server/src/services/explicit-native-continuation.ts", import.meta.url);
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".continuation-baseline-"));
+  const original = new URL("../backend/src/services/explicit-native-continuation.ts", import.meta.url);
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".continuation-baseline-"));
   const baselineSource = execFileSync("git", ["show", `${baselineRevision}:server/src/services/explicit-native-continuation.ts`], { cwd: repoRoot, encoding: "utf8" });
   await fs.writeFile(path.join(baselineDir, "continuation.ts"), baselineSource.replace(/(from |import\()"(\.{1,2}\/[^\"]+)"/g,
     (_match, prefix: string, specifier: string) => `${prefix}${JSON.stringify(fileURLToPath(new URL(specifier, original)))}`));

@@ -11,7 +11,7 @@ export function mapFixture(t) {
     writeFileSync(path.join(root, file), content);
   }
   write("ui/package.json", '{"type":"module"}\n');
-  symlinkSync(fileURLToPath(new URL("../ui/node_modules", import.meta.url)), path.join(root, "ui/node_modules"), "junction");
+  symlinkSync(fileURLToPath(new URL("../frontend/node_modules", import.meta.url)), path.join(root, "ui/node_modules"), "junction");
   write(".gitignore", "node_modules/\nmaps/generated/\nui/storybook/generated/\nui/storybook/.storybook/preview.tsx\n");
   write("maps/README.md", "# Maps\n");
   write("maps/feature-map/README.md", "# Feature recipes\n");

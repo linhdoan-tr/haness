@@ -15,7 +15,7 @@ import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { listAttentionExhaustedRuns } from "../server/src/services/attention-exhausted-runs.js";
+import { listAttentionExhaustedRuns } from "../backend/src/services/attention-exhausted-runs.js";
 
 type Query = { sql: string; params: unknown[] };
 const arg = (name: string, fallback: string) =>

@@ -5,7 +5,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { companies, agents, issues, applyPendingMigrations, createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import * as treatment from "../server/src/services/chat-run-publications.js";
+import * as treatment from "../backend/src/services/chat-run-publications.js";
 
 type Query = { sql: string; params: unknown[] };
 const dockerPostgres = process.argv.includes("--docker-postgres=17");
@@ -375,7 +375,7 @@ try {
   const oldSource = execFileSync("git", ["show", `${baselineRevision}:${modulePath}`], { encoding: "utf8" });
   const rewritten = oldSource.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, moduleUrl)))}`);
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".chat-milestone-baseline-"));
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".chat-milestone-baseline-"));
   const baselineFile = path.join(baselineDir, "chat-run-publications.ts");
   await fs.writeFile(baselineFile, rewritten);
   const baseline = await import(pathToFileURL(baselineFile).href) as typeof treatment;
@@ -440,7 +440,7 @@ try {
     "server/src/services/chat-run-publications.ts", "server/src/services/chat-run-milestone-candidates.ts", "scripts/benchmark-chat-milestones.ts",
   ].map(async file => [file, createHash("sha256").update(await fs.readFile(path.join(repositoryRoot, file))).digest("hex")])));
   const output = { sourceHashes, baselineRevision, treatmentRevision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
-    candidateSource: await fs.readFile(new URL("../server/src/services/chat-run-milestone-candidates.ts", import.meta.url), "utf8"),
+    candidateSource: await fs.readFile(new URL("../backend/src/services/chat-run-milestone-candidates.ts", import.meta.url), "utf8"),
     treatmentDiff: execFileSync("git", ["-C", repositoryRoot, "diff", "--", "server/src/services/chat-run-publications.ts"], { encoding: "utf8" }),
     postgres: await db.$client.unsafe("select version(), current_setting('shared_buffers') as shared_buffers, current_setting('work_mem') as work_mem"),
     fixture: { runs: historyRuns + 215, bindingCases, bindingCasesChecked: !denseChat && !cursorWindow, denseNativeChat: denseChat,

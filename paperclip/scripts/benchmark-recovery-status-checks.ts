@@ -65,8 +65,8 @@ for (const source of changedSources) {
   });
   await fs.writeFile(path.join(baselineDir, copyName(source)), rewritten);
 }
-type Report = typeof import("../server/src/services/recovery/ownership-invariant-report.js");
-type Discovery = typeof import("../server/src/services/workspace-recovery-fallback-discovery.js");
+type Report = typeof import("../backend/src/services/recovery/ownership-invariant-report.js");
+type Discovery = typeof import("../backend/src/services/workspace-recovery-fallback-discovery.js");
 type DroppedCheck = (db: Db, now: Date, limit: number) => Promise<unknown>;
 const load = async <T>(source: string) => await import(pathToFileURL(path.join(baselineDir, copyName(source))).href) as T;
 // The baseline did not export the dropped-comment check; expose it for the benchmark only.
@@ -77,9 +77,9 @@ if (!/export async function checkStaleDroppedComments/.test(reportText)) {
 }
 const baselineReport = await load<Report>(changedSources[0]!);
 const baselineDiscovery = await load<Discovery>(changedSources[1]!);
-const treatmentReport = await import("../server/src/services/recovery/ownership-invariant-report.js") as Report;
-const treatmentDiscovery = await import("../server/src/services/workspace-recovery-fallback-discovery.js") as Discovery;
-const { nextWorkspaceRecoveryAt: treatmentNext } = await import("../server/src/services/system-recovery.js");
+const treatmentReport = await import("../backend/src/services/recovery/ownership-invariant-report.js") as Report;
+const treatmentDiscovery = await import("../backend/src/services/workspace-recovery-fallback-discovery.js") as Discovery;
+const { nextWorkspaceRecoveryAt: treatmentNext } = await import("../backend/src/services/system-recovery.js");
 
 // nextWorkspaceRecoveryAt builds its statement from the discovery module. The
 // baseline arm is the same statement built from the baseline discovery copy:
@@ -96,7 +96,7 @@ assert.ok(!changedRuntime.includes(systemSource));
   });
   await fs.writeFile(path.join(baselineDir, copyName(systemSource)), rewritten);
 }
-const { nextWorkspaceRecoveryAt: baselineNext } = await load<typeof import("../server/src/services/system-recovery.js")>(systemSource);
+const { nextWorkspaceRecoveryAt: baselineNext } = await load<typeof import("../backend/src/services/system-recovery.js")>(systemSource);
 
 type Fixture = { name: string; check: "workspace-recovery" | "dropped-comments"; [key: string]: number | string };
 const fixtures: Fixture[] = [

@@ -19,10 +19,10 @@ import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import { readInheritedGitHubReviewWait } from "../server/src/services/chat-channels/github/review-wait.js";
-import { githubReviewCheckState } from "../server/src/services/chat-channels/github/review-check-state.js";
+import { readInheritedGitHubReviewWait } from "../backend/src/services/chat-channels/github/review-wait.js";
+import { githubReviewCheckState } from "../backend/src/services/chat-channels/github/review-check-state.js";
 import { captureReviewWaitQueries, seedGitHubReviewCheck, seedGitHubReviewWait,
-  type CapturedReviewWaitQuery } from "../server/src/__tests__/helpers/github-review-wait.js";
+  type CapturedReviewWaitQuery } from "../backend/src/__tests__/helpers/github-review-wait.js";
 
 const size = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
 const LINKS = size("LINKS", 50_000), DELIVERIES = size("DELIVERIES", 5_000);

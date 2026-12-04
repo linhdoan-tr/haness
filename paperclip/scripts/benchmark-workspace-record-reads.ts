@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { companies, createDb, executionWorkspaces, startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import { executionWorkspaceService } from "../server/src/services/execution-workspaces.js";
+import { executionWorkspaceService } from "../backend/src/services/execution-workspaces.js";
 
 const run = promisify(execFile);
 const root = await fs.mkdtemp(path.join(os.tmpdir(), "workspace-record-benchmark-"));

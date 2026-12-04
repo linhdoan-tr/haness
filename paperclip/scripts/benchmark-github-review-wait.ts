@@ -5,9 +5,9 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { applyPendingMigrations, createDb, startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import { readInheritedGitHubReviewWait } from "../server/src/services/chat-channels/github/review-wait.js";
+import { readInheritedGitHubReviewWait } from "../backend/src/services/chat-channels/github/review-wait.js";
 import { captureReviewWaitQueries, seedGitHubReviewWait, setGitHubReviewAssessment,
-  revokeReviewWaitConnection, type CapturedReviewWaitQuery } from "../server/src/__tests__/helpers/github-review-wait.js";
+  revokeReviewWaitConnection, type CapturedReviewWaitQuery } from "../backend/src/__tests__/helpers/github-review-wait.js";
 
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);
 assert.ok(baselineRef, "Pass an explicit pre-fix --baseline-ref=<commit>");
@@ -28,7 +28,7 @@ try {
   const baselineFile = path.join(baselineDir, "review-wait.ts");
   await fs.writeFile(baselineFile, oldSource.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, moduleUrl)))}`));
-  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../server/src/services/chat-channels/github/review-wait.js");
+  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../backend/src/services/chat-channels/github/review-wait.js");
   const externalUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
   if (externalUrl) {
     const parsed = new URL(externalUrl);

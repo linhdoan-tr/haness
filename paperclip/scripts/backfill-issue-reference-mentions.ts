@@ -1,6 +1,6 @@
 import { companies, createDb } from "../packages/db/src/index.js";
-import { loadConfig } from "../server/src/config.js";
-import { issueReferenceService } from "../server/src/services/issue-references.js";
+import { loadConfig } from "../backend/src/config.js";
+import { issueReferenceService } from "../backend/src/services/issue-references.js";
 
 function parseFlag(name: string): string | null {
   const index = process.argv.indexOf(name);

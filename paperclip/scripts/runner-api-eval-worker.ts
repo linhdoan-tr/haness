@@ -1,4 +1,4 @@
-import { AGENT_CHAT_DIRECTIVE } from "../server/src/services/agent-conversations.js";
+import { AGENT_CHAT_DIRECTIVE } from "../backend/src/services/agent-conversations.js";
 /** JSONL worker for the companion paperclip-evals API suite. Never selects cases or retries. */
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, realpathSync } from "node:fs";
@@ -7,9 +7,9 @@ import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { homedir } from "node:os";
-import { runnerApiCatalog } from "../server/src/services/native-runtime/runner-api-catalog.js";
-import { startRunnerApiTestServer } from "../server/src/__tests__/helpers/runner-api-server.js";
-import { registerRunnerPrpAuthority } from "../server/src/realtime/runner-prp-ws.js";
+import { runnerApiCatalog } from "../backend/src/services/native-runtime/runner-api-catalog.js";
+import { startRunnerApiTestServer } from "../backend/src/__tests__/helpers/runner-api-server.js";
+import { registerRunnerPrpAuthority } from "../backend/src/realtime/runner-prp-ws.js";
 import { createRunnerdCodexTransport, defaultCapabilityRunnerdBinary } from "../packages/paperclip-runner/src/live/runnerd-codex-transport.js";
 import { createSkilllessCodexThreadConfig } from "../packages/paperclip-runner/src/drivers/codex/codex-app-server-driver.js";
 import { AttemptJournal } from "../packages/paperclip-runner/src/evals/attempt-journal.js";

@@ -21,7 +21,7 @@ import os from "node:os";
 import path from "node:path";
 import { agents, applyPendingMigrations, companies, createDb, issues, nativeRunFinalizations,
   nativeRunnerCheckpoints, startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import { nativeHarnessBackupExpirationService } from "../server/src/services/native-runtime/native-harness-backup-expiration.js";
+import { nativeHarnessBackupExpirationService } from "../backend/src/services/native-runtime/native-harness-backup-expiration.js";
 
 const size = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
 const RUNS = size("RUNS", 50_000), OTHER_RUNS = size("OTHER_RUNS", 50_000);

@@ -4,8 +4,8 @@ process.env.PAPERCLIP_SECRETS_MASTER_KEY ??= randomBytes(32).toString("base64");
 process.env.PAPERCLIP_AGENT_JWT_SECRET ??= randomBytes(32).toString("base64");
 const { agents, authUsers, companies, companyMemberships, createDb, heartbeatRuns, startEmbeddedPostgresTestDatabase } =
   await import("../packages/db/src/index.js");
-const { createLocalAgentJwt } = await import("../server/src/agent-auth-jwt.js");
-const { actorMiddleware } = await import("../server/src/middleware/auth.js");
+const { createLocalAgentJwt } = await import("../backend/src/agent-auth-jwt.js");
+const { actorMiddleware } = await import("../backend/src/middleware/auth.js");
 
 const N = Number(process.env.N ?? 2000), PASSES = Number(process.env.PASSES ?? 7);
 const temporary = await startEmbeddedPostgresTestDatabase("auth-request-cpu-");

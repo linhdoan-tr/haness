@@ -5,9 +5,9 @@ import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { applyPendingMigrations, createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { resolveChatOriginPublicationBindings } from "../server/src/services/issues.js";
-import { captureLineageReads, chatReplyLineageFixture, cleanupChatReplyLineageFixture, expectedLineageContext, type LineageQuery, type LineageResolver } from "../server/src/__tests__/helpers/chat-reply-lineage.js";
-import { resolveExternalTestDatabaseUrl } from "../server/src/__tests__/helpers/external-test-database.js";
+import { resolveChatOriginPublicationBindings } from "../backend/src/services/issues.js";
+import { captureLineageReads, chatReplyLineageFixture, cleanupChatReplyLineageFixture, expectedLineageContext, type LineageQuery, type LineageResolver } from "../backend/src/__tests__/helpers/chat-reply-lineage.js";
+import { resolveExternalTestDatabaseUrl } from "../backend/src/__tests__/helpers/external-test-database.js";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const ref = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);

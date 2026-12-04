@@ -6,15 +6,15 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
-const { and, eq, or, sql } = createRequire(new URL("../server/package.json", import.meta.url))("drizzle-orm");
+const { and, eq, or, sql } = createRequire(new URL("../backend/package.json", import.meta.url))("drizzle-orm");
 import {
   agents, agentWakeupRequests, chatActions, chatConversations, chatEndpoints,
   companies, createDb, heartbeatRuns, issues, startEmbeddedPostgresTestDatabase,
   toolApplications, toolConnections, type Db,
 } from "../packages/db/src/index.js";
-import { issueService } from "../server/src/services/issues.js";
-import { issueReadSqlCondition } from "../server/src/services/authorization.js";
-import { createInboundWakeNotices } from "../server/src/services/chat-channels/inbound/wakeup-notices.js";
+import { issueService } from "../backend/src/services/issues.js";
+import { issueReadSqlCondition } from "../backend/src/services/authorization.js";
+import { createInboundWakeNotices } from "../backend/src/services/chat-channels/inbound/wakeup-notices.js";
 
 console.error("[benchmark] imports complete");
 
@@ -78,10 +78,10 @@ try {
   const oldModule = execFileSync("git", ["show", `${baselineRevision}:${noticeModulePath}`], { encoding: "utf8" });
   const rewritten = oldModule.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, noticeModuleUrl)))}`);
-  baselineModuleDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".slow-query-baseline-"));
+  baselineModuleDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".slow-query-baseline-"));
   const baselineModuleFile = path.join(baselineModuleDir, "wakeup-notices.ts");
   await fs.writeFile(baselineModuleFile, rewritten);
-  const { createInboundWakeNotices: baselineNotices } = await import(pathToFileURL(baselineModuleFile).href) as typeof import("../server/src/services/chat-channels/inbound/wakeup-notices.js");
+  const { createInboundWakeNotices: baselineNotices } = await import(pathToFileURL(baselineModuleFile).href) as typeof import("../backend/src/services/chat-channels/inbound/wakeup-notices.js");
   console.error("[benchmark] baseline module ready");
   const companyId = randomUUID();
   const agentId = randomUUID();

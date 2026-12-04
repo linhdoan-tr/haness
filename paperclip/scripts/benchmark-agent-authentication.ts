@@ -3,10 +3,10 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-const { and, eq } = createRequire(new URL("../server/package.json", import.meta.url))("drizzle-orm");
+const { and, eq } = createRequire(new URL("../backend/package.json", import.meta.url))("drizzle-orm");
 import { agents, companies, createDb, heartbeatRuns, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { agentRunWritesRevoked } from "../server/src/agent-run-cancellation.js";
-import { agentRunAuthenticationQuery } from "../server/src/middleware/agent-run-authentication.js";
+import { agentRunWritesRevoked } from "../backend/src/agent-run-cancellation.js";
+import { agentRunAuthenticationQuery } from "../backend/src/middleware/agent-run-authentication.js";
 
 type Query = { sql: string; params: unknown[] };
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);

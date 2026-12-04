@@ -28,7 +28,7 @@ const log = process.env.PAPERCLIP_SKILL_DEFAULT_CADENCE_GUARD_LOG;
 if (!log || !path.isAbsolute(log) || !existsSync(path.dirname(log))) throw new Error('Set an absolute guard log in the existing evidence directory');
 if (existsSync(log) && statSync(log).size !== 0) throw new Error('Use a fresh per-attempt guard log');
 if (!process.version.startsWith('v24.')) throw new Error('Launch acceptance with the actual Node24 executable');
-const require = createRequire(new URL('../server/package.json', import.meta.url));
+const require = createRequire(new URL('../backend/package.json', import.meta.url));
 const guard = path.join(root, 'scripts/fixtures/skill-default-cadence-network-guard.cjs');
 
 

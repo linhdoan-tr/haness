@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ANNOUNCEMENT_ANIMATION_MAX_BYTES, ANNOUNCEMENT_IMAGE_MAX_BYTES, ANNOUNCEMENT_MANIFEST_MAX_BYTES, announcementIdSchema, announcementManifestSchema } from "../packages/shared/src/announcements.js";
 
-import { validateAnnouncementAnimation } from "../server/src/services/announcement-animation.js";
+import { validateAnnouncementAnimation } from "../backend/src/services/announcement-animation.js";
 
 export function announcementPublishPrefix(staging?: string, hostPrefix?: string) {
   if (hostPrefix !== undefined && !/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(hostPrefix)) {

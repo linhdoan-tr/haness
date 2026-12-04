@@ -204,7 +204,7 @@ function recordingDb(db, sink) {
 }
 async function capture(db) {
   const sink = [];
-  const module = await import("../server/src/services/chat-run-publications.js");
+  const module = await import("../backend/src/services/chat-run-publications.js");
   await module.enqueueChatRunMilestones(recordingDb(db, sink), {
     since: new Date(SINCE_MS),
     limit: 200

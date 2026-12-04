@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 import { availableParallelism, setPriority, totalmem } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listLayers } from "../server/scripts/typecheck-layers.mjs";
+import { listLayers } from "../backend/scripts/typecheck-layers.mjs";
 import { LOW_MEMORY_VARIABLE, EMIT_ONLY_VARIABLE, runTsc } from "./run-tsc.mjs";
 import { selectTestPrograms } from "./typecheck-test-programs.mjs";
 import { PROJECTS, orderProjectsLpt, selectTestProjects } from "./typecheck-test-projects.mjs";

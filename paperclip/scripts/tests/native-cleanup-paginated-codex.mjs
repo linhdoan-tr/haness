@@ -19,7 +19,7 @@ import { tmpdir } from "node:os";
 import { join, dirname, relative, isAbsolute } from "node:path";
 import { createInterface } from "node:readline";
 import { createHash } from "node:crypto";
-import { rebaseRetainedNativeCleanupProviderHome } from "../../server/src/services/native-runtime/native-session-executor.ts";
+import { rebaseRetainedNativeCleanupProviderHome } from "../../backend/src/services/native-runtime/native-session-executor.ts";
 
 const codexBinary = process.env.PAPERCLIP_TEST_CODEX_BINARY ?? "codex";
 if (

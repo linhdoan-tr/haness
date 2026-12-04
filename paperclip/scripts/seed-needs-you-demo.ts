@@ -107,26 +107,26 @@ import {
   issues as issuesTable,
   companies as companiesTable,
 } from "../packages/db/src/index.js";
-import { loadConfig } from "../server/src/config.js";
-import { companyService } from "../server/src/services/companies.js";
-import { accessService } from "../server/src/services/access.js";
-import { issueService } from "../server/src/services/issues.js";
-import { issueThreadInteractionService } from "../server/src/services/issue-thread-interactions.js";
-import { documentService } from "../server/src/services/documents.js";
-import { approvalService } from "../server/src/services/approvals.js";
-import { decisionService } from "../server/src/services/decisions.js";
-import { budgetService, flushBudgetEvaluationWork } from "../server/src/services/budgets.js";
-import { costService } from "../server/src/services/costs.js";
-import { issueRecoveryActionService } from "../server/src/services/issue-recovery-actions.js";
-import { inboxDismissalService } from "../server/src/services/inbox-dismissals.js";
-import { attentionService } from "../server/src/services/attention.js";
-import { attentionHandledDetails, attentionHandledFor } from "../server/src/services/attention-receipts.js";
-import { logActivity } from "../server/src/services/activity-log.js";
-import { createAgentLifecycle } from "../server/src/services/agent-lifecycle.js";
+import { loadConfig } from "../backend/src/config.js";
+import { companyService } from "../backend/src/services/companies.js";
+import { accessService } from "../backend/src/services/access.js";
+import { issueService } from "../backend/src/services/issues.js";
+import { issueThreadInteractionService } from "../backend/src/services/issue-thread-interactions.js";
+import { documentService } from "../backend/src/services/documents.js";
+import { approvalService } from "../backend/src/services/approvals.js";
+import { decisionService } from "../backend/src/services/decisions.js";
+import { budgetService, flushBudgetEvaluationWork } from "../backend/src/services/budgets.js";
+import { costService } from "../backend/src/services/costs.js";
+import { issueRecoveryActionService } from "../backend/src/services/issue-recovery-actions.js";
+import { inboxDismissalService } from "../backend/src/services/inbox-dismissals.js";
+import { attentionService } from "../backend/src/services/attention.js";
+import { attentionHandledDetails, attentionHandledFor } from "../backend/src/services/attention-receipts.js";
+import { logActivity } from "../backend/src/services/activity-log.js";
+import { createAgentLifecycle } from "../backend/src/services/agent-lifecycle.js";
 
 // drizzle-orm and better-auth are server-package dependencies; from a repo-root
 // script they only resolve through the server package's require graph.
-const serverRequire = createRequire(new URL("../server/package.json", import.meta.url));
+const serverRequire = createRequire(new URL("../backend/package.json", import.meta.url));
 const { eq, and, inArray, ne } = serverRequire("drizzle-orm") as typeof import("drizzle-orm");
 const { hashPassword } = (await import(
   pathToFileURL(serverRequire.resolve("better-auth/crypto")).href

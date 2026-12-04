@@ -4,7 +4,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { readGitHubResponseRun } from "../server/src/services/chat-channels/github/response-run-state.js";
+import { readGitHubResponseRun } from "../backend/src/services/chat-channels/github/response-run-state.js";
 
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);
 assert.ok(baselineRef, "Pass an explicit pre-fix --baseline-ref=<commit>");
@@ -91,7 +91,7 @@ try {
   const baselineFile = path.join(baselineDir, "response-run-state.ts");
   await fs.writeFile(baselineFile, oldSource.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, moduleUrl)))}`));
-  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../server/src/services/chat-channels/github/response-run-state.js");
+  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../backend/src/services/chat-channels/github/response-run-state.js");
   temporary = await startEmbeddedPostgresTestDatabase("github-response-run-state-benchmark-");
   db = createDb(temporary.connectionString);
   const seedStart = performance.now();

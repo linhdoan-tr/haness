@@ -52,7 +52,7 @@ for (const entry of readdirSync(evidence)) {
     throw new Error('Owner acceptance requires a fresh evidence directory; existing artifacts must be preserved');
   }
 }
-const require = createRequire(new URL('../server/package.json', import.meta.url));
+const require = createRequire(new URL('../backend/package.json', import.meta.url));
 const guard = path.join(root, 'scripts/fixtures/skill-default-cadence-network-guard.cjs');
 delete process.env.DATABASE_URL;
 delete process.env.PAPERCLIP_SKILL_DEFAULT_CADENCE_GUARD_ORIGINS;

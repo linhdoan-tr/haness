@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { agents, budgetPolicies, companies, createDb, heartbeatRuns, issues, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
 
-const { eq } = createRequire(new URL("../server/package.json", import.meta.url))("drizzle-orm");
+const { eq } = createRequire(new URL("../backend/package.json", import.meta.url))("drizzle-orm");
 
 const ref = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);
 assert.ok(ref, "Pass --baseline-ref=<verified pre-fix commit>");
@@ -36,11 +36,11 @@ let db: Db | undefined;
 const keepAlive = setInterval(() => {}, 1000);
 try {
   const before = await import(pathToFileURL(path.join(directory, "server/src/services/budgets.ts")).href);
-  const after = baselineOnly ? null : await import("../server/src/services/budgets.js");
+  const after = baselineOnly ? null : await import("../backend/src/services/budgets.js");
   const beforeReservations = await import(pathToFileURL(path.join(directory, "server/src/services/budget-reservations.ts")).href);
   const beforeDispatch = await import(pathToFileURL(path.join(directory, "server/src/modules/run-dispatch/adapters/postgres.ts")).href);
-  const afterReservations = baselineOnly ? null : await import("../server/src/services/budget-reservations.js");
-  const afterDispatch = baselineOnly ? null : await import("../server/src/modules/run-dispatch/adapters/postgres.js");
+  const afterReservations = baselineOnly ? null : await import("../backend/src/services/budget-reservations.js");
+  const afterDispatch = baselineOnly ? null : await import("../backend/src/modules/run-dispatch/adapters/postgres.js");
   database = await startEmbeddedPostgresTestDatabase("budget-enforcement-benchmark-");
   db = createDb(database.connectionString);
   // Instrument this disposable client's Drizzle sessions. Transaction sessions

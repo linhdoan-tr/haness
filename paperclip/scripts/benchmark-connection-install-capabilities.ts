@@ -10,8 +10,8 @@ import {
   agents, companies, companyMemberships, createDb, principalPermissionGrants,
   startEmbeddedPostgresTestDatabase, toolApplications, toolConnections, toolConnectionInstalls, type Db,
 } from "../packages/db/src/index.js";
-import { connectionManagementService } from "../server/src/services/connection-management.js";
-import type { AuthorizationActor } from "../server/src/services/authorization.js";
+import { connectionManagementService } from "../backend/src/services/connection-management.js";
+import type { AuthorizationActor } from "../backend/src/services/authorization.js";
 
 // Run explicitly; this benchmark never reads DATABASE_URL or contacts a hosted DB.
 // node --import ./server/node_modules/tsx/dist/esm/index.mjs scripts/benchmark-connection-install-capabilities.ts --baseline-ref=<pre-fix SHA>
@@ -31,7 +31,7 @@ assert.deepEqual(runtimeChanges.filter(name => name !== servicePath && name !== 
   "Baseline imports current dependencies: isolate any additional changed runtime dependencies first");
 assert.equal(git("diff", baselineRevision, "--", "pnpm-lock.yaml"), "", "Dependency lock must match the pinned baseline");
 const oldSource = execFileSync("git", ["show", `${baselineRevision}:${servicePath}`], { cwd: repository, encoding: "utf8" });
-const requireFromServer = createRequire(new URL("../server/package.json", import.meta.url));
+const requireFromServer = createRequire(new URL("../backend/package.json", import.meta.url));
 const serviceUrl = new URL(`../${servicePath}`, import.meta.url);
 const rewritten = oldSource.replace(/from "([^"]+)"/g, (_match, specifier: string) => {
   const resolved = specifier.startsWith(".")
@@ -42,7 +42,7 @@ const rewritten = oldSource.replace(/from "([^"]+)"/g, (_match, specifier: strin
 const baselineDirectory = await mkdtemp(path.join(tmpdir(), "connection-install-baseline-"));
 const baselineFile = path.join(baselineDirectory, "connection-management.mts");
 await writeFile(baselineFile, rewritten);
-const baselineModule = await import(pathToFileURL(baselineFile).href) as typeof import("../server/src/services/connection-management.js");
+const baselineModule = await import(pathToFileURL(baselineFile).href) as typeof import("../backend/src/services/connection-management.js");
 
 type Statement = { sql: string; params: unknown[]; calls: number; rows: number };
 type Counts = { calls: number; rows: number; statements: Map<string, Statement> };

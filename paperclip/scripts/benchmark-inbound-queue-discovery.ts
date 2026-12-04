@@ -5,7 +5,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { captureInboundQuery, runQuery, seedInboundDiscovery, type QueueFactory, type ServiceFactory } from "../server/src/__tests__/helpers/inbound-discovery-fixture.js";
+import { captureInboundQuery, runQuery, seedInboundDiscovery, type QueueFactory, type ServiceFactory } from "../backend/src/__tests__/helpers/inbound-discovery-fixture.js";
 
 const ref = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);
 assert.ok(ref, "Pass an explicit pre-change --baseline-ref=<commit>");

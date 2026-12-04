@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   agents, applyPendingMigrations, authUsers, companyMemberships, createDb, startEmbeddedPostgresTestDatabase, type Db,
 } from "../packages/db/src/index.js";
-import { cloudActorHeaderSourceFromHeaders, resolveCloudTenantActor } from "../server/src/middleware/auth.js";
+import { cloudActorHeaderSourceFromHeaders, resolveCloudTenantActor } from "../backend/src/middleware/auth.js";
 
 // All databases, identities and probes are disposable. This never reads DATABASE_URL.
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);
@@ -55,8 +55,8 @@ try {
     return db;
   }
   const db = freshDb();
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".cloud-auth-baseline-"));
-  const original = new URL("../server/src/middleware/auth.ts", import.meta.url);
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".cloud-auth-baseline-"));
+  const original = new URL("../backend/src/middleware/auth.ts", import.meta.url);
   const source = execFileSync("git", ["show", `${baselineRevision}:server/src/middleware/auth.ts`], { encoding: "utf8" });
   const rewritten = source.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, original)))}`);

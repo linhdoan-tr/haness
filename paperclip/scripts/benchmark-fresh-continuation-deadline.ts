@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { EXECUTION_RECONCILIATION_CAUSES } from "../packages/shared/src/index.js";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import * as treatment from "../server/src/services/fresh-continuation-fallback.js";
+import * as treatment from "../backend/src/services/fresh-continuation-fallback.js";
 
 type Query = { sql: string; params: unknown[] };
 const arg = (name: string, fallback: string) => process.argv.find(value => value.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
@@ -30,7 +30,7 @@ try {
   database = await startEmbeddedPostgresTestDatabase("fresh-continuation-deadline-benchmark-");
   db = createDb(database.connectionString);
   const sqlClient = db.$client;
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".fresh-continuation-baseline-"));
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".fresh-continuation-baseline-"));
   const modulePath = "server/src/services/fresh-continuation-fallback.ts";
   const original = new URL(`../${modulePath}`, import.meta.url);
   const source = execFileSync("git", ["show", `${baselineRevision}:${modulePath}`], { encoding: "utf8" });

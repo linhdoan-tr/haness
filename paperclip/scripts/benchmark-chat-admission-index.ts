@@ -17,11 +17,11 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { caseHandoffs, createDb, issues, startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import { unadmittedChatWakeupCondition } from "../server/src/services/durable-chat-wakeup.js";
-import { seedGitHubReviewWait } from "../server/src/__tests__/helpers/github-review-wait.js";
+import { unadmittedChatWakeupCondition } from "../backend/src/services/durable-chat-wakeup.js";
+import { seedGitHubReviewWait } from "../backend/src/__tests__/helpers/github-review-wait.js";
 
 const { and, eq, inArray, isNull, not, notExists, or, sql: dsql } = createRequire(
-  new URL("../server/package.json", import.meta.url))("drizzle-orm") as typeof import("drizzle-orm");
+  new URL("../backend/package.json", import.meta.url))("drizzle-orm") as typeof import("drizzle-orm");
 
 const size = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
 const OTHER_ACTIONS = size("OTHER_ACTIONS", 60_000), OTHER_PAYLOAD_KIB = size("OTHER_PAYLOAD_KIB", 6);

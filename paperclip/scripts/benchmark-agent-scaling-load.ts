@@ -57,16 +57,16 @@ import { monitorEventLoopDelay, performance } from "node:perf_hooks";
 import { createRequire } from "node:module";
 import { agents, checkpointDb, companies, createDb, heartbeatRuns, issues, livenessDb, nativeRunFinalizations,
   startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import { meterDatabaseStatements } from "../server/src/__tests__/helpers/database-statement-meter.js";
-import { createLocalAgentJwt } from "../server/src/agent-auth-jwt.js";
-import { actorMiddleware } from "../server/src/middleware/auth.js";
-import { appendHeartbeatRunEvent, appendHeartbeatRunEventBatch, type AppendHeartbeatRunEventInput } from "../server/src/services/heartbeat-run-events.js";
+import { meterDatabaseStatements } from "../backend/src/__tests__/helpers/database-statement-meter.js";
+import { createLocalAgentJwt } from "../backend/src/agent-auth-jwt.js";
+import { actorMiddleware } from "../backend/src/middleware/auth.js";
+import { appendHeartbeatRunEvent, appendHeartbeatRunEventBatch, type AppendHeartbeatRunEventInput } from "../backend/src/services/heartbeat-run-events.js";
 import { renewNativeExecutionLeasesNow, renewNativeSessionExecutionLease, startNativeSessionExecutionLeaseRenewal }
-  from "../server/src/services/native-runtime/native-execution-lease.js";
-import { nativeRunnerCheckpointWriter } from "../server/src/services/native-runtime/native-runner-checkpoint.js";
-import { initializeRunIdentity } from "../server/src/services/run-identity.js";
+  from "../backend/src/services/native-runtime/native-execution-lease.js";
+import { nativeRunnerCheckpointWriter } from "../backend/src/services/native-runtime/native-runner-checkpoint.js";
+import { initializeRunIdentity } from "../backend/src/services/run-identity.js";
 
-const serverRequire = createRequire(new URL("../server/package.json", import.meta.url));
+const serverRequire = createRequire(new URL("../backend/package.json", import.meta.url));
 const express = serverRequire("express") as typeof import("express");
 
 const number = (name: string, fallback: number) => Number(process.env[name] ?? fallback);

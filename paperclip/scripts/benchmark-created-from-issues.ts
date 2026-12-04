@@ -23,8 +23,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, applyPendingMigrations, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { issueService, type IssueFilters } from "../server/src/services/issues.js";
-import { issueReadSqlCondition } from "../server/src/services/authorization.js";
+import { issueService, type IssueFilters } from "../backend/src/services/issues.js";
+import { issueReadSqlCondition } from "../backend/src/services/authorization.js";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const git = (args: string[]) => execFileSync("git", args, { cwd: repositoryRoot, encoding: "utf8" });
@@ -55,7 +55,7 @@ try {
     });
     await fs.writeFile(path.join(baselineDir, path.basename(modulePath)), source);
   }
-  const baseline = await import(pathToFileURL(path.join(baselineDir, "issues.ts")).href) as typeof import("../server/src/services/issues.js");
+  const baseline = await import(pathToFileURL(path.join(baselineDir, "issues.ts")).href) as typeof import("../backend/src/services/issues.js");
 
   database = await startEmbeddedPostgresTestDatabase("created-from-benchmark-");
   await applyPendingMigrations(database.connectionString);

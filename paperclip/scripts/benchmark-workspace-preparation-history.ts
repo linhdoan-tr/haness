@@ -14,10 +14,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
 import {
   addReadyWorkspaceHistoryRepository, createWorkspacePreparationHistoryFixture,
-} from "../server/src/__tests__/helpers/workspace-preparation-history-fixture.js";
-import * as treatment from "../server/src/services/execution-workspace-repositories.js";
+} from "../backend/src/__tests__/helpers/workspace-preparation-history-fixture.js";
+import * as treatment from "../backend/src/services/execution-workspace-repositories.js";
 
-const require = createRequire(new URL("../server/package.json", import.meta.url));
+const require = createRequire(new URL("../backend/package.json", import.meta.url));
 const { drizzle } = require("drizzle-orm/postgres-js");
 const argument = (name: string) => process.argv.find(value => value.startsWith(`--${name}=`))?.slice(name.length + 3);
 const baselineRef = argument("baseline-ref") ?? "df80616d98119cbf5abd40549794d9980a5fabf6";

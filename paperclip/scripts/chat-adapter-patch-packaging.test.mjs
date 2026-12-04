@@ -22,7 +22,7 @@ const rootPackage = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
 );
 const serverPackage = JSON.parse(
-  readFileSync(new URL("../server/package.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../backend/package.json", import.meta.url), "utf8"),
 );
 const workspace = readFileSync(
   new URL("../pnpm-workspace.yaml", import.meta.url),

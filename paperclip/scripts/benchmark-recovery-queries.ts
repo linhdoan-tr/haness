@@ -5,9 +5,9 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { companies, agents, issues, heartbeatRuns, issueRecoveryActions, createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import * as conversation from "../server/src/services/conversation-continuation.js";
-import * as blocker from "../server/src/services/execution-blocker.js";
-import * as delivery from "../server/src/services/execution-status-delivery.js";
+import * as conversation from "../backend/src/services/conversation-continuation.js";
+import * as blocker from "../backend/src/services/execution-blocker.js";
+import * as delivery from "../backend/src/services/execution-status-delivery.js";
 type Query = { sql: string; params: unknown[] };
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15) ?? "origin/master";
 const baselineRevision = execFileSync("git", ["rev-parse", "--verify", `${baselineRef}^{commit}`], { encoding: "utf8" }).trim();
@@ -18,7 +18,7 @@ let db: Db | undefined;
 try {
   database = await startEmbeddedPostgresTestDatabase("recovery-query-benchmark-");
   db = createDb(database.connectionString);
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".recovery-baseline-"));
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".recovery-baseline-"));
   async function loadBaseline(name: string) {
     const modulePath = `server/src/services/${name}.ts`;
     const original = new URL(`../${modulePath}`, import.meta.url);

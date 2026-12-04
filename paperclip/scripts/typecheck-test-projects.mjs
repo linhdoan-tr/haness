@@ -19,7 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOW_MEMORY_VARIABLE, runTsc } from "./run-tsc.mjs";
 import { runPnpm } from "./typecheck-low-memory.mjs";
-import { isTestFile, typecheckLayers } from "../server/scripts/typecheck-layers.mjs";
+import { isTestFile, typecheckLayers } from "../backend/scripts/typecheck-layers.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -223,7 +223,7 @@ function expandTsconfigIncludes(root, projectDir, includeEntries, cache) {
       if (!rel.startsWith("..")) patterns.push(rel);
       continue;
     }
-    // Single-segment wildcard pattern (e.g. "../../maintenance-*.test.ts", "../../server/test-baselines/*.ts")
+    // Single-segment wildcard pattern (e.g. "../../maintenance-*.test.ts", "../../backend/test-baselines/*.ts")
     if (!entry.includes("**")) {
       const dir = path.dirname(resolved);
       const basePattern = path.basename(resolved);

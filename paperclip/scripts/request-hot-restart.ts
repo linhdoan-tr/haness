@@ -1,10 +1,10 @@
 #!/usr/bin/env -S node --import tsx
 import { createDb } from "../packages/db/src/index.js";
-import { loadConfig } from "../server/src/config.js";
+import { loadConfig } from "../backend/src/config.js";
 import {
   resolveHotRestartIntentPath,
   writeHotRestartIntent,
-} from "../server/src/services/hot-restart.js";
+} from "../backend/src/services/hot-restart.js";
 
 function usage(): never {
   console.error([

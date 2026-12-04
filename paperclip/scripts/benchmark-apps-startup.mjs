@@ -50,7 +50,7 @@ if (variants.length > 1) {
   if (!variants[1].dist) throw new Error("Paired mode requires PAPERCLIP_APPS_BENCH_CANDIDATE_DIST");
   const serverAssets = process.env.PAPERCLIP_APPS_BENCH_SERVER_DIST
     ? `${process.env.PAPERCLIP_APPS_BENCH_SERVER_DIST}/assets`
-    : new URL("../ui/dist/assets/", import.meta.url);
+    : new URL("../frontend/dist/assets/", import.meta.url);
   await fs.mkdir(serverAssets, { recursive: true });
   const serverAssetsPath = await fs.realpath(serverAssets);
   // Preserve both content-addressed asset sets in the loopback server's

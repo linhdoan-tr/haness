@@ -8,7 +8,7 @@ import path from "node:path";
 import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
-import { WORKSPACE_ARCHIVE_IO_BUFFER_BYTES } from "../server/src/services/remote-workspace-archive-io.ts";
+import { WORKSPACE_ARCHIVE_IO_BUFFER_BYTES } from "../backend/src/services/remote-workspace-archive-io.ts";
 
 const baselineBytes = 64 * 1024;
 const archiveBytes = 32 * 1024 * 1024 + 137;

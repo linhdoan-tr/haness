@@ -5,8 +5,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { getExecutionBlocker } from "../server/src/services/execution-blocker.js";
-import { captureQueuedCommentQuery, planNodes, seedQueuedCommentConsumption, type BlockerFactory, type CapturedCommentQuery } from "../server/src/__tests__/helpers/queued-comment-consumption-fixture.js";
+import { getExecutionBlocker } from "../backend/src/services/execution-blocker.js";
+import { captureQueuedCommentQuery, planNodes, seedQueuedCommentConsumption, type BlockerFactory, type CapturedCommentQuery } from "../backend/src/__tests__/helpers/queued-comment-consumption-fixture.js";
 
 const baselineRef = process.argv.find(value => value.startsWith("--baseline-ref="))?.slice(15);
 assert.ok(baselineRef, "Pass an explicit pre-change --baseline-ref=<commit>");

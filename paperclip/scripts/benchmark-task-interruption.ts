@@ -5,8 +5,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { taskInterruptionPresentations } from "../server/src/services/task-interruption-presentation.js";
-import { captureInterruptionQuery, seedInterruptionFixture, type CapturedQuery } from "../server/src/__tests__/helpers/task-interruption-fixture.js";
+import { taskInterruptionPresentations } from "../backend/src/services/task-interruption-presentation.js";
+import { captureInterruptionQuery, seedInterruptionFixture, type CapturedQuery } from "../backend/src/__tests__/helpers/task-interruption-fixture.js";
 
 const startedAt = performance.now();
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);
@@ -23,10 +23,10 @@ try {
   const moduleUrl = new URL(`../${modulePath}`, import.meta.url);
   const source = oldSource.replace(/from "(\.{1,2}\/[^\"]+)"/g, (_match, specifier: string) =>
     `from ${JSON.stringify(fileURLToPath(new URL(specifier, moduleUrl)))}`);
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".interruption-baseline-"));
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".interruption-baseline-"));
   const baselineFile = path.join(baselineDir, "task-interruption.ts");
   await fs.writeFile(baselineFile, source);
-  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../server/src/services/task-interruption-presentation.js");
+  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../backend/src/services/task-interruption-presentation.js");
   database = await startEmbeddedPostgresTestDatabase("interruption-benchmark-");
   db = createDb(database.connectionString);
   const settings = await db.$client.unsafe("select version(), current_setting('shared_buffers') shared_buffers, current_setting('work_mem') work_mem, current_setting('jit') jit");

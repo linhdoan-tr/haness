@@ -5,10 +5,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
-const { and, eq } = createRequire(new URL("../server/package.json", import.meta.url))("drizzle-orm");
+const { and, eq } = createRequire(new URL("../backend/package.json", import.meta.url))("drizzle-orm");
 import { agents, authUsers, companies, companyMemberships, createDb, executionWorkspaces, issues,
   startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import * as authorization from "../server/src/services/authorization.js";
+import * as authorization from "../backend/src/services/authorization.js";
 
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15) ?? "HEAD";
 const baselineRevision = execFileSync("git", ["rev-parse", `${baselineRef}^{commit}`], { encoding: "utf8" }).trim();
@@ -20,8 +20,8 @@ let baselineDir: string | undefined;
 try {
   database = await startEmbeddedPostgresTestDatabase("workspace-authorization-benchmark-");
   db = createDb(database.connectionString);
-  baselineDir = await fs.mkdtemp(fileURLToPath(new URL("../server/scripts/.workspace-auth-baseline-", import.meta.url)));
-  const original = new URL("../server/src/services/authorization.ts", import.meta.url);
+  baselineDir = await fs.mkdtemp(fileURLToPath(new URL("../backend/scripts/.workspace-auth-baseline-", import.meta.url)));
+  const original = new URL("../backend/src/services/authorization.ts", import.meta.url);
   const source = execFileSync("git", ["show", `${baselineRevision}:server/src/services/authorization.ts`], { encoding: "utf8" });
   const rewritten = source.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, original)))}`);

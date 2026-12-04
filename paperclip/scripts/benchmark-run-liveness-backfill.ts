@@ -5,10 +5,10 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { and, eq, isNull, or, sql } from "../server/node_modules/drizzle-orm/index.js";
+import { and, eq, isNull, or, sql } from "../backend/node_modules/drizzle-orm/index.js";
 import { activityLog, agents, companies, createDb, heartbeatRuns, issues, startEmbeddedPostgresTestDatabase, type Db }
   from "../packages/db/src/index.js";
-import { missingRunLivenessCandidatesQuery } from "../server/src/services/run-liveness-backfill-query.js";
+import { missingRunLivenessCandidatesQuery } from "../backend/src/services/run-liveness-backfill-query.js";
 
 type Query = { sql: string; params: unknown[] };
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));

@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { materializeManagedProjectWorkspace } from "../server/src/services/managed-repository-checkout.js";
+import { materializeManagedProjectWorkspace } from "../backend/src/services/managed-repository-checkout.js";
 
 const execFile = promisify(execute);
 const root = await fs.mkdtemp(path.join(os.tmpdir(), "repository-cache-benchmark-"));

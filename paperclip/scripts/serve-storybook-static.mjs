@@ -56,13 +56,13 @@ const MIME = {
   ".mp4": "video/mp4",
 };
 
-const serverRequire = createRequire(new URL("../server/package.json", import.meta.url));
+const serverRequire = createRequire(new URL("../backend/package.json", import.meta.url));
 const { register } = await import(serverRequire.resolve("tsx/esm/api"));
 register();
 const express = serverRequire("express");
-const { agentAvatarRoutes } = await import("../server/src/routes/agent-avatars.ts");
-const { createAgentAvatarService } = await import("../server/src/services/agent-avatars.ts");
-const { createLocalDiskStorageProvider } = await import("../server/src/storage/local-disk-provider.ts");
+const { agentAvatarRoutes } = await import("../backend/src/routes/agent-avatars.ts");
+const { createAgentAvatarService } = await import("../backend/src/services/agent-avatars.ts");
+const { createLocalDiskStorageProvider } = await import("../backend/src/storage/local-disk-provider.ts");
 const cache = await mkdtemp(join(tmpdir(), "paperclip-storybook-avatars-"));
 const avatars = createAgentAvatarService(createLocalDiskStorageProvider(cache));
 const api = express();

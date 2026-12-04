@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { agents, applyPendingMigrations, companies, createDb, executionWorkspaces, issues, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import * as expiration from "../server/src/services/git-workspace-expiration.js";
+import * as expiration from "../backend/src/services/git-workspace-expiration.js";
 
 type Query = { sql: string; params: unknown[] };
 type Workspace = typeof executionWorkspaces.$inferSelect;
@@ -36,7 +36,7 @@ const warmups = Number(process.argv.find(arg => arg.startsWith("--warmups="))?.s
 assert.ok(Number.isInteger(measuredSamples) && measuredSamples >= 1 && measuredSamples <= 10);
 assert.ok(Number.isInteger(warmups) && warmups >= 0 && warmups <= 5);
 const outputDir = process.argv.find(arg => arg.startsWith("--output-dir="))?.slice(13) ?? await fs.mkdtemp(path.join(os.tmpdir(), "workspace-activity-evidence-"));
-const require = createRequire(new URL("../server/package.json", import.meta.url));
+const require = createRequire(new URL("../backend/package.json", import.meta.url));
 const { sql } = require("drizzle-orm");
 const { PgDialect } = require("drizzle-orm/pg-core");
 const dialect = new PgDialect();
@@ -92,7 +92,7 @@ try {
   // Keep historical legacy bindings independent from native bindings; current
   // insert triggers would otherwise rewrite the fixture's issue_id from JSON.
   await db.$client.unsafe("ALTER TABLE heartbeat_runs DISABLE TRIGGER heartbeat_runs_set_scope_kind");
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".workspace-activity-baseline-"));
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".workspace-activity-baseline-"));
   const original = new URL(`../${modulePath}`, import.meta.url);
   const source = gitRaw("show", `${baselineRevision}:${modulePath}`);
   const rewritten = source.replace(/from "(\.{1,2}\/[^\"]+)"/g,

@@ -53,7 +53,7 @@ test("duplicate IDs cannot disguise the missing capability", (t) => {
 
 test("a moved or deleted source reference is reported", (t) => {
   const { root, agent } = fixture(t);
-  writeFileSync(agent, readFileSync(agent, "utf8") + "\n[Source](../../server/deleted.ts#L12)\n");
+  writeFileSync(agent, readFileSync(agent, "utf8") + "\n[Source](../../backend/deleted.ts#L12)\n");
   assert.ok(checkMaps(root).errors.some((error) => error.includes("broken local reference")));
 });
 

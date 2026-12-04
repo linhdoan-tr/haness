@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import * as schema from "../packages/db/src/schema/index.js";
 import { companies, plugins, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import * as current from "../server/src/services/plugin-lifecycle-inbox.js";
+import * as current from "../backend/src/services/plugin-lifecycle-inbox.js";
 
 const arg = (name: string, fallback: string) => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const baselineRevision = execFileSync("git", ["rev-parse", "--verify", `${arg("baseline-ref", "origin/master")}^{commit}`], { encoding: "utf8" }).trim();
@@ -41,7 +41,7 @@ try {
   });
   const db = drizzle(client, { schema }) as unknown as Db;
 
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".lifecycle-baseline-"));
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".lifecycle-baseline-"));
   const modulePath = "server/src/services/plugin-lifecycle-inbox.ts";
   const original = new URL(`../${modulePath}`, import.meta.url);
   const source = execFileSync("git", ["show", `${baselineRevision}:${modulePath}`], { encoding: "utf8" })

@@ -110,7 +110,7 @@ const runnerPackage = JSON.parse(
   await readFile(new URL("../packages/paperclip-runner/package.json", import.meta.url), "utf8"),
 );
 const serverPackage = JSON.parse(
-  await readFile(new URL("../server/package.json", import.meta.url), "utf8"),
+  await readFile(new URL("../backend/package.json", import.meta.url), "utf8"),
 );
 const dbPackage = JSON.parse(
   await readFile(new URL("../packages/db/package.json", import.meta.url), "utf8"),

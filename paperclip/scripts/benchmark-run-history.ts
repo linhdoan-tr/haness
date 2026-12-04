@@ -5,7 +5,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { companies, agents, createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { createHeartbeatRunState } from "../server/src/services/heartbeat/run-state.js";
+import { createHeartbeatRunState } from "../backend/src/services/heartbeat/run-state.js";
 
 type Query = { sql: string; params: unknown[] };
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15) ?? "origin/master";
@@ -22,10 +22,10 @@ try {
   const oldSource = execFileSync("git", ["show", `${baselineRevision}:${modulePath}`], { encoding: "utf8" });
   const rewritten = oldSource.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, moduleUrl)))}`);
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".run-history-baseline-"));
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".run-history-baseline-"));
   const baselineFile = path.join(baselineDir, "run-state.ts");
   await fs.writeFile(baselineFile, rewritten);
-  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../server/src/services/heartbeat/run-state.js");
+  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../backend/src/services/heartbeat/run-state.js");
   const companyId = randomUUID(), agentId = randomUUID();
   await db.insert(companies).values({ id: companyId, name: "Synthetic history", issuePrefix: "BENCH" });
   await db.insert(agents).values({ id: agentId, companyId, name: "Fixture", adapterType: "codex_local" });

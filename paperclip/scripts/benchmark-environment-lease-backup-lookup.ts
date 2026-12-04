@@ -21,7 +21,7 @@ import { promises as fs, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { agents, companies, createDb, environmentLeases, heartbeatRuns, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { nativeHarnessBackupExpirationService } from "../server/src/services/native-runtime/native-harness-backup-expiration.js";
+import { nativeHarnessBackupExpirationService } from "../backend/src/services/native-runtime/native-harness-backup-expiration.js";
 
 const size = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
 const LEASES = size("LEASES", 100_000), STAMPED_PERCENT = size("STAMPED_PERCENT", 30);

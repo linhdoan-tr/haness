@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Explicit opt-in test setup. No manifests, lockfiles or other worktrees change.
-const server = fileURLToPath(new URL('../../server/', import.meta.url));
+const server = fileURLToPath(new URL('../../backend/', import.meta.url));
 export const otelPeerNames = ['@opentelemetry/sdk-node', '@opentelemetry/auto-instrumentations-node', '@opentelemetry/exporter-trace-otlp-http', '@opentelemetry/resources', '@opentelemetry/semantic-conventions'];
 const ledgerPath = root => path.join(root, 'node_modules', '.paperclip-sleep-otel-links.json');
 async function entryAt(destination) {

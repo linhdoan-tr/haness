@@ -8,8 +8,8 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { RETAINED_UI_ASSET_PUBLISH_CONCURRENCY, retainedUiAssets } from "../server/src/retained-ui-assets.js";
-import type { StorageProvider } from "../server/src/storage/types.js";
+import { RETAINED_UI_ASSET_PUBLISH_CONCURRENCY, retainedUiAssets } from "../backend/src/retained-ui-assets.js";
+import type { StorageProvider } from "../backend/src/storage/types.js";
 
 const assets = Number(process.env.RETAINED_UI_BENCH_ASSETS ?? 400);
 const rttMs = Number(process.env.RETAINED_UI_BENCH_RTT_MS ?? 25);

@@ -31,7 +31,7 @@ const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" 
 const baselineSha = git("rev-parse", baselineRef);
 const revision = git("rev-parse", "HEAD");
 const servicePath = "server/src/services/attention-retention.ts";
-const baselineFile = fileURLToPath(new URL("../server/src/services/attention-retention.benchmark-baseline.ts", import.meta.url));
+const baselineFile = fileURLToPath(new URL("../backend/src/services/attention-retention.benchmark-baseline.ts", import.meta.url));
 const keepAlive = setInterval(() => {}, 1000);
 let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
 let db: Db | undefined;

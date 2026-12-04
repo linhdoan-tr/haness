@@ -133,7 +133,7 @@ async function main() {
     provenance[kind] = { url, sha256: createHash("sha256").update(raw).digest("hex") };
   }
   const output = { schemaVersion: 1, sources: provenance, ...generateDaytonaCatalog(specs) };
-  const target = fileURLToPath(new URL("../server/src/services/daytona/operations.generated.json", import.meta.url));
+  const target = fileURLToPath(new URL("../backend/src/services/daytona/operations.generated.json", import.meta.url));
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, JSON.stringify(output, null, 2) + "\n");
   console.log(`Generated ${output.tools.length} Daytona actions; recorded ${output.streaming.length} protocol upgrade endpoints.`);

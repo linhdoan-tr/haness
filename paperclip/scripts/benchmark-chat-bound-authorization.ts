@@ -22,8 +22,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { listExternalReviewWaits } from "../server/src/services/native-runtime/external-review-wait.js";
-import { seedBoundChatAuthorization } from "../server/src/__tests__/helpers/bound-chat-authorization.js";
+import { listExternalReviewWaits } from "../backend/src/services/native-runtime/external-review-wait.js";
+import { seedBoundChatAuthorization } from "../backend/src/__tests__/helpers/bound-chat-authorization.js";
 
 const size = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
 const WAITS = size("WAITS", 20), PEOPLE = size("PEOPLE", 5), NOISE_DELIVERIES = size("NOISE_DELIVERIES", 50_000);

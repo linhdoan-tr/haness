@@ -5,11 +5,11 @@ import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { applyPendingMigrations, chatActions, createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { createFullDatabaseResponseCapture, installDatabaseResponseCapture } from "../server/src/__tests__/helpers/full-database-response-capture.js";
-import { createGitHubWebhookIngress } from "../server/src/services/chat-channels/github/webhook-ingress.js";
-import { captureIngressQueries, cleanupIngressFixture, githubIngressFixture, type CapturedQuery } from "../server/src/__tests__/helpers/github-webhook-ingress.js";
-import { resolveExternalTestDatabaseUrl } from "../server/src/__tests__/helpers/external-test-database.js";
-import { PROVIDER_EFFECT_STALE_MS } from "../server/src/services/chat-action-work.js";
+import { createFullDatabaseResponseCapture, installDatabaseResponseCapture } from "../backend/src/__tests__/helpers/full-database-response-capture.js";
+import { createGitHubWebhookIngress } from "../backend/src/services/chat-channels/github/webhook-ingress.js";
+import { captureIngressQueries, cleanupIngressFixture, githubIngressFixture, type CapturedQuery } from "../backend/src/__tests__/helpers/github-webhook-ingress.js";
+import { resolveExternalTestDatabaseUrl } from "../backend/src/__tests__/helpers/external-test-database.js";
+import { PROVIDER_EFFECT_STALE_MS } from "../backend/src/services/chat-action-work.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const ref = process.argv.find(argument => argument.startsWith("--baseline-ref="))?.slice(15);

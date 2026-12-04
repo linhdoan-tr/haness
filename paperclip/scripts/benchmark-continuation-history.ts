@@ -5,9 +5,9 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { agents, applyPendingMigrations, companies, createDb, heartbeatRuns, issues, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { buildExecutionContinuation } from "../server/src/services/execution-continuation.js";
-import { hasConversationContinuationPolicy } from "../server/src/services/conversation-continuation.js";
-import { resolveExternalTestDatabaseUrl } from "../server/src/__tests__/helpers/external-test-database.js";
+import { buildExecutionContinuation } from "../backend/src/services/execution-continuation.js";
+import { hasConversationContinuationPolicy } from "../backend/src/services/conversation-continuation.js";
+import { resolveExternalTestDatabaseUrl } from "../backend/src/__tests__/helpers/external-test-database.js";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const git = (...args: string[]) => execFileSync("git", args, { cwd: repoRoot, encoding: "utf8" });
@@ -26,7 +26,7 @@ try {
     database = { connectionString: externalUrl, cleanup: async () => {} };
   } else database = await startEmbeddedPostgresTestDatabase("continuation-history-benchmark-");
   db = createDb(database.connectionString);
-  const original = new URL("../server/src/services/execution-continuation.ts", import.meta.url);
+  const original = new URL("../backend/src/services/execution-continuation.ts", import.meta.url);
   baselineDir = await fs.mkdtemp(path.join(repoRoot, "server/scripts/.history-baseline-"));
   const source = git("show", `${baselineRevision}:server/src/services/execution-continuation.ts`);
   const baselinePath = path.join(baselineDir, "continuation.ts");

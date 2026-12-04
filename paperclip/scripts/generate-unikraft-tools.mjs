@@ -126,7 +126,7 @@ async function main() {
     provenance[kind] = { url, sha256: createHash("sha256").update(raw).digest("hex") };
   }
   const output = { schemaVersion: 1, sources: provenance, ...generateUnikraftCatalog(specs) };
-  const target = fileURLToPath(new URL("../server/src/services/connectors/unikraft/operations.generated.json", import.meta.url));
+  const target = fileURLToPath(new URL("../backend/src/services/connectors/unikraft/operations.generated.json", import.meta.url));
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, JSON.stringify(output, null, 2) + "\n");
   console.log(`Generated ${output.tools.length} Unikraft actions across ${output.metros.length} metros; recorded ${output.streaming.length} streaming endpoints.`);

@@ -14,17 +14,17 @@ import {
 import { applyDevRunnerOptions } from "./dev-runner-options.ts";
 import { collectWatchedSnapshot as collectDevServerWatchedSnapshot, diffSnapshots } from "./dev-runner-snapshot.mjs";
 import { createDevServiceIdentity, repoRoot } from "./dev-service-profile.ts";
-import { bootstrapDevRunnerWorktreeEnv, isWorktreeSeedPending } from "../server/src/dev-runner-worktree.ts";
+import { bootstrapDevRunnerWorktreeEnv, isWorktreeSeedPending } from "../backend/src/dev-runner-worktree.ts";
 import {
   readDevServerRestartRequest,
   removeDevServerRestartRequest,
-} from "../server/src/dev-server-status.ts";
+} from "../backend/src/dev-server-status.ts";
 import {
   findAdoptableLocalService,
   removeLocalServiceRegistryRecord,
   touchLocalServiceRegistryRecord,
   writeLocalServiceRegistryRecord,
-} from "../server/src/services/local-service-supervisor.ts";
+} from "../backend/src/services/local-service-supervisor.ts";
 
 // Keep these values local so the dev runner can boot from the server package's
 // tsx context without requiring workspace package resolution first.
@@ -69,7 +69,7 @@ const devServerStatusTokenHeader = "x-paperclip-dev-server-status-token";
 const watchedDirectories = [
   "cli",
   "scripts",
-  "server",
+  "backend",
   "packages/adapter-utils",
   "packages/adapters",
   "packages/db",

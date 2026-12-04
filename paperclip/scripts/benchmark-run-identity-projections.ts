@@ -4,8 +4,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { applyPendingMigrations, createDb, startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import { captureRunIdentity } from "../server/src/services/run-identity.js";
-import { captureIdentityQueries, seedIdentityProjection, type IdentityQuery } from "../server/src/__tests__/helpers/run-identity-projection-fixture.js";
+import { captureRunIdentity } from "../backend/src/services/run-identity.js";
+import { captureIdentityQueries, seedIdentityProjection, type IdentityQuery } from "../backend/src/__tests__/helpers/run-identity-projection-fixture.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const git = (args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
@@ -30,7 +30,7 @@ try {
   const baselineFile = path.join(baselineDir, "run-identity.ts");
   await fs.writeFile(baselineFile, oldSource.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, moduleUrl)))}`));
-  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../server/src/services/run-identity.js");
+  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../backend/src/services/run-identity.js");
   const externalUrl = process.env.PAPERCLIP_TEST_DATABASE_URL;
   if (externalUrl) {
     const parsed = new URL(externalUrl);

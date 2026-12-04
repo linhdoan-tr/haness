@@ -44,7 +44,7 @@ const rewritten = baselineSource.replace(/from "(\.{1,2}\/[^"]+)"/g,
   + "\nexport { checkUserCommentsWithoutWake as __benchmarkCheck };\n";
 await fs.writeFile(path.join(baselineDir, "ownership-invariant-report.ts"), rewritten);
 const baseline = (await import(pathToFileURL(path.join(baselineDir, "ownership-invariant-report.ts")).href) as { __benchmarkCheck: Check }).__benchmarkCheck;
-const treatment = (await import("../server/src/services/recovery/ownership-invariant-report.js") as unknown as { checkUserCommentsWithoutWake: Check }).checkUserCommentsWithoutWake;
+const treatment = (await import("../backend/src/services/recovery/ownership-invariant-report.js") as unknown as { checkUserCommentsWithoutWake: Check }).checkUserCommentsWithoutWake;
 
 const fixtures = [
   // `steerWakeLostEvery`: a comment sent to a live run normally has a deferred

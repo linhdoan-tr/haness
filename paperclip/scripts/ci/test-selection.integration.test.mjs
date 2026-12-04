@@ -93,7 +93,7 @@ test("real graph retains direct and indirect filesystem, process and opaque depe
     "server/src/services/instance-settings-cache.ts"]) {
     write(file, readFileSync(path.join(root, file), "utf8"));
   }
-  write("ui/setup.ts", 'import "../server/src/__tests__/setup-supertest.ts";');
+  write("ui/setup.ts", 'import "../backend/src/__tests__/setup-supertest.ts";');
   const reviewed = await select(["ui/src/leaf.ts"]);
   assert.ok(!reviewed.selected.includes("ui/src/independent.test.ts"), "reviewed isolated setup permits file selection");
   const helper = "server/src/__tests__/helpers/isolated-test-home.ts";

@@ -4,8 +4,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { registerGitHubTerminalResponseWork } from "../server/src/services/chat-channels/github/terminal-response-work.js";
-import { captureReviewWaitQueries, type CapturedReviewWaitQuery } from "../server/src/__tests__/helpers/github-review-wait.js";
+import { registerGitHubTerminalResponseWork } from "../backend/src/services/chat-channels/github/terminal-response-work.js";
+import { captureReviewWaitQueries, type CapturedReviewWaitQuery } from "../backend/src/__tests__/helpers/github-review-wait.js";
 
 // Measures the GitHub terminal-response discovery page against a synthetic
 // history: many agent runs with incompressible legacy contexts and a set of
@@ -105,7 +105,7 @@ try {
   const baselineFile = path.join(baselineDir, "terminal-response-work.ts");
   await fs.writeFile(baselineFile, oldSource.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, moduleUrl)))}`));
-  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../server/src/services/chat-channels/github/terminal-response-work.js");
+  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../backend/src/services/chat-channels/github/terminal-response-work.js");
   temporary = await startEmbeddedPostgresTestDatabase("github-terminal-response-benchmark-");
   db = createDb(temporary.connectionString);
   const seedStart = performance.now();

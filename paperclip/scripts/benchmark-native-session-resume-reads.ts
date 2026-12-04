@@ -5,8 +5,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { agents, applyPendingMigrations, companies, createDb, heartbeatRuns, issues, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { findNativeSessionResumeRun } from "../server/src/services/native-runtime/native-session-resume.js";
-import { resolveExternalTestDatabaseUrl } from "../server/src/__tests__/helpers/external-test-database.js";
+import { findNativeSessionResumeRun } from "../backend/src/services/native-runtime/native-session-resume.js";
+import { resolveExternalTestDatabaseUrl } from "../backend/src/__tests__/helpers/external-test-database.js";
 
 type Query = { sql: string; params: unknown[] };
 const root = fileURLToPath(new URL("../", import.meta.url));

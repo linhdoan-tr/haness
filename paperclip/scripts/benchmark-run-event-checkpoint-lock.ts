@@ -34,12 +34,12 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { agents, companies, createDb, heartbeatRunEvents, heartbeatRuns, issues, nativeRunFinalizations,
   nativeRunnerCheckpoints, startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import * as candidate from "../server/src/services/heartbeat-run-events.js";
-import { nativeRunnerCheckpointWriter } from "../server/src/services/native-runtime/native-runner-checkpoint.js";
+import * as candidate from "../backend/src/services/heartbeat-run-events.js";
+import { nativeRunnerCheckpointWriter } from "../backend/src/services/native-runtime/native-runner-checkpoint.js";
 
-const { eq, sql: drizzleSql } = createRequire(new URL("../server/package.json", import.meta.url))("drizzle-orm") as typeof import("drizzle-orm");
+const { eq, sql: drizzleSql } = createRequire(new URL("../backend/package.json", import.meta.url))("drizzle-orm") as typeof import("drizzle-orm");
 
-const baselinePath = fileURLToPath(new URL("../server/src/services/heartbeat-run-events.baseline.ts", import.meta.url));
+const baselinePath = fileURLToPath(new URL("../backend/src/services/heartbeat-run-events.baseline.ts", import.meta.url));
 assert(existsSync(baselinePath), "Write the baseline module first (see the header)");
 const baseline = await import(baselinePath) as typeof candidate;
 const size = (name: string, fallback: number) => Number(process.env[name] ?? fallback);

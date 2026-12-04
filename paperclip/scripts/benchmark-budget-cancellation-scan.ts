@@ -13,9 +13,9 @@ import {
   listPendingBudgetCancellationScopes,
   pendingBudgetRunCancellationExistsQuery,
   pendingBudgetRunIdsForScopeQuery,
-} from "../server/src/services/heartbeat/budget-cancellation.js";
+} from "../backend/src/services/heartbeat/budget-cancellation.js";
 
-const { sql } = createRequire(new URL("../server/package.json", import.meta.url))("drizzle-orm") as typeof import("drizzle-orm");
+const { sql } = createRequire(new URL("../backend/package.json", import.meta.url))("drizzle-orm") as typeof import("drizzle-orm");
 const arg = (name: string, fallback: number) => Number(process.argv.find(value => value.startsWith(`--${name}=`))?.split("=")[1] ?? fallback);
 const runCount = arg("runs", 20_000);
 const payloadKib = arg("payload-kib", 16);

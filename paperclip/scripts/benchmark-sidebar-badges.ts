@@ -4,8 +4,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createDb, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { sidebarBadgeService } from "../server/src/services/sidebar-badges.js";
-import { captureSidebarQueries, cleanupSidebarFixture, observedSidebarFailures, seedSidebarFixture, type CapturedQuery } from "../server/src/__tests__/helpers/sidebar-badges-fixture.js";
+import { sidebarBadgeService } from "../backend/src/services/sidebar-badges.js";
+import { captureSidebarQueries, cleanupSidebarFixture, observedSidebarFailures, seedSidebarFixture, type CapturedQuery } from "../backend/src/__tests__/helpers/sidebar-badges-fixture.js";
 
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);
 assert.ok(baselineRef, "Pass --baseline-ref=<pre-fix commit>");
@@ -27,10 +27,10 @@ try {
   const source = execFileSync("git", ["show", `${baselineRevision}:${modulePath}`], { encoding: "utf8" });
   const rewritten = source.replace(/from "(\.{1,2}\/[^\"]+)"/g,
     (_match, specifier: string) => `from ${JSON.stringify(fileURLToPath(new URL(specifier, moduleUrl)))}`);
-  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".sidebar-baseline-"));
+  baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".sidebar-baseline-"));
   const baselineFile = path.join(baselineDir, "sidebar-badges.ts");
   await fs.writeFile(baselineFile, rewritten);
-  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../server/src/services/sidebar-badges.js");
+  const baseline = await import(pathToFileURL(baselineFile).href) as typeof import("../backend/src/services/sidebar-badges.js");
   const [{ version }] = await db.$client.unsafe("select version()");
   const settings = await db.$client.unsafe("select name, setting from pg_settings where name in ('work_mem', 'shared_buffers', 'jit', 'max_parallel_workers_per_gather')");
   const results = [];

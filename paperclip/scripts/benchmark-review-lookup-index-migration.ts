@@ -10,7 +10,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { applyPendingMigrations, createDb, startEmbeddedPostgresTestDatabase } from "../packages/db/src/index.js";
-import { seedGitHubReviewWait } from "../server/src/__tests__/helpers/github-review-wait.js";
+import { seedGitHubReviewWait } from "../backend/src/__tests__/helpers/github-review-wait.js";
 
 const size = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
 const RUNS = size("RUNS", 200_000), RUN_CONTEXT_KIB = size("RUN_CONTEXT_KIB", 8);

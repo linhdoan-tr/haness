@@ -4,10 +4,10 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { sql } from "../server/node_modules/drizzle-orm/index.js";
+import { sql } from "../backend/node_modules/drizzle-orm/index.js";
 import { companies, createDb, applyPendingMigrations, inspectMigrations, startEmbeddedPostgresTestDatabase, type Db } from "../packages/db/src/index.js";
-import { issueService } from "../server/src/services/issues.js";
-import { issueReadSqlCondition } from "../server/src/services/authorization.js";
+import { issueService } from "../backend/src/services/issues.js";
+import { issueReadSqlCondition } from "../backend/src/services/authorization.js";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const repositoryPath = (relative: string) => path.join(repositoryRoot, relative);
@@ -72,7 +72,7 @@ if (validateReport) {
   console.log(JSON.stringify({ status: "performance budget passed", report: validateReport, baselineRevision, sourceHashes: report.sourceHashes }));
   process.exit(0);
 }
-const baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../server/scripts/", import.meta.url)), ".mine-unread-baseline-"));
+const baselineDir = await fs.mkdtemp(path.join(fileURLToPath(new URL("../backend/scripts/", import.meta.url)), ".mine-unread-baseline-"));
 const rewrite = (source: string, originalPath: string) => source.replace(/from "(\.{1,2}\/[^\"]+)"/g, (_match, specifier: string) => {
   const resolved = fileURLToPath(new URL(specifier, pathToFileURL(repositoryPath(originalPath))));
   const target = resolved.endsWith("/services/issue-participation.js")
@@ -83,7 +83,7 @@ for (const modulePath of modulePaths) {
   const source = gitOutput(["show", `${baselineRevision}:${modulePath}`]);
   await fs.writeFile(path.join(baselineDir, path.basename(modulePath)), rewrite(source, modulePath));
 }
-const baseline = await import(pathToFileURL(path.join(baselineDir, "issues.ts")).href) as typeof import("../server/src/services/issues.js");
+const baseline = await import(pathToFileURL(path.join(baselineDir, "issues.ts")).href) as typeof import("../backend/src/services/issues.js");
 type Query = { sql: string; params: unknown[]; rows: unknown[]; elapsedMs: number };
 let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>> | undefined;
 let db: Db | undefined;

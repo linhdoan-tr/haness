@@ -5,9 +5,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { agents, companies, createDb, issues, issueThreadInteractions, startEmbeddedPostgresTestDatabase, applyPendingMigrations } from "../packages/db/src/index.js";
-import { conversationDecisionReceiptsService } from "../server/src/services/conversation-decision-receipts.js";
-import { attentionService } from "../server/src/services/attention.js";
-import { resolveExternalTestDatabaseUrl } from "../server/src/__tests__/helpers/external-test-database.js";
+import { conversationDecisionReceiptsService } from "../backend/src/services/conversation-decision-receipts.js";
+import { attentionService } from "../backend/src/services/attention.js";
+import { resolveExternalTestDatabaseUrl } from "../backend/src/__tests__/helpers/external-test-database.js";
 import type { AttentionItem } from "@paperclipai/shared";
 
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);

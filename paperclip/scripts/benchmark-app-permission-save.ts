@@ -11,8 +11,8 @@ import {
   agents, companies, createDb, startEmbeddedPostgresTestDatabase,
   toolApplications, toolCatalogEntries, toolConnections, toolPolicies,
 } from "../packages/db/src/index.js";
-import { toolAccessService } from "../server/src/services/tool-access.js";
-import { toolAccessPolicyService } from "../server/src/services/tool-access-policy.js";
+import { toolAccessService } from "../backend/src/services/tool-access.js";
+import { toolAccessPolicyService } from "../backend/src/services/tool-access-policy.js";
 
 const baselineRef = process.argv.find(arg => arg.startsWith("--baseline-ref="))?.slice(15);
 assert.ok(baselineRef, "Supply an explicit pre-fix --baseline-ref=<SHA>");
@@ -27,7 +27,7 @@ const runtimeChanges = git("diff", baselineRevision, "--name-only", "--", "serve
 assert.deepEqual(runtimeChanges.filter(name => ![servicePath, policyPath].includes(name)), [],
   "Isolate additional changed runtime dependencies before measuring");
 assert.equal(git("diff", baselineRevision, "--", "pnpm-lock.yaml"), "", "Dependencies must match the pinned baseline");
-const requireFromServer = createRequire(new URL("../server/package.json", import.meta.url));
+const requireFromServer = createRequire(new URL("../backend/package.json", import.meta.url));
 const scratch = await mkdtemp(path.join(tmpdir(), "app-permission-baseline-"));
 function baselineSource(sourcePath: string) {
   const source = execFileSync("git", ["show", `${baselineRevision}:${sourcePath}`], { cwd: repository, encoding: "utf8" });
