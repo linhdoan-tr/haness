@@ -12,6 +12,28 @@ Thiết kế đầy đủ: [`paperclip/doc/plans/2026-12-04-rag-knowledge-second
   + `BAAI/bge-reranker-v2-m3` (reranker). OpenAI-compatible.
 - **rag-service** (TypeScript, Pha 2) — điều phối: chunk → embed → upsert → query → rerank.
 
+## Nguồn model & image (link tải)
+
+Infinity tự tải model từ HuggingFace lần đầu chạy (cache ở volume `hf_cache`), không
+cần tải tay. Link để tham khảo / tải thủ công / mirror khi cần:
+
+| Thành phần | Link |
+| --- | --- |
+| Embedding `BAAI/bge-m3` (~2.3 GB) | https://huggingface.co/BAAI/bge-m3 |
+| Reranker `BAAI/bge-reranker-v2-m3` (~2.3 GB) | https://huggingface.co/BAAI/bge-reranker-v2-m3 |
+| Infinity image (CPU) `michaelf34/infinity:latest-cpu` | https://hub.docker.com/r/michaelf34/infinity |
+| Qdrant image `qdrant/qdrant` | https://hub.docker.com/r/qdrant/qdrant |
+
+Tải thủ công vào cache (khi máy serve không ra Internet được) — ví dụ dùng
+`huggingface-cli` trên một máy có mạng rồi copy, hoặc đặt biến `HF_HOME` trỏ vào
+thư mục đã có model:
+
+```bash
+# Cài huggingface_hub ở nơi có Internet, rồi tải về thư mục rồi bê sang volume hf_cache
+huggingface-cli download BAAI/bge-m3
+huggingface-cli download BAAI/bge-reranker-v2-m3
+```
+
 ## Pha 1 — hạ tầng (mục này)
 
 Yêu cầu: Docker.
