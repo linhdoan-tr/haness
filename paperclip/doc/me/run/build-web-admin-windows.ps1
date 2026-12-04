@@ -97,6 +97,13 @@ param(
 
     [string]$RunnerBinary = 'C:\pv\paperclip-runnerd.placeholder.exe',
 
+    # RAG / Knowledge "Second Brain": where the rag-service runs and the shared
+    # secret paperclip uses to mint per-company tokens for it. Must match the
+    # rag-service's own RAG_SERVICE_SECRET. The default 'change-me' is dev-only.
+    [string]$RagServiceUrl = 'http://127.0.0.1:8900',
+
+    [string]$RagServiceSecret = 'change-me',
+
     [switch]$NoFrozenLockfile,
 
     [switch]$SkipInstall
@@ -238,9 +245,13 @@ function Set-PaperclipEnv {
     $env:PAPERCLIP_RUNNER_BINARY = $RunnerBinary
     $env:DATABASE_URL = $DatabaseUrl
     $env:PORT = "$Port"
+    $env:RAG_SERVICE_URL = $RagServiceUrl
+    $env:RAG_SERVICE_SECRET = $RagServiceSecret
     Write-Ok "PAPERCLIP_RUNNER_BINARY = $env:PAPERCLIP_RUNNER_BINARY"
     Write-Ok "DATABASE_URL           = $env:DATABASE_URL"
     Write-Ok "PORT                   = $env:PORT"
+    Write-Ok "RAG_SERVICE_URL        = $env:RAG_SERVICE_URL"
+    Write-Ok "RAG_SERVICE_SECRET     = (set; dev default unless overridden)"
 }
 
 # ----- stages ---------------------------------------------------------------

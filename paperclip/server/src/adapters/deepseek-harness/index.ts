@@ -51,6 +51,8 @@ Core fields:
 - gatewayApiKey (string, optional): a static shared gateway key, used only when no kiroUserId is resolved. Falls back to env PAPERCLIP_DSH_GATEWAY_API_KEY.
 - gatewayApiKeyEnv (string, optional): env var name dsh's pi-ai route reads the key from. Default "KIRO_GATEWAY_API_KEY".
 - json (boolean, optional): pass --json to stream newline-delimited events.
+- knowledge (boolean, optional): when true, retrieve company knowledge relevant to the task from the rag-service and prepend it to the prompt (RAG). Best-effort; a retrieval failure never breaks the run.
+- knowledgeTopK (number, optional): how many knowledge snippets to inject. Default 5.
 - cwd (string, optional): working directory.
 - extraArgs (string[], optional): extra dsh CLI args.
 - env (object, optional): KEY=VALUE environment variables.
@@ -73,6 +75,8 @@ Notes:
       { key: "model", label: "Model", type: "text", default: "" },
       { key: "promptTemplate", label: "Prompt template", type: "text", default: "{{context.task}}" },
       { key: "json", label: "Stream JSON events", type: "toggle", default: false },
+      { key: "knowledge", label: "Inject company knowledge (RAG)", type: "toggle", default: false },
+      { key: "knowledgeTopK", label: "Knowledge snippets", type: "number", default: 5 },
       { key: "timeoutSec", label: "Timeout (seconds)", type: "number", default: 0 },
     ],
   }),

@@ -319,3 +319,4 @@ export { boardEvents, scheduledBoardPosts, issueBatchIdempotencyKeys } from "./h
 export { jiraConnections, jiraIssueLinks } from "./jira.js";
 export { gitlabConnections, projectGitlabRepos } from "./gitlab.js";
 export { kiroUserConnections } from "./kiro.js";
+export { knowledgeDocuments, ragIngestState } from "./knowledge.js";

@@ -16,6 +16,7 @@ import {
   runChildProcess,
 } from "../utils.js";
 import { mintGatewayToken } from "../../services/kiro/token.js";
+import { ragClient } from "../../services/rag/client.js";
 
 const DEFAULT_PROMPT_TEMPLATE = "{{context.task}}";
 
@@ -102,9 +103,29 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
   const dshHome = await mkdtemp(join(tmpdir(), "paperclip-dsh-home-"));
   env.DSH_HOME = dshHome;
 
+  // RAG injection: when enabled, retrieve company knowledge relevant to the task
+  // from the rag-service and prepend it to the prompt. Best-effort — knowledge is
+  // optional and a retrieval failure must never break the run.
+  let finalPrompt = prompt;
+  if (asBoolean(config.knowledge, false) && agent.companyId) {
+    try {
+      const topK = asNumber(config.knowledgeTopK, 5);
+      const { results } = await ragClient.search(agent.companyId, { query: prompt, topK });
+      if (results.length > 0) {
+        const ctx = results
+          .map((r, i) => `[${i + 1}] ${r.title ?? "Untitled"}${r.heading ? ` › ${r.heading}` : ""}\n${r.snippet}`)
+          .join("\n\n");
+        finalPrompt = `# Relevant knowledge (from the company knowledge base)\n\n${ctx}\n\n---\n\n${prompt}`;
+        if (onLog) await onLog("stdout", `[deepseek_harness] injected ${results.length} knowledge snippet(s) into the prompt.\n`);
+      }
+    } catch (err) {
+      if (onLog) await onLog("stderr", `[deepseek_harness] knowledge retrieval skipped: ${String(err).slice(0, 200)}\n`);
+    }
+  }
+
   const json = asBoolean(config.json, false);
   const extraArgs = asStringArray(config.extraArgs);
-  const args = ["--profile", "headless", ...(json ? ["--json"] : []), ...extraArgs, prompt];
+  const args = ["--profile", "headless", ...(json ? ["--json"] : []), ...extraArgs, finalPrompt];
 
   const timeoutSec = asNumber(config.timeoutSec, 0);
   const graceSec = asNumber(config.graceSec, 20);
@@ -114,7 +135,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       adapterType: "deepseek_harness",
       command,
       cwd,
-      commandArgs: ["--profile", "headless", ...(json ? ["--json"] : []), ...extraArgs, `<prompt ${prompt.length} chars>`],
+      commandArgs: ["--profile", "headless", ...(json ? ["--json"] : []), ...extraArgs, `<prompt ${finalPrompt.length} chars>`],
       commandNotes: gatewayBaseUrl
         ? [`Model route → gateway ${gatewayBaseUrl} (key via ${gatewayApiKeyEnv}).`]
         : ["No gateway configured; dsh will use its profile's own model route."],

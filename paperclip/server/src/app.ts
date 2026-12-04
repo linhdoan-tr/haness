@@ -209,6 +209,7 @@ import { jiraRoutes } from "./routes/jira.js";
 import { gitlabRoutes } from "./routes/gitlab.js";
 import { kiroRoutes } from "./routes/kiro.js";
 import { kiroGatewayRoutes } from "./routes/kiro-gateway.js";
+import { ragRoutes } from "./routes/rag.js";
 import { resolvePostHogProxyMount } from "./routes/posthog-proxy.js";
 import { assetRoutes } from "./routes/assets.js";
 import { accessRoutes } from "./routes/access.js";
@@ -919,6 +920,7 @@ export async function createApp(
   api.use(gitlabRoutes(db));
   api.use(kiroRoutes(db));
   api.use(kiroGatewayRoutes(db));
+  api.use(ragRoutes(db));
   api.use(routineSuggestionRoutes(db, { pluginWorkerManager: workerManager }));
   api.use(
     environmentRoutes(db, {

@@ -80,6 +80,7 @@ const CaseDetail = lazy(() => import("./pages/CaseDetail").then((module) => ({ d
 const Dashboard = lazy(() => import("./pages/Dashboard").then((module) => ({ default: module.Dashboard })));
 const JiraPage = lazy(() => import("./pages/Jira").then((module) => ({ default: module.JiraPage })));
 const IntegrationsPage = lazy(() => import("./pages/Integrations").then((module) => ({ default: module.IntegrationsPage })));
+const KnowledgePage = lazy(() => import("./pages/Knowledge").then((module) => ({ default: module.KnowledgePage })));
 const Responsibilities = lazy(() => import("./pages/Responsibilities").then((module) => ({ default: module.Responsibilities })));
 const ResponsibilityDetail = lazy(() => import("./pages/ResponsibilityDetail").then((module) => ({ default: module.ResponsibilityDetail })));
 const DashboardLive = lazy(() => import("./pages/DashboardLive").then((module) => ({ default: module.DashboardLive })));
@@ -164,6 +165,7 @@ function boardRoutes(streamlinedUiEnabled: boolean, combinedInboxTasksEnabled: b
       <Route path="dashboard" element={<Dashboard />} />
       <Route path="jira" element={<JiraPage />} />
       <Route path="integrations" element={<IntegrationsPage />} />
+      <Route path="knowledge" element={<KnowledgePage />} />
       {/* Areas of responsibility (experimental): home when the flag is on. */}
       <Route element={<ResponsibilitiesGate />}>
         <Route path="responsibilities" element={<Responsibilities />} />

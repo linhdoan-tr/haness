@@ -1,0 +1,147 @@
+# Build & Run Paperclip trên Windows
+
+Hướng dẫn build và chạy **Paperclip web admin** (UI `@paperclipai/ui` do `@paperclipai/server`
+phục vụ tại `http://localhost:3100`) trên máy Windows này.
+
+Tất cả thao tác gói trong một script: [`build-web-admin-windows.ps1`](build-web-admin-windows.ps1).
+Script đã bake sẵn mọi workaround Windows cần thiết (xem phần [Workaround](#workaround-đã-áp-dụng)).
+
+---
+
+## TL;DR
+
+```powershell
+# Lần đầu: check môi trường + cài deps + build UI (ra ui/dist)
+pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1
+
+# Chạy app (dev stack: server + UI) tại http://localhost:3100
+pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage run -SkipInstall
+```
+
+Mở trình duyệt: **http://localhost:3100** (onboarding: `http://localhost:3100/onboarding`).
+
+> Chạy script từ thư mục gốc repo. Đường dẫn ở trên là tương đối tới `paperclip/`.
+
+---
+
+## Yêu cầu trước khi chạy
+
+| Thành phần | Ghi chú |
+| --- | --- |
+| **Node 24** | repo ghim `.nvmrc = 24`. Node khác major vẫn có thể chạy nhưng nên dùng 24. |
+| **pnpm** | Lấy từ PATH, nếu không có thì dùng Corepack shim. Máy này có shim tại `C:\Users\ADMIN\AppData\Local\pnpm-shim` (thêm vào PATH). |
+| **Git for Windows (Git Bash)** | Các bước build POSIX (`mkdir -p`, `cp`, `&&`) chạy qua `C:/Program Files/Git/bin/bash.exe` (khai báo trong `.npmrc` `script-shell`). |
+| **Docker Postgres** | DB ngoài trên cổng **5433** (container `paperclip-postgres`, `postgres:16-alpine`). Chỉ cần cho **stage run**, không cần cho build. Khởi động: `docker start paperclip-postgres`. |
+
+Chạy riêng bước kiểm tra môi trường:
+
+```powershell
+pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage check
+```
+
+---
+
+## Các stage
+
+Script điều khiển bằng `-Stage`:
+
+| Stage | Làm gì |
+| --- | --- |
+| `check` | Chỉ kiểm tra prerequisite + môi trường Windows. |
+| `install` | `pnpm install` + pre-build `@paperclipai/plugin-sdk`. |
+| `web` | `vite build` UI → `ui/dist` (bản production của web admin). |
+| `server` | Build `@paperclipai/server` (tùy chọn; có thể cần Rust runner). |
+| `run` | Khởi động web admin (mặc định dev stack) tại `-Port`. |
+| `all` *(mặc định)* | `check → install → web`. |
+
+Cờ bổ sung:
+
+- `-Run` — build xong tự chạy luôn (tương đương nối thêm stage run).
+- `-RunMode <dev|ui-only|preview>` — kiểu chạy (mặc định `dev`).
+  - `dev`: full stack (server + UI) qua `pnpm dev`. Đây là cách phục vụ `http://localhost:3100/onboarding`.
+  - `ui-only`: chỉ Vite UI dev server (`pnpm dev:ui`), không backend.
+  - `preview`: serve `ui/dist` đã build bằng `vite preview` (phải chạy stage `web` trước).
+- `-Port <n>` — cổng dev stack (mặc định `3100`).
+- `-DatabaseUrl <conn>` — Postgres ngoài (mặc định `postgres://paperclip:paperclip@localhost:5433/paperclip`).
+- `-RunnerBinary <path>` — đường dẫn `paperclip-runnerd` (mặc định placeholder `C:\pv\paperclip-runnerd.placeholder.exe`, tạo rỗng nếu chưa có).
+- `-NoFrozenLockfile` — `pnpm install` không `--frozen-lockfile` (cho phép cập nhật lockfile).
+- `-SkipInstall` — bỏ qua stage install (khi `node_modules` đã sẵn sàng).
+
+---
+
+## Quy trình thường dùng
+
+**1. Build lần đầu (fresh checkout):**
+
+```powershell
+pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1
+```
+
+**2. Chạy app:**
+
+```powershell
+pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage run -SkipInstall
+```
+
+**3. Build xong chạy luôn trong một lệnh:**
+
+```powershell
+pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Run
+```
+
+**4. Chỉ build lại bundle UI (không cài lại deps):**
+
+```powershell
+pwsh -File paperclip/doc/me/run/build-web-admin-windows.ps1 -Stage web -SkipInstall
+```
+
+Dừng server: `Ctrl+C` trong cửa sổ đang chạy.
+
+---
+
+## Cổng đã bị chiếm (EADDRINUSE)
+
+Nếu đã có một dev stack chạy nền giữ cổng 3100, chạy stage `run` lần nữa sẽ lỗi `EADDRINUSE`.
+Tìm và tắt tiến trình đang giữ cổng rồi chạy lại:
+
+```powershell
+netstat -ano | Select-String ":3100\s" 
+Stop-Process -Id <PID> -Force
+```
+
+Hoặc cứ dùng cái đang chạy: mở thẳng http://localhost:3100.
+
+---
+
+## Giới hạn hiện tại
+
+1. **Agent task execution chưa hoạt động.** Script dùng **runner Rust placeholder** (binary rỗng) để dev
+   boot được. Build / UI / DB / đăng nhập chạy bình thường, nhưng chạy agent thật cần build
+   `paperclip-runnerd` (cài Rust qua `rustup`, mức user, không cần admin) hoặc cung cấp binary có sẵn,
+   rồi trỏ `-RunnerBinary` tới nó.
+2. **Agent JWT missing.** Log khởi động nhắc `npx paperclipai onboard`. Chỉ cần nếu dùng luồng agent CLI;
+   xem/thao tác UI thì không bắt buộc.
+3. **Embedded Postgres bị bỏ qua.** Dùng Postgres Docker ngoài (:5433) vì bản nhúng thiếu
+   `vcruntime140_1.dll` (chưa cài VC++ 2015–2022 x64 redist). Muốn dùng PG nhúng thì cài redistributable đó.
+
+---
+
+## Workaround đã áp dụng
+
+Các workaround này được script xử lý tự động hoặc đã vá sẵn trong checkout:
+
+- **pnpm shim**: pnpm không trên PATH → dùng Corepack shim (`C:\Users\ADMIN\AppData\Local\pnpm-shim`).
+  Script tự resolve pnpm từ PATH, nếu không có thì fallback Corepack.
+- **Long paths**: base dir quá dài → `ENAMETOOLONG` với deps đã patch. Vá qua `.npmrc`:
+  `virtual-store-dir=C:\pv` + `virtual-store-dir-max-length=60`; thêm `git config core.longpaths true`.
+- **POSIX build scripts**: các package dùng `mkdir -p`/`cp`/`&&` → fail dưới cmd. Vá qua `.npmrc`:
+  `script-shell=C:/Program Files/Git/bin/bash.exe`.
+- **CRLF**: clone bị `core.autocrlf=true` → file `.sql` migration thành CRLF, hỏng sha256 →
+  lỗi assertion migration. Vá: `git config core.autocrlf false; git config core.eol lf; git reset --hard HEAD`.
+- **Symlink EPERM**: `scripts/link-plugin-dev-sdk.mjs` postinstall tạo symlink (cần Dev Mode/admin).
+  Đã patch local để fallback sang **junction** khi gặp EPERM/EACCES.
+- **plugin-sdk pre-build**: dev-runner build runner trước plugin-sdk nên fresh clone hit
+  `ERR_MODULE_NOT_FOUND` trên `plugin-sdk/dist`. Script pre-build `@paperclipai/plugin-sdk` trong stage install.
+- **Rust runner bypass**: `PAPERCLIP_RUNNER_BINARY` trỏ placeholder để dev boot mà không cần cargo.
+
+Tham khảo chi tiết trong phần header của [`build-web-admin-windows.ps1`](build-web-admin-windows.ps1).
