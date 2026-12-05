@@ -97,6 +97,14 @@ export const INSTANCE_FEATURE_CATALOG: Record<InstanceFeatureKey, FeatureCatalog
     cloudDefault: false,
     selfHostedDefault: false,
   },
+  enableAgentRunParallelism: {
+    title: "Agent Run Parallelism",
+    description:
+      "Let one agent work several tasks at once as parallel sessions, isolating each run's managed home directory instead of serializing concurrent runs on one shared directory. The per-agent ceiling is the agent's Max parallel sessions setting.",
+    tier: "managed",
+    cloudDefault: false,
+    selfHostedDefault: false,
+  },
   enableStreamlinedLeftNavigation: {
     title: "Streamlined Left Navigation",
     description: "Use the streamlined main sidebar navigation layout.",

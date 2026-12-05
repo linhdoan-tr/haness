@@ -62,6 +62,14 @@ export interface InstanceExperimentalSettings {
    * overrides a project that stores its own policy.
    */
   enableIsolatedWorkspacesByDefault: boolean;
+  /**
+   * Let a single agent run several task sessions in parallel with true
+   * per-run isolation of its managed home directory, instead of serializing
+   * concurrent runs on one shared agent directory. The per-agent ceiling is
+   * `runtimeConfig.heartbeat.maxConcurrentRuns`. When off, concurrent runs of
+   * one agent keep the existing single-owner directory handoff (defer-and-retry).
+   */
+  enableAgentRunParallelism: boolean;
   enableStreamlinedLeftNavigation: boolean;
   /**
    * Use the streamlined shell, navigation, and contextual-sidebar experience.

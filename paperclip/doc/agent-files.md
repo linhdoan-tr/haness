@@ -168,6 +168,32 @@ provider; restart recovery preserves files until retirement is proven.
    owner's files. On session retirement, collect any later writes and remove
    the private directory. No per-run file versions or conflict copies accumulate.
 
+### Concurrent runs of one agent
+
+An agent may run several task sessions at once up to its
+`runtimeConfig.heartbeat.maxConcurrentRuns` ceiling (default 20). Each run of a
+*different* task already gets its own per-run copy keyed by its run id; the warm
+single-owner handoff above only collapses *sequential* runs of the *same* task
+session, so different tasks never share a directory.
+
+What serializes concurrent runs is the directory operation lock. By default it
+is agent-wide: the local merge lock takes the `file-sync` root and the
+disposable-remote advisory lock keys on `agent-directory:<company>:<agent>`, so
+two runs of one agent take turns preparing/checkpointing/collecting, and on the
+ephemeral-server path the loser gets `AgentDirectoryOperationBusyError` and is
+deferred.
+
+The `enableAgentRunParallelism` experimental setting scopes that lock to the
+run's own directory origin instead — the merge lock root becomes
+`file-sync/runs/<origin>` and the advisory key gains `:<origin>`. Operations on
+the *same* copy (one run's prepare → checkpoint → collect) still serialize;
+operations on *different* copies run in parallel, so concurrent different-task
+runs no longer block or defer each other. The canonical save path is unchanged:
+`agentFileStore.locked` still takes the agent row lock, so writes back to the
+shared canonical directory stay serialized and keep their last-writer-wins
+baseline. The flag is off by default; when off, the agent-wide lock is used
+verbatim.
+
 These are validated **per-file checkpoints**, not an atomic snapshot of arbitrary
 background writers across an entire directory. Writes after a checkpoint remain
 pending until the next checkpoint or verified session retirement. A save receipt

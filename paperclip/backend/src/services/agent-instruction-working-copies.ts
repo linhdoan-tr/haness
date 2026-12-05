@@ -141,7 +141,12 @@ export function agentInstructionWorkingCopyService(db: Db, options: { environmen
   function actorFor(row: Copy): AuthorizationActor {
     return { type: "agent", companyId: row.companyId, agentId: row.agentId, runId: row.runId, onBehalfOfUserId: row.responsibleUserId };
   }
-  const directories = agentDirectoryWorkingCopyService(db, get, patch, options.environmentRuntime);
+  // Lazy import avoids a static cycle with instance-settings; the module is
+  // cached after first load, so each call is just the settings read.
+  const directories = agentDirectoryWorkingCopyService(db, get, patch, options.environmentRuntime, async () => {
+    const { instanceSettingsService } = await import("./instance-settings.js");
+    return (await instanceSettingsService(db).getExperimental()).enableAgentRunParallelism;
+  });
   async function recoverDirectoryCleanup(row: Copy, retryAt: Date, cleanup: () => Promise<unknown>) {
     try {
       await cleanup();
