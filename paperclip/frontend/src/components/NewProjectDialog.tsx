@@ -97,7 +97,7 @@ export function NewProjectForm({ companyId, onClose, onCreated }: { companyId: s
           <ProjectRepositoryInput companyId={companyId} selected={repos} onChange={setRepos} onConnect={() => setConnecting(true)} disabled={create.isPending} />
           <div className="mt-4 space-y-2 border-t border-border pt-4">
             <label className="text-sm font-medium">GitLab repositories</label>
-            <GitlabRepoPicker companyId={companyId} selected={gitlabRepos} onChange={setGitlabRepos} disabled={create.isPending} />
+            <GitlabRepoPicker companyId={companyId} selected={gitlabRepos} onChange={setGitlabRepos} disabled={create.isPending} onNavigateAway={onClose} />
           </div>
         </div>
         {create.status === "error" && <p role="alert" className="px-5 pt-3 text-sm text-destructive">{describeError(create.error).body}</p>}

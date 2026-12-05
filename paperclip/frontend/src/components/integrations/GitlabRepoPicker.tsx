@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { gitlabApi, type GitlabLinkedRepo } from "@/api/gitlab";
 import { describeError } from "@/api/errors";
@@ -23,14 +23,22 @@ export function GitlabRepoPicker({
   selected,
   onChange,
   disabled,
+  onNavigateAway,
 }: {
   companyId: string;
   selected: GitlabLinkedRepo[];
   onChange: (repos: GitlabLinkedRepo[]) => void;
   disabled?: boolean;
+  /** Called when the user follows a link out of the current view (e.g. to Integrations), so a host dialog can close itself instead of lingering over the new page. */
+  onNavigateAway?: () => void;
 }) {
   const [search, setSearch] = useState("");
   const [submitted, setSubmitted] = useState("");
+  // Build an absolute, company-prefixed link. A relative "../integrations" is
+  // wrong here: this picker renders inside dialogs/pages mounted at different
+  // route depths, so the parent segment it strips is not predictable.
+  const { companyPrefix } = useParams<{ companyPrefix?: string }>();
+  const integrationsPath = companyPrefix ? `/${companyPrefix}/integrations` : "/integrations";
 
   const connectionQuery = useQuery({
     queryKey: gitlabConnectionKey(companyId),
@@ -63,7 +71,7 @@ export function GitlabRepoPicker({
     return (
       <p className="text-sm text-muted-foreground">
         Connect GitLab in{" "}
-        <Link to="../integrations" className="font-medium text-foreground underline underline-offset-2">Integrations</Link>{" "}
+        <Link to={integrationsPath} className="font-medium text-foreground underline underline-offset-2" onClick={() => onNavigateAway?.()}>Integrations</Link>{" "}
         to attach repositories.
       </p>
     );
