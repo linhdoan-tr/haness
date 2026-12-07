@@ -13,11 +13,11 @@ run gateway and audit.
 
 ## Methods and capability boundary
 
-| Method | Authentication | Capabilities | Scope |
-| --- | --- | --- | --- |
-| `mcp-oauth` | Supabase browser consent and DCR | Provider MCP project/account, SQL/migration, Edge Function, branching and optional storage tools | Consented organization, optionally pinned project |
-| `mcp-api-key` | Supabase personal access token | Same hosted MCP tool surface, limited by token permissions | Token authorization, optionally pinned project |
-| `management-api` | Supabase personal access token | Eleven reviewed project/configuration/function actions below | Required saved project reference |
+| Method           | Authentication                   | Capabilities                                                                                     | Scope                                             |
+|------------------|----------------------------------|--------------------------------------------------------------------------------------------------|---------------------------------------------------|
+| `mcp-oauth`      | Supabase browser consent and DCR | Provider MCP project/account, SQL/migration, Edge Function, branching and optional storage tools | Consented organization, optionally pinned project |
+| `mcp-api-key`    | Supabase personal access token   | Same hosted MCP tool surface, limited by token permissions                                       | Token authorization, optionally pinned project    |
+| `management-api` | Supabase personal access token   | Eleven reviewed project/configuration/function actions below                                     | Required saved project reference                  |
 
 For MCP, **Pin to project reference** is optional under Advanced. An unpinned
 connection can create projects. Supplying `project_ref` disables account tools,
@@ -29,19 +29,19 @@ See the [official MCP configuration and tool list](https://supabase.com/docs/gui
 
 Native actions use these fixed paths under `https://api.supabase.com/v1`:
 
-| Action | Request | Risk |
-| --- | --- | --- |
-| `supabase_get_project` | `GET /projects/{savedRef}` | Read |
-| `supabase_get_auth_config` | `GET /projects/{savedRef}/config/auth` | Read |
-| `supabase_update_auth_config` | `PATCH /projects/{savedRef}/config/auth` | Write |
-| `supabase_get_api_config` | `GET /projects/{savedRef}/postgrest` | Read |
-| `supabase_update_api_config` | `PATCH /projects/{savedRef}/postgrest` | Write |
-| `supabase_list_edge_functions` | `GET /projects/{savedRef}/functions` | Read |
-| `supabase_get_edge_function` | `GET /projects/{savedRef}/functions/{slug}` | Read |
-| `supabase_deploy_edge_function` | `POST /projects/{savedRef}/functions/deploy?slug={slug}` | Write |
-| `supabase_delete_edge_function` | `DELETE /projects/{savedRef}/functions/{slug}` | Destructive |
-| `supabase_list_edge_function_secrets` | `GET /projects/{savedRef}/secrets` | Read |
-| `supabase_upsert_edge_function_secret` | `POST /projects/{savedRef}/secrets` | Write |
+| Action                                 | Request                                                  | Risk        |
+|----------------------------------------|----------------------------------------------------------|-------------|
+| `supabase_get_project`                 | `GET /projects/{savedRef}`                               | Read        |
+| `supabase_get_auth_config`             | `GET /projects/{savedRef}/config/auth`                   | Read        |
+| `supabase_update_auth_config`          | `PATCH /projects/{savedRef}/config/auth`                 | Write       |
+| `supabase_get_api_config`              | `GET /projects/{savedRef}/postgrest`                     | Read        |
+| `supabase_update_api_config`           | `PATCH /projects/{savedRef}/postgrest`                   | Write       |
+| `supabase_list_edge_functions`         | `GET /projects/{savedRef}/functions`                     | Read        |
+| `supabase_get_edge_function`           | `GET /projects/{savedRef}/functions/{slug}`              | Read        |
+| `supabase_deploy_edge_function`        | `POST /projects/{savedRef}/functions/deploy?slug={slug}` | Write       |
+| `supabase_delete_edge_function`        | `DELETE /projects/{savedRef}/functions/{slug}`           | Destructive |
+| `supabase_list_edge_function_secrets`  | `GET /projects/{savedRef}/secrets`                       | Read        |
+| `supabase_upsert_edge_function_secret` | `POST /projects/{savedRef}/secrets`                      | Write       |
 
 Auth configuration includes `site_url`, `uri_allow_list`, `disable_signup`,
 `external_email_enabled`, `mailer_autoconfirm`, `jwt_exp`, and
@@ -50,7 +50,8 @@ Auth configuration includes `site_url`, `uri_allow_list`, `disable_signup`,
 `db_pool_acquisition_timeout`. Unknown fields and empty updates are rejected.
 Reads and write responses expose only these non-secret fields. In particular,
 Auth provider client secrets, SMTP passwords and PostgREST signing secrets are
-not returned. See the official [Auth configuration](https://supabase.com/docs/reference/api/v1-update-auth-service-config)
+not returned. See the
+official [Auth configuration](https://supabase.com/docs/reference/api/v1-update-auth-service-config)
 and [Data API configuration](https://supabase.com/docs/reference/api/v1-update-postgrest-service-config)
 contracts.
 
@@ -144,7 +145,8 @@ and [Data API access](https://supabase.com/docs/reference/api/v1-get-postgrest-s
    and **Edge Function Secrets**. Auth updates need both Project Settings and
    Auth Config. Data API JWT Secret access is unnecessary for the non-secret
    configuration fields. Use a short expiry and revoke the token after temporary
-   verification. See the [scoped PAT permission guide](https://supabase.com/docs/guides/platform/personal-access-tokens).
+   verification. See
+   the [scoped PAT permission guide](https://supabase.com/docs/guides/platform/personal-access-tokens).
 3. For native deployment/configuration, copy the existing project's reference
    from Project Settings. The saved reference is the execution boundary and
    cannot be overridden by tool arguments. For MCP project creation, leave the

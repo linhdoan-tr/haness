@@ -1,4 +1,4 @@
-import type { LiveRunForIssue } from "../api/heartbeats";
+import type {LiveRunForIssue} from "../api/heartbeats";
 
 /**
  * Pure cache operations for the company `liveRuns` list so run-lifecycle
@@ -15,12 +15,12 @@ import type { LiveRunForIssue } from "../api/heartbeats";
 
 /** Remove a run from the list. Returns the same reference if it wasn't present. */
 export function removeRunFromList(
-  runs: LiveRunForIssue[] | undefined,
-  runId: string,
+    runs: LiveRunForIssue[] | undefined,
+    runId: string,
 ): LiveRunForIssue[] | undefined {
-  if (!runs) return runs;
-  const next = runs.filter((run) => run.id !== runId);
-  return next.length === runs.length ? runs : next;
+    if (!runs) return runs;
+    const next = runs.filter((run) => run.id !== runId);
+    return next.length === runs.length ? runs : next;
 }
 
 /**
@@ -29,23 +29,23 @@ export function removeRunFromList(
  * refetch to pick up the new run.
  */
 export function patchRunStatusInList(
-  runs: LiveRunForIssue[] | undefined,
-  runId: string,
-  status: string,
+    runs: LiveRunForIssue[] | undefined,
+    runId: string,
+    status: string,
 ): { next: LiveRunForIssue[] | undefined; present: boolean } {
-  if (!runs) return { next: runs, present: false };
-  let present = false;
-  let changed = false;
-  const next = runs.map((run) => {
-    if (run.id !== runId) return run;
-    present = true;
-    if (run.status === status) return run;
-    changed = true;
-    return { ...run, status };
-  });
-  // Preserve the original reference when nothing actually changed (run absent,
-  // or its status already matched) so redundant events don't trigger re-renders.
-  return { next: changed ? next : runs, present };
+    if (!runs) return {next: runs, present: false};
+    let present = false;
+    let changed = false;
+    const next = runs.map((run) => {
+        if (run.id !== runId) return run;
+        present = true;
+        if (run.status === status) return run;
+        changed = true;
+        return {...run, status};
+    });
+    // Preserve the original reference when nothing actually changed (run absent,
+    // or its status already matched) so redundant events don't trigger re-renders.
+    return {next: changed ? next : runs, present};
 }
 
 /**
@@ -57,20 +57,20 @@ export function patchRunStatusInList(
 export const CONNECTED_ACTIVE_RUN_REFETCH_MS = 15_000;
 
 export function liveRunRefetchInterval(
-  connected: boolean,
-  state: { status: "pending" | "error" | "success"; data: unknown },
-  fallbackMs: number,
+    connected: boolean,
+    state: { status: "pending" | "error" | "success"; data: unknown },
+    fallbackMs: number,
 ): number | false {
-  if (!connected || state.status !== "success") return fallbackMs;
-  if (state.data === null || (Array.isArray(state.data) && state.data.length === 0)) return false;
-  // A known active result (a run list or a single run) waits for events.
-  if (Array.isArray(state.data) || isRunRecord(state.data)) {
-    return Math.max(fallbackMs, CONNECTED_ACTIVE_RUN_REFETCH_MS);
-  }
-  return fallbackMs;
+    if (!connected || state.status !== "success") return fallbackMs;
+    if (state.data === null || (Array.isArray(state.data) && state.data.length === 0)) return false;
+    // A known active result (a run list or a single run) waits for events.
+    if (Array.isArray(state.data) || isRunRecord(state.data)) {
+        return Math.max(fallbackMs, CONNECTED_ACTIVE_RUN_REFETCH_MS);
+    }
+    return fallbackMs;
 }
 
 function isRunRecord(value: unknown): boolean {
-  return typeof value === "object" && value !== null && typeof (value as { id?: unknown }).id === "string"
-    && typeof (value as { status?: unknown }).status === "string";
+    return typeof value === "object" && value !== null && typeof (value as { id?: unknown }).id === "string"
+        && typeof (value as { status?: unknown }).status === "string";
 }

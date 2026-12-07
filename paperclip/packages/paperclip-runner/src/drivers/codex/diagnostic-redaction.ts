@@ -1,1 +1,1 @@
-export { redactProviderDiagnostic as redactCodexDiagnostic } from "../diagnostic-redaction.js";
+export {redactProviderDiagnostic as redactCodexDiagnostic} from "../diagnostic-redaction.js";

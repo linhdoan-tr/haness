@@ -81,15 +81,15 @@ They should come later as advisory usage controls once the money-based system is
 Paperclip should separate subscription-included usage from billed spend:
 
 - `subscription_included`
-  - visible in reporting
-  - visible in usage summaries
-  - does not count against money budget
+    - visible in reporting
+    - visible in usage summaries
+    - does not count against money budget
 - `subscription_overage`
-  - visible in reporting
-  - counts against money budget
+    - visible in reporting
+    - counts against money budget
 - `metered_api`
-  - visible in reporting
-  - counts against money budget
+    - visible in reporting
+    - counts against money budget
 
 This keeps the budget system honest:
 
@@ -101,13 +101,13 @@ This keeps the budget system honest:
 Paperclip should have two threshold classes:
 
 - soft alert
-  - creates visible notification state
-  - does not create an approval
-  - does not pause work
+    - creates visible notification state
+    - does not create an approval
+    - does not pause work
 - hard stop
-  - pauses the affected scope automatically
-  - creates an approval requiring human resolution
-  - prevents additional heartbeats or task pickup in that scope
+    - pauses the affected scope automatically
+    - creates an approval requiring human resolution
+    - prevents additional heartbeats or task pickup in that scope
 
 Default thresholds:
 
@@ -131,14 +131,14 @@ This plan focuses on finishing `agent` and `project` first while preserving the 
 ### Recommended V1.5 Policy Presets
 
 - Company
-  - metric: `billed_cents`
-  - window: `calendar_month_utc`
+    - metric: `billed_cents`
+    - window: `calendar_month_utc`
 - Agent
-  - metric: `billed_cents`
-  - window: `calendar_month_utc`
+    - metric: `billed_cents`
+    - window: `calendar_month_utc`
 - Project
-  - metric: `billed_cents`
-  - window: `lifetime`
+    - metric: `billed_cents`
+    - window: `lifetime`
 
 Future extensions can add:
 
@@ -244,8 +244,8 @@ Preferred shape:
 
 - keep project workflow status as-is
 - add execution-state fields:
-  - `execution_status`: `active | paused | archived`
-  - `pause_reason`: `manual | budget | system | null`
+    - `execution_status`: `active | paused | archived`
+    - `pause_reason`: `manual | budget | system | null`
 
 If that is too large for the immediate pass, a smaller version is:
 
@@ -292,19 +292,19 @@ When a new `cost_event` is written:
 
 1. persist the `cost_event`
 2. identify affected scopes
-   - company
-   - agent
-   - project
+    - company
+    - agent
+    - project
 3. fetch active policies for those scopes
 4. compute current observed amount for each policy window
 5. compare to thresholds
 6. create soft incident if soft threshold crossed for first time in window
 7. create hard incident if hard threshold crossed for first time in window
 8. if hard incident:
-   - pause the scope
-   - create approval
-   - create activity event
-   - emit notification state
+    - pause the scope
+    - create approval
+    - create activity event
+    - emit notification state
 
 ### Preflight Enforcement Checks
 
@@ -453,19 +453,19 @@ Add a budget section that includes:
 - policy list with scope, window, metric, and threshold state
 - progress bars for current period or total
 - clear distinction between:
-  - spend budget
-  - subscription quota
+    - spend budget
+    - subscription quota
 - quick actions:
-  - raise budget
-  - open approval
-  - resume scope if permitted
+    - raise budget
+    - open approval
+    - resume scope if permitted
 
 The page should make this visual distinction obvious:
 
 - Budget
-  - enforceable spend policy
+    - enforceable spend policy
 - Quota
-  - provider or subscription usage window
+    - provider or subscription usage window
 
 ### Agent Detail
 
@@ -594,9 +594,12 @@ Required coverage:
 These should be explicitly deferred unless they block implementation:
 
 - Should project budgets also support monthly mode, or is lifetime enough for the first release?
-- Should company-level budgets eventually include `finance_events` such as OpenRouter top-up fees and Bedrock provisioned charges?
-- Should delegated budget editing be limited by org hierarchy in V1, or remain board-only in the UI even if the data model can support delegation later?
-- Do we need "resume once" immediately, or can first approval resolution be "raise budget and resume" plus "keep paused"?
+- Should company-level budgets eventually include `finance_events` such as OpenRouter top-up fees and Bedrock
+  provisioned charges?
+- Should delegated budget editing be limited by org hierarchy in V1, or remain board-only in the UI even if the data
+  model can support delegation later?
+- Do we need "resume once" immediately, or can first approval resolution be "raise budget and resume" plus "keep
+  paused"?
 
 ## Recommendation
 
@@ -608,4 +611,5 @@ Implement the first coherent budgeting system with these rules:
 - Soft alert = visible warning, no approval
 - Subscription usage = visible quota and token reporting, not money-budget enforcement
 
-This solves the real operator problem without mixing together spend control, provider quota windows, and token accounting.
+This solves the real operator problem without mixing together spend control, provider quota windows, and token
+accounting.

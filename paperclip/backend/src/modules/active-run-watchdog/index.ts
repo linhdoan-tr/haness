@@ -1,19 +1,19 @@
-import { registerActiveRunSilenceWork } from "./adapters/deadline-work.js";
-import type { Db } from "@paperclipai/db";
-import { createPostgresWatchdogAdapter } from "./adapters/postgres.js";
-import { createProcessAdapter } from "./adapters/process.js";
+import {registerActiveRunSilenceWork} from "./adapters/deadline-work.js";
+import type {Db} from "@paperclipai/db";
+import {createPostgresWatchdogAdapter} from "./adapters/postgres.js";
+import {createProcessAdapter} from "./adapters/process.js";
 import {
-  createBuildRunOutputSilence,
-  createBuildRunOutputSilences,
-  createFoldSourceResolvedRun,
-  createRecordWatchdogDecision,
-  createScanSilentActiveRuns,
+    createBuildRunOutputSilence,
+    createBuildRunOutputSilences,
+    createFoldSourceResolvedRun,
+    createRecordWatchdogDecision,
+    createScanSilentActiveRuns,
 } from "./application/use-cases.js";
 
 export type ActiveRunWatchdogConfig = {
-  suspicionThresholdMs: number;
-  criticalThresholdMs: number;
-  continueRearmMs: number;
+    suspicionThresholdMs: number;
+    criticalThresholdMs: number;
+    continueRearmMs: number;
 };
 
 /**
@@ -22,47 +22,51 @@ export type ActiveRunWatchdogConfig = {
  * the only caller.
  */
 export function createActiveRunWatchdog(db: Db, config: ActiveRunWatchdogConfig) {
-  const postgresAdapter = createPostgresWatchdogAdapter(db);
-  const processController = createProcessAdapter();
+    const postgresAdapter = createPostgresWatchdogAdapter(db);
+    const processController = createProcessAdapter();
 
-  const foldSourceResolvedRun = createFoldSourceResolvedRun({
-    reader: postgresAdapter,
-    writer: postgresAdapter,
-    processController,
-  });
+    const foldSourceResolvedRun = createFoldSourceResolvedRun({
+        reader: postgresAdapter,
+        writer: postgresAdapter,
+        processController,
+    });
 
-  const scanSilentActiveRuns = createScanSilentActiveRuns({ reader: postgresAdapter, foldSourceResolvedRun,
-    suspicionThresholdMs: config.suspicionThresholdMs });
+    const scanSilentActiveRuns = createScanSilentActiveRuns({
+        reader: postgresAdapter, foldSourceResolvedRun,
+        suspicionThresholdMs: config.suspicionThresholdMs
+    });
 
-  return {
-    registerSilenceWork: (coordinator: Parameters<typeof registerActiveRunSilenceWork>[1], canRun: () => boolean,
-      scan = scanSilentActiveRuns, enabled = async () => true) => registerActiveRunSilenceWork(db, coordinator, { reader: postgresAdapter,
-        scan, enabled, suspicionThresholdMs: config.suspicionThresholdMs }, canRun),
-    buildRunOutputSilence: createBuildRunOutputSilence({
-      reader: postgresAdapter,
-      suspicionThresholdMs: config.suspicionThresholdMs,
-      criticalThresholdMs: config.criticalThresholdMs,
-    }),
-    buildRunOutputSilences: createBuildRunOutputSilences({
-      reader: postgresAdapter,
-      suspicionThresholdMs: config.suspicionThresholdMs,
-      criticalThresholdMs: config.criticalThresholdMs,
-    }),
-    scanSilentActiveRuns,
-    recordWatchdogDecision: createRecordWatchdogDecision({
-      reader: postgresAdapter,
-      writer: postgresAdapter,
-      continueRearmMs: config.continueRearmMs,
-    }),
-  };
+    return {
+        registerSilenceWork: (coordinator: Parameters<typeof registerActiveRunSilenceWork>[1], canRun: () => boolean,
+                              scan = scanSilentActiveRuns, enabled = async () => true) => registerActiveRunSilenceWork(db, coordinator, {
+            reader: postgresAdapter,
+            scan, enabled, suspicionThresholdMs: config.suspicionThresholdMs
+        }, canRun),
+        buildRunOutputSilence: createBuildRunOutputSilence({
+            reader: postgresAdapter,
+            suspicionThresholdMs: config.suspicionThresholdMs,
+            criticalThresholdMs: config.criticalThresholdMs,
+        }),
+        buildRunOutputSilences: createBuildRunOutputSilences({
+            reader: postgresAdapter,
+            suspicionThresholdMs: config.suspicionThresholdMs,
+            criticalThresholdMs: config.criticalThresholdMs,
+        }),
+        scanSilentActiveRuns,
+        recordWatchdogDecision: createRecordWatchdogDecision({
+            reader: postgresAdapter,
+            writer: postgresAdapter,
+            continueRearmMs: config.continueRearmMs,
+        }),
+    };
 }
 
 export type ActiveRunWatchdog = ReturnType<typeof createActiveRunWatchdog>;
 
 export type {
-  RunOutputSilenceSummary,
-  ScanSilentActiveRunsResult,
-  WatchdogDecisionActor,
-  WatchdogDecisionRecord,
+    RunOutputSilenceSummary,
+    ScanSilentActiveRunsResult,
+    WatchdogDecisionActor,
+    WatchdogDecisionRecord,
 } from "./application/types.js";
-export { WatchdogDecisionApplicationError } from "./application/types.js";
+export {WatchdogDecisionApplicationError} from "./application/types.js";

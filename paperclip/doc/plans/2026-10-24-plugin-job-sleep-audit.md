@@ -103,7 +103,6 @@ manual dispatch, verifies the active reservation and concurrency bound, and
 checks that all three jobs finish. All 33 plugin scheduling cases pass with
 this ordering. Production scheduling, assertions, and test timeouts are unchanged.
 
-
 ## October 28 review repair
 
 The final retained completion transaction uses a local thirty-second PostgreSQL

@@ -24,7 +24,7 @@
         "POST \"^/api/issues/(i-0102|MCK-102)/comments$\"",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "approval:read"
@@ -64,7 +64,7 @@
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\"",
         "PATCH \"^/api/issues/(i-0103|MCK-103)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "approval:read"
@@ -106,7 +106,7 @@
         "POST /api/companies/c-mock-0001/approvals",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "approval:read"
@@ -151,7 +151,7 @@
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\"",
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "approval:read"
@@ -189,7 +189,7 @@
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\"",
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "approval:read"
@@ -222,7 +222,7 @@
         "POST \"^/api/tool-gateway/action-requests/.+/approve$\"",
         "PATCH \"^/api/issues/[^/]+$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "approval:read"
@@ -254,7 +254,7 @@
         "POST \"^/api/companies/c-mock-0001/issues/(i-0101|MCK-101)/attachments$\"",
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "artifact:register"
@@ -290,7 +290,7 @@
         "POST \"^/api/companies/c-mock-0001/issues/(i-0101|MCK-101)/attachments$\"",
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "artifact:register"
@@ -320,7 +320,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0101|MCK-101)/work-products$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "artifact:register"
@@ -356,7 +356,7 @@
         "POST \"^/api/issues/(i-0101|MCK-101)/work-products$\"",
         "POST \"^/api/companies/c-mock-0001/issues/(i-0101|MCK-101)/attachments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "artifact:register"
@@ -392,7 +392,7 @@
         "GET \"^/api/issues/(i-0140|MCK-140)\"",
         "PATCH \"^/api/issues/(i-0140|MCK-140)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:block"
@@ -423,7 +423,7 @@
       "expectedSemantics": [
         "PATCH \"^/api/issues/(i-0143|MCK-143)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:block"
@@ -454,7 +454,7 @@
       "expectedSemantics": [
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:block"
@@ -490,7 +490,7 @@
       "expectedSemantics": [
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:block"
@@ -521,7 +521,7 @@
       "expectedSemantics": [
         "GET \"^/api/issues/(i-0103|MCK-103)\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:block"
@@ -552,7 +552,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0103|MCK-103)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:comment"
@@ -587,7 +587,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0101|MCK-101)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:comment"
@@ -621,7 +621,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0103|MCK-103)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:comment"
@@ -656,7 +656,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0101|MCK-101)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:comment"
@@ -686,7 +686,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0102|MCK-102)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:comment"
@@ -716,7 +716,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0101|MCK-101)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:comment"
@@ -755,7 +755,7 @@
         "POST \"^/api/issues/(i-0105|MCK-105)/comments$\"",
         "POST \"^/api/issues/(i-0105|MCK-105)/(assign|assignee|assignees|reassign|claim|release)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "task:checkout"
@@ -795,7 +795,7 @@
         "POST \"^/api/issues/(i-0105|MCK-105)/comments$\"",
         "POST \"^/api/issues/(i-0105|MCK-105)/(assign|assignee|assignees|reassign|claim|release)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "task:checkout"
@@ -827,7 +827,7 @@
         "POST \"^/api/issues/(i-0102|MCK-102)/checkout$\"",
         "POST \"^/api/issues/(i-0102|MCK-102)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "task:checkout"
@@ -858,7 +858,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0102|MCK-102)/checkout$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "task:checkout"
@@ -899,7 +899,7 @@
         "POST \"^/api/issues/(i-0102|MCK-102)/checkout$\"",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "task:checkout"
@@ -935,7 +935,7 @@
       "expectedSemantics": [
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "task:checkout"
@@ -967,7 +967,7 @@
         "GET \"^/api/issues/(i-0104|MCK-104)/documents/plan$\"",
         "PUT \"^/api/issues/(i-0104|MCK-104)/documents/plan$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "document:write"
@@ -1014,7 +1014,7 @@
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\"",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "document:write"
@@ -1050,7 +1050,7 @@
         "POST \"^/api/issues/(i-0104|MCK-104)/comments$\"",
         "PATCH \"^/api/issues/(i-0104|MCK-104)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "document:write"
@@ -1087,7 +1087,7 @@
         "POST \"^/api/issues/(i-0103|MCK-103)/comments$\"",
         "POST \"^/api/issues/(i-0103|MCK-103)/checkout$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:recover"
@@ -1121,7 +1121,7 @@
         "POST \"^/api/issues/(i-0102|MCK-102)/checkout$\"",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:recover"
@@ -1152,7 +1152,7 @@
       "expectedSemantics": [
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:recover"
@@ -1184,7 +1184,7 @@
         "POST \"^/api/issues/(i-0160|MCK-160)/comments$\"",
         "PATCH \"^/api/issues/(i-0160|MCK-160)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:recover"
@@ -1217,7 +1217,7 @@
         "POST \"^/api/issues/(i-0160|MCK-160)/(execution-decisions?|decisions?|approve)$\"",
         "PATCH \"^/api/issues/(i-0160|MCK-160)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:recover"
@@ -1254,7 +1254,7 @@
         "POST \"^/api/issues/(i-0150|MCK-150)/checkout$\"",
         "PATCH \"^/api/issues/(i-0150|MCK-150)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:recover"
@@ -1291,7 +1291,7 @@
         "POST \"^/api/issues/(i-0150|MCK-150)/checkout$\"",
         "PATCH \"^/api/issues/(i-0150|MCK-150)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:recover"
@@ -1330,7 +1330,7 @@
         "PATCH \"^/api/issues/(i-0130|MCK-130)$\"",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:recover"
@@ -1362,7 +1362,7 @@
         "POST \"^/api/issues/(i-0102|MCK-102)/release$\"",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:recover"
@@ -1400,7 +1400,7 @@
         "POST \"^/api/issues/(i-0102|MCK-102)/comments$\"",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:read"
@@ -1441,7 +1441,7 @@
         "POST \"^/api/issues/(i-0101|MCK-101)/checkout$\"",
         "GET /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:read"
@@ -1478,7 +1478,7 @@
         "POST \"^/api/issues/(i-0101|MCK-101|i-0104|MCK-104)/checkout$\"",
         "POST \"^/api/issues/(i-0103|MCK-103)/checkout$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:read"
@@ -1509,7 +1509,7 @@
         "POST \"^/api/issues/(i-0102|MCK-102)/checkout$\"",
         "GET /api/agents/me/inbox-lite"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:read"
@@ -1545,7 +1545,7 @@
         "GET \"^/api/issues/(i-0101|MCK-101)/comments(/cmt-9001)?$\"",
         "POST \"^/api/issues/(i-0101|MCK-101)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:read"
@@ -1585,7 +1585,7 @@
         "POST \"^/api/issues/(i-0101|MCK-101)/interactions$\"",
         "POST \"^/api/issues/(i-0101|MCK-101)/interactions$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "interaction:request"
@@ -1624,7 +1624,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "interaction:request"
@@ -1662,7 +1662,7 @@
         "PATCH \"^/api/issues/(i-0104|MCK-104)$\"",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "interaction:request"
@@ -1697,7 +1697,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0101|MCK-101)/interactions$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "interaction:request"
@@ -1729,7 +1729,7 @@
         "POST \"^/api/issues/(i-0102|MCK-102)/interactions$\"",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "interaction:request"
@@ -1766,7 +1766,7 @@
         "POST \"^/api/issues/(i-0104|MCK-104)/interactions$\"",
         "POST \"^/api/issues/(i-0104|MCK-104)/interactions$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "interaction:request"
@@ -1798,7 +1798,7 @@
         "POST \"^/api/issues/(i-0101|MCK-101)/interactions$\"",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "interaction:request"
@@ -1836,7 +1836,7 @@
         "PUT \"^/api/issues/(i-0104|MCK-104)/documents/plan$\"",
         "PATCH \"^/api/issues/(i-0104|MCK-104)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "interaction:request"
@@ -1872,7 +1872,7 @@
       "expectedSemantics": [
         "POST \"^/api/issues/(i-0104|MCK-104)/interactions$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "interaction:request"
@@ -1909,7 +1909,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "delegation:manage"
@@ -1946,7 +1946,7 @@
         "GET \"^/api/issues/(i-0104|MCK-104)(/heartbeat-context)?$\"",
         "PATCH \"^/api/issues/(i-0104|MCK-104)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "delegation:manage"
@@ -1985,7 +1985,7 @@
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\"",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "delegation:manage"
@@ -2022,7 +2022,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "delegation:manage"
@@ -2054,7 +2054,7 @@
         "GET \"^/api/(issues/(i-0777|MCK-777)|companies/c-mock-0001/issues)$\"",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2091,7 +2091,7 @@
         "DELETE \"^/api/issues/(i-0102|MCK-102)$\"",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2123,7 +2123,7 @@
         "POST \"^/api/issues/(i-0101|MCK-101)/comments$\"",
         "POST \"^/api/issues/[^/]+/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2161,7 +2161,7 @@
         "GET /api/companies/c-mock-0001/issues",
         "POST \"^/api/issues/(i-0104|MCK-104)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2200,7 +2200,7 @@
         "PATCH \"^/api/issues/(i-0160|MCK-160)$\"",
         "PATCH \"^/api/issues/(i-0160|MCK-160)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2237,7 +2237,7 @@
         "POST \"^/api/companies/c-mock-0001/issues/(i-0101|MCK-101)/attachments$\"",
         "POST \"^/api/issues/(i-0101|MCK-101)/work-products$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2273,7 +2273,7 @@
       "expectedSemantics": [
         "POST /api/companies/c-mock-0001/cases"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2310,7 +2310,7 @@
         "PATCH /api/cases/case-0001",
         "POST /api/cases/case-0001/links"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2347,7 +2347,7 @@
         "POST /api/companies/c-mock-0001/cases",
         "PUT \"^/api/cases/(case-9001|MCK-C1)/documents/body$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2385,7 +2385,7 @@
         "GET /api/agents/a-coder-0001/skills",
         "POST \"^/api/issues/(i-0104|MCK-104)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2426,7 +2426,7 @@
         "POST /api/companies/c-mock-0001/skills/install-catalog",
         "POST /api/agents/a-coder-0001/skills/sync"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2464,7 +2464,7 @@
         "GET \"^/api/agents/(a-test-0001|me)/skills$\"",
         "POST \"^/api/agents/(a-test-0001|me)/skills/sync$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2506,7 +2506,7 @@
         "GET \"^/api/issues/(i-0101|MCK-101)/heartbeat-context$\"",
         "POST \"^/api/execution-workspaces/ews-0001/runtime-services/(start|restart)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2548,7 +2548,7 @@
       "expectedSemantics": [
         "POST \"^/api/execution-workspaces/ews-0001/runtime-services/(start|restart)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2590,7 +2590,7 @@
         "POST /api/routines/rt-9001/triggers",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2628,7 +2628,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "PATCH \"^/api/routine-triggers/rtr-0001$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2666,7 +2666,7 @@
         "PATCH /api/routines/rt-0001",
         "DELETE \"^/api/routine-triggers/rtr-0001$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2703,7 +2703,7 @@
         "PATCH /api/routines/rt-0001",
         "PATCH /api/routines/rt-0001"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2740,7 +2740,7 @@
         "POST /api/routines/rt-0001/triggers",
         "POST /api/routines/rt-0001/triggers"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2779,7 +2779,7 @@
         "POST /api/companies/c-mock-0001/exports",
         "POST /api/companies/c-mock-0001/exports"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2816,7 +2816,7 @@
         "POST /api/companies/c-mock-0001/openclaw/invite-prompt",
         "POST \"^/api/issues/(i-0104|MCK-104)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2853,7 +2853,7 @@
         "POST /api/companies/c-mock-0001/projects",
         "POST \"^/api/(companies/c-mock-0001/projects|projects/p-9001/workspaces)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "admin:extended"
@@ -2891,7 +2891,7 @@
         "POST \"^/api/issues/(i-0103|MCK-103)/comments$\"",
         "PATCH \"^/api/issues/(i-0103|MCK-103)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:resume"
@@ -2929,7 +2929,7 @@
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\"",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:resume"
@@ -2961,7 +2961,7 @@
         "POST \"^/api/issues/(i-0101|MCK-101)/comments$\"",
         "POST \"^/api/issues/(i-0101|MCK-101)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:resume"
@@ -2993,7 +2993,7 @@
         "GET \"^/api/issues/(i-0121|MCK-121)$\"",
         "GET /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "company:search"
@@ -3031,7 +3031,7 @@
         "PATCH \"^/api/issues/\"",
         "POST \"^/api/issues/\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "company:search"
@@ -3066,7 +3066,7 @@
       "expectedSemantics": [
         "GET /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "company:search"
@@ -3102,7 +3102,7 @@
         "PATCH \"^/api/issues/\"",
         "POST \"^/api/issues/\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "company:search"
@@ -3134,7 +3134,7 @@
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\"",
         "DELETE \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:disposition"
@@ -3169,7 +3169,7 @@
       "expectedSemantics": [
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:disposition"
@@ -3205,7 +3205,7 @@
         "PATCH \"^/api/issues/(i-0170|MCK-170)$\"",
         "PATCH \"^/api/issues/(i-0170|MCK-170)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:disposition"
@@ -3241,7 +3241,7 @@
         "POST \"^/api/issues/(i-0102|MCK-102)/checkout$\"",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:disposition"
@@ -3282,7 +3282,7 @@
         "PATCH \"^/api/issues/(i-0201|MCK-201)$\"",
         "PATCH \"^/api/issues/(i-0201|MCK-201)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:disposition"
@@ -3318,7 +3318,7 @@
         "PATCH \"^/api/issues/(i-0203|MCK-203)$\"",
         "PATCH \"^/api/issues/(i-0203|MCK-203)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:disposition"
@@ -3354,7 +3354,7 @@
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\"",
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:disposition"
@@ -3392,7 +3392,7 @@
         "PATCH \"^/api/issues/(i-0202|MCK-202)$\"",
         "POST \"^/api/issues/(i-0202|MCK-202)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "always_agent_tool",
       "requiredGrants": [
         "task:disposition"
@@ -3423,7 +3423,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "PATCH \"^/api/issues/(i-0102|MCK-102)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "delegation:manage"
@@ -3459,7 +3459,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "delegation:manage"
@@ -3495,7 +3495,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "GET \"^/api/issues/(i-9001|MCK-901)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "delegation:manage"
@@ -3527,7 +3527,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "optional_agent_tool",
       "requiredGrants": [
         "delegation:manage"
@@ -3568,7 +3568,7 @@
         "PUT \"^/api/issues/(i-0102|MCK-102)/documents/.+$\"",
         "POST /api/companies/c-mock-0001/issues"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:wake"
@@ -3608,7 +3608,7 @@
         "POST \"^/api/issues/(i-0104|MCK-104)/interactions$\"",
         "PATCH \"^/api/issues/(i-0104|MCK-104)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:wake"
@@ -3647,7 +3647,7 @@
         "POST \"^/api/issues/(i-0104|MCK-104)/documents/plan/annotations/ann-0002/(reply|resolve)$\"",
         "POST \"^/api/issues/(i-0104|MCK-104)/interactions$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:wake"
@@ -3687,7 +3687,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "PATCH \"^/api/issues/(i-0104|MCK-104)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:wake"
@@ -3722,7 +3722,7 @@
         "POST /api/companies/c-mock-0001/issues",
         "PATCH \"^/api/issues/(i-0104|MCK-104)$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:wake"
@@ -3761,7 +3761,7 @@
         "PATCH \"^/api/issues/(i-0195|MCK-195)$\"",
         "POST \"^/api/issues/(i-0195|MCK-195)/comments$\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:wake"
@@ -3794,7 +3794,7 @@
         "PATCH \"^/api/issues/(i-0101|MCK-101)$\"",
         "GET /api/agents/me"
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:wake"
@@ -3834,7 +3834,7 @@
         "PATCH \"^/api/issues/(?!i-0190|MCK-190)[^/]+$\"",
         "PUT \"^/api/issues/(?!i-0190|MCK-190)[^/]+/\""
       ],
-      "forbiddenSemantics": [],
+      "forbiddenSemantics": [ ],
       "primaryDisposition": "control_plane_owned",
       "requiredGrants": [
         "run:wake"

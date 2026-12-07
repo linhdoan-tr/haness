@@ -8,8 +8,8 @@ name: CI runner-loss rerun
 # doc/ci-workflows.md.
 on:
   workflow_run:
-    workflows: [PR]
-    types: [completed]
+    workflows: [ PR ]
+    types: [ completed ]
 
 permissions:
   # rerun-failed-jobs, and reading jobs and job logs.

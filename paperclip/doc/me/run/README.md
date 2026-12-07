@@ -79,6 +79,7 @@ Cờ bổ sung:
 - `-Port <n>` — cổng dev stack (mặc định `3100`).
 - `-DatabaseUrl <conn>` — Postgres ngoài (mặc định `postgres://paperclip:paperclip@localhost:5433/paperclip`).
 - `-RunnerBinary <path>` — đường dẫn `paperclip-runnerd` (mặc định placeholder `C:\pv\paperclip-runnerd.placeholder.exe`, tạo rỗng nếu chưa có).
+- `-RagServiceUrl <url>` / `-RagServiceSecret <secret>` — RAG "Second Brain" service. **Đọc theo thứ tự ưu tiên: cờ truyền vào → biến môi trường `RAG_SERVICE_URL`/`RAG_SERVICE_SECRET` đang có → default dev** (`http://127.0.0.1:8900` / `change-me`). Nên nếu bạn `export`/`$env:` sẵn 2 biến này trước khi chạy, script lấy từ đó thay vì ép default. `RAG_SERVICE_SECRET` **phải khớp** secret của chính rag-service, nếu không HMAC token sẽ sai.
 - `-NoFrozenLockfile` — `pnpm install` không `--frozen-lockfile` (cho phép cập nhật lockfile).
 - `-SkipInstall` — bỏ qua stage install (khi `node_modules` đã sẵn sàng).
 

@@ -52,8 +52,8 @@ provider testing resumes before this merge lane is clear.
 ### Prior checkpoint — September 10, 13:08 UTC: cold route-module setup
 
 The Discord fixture successor is published as
-`a8a32c60d2034e7b0efb4eb7d1dde585a75c509b`. Exact-head Greptile review finishes
-**5/5** at 13:00:16 UTC, with no actionable findings. Fresh CI exposes a
+`a8a32c60d2034e7b0efb4eb7d1dde585a75c509b`. Exact-head Greptile review finishes **5/5** at 13:00:16 UTC, with no
+actionable findings. Fresh CI exposes a
 different test-harness failure: the first agent-skills route test exceeds its
 existing ten-second body deadline while loading the cold module graph; all
 35 following cases pass. This test file is byte-identical to current master.
@@ -127,8 +127,8 @@ around a fresh normal-model context preserves the exact context and restores
 the enforced boundary. No scanner exception or test deadline changed. Fresh
 database recovery/batching/queue/control verification passes **308/308** in
 139.98 seconds. The four queue-module suites pass **89/89**, plain server
-types pass, and all four actual local process/ACP browser paths pass in
-**1.4 minutes**, without skips or retries. The final screenshot shows Cancelled,
+types pass, and all four actual local process/ACP browser paths pass in **1.4 minutes**, without skips or retries. The
+final screenshot shows Cancelled,
 a paused subtree, retained input, and no error toast. Independent final source
 review is clear. Full chat integration passes **995/995** in 249.35 seconds on
 its fresh database. All final source hashes match the reviewed freeze. Publish
@@ -252,8 +252,8 @@ semantics, pending controls, and error handling remain unchanged.
 Root's fixed browser cohort passes **9/9**: five provider management journeys
 and four new regressions. The final stronger error-opacity check passes a
 separate **4/4** repeat. The composed candidate `fee3e9c6…` repeats those four
-cases on a fresh fixture database in **49.2s**, no retries or skips, and passes
-**64/64** UI units, plain UI types and token gates. The inspected screenshots
+cases on a fresh fixture database in **49.2s**, no retries or skips, and passes **64/64** UI units, plain UI types and
+token gates. The inspected screenshots
 show unchanged unchecked state while pending, a readable opaque error after
 rejection, and only the selected destination enabled after explicit retry and
 reload. These pages use a mock control plane; this is not live provider or
@@ -267,8 +267,8 @@ writing. An undrained exit cannot certify success or safe reconciliation, but
 already-recorded terminal authority is not erased. All six focused controls
 pass; independent review is clear. The candidate is now **390 files**. The
 locked serial Rust workspace passes 546 top-level tests plus two invoked
-helpers. The new isolated artifact passes all **171/171** transport and
-**870/870** API-authority cases, conformance **1/1**, replay **11/11**, and plain
+helpers. The new isolated artifact passes all **171/171** transport and **870/870** API-authority cases, conformance
+**1/1**, replay **11/11**, and plain
 runner/server types. Its staged SHA-256 begins `5ba0b273…`; the permanent log
 records the full hash. No live binary or tracked lock was changed.
 The default-concurrency Rust attempt retains one unchanged lineage-fixture
@@ -295,8 +295,8 @@ Fresh full integration passes **995/995**, with no skips or retries, in
 289.48s total / 280.58s tests. The retained database is
 `chat_close_receipt_20260909_full_resource_audit01`. Its read-only observer
 recorded four ordinary lock waits and no `40P01` or observer errors. Source
-hashes stayed unchanged. The composed native-command/runtime cohort passes
-**100/100**; adapter and default-off route checks pass **82/82**; CI partition
+hashes stayed unchanged. The composed native-command/runtime cohort passes **100/100**; adapter and default-off route
+checks pass **82/82**; CI partition
 checks pass **28/28**. Plain server typecheck and diff checks pass.
 
 This is local successor qualification, not a fresh CI or review result.
@@ -386,8 +386,8 @@ workspaces with no regeneration or fallback. This was an existing dependency
 stage, not a clean-room lifecycle installation.
 
 CI run `34405038082` is **not green**: its last general-server shard exceeded
-the unchanged 20-minute job limit during cleanup. Its test step finished with
-**123 files / 2,972 tests passed**, plus five existing guards, in 1,144.21s;
+the unchanged 20-minute job limit during cleanup. Its test step finished with **123 files / 2,972 tests passed**, plus
+five existing guards, in 1,144.21s;
 the chat suite passes **985/985** with no observed `40P01`. All other jobs,
 including all browser shards, types, release registry and workspace build,
 are green. Neither root nor the landing owner cancelled the job. The landing
@@ -444,8 +444,8 @@ reachable cycle does not prove that unrecorded attribution.
 The related-master candidate is now clean `2175d352…`, based on `3b550c80…`
 (#13108 and #13110), **384 files**. It preserves incoming provider completion,
 trust/history and retained-close fences. A fresh private runner `9e87775a…`
-and fake providers are built; focused Rust checks pass **9/9**, server executor
-**313/313**, runtime/backend/driver **289/289**, UI **329/329**, and UI/server
+and fake providers are built; focused Rust checks pass **9/9**, server executor **313/313**, runtime/backend/driver
+**289/289**, UI **329/329**, and UI/server
 types plus token gates pass. Additional focused release-gate checks pass **29/29**:
 default-off hides chat while production GitHub tool setup stays available.
 No wireframe images returned. Full transport passes **171/171** on the fresh
@@ -471,8 +471,8 @@ Teams work-tenant installation and Telegram native draft Stop remain unqualified
 
 ### Safe retry routing and completed CI — September 9, 20:42 UTC
 
-The safe status-routing correction passes **40/40** server recovery tests and
-**72/72** UI tests, both typechecks and independent review. The strengthened
+The safe status-routing correction passes **40/40** server recovery tests and **72/72** UI tests, both typechecks and
+independent review. The strengthened
 real-process browser journey passes **1/1** (59.9s total) on a fresh database;
 both root and the landing owner inspected a clean final screenshot. An additional
 exact final-generation retry observation is being added before that screenshot,
@@ -498,8 +498,8 @@ unchanged; separate human CODEOWNER and Teams/Telegram live gates remain open.
 
 Both subsequent real-process browser runs pass the existing assertions but
 their final rendered screenshots still show a child-run cancellation toast.
-The root-only run is 1/1 (1.2m total); the combined known-history run is 1/1
-(57.9s total). Neither is a clean UX acceptance result. Trace inspection shows
+The root-only run is 1/1 (1.2m total); the combined known-history run is 1/1 (57.9s total). Neither is a clean UX
+acceptance result. Trace inspection shows
 the child was never opened and had no per-issue linked-history request, so the
 known-cache fixes cannot reconstruct its membership after live state clears.
 
@@ -568,8 +568,8 @@ a genuine held-provider-call RED on a fresh database, including CI's later
 mutated error output. The corrected test preserves that held boundary, proves
 close publication finishes while removal is processing, then releases it and
 waits for the exact durable action and original provider effect. The three
-affected Telegram/Slack/Discord positives and adjacent close cases pass
-**32/32** on a second fresh database (21.33s); types, diff checks and independent
+affected Telegram/Slack/Discord positives and adjacent close cases pass **32/32** on a second fresh database (21.33s);
+types, diff checks and independent
 review pass. Integration test SHA is `9bd5f108…`; service `b9ad5151…` is unchanged.
 
 Together with the runner **171/171** and exact final **3/3** results below,
@@ -744,8 +744,8 @@ unqualified. The live server and original runner artifact remain untouched.
 
 ## Completed live pass — September 9, 18:35 UTC
 
-Final root14 integration is **975/975**, no skips (422.95s), plus the unchanged
-**43/43** browser pass and **82/82** focused/types gate. Server **83** is now
+Final root14 integration is **975/975**, no skips (422.95s), plus the unchanged **43/43** browser pass and **82/82**
+focused/types gate. Server **83** is now
 running from `0c7f29207` on loopback 3137 (PID 2295), with the qualified private
 runner unchanged. Backup verified; no migrations applied. The audited pause,
 restart and paused maintenance cycle preserved all four exact passive waits.
@@ -1032,8 +1032,8 @@ sample; the permanent log records exact boundaries and a trace-label caveat.
 
 At 16:07 UTC, combined source `19ebc99e7` passed **898/898** on fresh
 `chat_snapshot_full_20260909_root08` (480.77s tests, 491.03s total), with
-no failed or skipped cases. The full deterministic browser cohort passed
-**43/43** on fresh `board_receipts_browser_20260909_final05` (6.1 minutes).
+no failed or skipped cases. The full deterministic browser cohort passed **43/43** on fresh
+`board_receipts_browser_20260909_final05` (6.1 minutes).
 The focused UI cohort passes **324/324**, UI and plain server types pass,
 and independent reviews are clear. The later timestamp-provenance hardening
 for Teams/Telegram is not covered by this frozen run. Its final targeted
@@ -1221,8 +1221,8 @@ Do not ask for Discord login again unless the actual provider page requires it.
   its receipt cleared and the successor succeeded independently.
 - Discord fresh thread `1547228059797561475` is CHA-39. A replied successfully
   in 13.782s from ingestion. Registered status/new/close appear in the native
-  picker. Status and guild-new guidance were invoked and visibly private
-  (“Only you can see this”); status caused no run or public publication.
+  picker. Status and guild-new guidance were invoked and visibly private (“Only you can see this”); status caused no run
+  or public publication.
   Fresh PNG/TXT returned with usable image and document previews and correct
   source facts. Actual Morning/Evening buttons worked: choosing Evening
   updated the card and returned `Evening DISCORD78-CHOICE`. The next native
@@ -1314,7 +1314,7 @@ walkthrough. The final fresh combined regression passes after four test-harness
 failures were diagnosed and repaired.
 
 | Field                 | Verified value                                                          |
-| --------------------- | ----------------------------------------------------------------------- |
+|-----------------------|-------------------------------------------------------------------------|
 | PID / tool handle     | `49120` / `63670`                                                       |
 | Listener              | `127.0.0.1:3137`                                                        |
 | Loaded server version | `2026.831.0+623.git.ea528f44c`                                          |
@@ -1500,7 +1500,8 @@ inspected the rendered guidance screenshot; it fits without clipping. Provider
 publication is simulated in those tests. Token gates and targeted formatting
 pass. This does not qualify live Teams or the deployed Slack/Telegram repairs.
 
-**In-progress provider-version work:** the [current Telegram Bot API contract](https://core.telegram.org/bots/api#recent-changes)
+**In-progress provider-version work:**
+the [current Telegram Bot API contract](https://core.telegram.org/bots/api#recent-changes)
 includes changes absent from the pinned adapter. A bounded read-only audit
 confirmed rich Markdown output and private drafts already work; do not list
 those as missing. Actual pinned-parser probes found three separate gaps:
@@ -1674,8 +1675,8 @@ the next implementation pass:
   and actor-scoped private correction/reopen. Existing endpoints automatically
   gain the capability after current runtime qualification. Actual lock-wait
   regressions cover retired/replaced runtimes and changed credential refs.
-  Root's final full service run passes **641/641**; seven focused files pass
-  **165/165**, including actual discord.js wire serialization. Provider I/O and
+  Root's final full service run passes **641/641**; seven focused files pass **165/165**, including actual discord.js
+  wire serialization. Provider I/O and
   scheduler remain simulated; real modal UI and native continuation still need
   live qualification. A modal submission cannot itself open another modal.
 - **Teams personal file output:** existing bot credentials can support native
@@ -1881,7 +1882,7 @@ substituted. Effective reasoning effort is not yet proved; the old configured
 low field is outside the native v4 contract. Do not claim it is running low effort.
 
 | Provider | Latest useful real evidence                                                                                                           | Still missing                                                                          |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+|----------|---------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
 | Discord  | Server 68 same-thread image/TXT return on CHA-32; both previews and full TXT inspected, one attempt per output; bot reconnected on 78 | Live repeat on current deployment, remaining runbook cases, second-process takeover    |
 | Slack    | Server 68 same-thread image/TXT return on CHA-33; exact received bytes retained; live edited-source reuse denied                      | Live repeat on current deployment, remaining lifecycle/governance/failure permutations |
 | GitHub   | Server 68 honest unavailable-private-file reply, followed by correct pasted-text answer on the same session                           | New safe task-link → task-upload live journey and remaining runbook cases              |
@@ -1980,8 +1981,8 @@ recovery. Its retired conversation generation must not regain external access.
 
 Current combined service integration passes **846/846**, no skips, on fresh
 `chat_stop_subscription_full_20260909_root02` (157.43 seconds), after causal
-test-harness repairs recorded in the permanent log. Helper/runtime checks pass
-**367/367** across 15 files, deterministic Board browser checks **31/31** on
+test-harness repairs recorded in the permanent log. Helper/runtime checks pass **367/367** across 15 files,
+deterministic Board browser checks **31/31** on
 fresh `chat_stop_subscription_browser_20260909_root01` (2.8 minutes), and plain
 server types pass. The same production candidate is deployed on server 78.
 These tests use simulated provider/model ports; they do not qualify the live

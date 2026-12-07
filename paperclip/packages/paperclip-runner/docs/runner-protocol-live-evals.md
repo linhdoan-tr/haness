@@ -167,7 +167,6 @@ change the hosted matrix. The controller must enforce request admission,
 deadlines, and limits before forwarding traffic. A local fake-API probe only
 proves routing; it does not qualify live provider or Braintrust behavior.
 
-
 ## Controlled request budgets
 
 The source-checkout controller is
@@ -243,6 +242,7 @@ The hosted workflow now assembles one manifest and gives each independent
 worker a disjoint allocation. It checks the current GitHub run and first-attempt
 identity before provider access. Vendor metering bounds and actual paid route
 qualification remain separate gates. See the controlled workflow section below.
+
 ## Controller-assigned native observability
 
 The same CLI accepts `--observability-config /absolute/path/observability.json`
@@ -281,7 +281,6 @@ and private receipt retention. This CLI option does not start a relay, set an
 operating allowance, or enable a paid campaign. The existing Product E2E relay
 and launch generator remain the integration owners; the hosted Runner workflow
 still needs its own qualified controller integration.
-
 
 ## Controlled request budgets
 
@@ -324,7 +323,8 @@ The manifest schema is `paperclip.runner-eval.controller/v1`. It contains:
 
 For GitHub workers, the manifest must also contain `hosted` with `repository`,
 `runId` (a decimal string), `runAttempt: 1`, and `workflowRevision` (the run's
-`GITHUB_SHA`, including the merge commit for a pull-request run). Its `campaignId` must be `gha-<runId>-1`. Before creating
+`GITHUB_SHA`, including the merge commit for a pull-request run). Its `campaignId` must be `gha-<runId>-1`. Before
+creating
 an admission record, reading provider credentials, or starting a proxy, both
 `archive.mjs verify` and `run.mjs` compare this identity with the current
 `GITHUB_ACTIONS`, `GITHUB_REPOSITORY`, `GITHUB_RUN_ID`, `GITHUB_RUN_ATTEMPT` and
@@ -570,6 +570,7 @@ that idle path. It proves release of the original inherited lifetime fence and
 preserves the attested provider identity. The subsequent drain and suspension
 barriers still require their durable receipts. An unconfirmed provider exit
 cannot certify a reusable checkpoint.
+
 - `grok_authentication`: `api_key` (the compatibility default) or `subscription`.
   Subscription requires an explicitly selected Grok roster and the owner-approved
   `GROK_AUTH_JSON` secret in the protected `runner-e2e-paid` environment. API mode
@@ -671,7 +672,8 @@ reasoning subset to output again. A complete `costUsdTicks` uses 10 billion tick
 per USD. Missing or partial cost remains unknown. The sidecar's `cost.basis`
 distinguishes a `turn` total from the default session-cumulative cost, so later
 turns do not inherit or subtract an earlier turn's bill.
-These semantics follow the upstream [prompt usage contract](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/extensions/notification.rs)
+These semantics follow the
+upstream [prompt usage contract](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/extensions/notification.rs)
 and [prompt response tests](https://github.com/xai-org/grok-build/blob/2bdd1d6a6369de0e8c68132ea4539e9abd9e14a8/crates/codegen/xai-grok-shell/src/agent/mvp_agent/prompt_response_meta_tests.rs).
 
 `all` means the maintained enabled campaign, not every matching file in the
@@ -801,7 +803,6 @@ pnpm --filter @paperclipai/paperclip-runner \
   --campaign-id gha-1-1 \
   --output /tmp/runner-protocol-eval-catalog.json
 ```
-
 
 For Grok qualification, select `protocol-live-acpx-grok` and its exact eval
 revision. Set `max_parallel: 2` when the API key has a low custom rate limit;
@@ -979,7 +980,6 @@ campaign accounting. They do not establish current vendor prices, future
 retention charges, live Braintrust attribution or invoice settlement. Keep
 paid recurrence disabled until these independent gates are qualified.
 
-
 ### Token-spend qualification with separate operating reconciliation
 
 The committed hosted defaults use `overhead.accountingReadiness: "model_requests"`.
@@ -999,7 +999,6 @@ For this policy version, `operatingReconciliation` is always `pending`; the
 immutable controller summary has no operating invoice settlement step. Mixed
 histories retain that warning when any campaign uses the policy. A shared
 `accountingReadiness` label appears only when every campaign uses it.
-
 
 The trusted controller artifact preserves hidden dependency metadata as well as
 code. Its inventory verifier requires every recorded byte, including package

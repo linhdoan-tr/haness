@@ -24,13 +24,13 @@ load were not controlled. These ranges are observations, not confidence bounds
 or p95 estimates.
 
 | Deltas | Baseline: provider complete → visible terminal | Candidate: provider complete → visible terminal | Median reduction |
-| ------ | ---------------------------------------------- | ----------------------------------------------- | ---------------- |
+|--------|------------------------------------------------|-------------------------------------------------|------------------|
 | 16     | 796 [787–815]                                  | 653 [642–655]                                   | 18.0%            |
 | 128    | 5,486 [5,417–5,639]                            | 4,214 [4,125–4,222]                             | 23.2%            |
 | 512    | 18,658 [18,633–19,102]                         | 13,745 [13,554–14,275]                          | 26.3%            |
 
 | Deltas | Baseline: safe close | Candidate: safe close | Baseline: visible + close | Candidate: visible + close |
-| ------ | -------------------- | --------------------- | ------------------------- | -------------------------- |
+|--------|----------------------|-----------------------|---------------------------|----------------------------|
 | 16     | 116 [110–116]        | 109 [109–109]         | 912 [903–925]             | 762 [751–764]              |
 | 128    | 179 [169–179]        | 159 [155–173]         | 5,665 [5,596–5,808]       | 4,369 [4,284–4,395]        |
 | 512    | 4,122 [4,061–4,355]  | 4,057 [3,868–4,604]   | 23,013 [22,755–23,163]    | 17,802 [17,422–18,879]     |
@@ -52,7 +52,8 @@ Implementation and fixture:
 
 - `packages/paperclip-runner/src/live/runnerd-final-output-burst.benchmark.test.ts`
 - `packages/paperclip-runner/test/fixtures/fake-final-burst-codex-app-server.mjs`
-- Production change: `packages/paperclip-runner/runner/crates/runner-core/src/durable/runner.rs`, `poll_executor_events`.
+- Production change: `packages/paperclip-runner/runner/crates/runner-core/src/durable/runner.rs`,
+  `poll_executor_events`.
 
 Measured binary SHA-256 digests:
 

@@ -1,4 +1,4 @@
-import type { IssueWriteDenialCode, IssueWriteDenialContext } from "@paperclipai/shared";
+import type {IssueWriteDenialCode, IssueWriteDenialContext} from "@paperclipai/shared";
 
 /**
  * Map the activity events the server writes when it refuses an issue write onto
@@ -9,25 +9,25 @@ import type { IssueWriteDenialCode, IssueWriteDenialContext } from "@paperclipai
  * in the API error body.
  */
 const DENIAL_ACTIVITY_CODES: Record<string, IssueWriteDenialCode> = {
-  "issue.cross_issue_influence_cap_rejected": "cross_issue_influence_cap_exceeded",
-  "issue.attribution_spoof_rejected": "issue_write_attribution_spoof_rejected",
+    "issue.cross_issue_influence_cap_rejected": "cross_issue_influence_cap_exceeded",
+    "issue.attribution_spoof_rejected": "issue_write_attribution_spoof_rejected",
 };
 
 export function issueWriteDenialForActivity(
-  action: string,
-  details: Record<string, unknown> | null | undefined,
-  labels: Pick<IssueWriteDenialContext, "actorLabel" | "assigneeLabel" | "responsibleUserName"> = {},
+    action: string,
+    details: Record<string, unknown> | null | undefined,
+    labels: Pick<IssueWriteDenialContext, "actorLabel" | "assigneeLabel" | "responsibleUserName"> = {},
 ): { code: IssueWriteDenialCode; context: IssueWriteDenialContext } | null {
-  const code = DENIAL_ACTIVITY_CODES[action];
-  if (!code) return null;
-  return {
-    code,
-    context: {
-      ...labels,
-      issueIdentifier: typeof details?.identifier === "string" ? details.identifier : null,
-      cap: typeof details?.cap === "number" ? details.cap : null,
-      count: typeof details?.count === "number" ? details.count : null,
-      enforceAt: typeof details?.enforceAt === "string" ? details.enforceAt : null,
-    },
-  };
+    const code = DENIAL_ACTIVITY_CODES[action];
+    if (!code) return null;
+    return {
+        code,
+        context: {
+            ...labels,
+            issueIdentifier: typeof details?.identifier === "string" ? details.identifier : null,
+            cap: typeof details?.cap === "number" ? details.cap : null,
+            count: typeof details?.count === "number" ? details.count : null,
+            enforceAt: typeof details?.enforceAt === "string" ? details.enforceAt : null,
+        },
+    };
 }

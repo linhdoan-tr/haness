@@ -1,18 +1,18 @@
-import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "@/lib/router";
-import { agentsApi } from "@/api/agents";
-import { useCompany } from "@/context/CompanyContext";
-import { useDialogActions } from "@/context/DialogContext";
-import { captureOnboardingWorkspaceLoaded } from "@/lib/analytics/onboarding-analytics";
+import {useEffect} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {useLocation} from "@/lib/router";
+import {agentsApi} from "@/api/agents";
+import {useCompany} from "@/context/CompanyContext";
+import {useDialogActions} from "@/context/DialogContext";
+import {captureOnboardingWorkspaceLoaded} from "@/lib/analytics/onboarding-analytics";
 import {
-  claimOnboardingWorkspaceReport,
-  dashboardOnboardingOptions,
-  hasClaimedOnboardingOffer,
+    claimOnboardingWorkspaceReport,
+    dashboardOnboardingOptions,
+    hasClaimedOnboardingOffer,
 } from "@/lib/onboarding-auto-open";
-import { shouldRouteAgentlessCompanyToOnboarding } from "@/lib/onboarding-route";
-import { onboardingDraftStorage } from "@/lib/onboarding-state";
-import { queryKeys } from "@/lib/queryKeys";
+import {shouldRouteAgentlessCompanyToOnboarding} from "@/lib/onboarding-route";
+import {onboardingDraftStorage} from "@/lib/onboarding-state";
+import {queryKeys} from "@/lib/queryKeys";
 
 /**
  * Opens the onboarding wizard once for a company with no agent, from whichever
@@ -34,76 +34,76 @@ import { queryKeys } from "@/lib/queryKeys";
  * Shares the agents list query with the page, so it adds no request.
  */
 export function useAgentlessOnboardingAutoOpen() {
-  const { selectedCompanyId } = useCompany();
-  const { openOnboarding } = useDialogActions();
-  const location = useLocation();
-  // `isFetching` is read alongside the data: a cached list is served while its
-  // refetch runs, and an empty one from before the first hire must not pass
-  // for the company's current state.
-  const { data: agents, isFetching: agentsRefreshing } = useQuery({
-    queryKey: queryKeys.agents.list(selectedCompanyId!),
-    queryFn: () => agentsApi.list(selectedCompanyId!),
-    enabled: !!selectedCompanyId,
-  });
+    const {selectedCompanyId} = useCompany();
+    const {openOnboarding} = useDialogActions();
+    const location = useLocation();
+    // `isFetching` is read alongside the data: a cached list is served while its
+    // refetch runs, and an empty one from before the first hire must not pass
+    // for the company's current state.
+    const {data: agents, isFetching: agentsRefreshing} = useQuery({
+        queryKey: queryKeys.agents.list(selectedCompanyId!),
+        queryFn: () => agentsApi.list(selectedCompanyId!),
+        enabled: !!selectedCompanyId,
+    });
 
-  const onboardingOptions = selectedCompanyId
-    ? dashboardOnboardingOptions(selectedCompanyId, agents, onboardingDraftStorage.read())
-    : null;
-  const onboardingInitialStep = onboardingOptions?.initialStep;
-  const shouldOpenOnboarding = shouldRouteAgentlessCompanyToOnboarding({
-    pathname: location.pathname,
-    agentsLoaded: agents !== undefined,
-    agentsRefreshing,
-    agentCount: onboardingOptions ? 0 : agents?.length ?? 0,
-  });
+    const onboardingOptions = selectedCompanyId
+        ? dashboardOnboardingOptions(selectedCompanyId, agents, onboardingDraftStorage.read())
+        : null;
+    const onboardingInitialStep = onboardingOptions?.initialStep;
+    const shouldOpenOnboarding = shouldRouteAgentlessCompanyToOnboarding({
+        pathname: location.pathname,
+        agentsLoaded: agents !== undefined,
+        agentsRefreshing,
+        agentCount: onboardingOptions ? 0 : agents?.length ?? 0,
+    });
 
-  // Auto-open once per company and report workspace arrival with the exact
-  // same lifetime as `claimOnboardingOffer` so remounts never falsely report
-  // `willAutoOpen: true` after the offer was already claimed.
-  useEffect(() => {
-    if (!selectedCompanyId || agents === undefined || agentsRefreshing) return;
-    const alreadyOffered = hasClaimedOnboardingOffer(selectedCompanyId);
-    const canOpen = Boolean(shouldOpenOnboarding && onboardingInitialStep);
-    // Forced agent/model onboarding is disabled: creating the first organization
-    // drops the user into the app, and they add an agent and configure a model
-    // provider later, on their own, from the dashboard. So the wizard is never
-    // auto-opened for an agentless company — it only opens when explicitly asked
-    // for (the "Add agent" / "Start onboarding" entry points). `canOpen` is kept
-    // for the analytics skip-reason below.
-    const willAutoOpen = false;
-    if (claimOnboardingWorkspaceReport(selectedCompanyId)) {
-      const hasAgent = !onboardingOptions && agents.length > 0;
-      const isMobile =
-        typeof window !== "undefined" && typeof window.matchMedia === "function"
-          ? window.matchMedia("(min-width: 40rem)").matches === false
-          : undefined;
-      captureOnboardingWorkspaceLoaded({
-        companyId: selectedCompanyId,
-        hasCompany: true,
-        hasAgent,
-        willAutoOpen,
-        ...(!willAutoOpen
-          ? {
-              skipReason: canOpen && alreadyOffered
-                ? "already_offered"
-                : hasAgent
-                  ? "has_agent"
-                  : "not_home_route",
-            }
-          : {}),
-        ...(typeof isMobile === "boolean" ? { isMobile } : {}),
-      });
-    }
-    if (willAutoOpen && onboardingInitialStep) {
-      openOnboarding({ companyId: selectedCompanyId, initialStep: onboardingInitialStep });
-    }
-  }, [
-    selectedCompanyId,
-    agents,
-    agentsRefreshing,
-    onboardingOptions,
-    shouldOpenOnboarding,
-    onboardingInitialStep,
-    openOnboarding,
-  ]);
+    // Auto-open once per company and report workspace arrival with the exact
+    // same lifetime as `claimOnboardingOffer` so remounts never falsely report
+    // `willAutoOpen: true` after the offer was already claimed.
+    useEffect(() => {
+        if (!selectedCompanyId || agents === undefined || agentsRefreshing) return;
+        const alreadyOffered = hasClaimedOnboardingOffer(selectedCompanyId);
+        const canOpen = Boolean(shouldOpenOnboarding && onboardingInitialStep);
+        // Forced agent/model onboarding is disabled: creating the first organization
+        // drops the user into the app, and they add an agent and configure a model
+        // provider later, on their own, from the dashboard. So the wizard is never
+        // auto-opened for an agentless company — it only opens when explicitly asked
+        // for (the "Add agent" / "Start onboarding" entry points). `canOpen` is kept
+        // for the analytics skip-reason below.
+        const willAutoOpen = false;
+        if (claimOnboardingWorkspaceReport(selectedCompanyId)) {
+            const hasAgent = !onboardingOptions && agents.length > 0;
+            const isMobile =
+                typeof window !== "undefined" && typeof window.matchMedia === "function"
+                    ? window.matchMedia("(min-width: 40rem)").matches === false
+                    : undefined;
+            captureOnboardingWorkspaceLoaded({
+                companyId: selectedCompanyId,
+                hasCompany: true,
+                hasAgent,
+                willAutoOpen,
+                ...(!willAutoOpen
+                    ? {
+                        skipReason: canOpen && alreadyOffered
+                            ? "already_offered"
+                            : hasAgent
+                                ? "has_agent"
+                                : "not_home_route",
+                    }
+                    : {}),
+                ...(typeof isMobile === "boolean" ? {isMobile} : {}),
+            });
+        }
+        if (willAutoOpen && onboardingInitialStep) {
+            openOnboarding({companyId: selectedCompanyId, initialStep: onboardingInitialStep});
+        }
+    }, [
+        selectedCompanyId,
+        agents,
+        agentsRefreshing,
+        onboardingOptions,
+        shouldOpenOnboarding,
+        onboardingInitialStep,
+        openOnboarding,
+    ]);
 }

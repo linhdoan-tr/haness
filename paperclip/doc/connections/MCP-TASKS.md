@@ -25,14 +25,14 @@ to the app.
 
 ### What a person sees
 
-| Situation | In the task chat |
-| --- | --- |
-| A long action is running | The agent's turn shows the tool as running. The agent keeps waiting, or is told to call again later. |
-| The app asks a question | A **Tool needs input** card with the app's question. Answering it wakes the agent, which carries on. |
-| The app reports a failure | The agent receives a tool error with the app's message. |
-| Someone presses **Stop** on the run | Paperclip tells the app to cancel the work. |
-| The app no longer has the task | The agent is told the result is gone and to run the action again. |
-| Paperclip restarts mid-action | Nothing to do. The run resumes and the result arrives once. |
+| Situation                           | In the task chat                                                                                     |
+|-------------------------------------|------------------------------------------------------------------------------------------------------|
+| A long action is running            | The agent's turn shows the tool as running. The agent keeps waiting, or is told to call again later. |
+| The app asks a question             | A **Tool needs input** card with the app's question. Answering it wakes the agent, which carries on. |
+| The app reports a failure           | The agent receives a tool error with the app's message.                                              |
+| Someone presses **Stop** on the run | Paperclip tells the app to cancel the work.                                                          |
+| The app no longer has the task      | The agent is told the result is gone and to run the action again.                                    |
+| Paperclip restarts mid-action       | Nothing to do. The run resumes and the result arrives once.                                          |
 
 ### Try it yourself
 
@@ -47,8 +47,7 @@ keys, and its "work" is a timer. The steps take about 10 minutes.
    ```
 
    Open `http://127.0.0.1:8849/` to watch its tasks live.
-2. In Paperclip, open **Instance settings → Experimental** and turn on
-   **Durable app actions (MCP Tasks)**.
+2. In Paperclip, open **Instance settings → Experimental** and turn on **Durable app actions (MCP Tasks)**.
 3. Open **Apps → Connect your own MCP server**, paste
    `http://127.0.0.1:8849/mcp`, and choose **Check link**. Six actions appear.
 4. Give an agent a task such as: *"Call the connected app tool `slow_report`
@@ -82,8 +81,8 @@ Experimental.
 
 - Specification: [MCP Tasks extension, 2026-07-28](https://github.com/modelcontextprotocol/ext-tasks)
   ([overview](https://modelcontextprotocol.io/extensions/tasks/overview)).
-- Extension id: `io.modelcontextprotocol/tasks`. It is defined for stateless MCP
-  (2026-07-28), so Paperclip uses it only with servers on that version. See
+- Extension id: `io.modelcontextprotocol/tasks`. It is defined for stateless MCP (2026-07-28), so Paperclip uses it only
+  with servers on that version. See
   [MCP-PROTOCOL-VERSIONS.md](./MCP-PROTOCOL-VERSIONS.md).
 - Input requests use the multi round-trip shape
   ([MRTR](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr)).
@@ -108,18 +107,18 @@ Paperclip polls, which the specification makes the default.
 
 ## How Paperclip implements it
 
-| Step | What happens | Code |
-| --- | --- | --- |
-| Declare | Only the HTTP `tools/call` and `tasks/*` requests declare the extension. Discovery, listings, and local (stdio) servers do not, so no other path can receive a task it cannot handle. | `mcpHttpRequestInit(..., { declareTasks })` in `server/src/services/mcp-http.ts` |
-| Record | A returned task is stored before Paperclip waits on it: a `tool_mcp_tasks` row linked to the call, run, task, connection, and grant. | `createMcpTaskRecord` in `server/src/services/tool-gateway.ts` |
-| Wait | The live call polls `tasks/get` at the server's `pollIntervalMs` (kept between 0.2 s and 5 s) until the normal tool timeout. A completed task's `result` then goes through the same validation, redaction, and recording as a direct result. | `waitForMcpTask` |
-| Hand off | If the timeout passes or the caller disconnects, the agent is told the app is still working and to call the tool again with the same arguments. The row keeps the task and background polling takes over. | `provider_task_pending` |
-| Attach | A call with the same endpoint, tool, full arguments, grant, agent, task, and actor attaches to the undelivered task instead of sending `tools/call` again. So does a retry with the same idempotency key, including after a crash mid-wait; the same key with other arguments is refused and leaves the original retry intact. One holder at a time (a lease): a second simultaneous caller is told to call again. | `findAttachableMcpTask`, `mcpTaskForKeyedRetry`, `claimMcpTask` |
-| Deliver | A completed task counts as delivered only once its result is recorded on the call. A crash in between leaves it collectable again. | `markMcpTaskDelivered` |
-| Restart | Background work reads pending rows at startup and polls each at its next deadline, with each request bounded to 30 s. It rechecks the same access a live call needs (grant, audience, delegation). When a task settles, or asks a new question, after its run has ended, the assignee is woken once; the agent's repeated call collects the result or shows the question. | `pollDueMcpTasks`, `server/src/services/mcp-task-work.ts` |
-| Input | URL requests show the provider link, as for a direct request; Paperclip never answers them for the person. Form requests become a question card on the task, built and answered as in [MCP-ELICITATION.md](./MCP-ELICITATION.md) (human-only, typed fields; skip sends `decline`, other endings `cancel`); only the person's answer is sent with `tasks/update`. Other requests (sampling, roots) stop with a clear "needs input" error. | `planMcpTaskInput` |
-| Cancel | Stopping the run sends `tasks/cancel` and marks the row cancelled. Closing the task or stopping its run does the same for a task in the background; a later call reports the cancellation and never revives it. A caller that only disconnects keeps the task. | `cancelMcpTaskRecord`, `mcpTaskStopReason` |
-| Finish | `failed` becomes a tool error with the provider's message. An unknown task (`-32602`) or a passed TTL becomes a clear error telling the agent to run the action again. Nothing waits forever: every task stops being tracked after its TTL, and seven days after Paperclip first saw it at most. | `provider_task_failed`, `provider_task_expired` |
+| Step     | What happens                                                                                                                                                                                                                                                                                                                                                                                                                             | Code                                                                             |
+|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| Declare  | Only the HTTP `tools/call` and `tasks/*` requests declare the extension. Discovery, listings, and local (stdio) servers do not, so no other path can receive a task it cannot handle.                                                                                                                                                                                                                                                    | `mcpHttpRequestInit(..., { declareTasks })` in `server/src/services/mcp-http.ts` |
+| Record   | A returned task is stored before Paperclip waits on it: a `tool_mcp_tasks` row linked to the call, run, task, connection, and grant.                                                                                                                                                                                                                                                                                                     | `createMcpTaskRecord` in `server/src/services/tool-gateway.ts`                   |
+| Wait     | The live call polls `tasks/get` at the server's `pollIntervalMs` (kept between 0.2 s and 5 s) until the normal tool timeout. A completed task's `result` then goes through the same validation, redaction, and recording as a direct result.                                                                                                                                                                                             | `waitForMcpTask`                                                                 |
+| Hand off | If the timeout passes or the caller disconnects, the agent is told the app is still working and to call the tool again with the same arguments. The row keeps the task and background polling takes over.                                                                                                                                                                                                                                | `provider_task_pending`                                                          |
+| Attach   | A call with the same endpoint, tool, full arguments, grant, agent, task, and actor attaches to the undelivered task instead of sending `tools/call` again. So does a retry with the same idempotency key, including after a crash mid-wait; the same key with other arguments is refused and leaves the original retry intact. One holder at a time (a lease): a second simultaneous caller is told to call again.                       | `findAttachableMcpTask`, `mcpTaskForKeyedRetry`, `claimMcpTask`                  |
+| Deliver  | A completed task counts as delivered only once its result is recorded on the call. A crash in between leaves it collectable again.                                                                                                                                                                                                                                                                                                       | `markMcpTaskDelivered`                                                           |
+| Restart  | Background work reads pending rows at startup and polls each at its next deadline, with each request bounded to 30 s. It rechecks the same access a live call needs (grant, audience, delegation). When a task settles, or asks a new question, after its run has ended, the assignee is woken once; the agent's repeated call collects the result or shows the question.                                                                | `pollDueMcpTasks`, `server/src/services/mcp-task-work.ts`                        |
+| Input    | URL requests show the provider link, as for a direct request; Paperclip never answers them for the person. Form requests become a question card on the task, built and answered as in [MCP-ELICITATION.md](./MCP-ELICITATION.md) (human-only, typed fields; skip sends `decline`, other endings `cancel`); only the person's answer is sent with `tasks/update`. Other requests (sampling, roots) stop with a clear "needs input" error. | `planMcpTaskInput`                                                               |
+| Cancel   | Stopping the run sends `tasks/cancel` and marks the row cancelled. Closing the task or stopping its run does the same for a task in the background; a later call reports the cancellation and never revives it. A caller that only disconnects keeps the task.                                                                                                                                                                           | `cancelMcpTaskRecord`, `mcpTaskStopReason`                                       |
+| Finish   | `failed` becomes a tool error with the provider's message. An unknown task (`-32602`) or a passed TTL becomes a clear error telling the agent to run the action again. Nothing waits forever: every task stops being tracked after its TTL, and seven days after Paperclip first saw it at most.                                                                                                                                         | `provider_task_failed`, `provider_task_expired`                                  |
 
 ### What is stored
 
@@ -138,20 +137,19 @@ Paperclip polls, which the specification makes the default.
 
 ### Agent-facing errors
 
-| Reason code | When | What the agent should do |
-| --- | --- | --- |
-| `provider_task_pending` | Still working at the timeout, or the caller left | Call the same tool again with the same arguments |
-| `provider_interaction_required` | The app needs the person to open a link | Wait for the person, then call again |
-| `elicitation_required` | The app asked a question; a card is on the task | Wait for the answer, then call again |
-| `provider_input_required` | The app needs input Paperclip cannot collect | Ask the person to finish in the app |
-| `provider_task_failed` | The app reported a failure | Treat as a tool error |
-| `provider_task_cancelled` | The app cancelled, or the run was stopped | Run again if still needed |
-| `provider_task_expired` | The app no longer has the task | Run the action again |
+| Reason code                     | When                                             | What the agent should do                         |
+|---------------------------------|--------------------------------------------------|--------------------------------------------------|
+| `provider_task_pending`         | Still working at the timeout, or the caller left | Call the same tool again with the same arguments |
+| `provider_interaction_required` | The app needs the person to open a link          | Wait for the person, then call again             |
+| `elicitation_required`          | The app asked a question; a card is on the task  | Wait for the answer, then call again             |
+| `provider_input_required`       | The app needs input Paperclip cannot collect     | Ask the person to finish in the app              |
+| `provider_task_failed`          | The app reported a failure                       | Treat as a tool error                            |
+| `provider_task_cancelled`       | The app cancelled, or the run was stopped        | Run again if still needed                        |
+| `provider_task_expired`         | The app no longer has the task                   | Run the action again                             |
 
 ## Background work
 
-`registerMcpTaskWork` uses the shared deadline scheduler
-(`registerDeadlineWork`). It is quiet when nothing is pending:
+`registerMcpTaskWork` uses the shared deadline scheduler (`registerDeadlineWork`). It is quiet when nothing is pending:
 
 - **Trigger:** writing or releasing a task row notifies the `mcp-tasks` queue;
   startup runs once and rebuilds from the rows.
@@ -164,8 +162,8 @@ Paperclip polls, which the specification makes the default.
 
 This is the narrow exception in `rules/sleep-aware-background-work.mdc`: the
 provider offers no wake Paperclip can receive, so an active task is polled.
-Polling stops with the task. A pending task is an idle-sleep blocker
-(`tool_mcp_tasks` in `idle-sleep-safety.ts`), so a host that sleeps when idle
+Polling stops with the task. A pending task is an idle-sleep blocker (`tool_mcp_tasks` in `idle-sleep-safety.ts`), so a
+host that sleeps when idle
 stays awake until every task is settled. Recovery runs even when heartbeat
 scheduling is off; only the agent wake needs the scheduler.
 
@@ -187,14 +185,14 @@ demo app connected through **Connect your own MCP server**, and a Codex agent
 on a small model. Each behaviour was one task given to the agent in plain
 words.
 
-| Behaviour | Result | Demo app `tools/call` count | Stored task row |
-| --- | --- | --- | --- |
-| Polling (`slow_report`, 45 s) | Report delivered; 22 `tasks/get` at the app's 2 s interval | 1 | `completed`, delivered |
-| Question (`needs_approval`) | Card shown; the person's answer woke the agent; `tasks/update` sent; result delivered | 1 | `completed`, delivered |
-| Failure (`will_fail`) | Tool error with the app's message (`provider_task_failed`) | 1 | `failed` |
-| Cancel (`cancellable`) | **Stop** on the run sent `tasks/cancel`; the app stopped the work | 1 | `cancelled` (`run_cancelled`) |
-| Expiry (`expires`, 15 s TTL) | Clear "run the action again" error (`provider_task_expired`), no hang | 1 | `expired` (`ttl_expired`) |
-| Restart (`slow_report`, 120 s) | Server killed 6 s into the task and down for 2 min 23 s. On start it polled the stored task, woke the agent once, and the new run collected the report | 1 | `completed`, delivered, woken once |
+| Behaviour                      | Result                                                                                                                                                 | Demo app `tools/call` count | Stored task row                    |
+|--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|------------------------------------|
+| Polling (`slow_report`, 45 s)  | Report delivered; 22 `tasks/get` at the app's 2 s interval                                                                                             | 1                           | `completed`, delivered             |
+| Question (`needs_approval`)    | Card shown; the person's answer woke the agent; `tasks/update` sent; result delivered                                                                  | 1                           | `completed`, delivered             |
+| Failure (`will_fail`)          | Tool error with the app's message (`provider_task_failed`)                                                                                             | 1                           | `failed`                           |
+| Cancel (`cancellable`)         | **Stop** on the run sent `tasks/cancel`; the app stopped the work                                                                                      | 1                           | `cancelled` (`run_cancelled`)      |
+| Expiry (`expires`, 15 s TTL)   | Clear "run the action again" error (`provider_task_expired`), no hang                                                                                  | 1                           | `expired` (`ttl_expired`)          |
+| Restart (`slow_report`, 120 s) | Server killed 6 s into the task and down for 2 min 23 s. On start it polled the stored task, woke the agent once, and the new run collected the report | 1                           | `completed`, delivered, woken once |
 
 Afterwards no task row had a next poll, so background polling stopped.
 
@@ -209,8 +207,7 @@ What the run also showed, outside Tasks itself:
   OpenCode agent did not see the demo's tools and called the app directly with
   `curl`, bypassing Paperclip.
 - The running-tool row and the agent's error text show the internal tool name
-  of a custom connection, including the connection ID
-  (`mcp.app-gallery-link-<id>-<hash>:slow-report`).
+  of a custom connection, including the connection ID (`mcp.app-gallery-link-<id>-<hash>:slow-report`).
 - Pressing **Stop** shows "Couldn't finish this attempt", which reads as a
   failure.
 - The running row shows no progress for a long action (`statusMessage` is not
@@ -231,8 +228,8 @@ still stand, and the demo does not exercise them:
    task and send `tools/call` again, which breaks the "never started twice"
    promise.
 
-Fix those three and turn it on by default. Validating question-card answers
-(the fourth finding) and showing progress can follow.
+Fix those three and turn it on by default. Validating question-card answers (the fourth finding) and showing progress
+can follow.
 
 ## Tests
 

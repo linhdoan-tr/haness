@@ -16,12 +16,12 @@ The curated definition is authored in
 and regenerated into the shared catalog. All methods use Streamable HTTP, S4
 risk, and the same read/write capability profile.
 
-| Method key | Account region | Authentication | MCP resource |
-| --- | --- | --- | --- |
-| `mcp-oauth` | US | OAuth; recommended default | `https://api.braintrust.dev/mcp` |
-| `mcp-api-key` | US | API key | `https://api.braintrust.dev/mcp` |
-| `mcp-eu-oauth` | EU | OAuth | `https://api-eu.braintrust.dev/mcp` |
-| `mcp-eu-api-key` | EU | API key | `https://api-eu.braintrust.dev/mcp` |
+| Method key       | Account region | Authentication             | MCP resource                        |
+|------------------|----------------|----------------------------|-------------------------------------|
+| `mcp-oauth`      | US             | OAuth; recommended default | `https://api.braintrust.dev/mcp`    |
+| `mcp-api-key`    | US             | API key                    | `https://api.braintrust.dev/mcp`    |
+| `mcp-eu-oauth`   | EU             | OAuth                      | `https://api-eu.braintrust.dev/mcp` |
+| `mcp-eu-api-key` | EU             | API key                    | `https://api-eu.braintrust.dev/mcp` |
 
 Open **Apps → Braintrust** or `/apps/connect?source=braintrust`, choose access,
 then select the method for the account's region. OAuth registers a client
@@ -53,13 +53,13 @@ Unauthenticated probes on 2026-10-21 returned an HTTP 401 challenge from both
 regional MCP resources. Each challenge identified its own protected-resource
 document, with the exact `/mcp` resource and same-origin authorization server.
 
-| Metadata or operation | US | EU |
-| --- | --- | --- |
-| Protected resource | `https://api.braintrust.dev/.well-known/oauth-protected-resource/mcp` | `https://api-eu.braintrust.dev/.well-known/oauth-protected-resource/mcp` |
-| Authorization server | `https://api.braintrust.dev/.well-known/oauth-authorization-server` | `https://api-eu.braintrust.dev/.well-known/oauth-authorization-server` |
-| Authorization | `https://api.braintrust.dev/oauth/authorize` | `https://api-eu.braintrust.dev/oauth/authorize` |
-| Token | `https://api.braintrust.dev/oauth/token` | `https://api-eu.braintrust.dev/oauth/token` |
-| Registration | `https://api.braintrust.dev/oauth/register` | `https://api-eu.braintrust.dev/oauth/register` |
+| Metadata or operation | US                                                                    | EU                                                                       |
+|-----------------------|-----------------------------------------------------------------------|--------------------------------------------------------------------------|
+| Protected resource    | `https://api.braintrust.dev/.well-known/oauth-protected-resource/mcp` | `https://api-eu.braintrust.dev/.well-known/oauth-protected-resource/mcp` |
+| Authorization server  | `https://api.braintrust.dev/.well-known/oauth-authorization-server`   | `https://api-eu.braintrust.dev/.well-known/oauth-authorization-server`   |
+| Authorization         | `https://api.braintrust.dev/oauth/authorize`                          | `https://api-eu.braintrust.dev/oauth/authorize`                          |
+| Token                 | `https://api.braintrust.dev/oauth/token`                              | `https://api-eu.braintrust.dev/oauth/token`                              |
+| Registration          | `https://api.braintrust.dev/oauth/register`                           | `https://api-eu.braintrust.dev/oauth/register`                           |
 
 Both servers advertise `authorization_code` and `refresh_token`, scope `mcp`,
 PKCE `S256` and `plain`, and token authentication `client_secret_post`,
@@ -118,12 +118,12 @@ Public metadata is protocol evidence, not proof of account authorization or
 tool execution. An existing signed-in US account was authorized for a temporary
 personal connection in an isolated source-checkout instance on 2026-10-21.
 
-| Method | Public regional metadata | Connect / authenticated discovery | Bounded read / disposable write | Real run gateway / refresh or reconnect | Local removal / provider revocation / secret inspection |
-| --- | --- | --- | --- | --- | --- |
-| `mcp-oauth` | pass, US | pass; 49 tools | pass; synthetic insert and readback | pass; process-agent runs and OAuth reconnect; token expiry/refresh not forced | removal and structural redaction pass; remote revocation unqualified |
-| `mcp-api-key` | pass, US; does not validate a key | not run; no test key supplied | not run | not run | not run |
-| `mcp-eu-oauth` | pass, EU | not run; available account uses US data plane | not run | not run | not run |
-| `mcp-eu-api-key` | pass, EU; does not validate a key | not run; no EU account/key supplied | not run | not run | not run |
+| Method           | Public regional metadata          | Connect / authenticated discovery             | Bounded read / disposable write     | Real run gateway / refresh or reconnect                                       | Local removal / provider revocation / secret inspection              |
+|------------------|-----------------------------------|-----------------------------------------------|-------------------------------------|-------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| `mcp-oauth`      | pass, US                          | pass; 49 tools                                | pass; synthetic insert and readback | pass; process-agent runs and OAuth reconnect; token expiry/refresh not forced | removal and structural redaction pass; remote revocation unqualified |
+| `mcp-api-key`    | pass, US; does not validate a key | not run; no test key supplied                 | not run                             | not run                                                                       | not run                                                              |
+| `mcp-eu-oauth`   | pass, EU                          | not run; available account uses US data plane | not run                             | not run                                                                       | not run                                                              |
+| `mcp-eu-api-key` | pass, EU; does not validate a key | not run; no EU account/key supplied           | not run                             | not run                                                                       | not run                                                              |
 
 The live US connection discovered 17 reads and 32 non-read actions. Provider
 annotations raised several write classifications to destructive; unreviewed

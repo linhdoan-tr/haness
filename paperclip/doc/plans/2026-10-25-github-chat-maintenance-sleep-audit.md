@@ -256,8 +256,8 @@ A rollback-only PostgreSQL plan experiment seeded 10,000 completed response
 actions and 10,000 unrelated fast-response records alongside one pending action
 and its matching request. The pending-ID lookup used
 `chat_actions_github_ack_work_idx` and read one row (two shared buffers); the
-request lookup used `fast_response_requests_delivery_idx` and read one row
-(three shared buffers). This checks the two lookup access paths, not whole-worker
+request lookup used `fast_response_requests_delivery_idx` and read one row (three shared buffers). This checks the two
+lookup access paths, not whole-worker
 latency or deployed fleet savings. All experimental writes were rolled back.
 
 The first complete chat acceptance passed all 1,554 tests without skips in
@@ -272,7 +272,6 @@ three additional cases; earlier full results are not substituted for that run.
 After the final receipt correction, all 17 new lifecycle cases and the startup
 guard pass. Workspace typecheck and build pass again. The final complete chat
 run remains in progress; source and branch remain fixed during acceptance.
-
 
 ## Acknowledgement presentation wait correction
 
@@ -307,7 +306,6 @@ server typecheck (`/tmp/sleep-ack-presentation-types-final.log`). The initial
 completion command omitted its database URL and skipped 29 cases; the full result
 uses a fresh dedicated migrated database. No full-repository, final-stack, or
 deployed sleep claim follows from these owner-level checks.
-
 
 ## Current parent and migration acceptance — October 28
 
@@ -366,7 +364,6 @@ unchanged. Fresh exact-head CI and Greptile 5/5 with no actionable findings are
 still required for this slice. No full local repository suite, live GitHub tenant
 or deployed sleep result is inferred from this acceptance.
 
-
 ## Acceptance on the actual landed continuation parent
 
 Continuation recovery #17653 has merged at
@@ -393,9 +390,10 @@ This selection rechecks the supported signals, claims, rollback/commit,
 presentation parking, stop boundaries and settlement consumers after the master
 context changes. The earlier 305-case matrix remains scoped to prepared revision
 `337f272853d4f8a51b5b9300900a46eb4e13f698`; the repeated 87 cases are not added to
+
 305. All three index definitions and schema history are unchanged during this
-integration. The populated upgrade/replay and fresh/upgrade index-validity proof
-above therefore keeps its stated schema scope.
+     integration. The populated upgrade/replay and fresh/upgrade index-validity proof
+     above therefore keeps its stated schema scope.
 
 Commands, revision and actual fixtures:
 `/tmp/sleep34-landed-acceptance-command.json`. Receipts/logs:

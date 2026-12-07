@@ -18,7 +18,8 @@ Four ordinary execution scenarios: cohesive work; independent specialist outputs
 a real prerequisite between specialists; an independent adverse review.
 Compare current, short, and disabled planning skills using public company-copy creation
 and selection APIs in isolated companies. Archived current skill bytes come from
-the base above. The disabled variant is an unassigned-selection ablation (the library remains discoverable), not a production
+the base above. The disabled variant is an unassigned-selection ablation (the library remains discoverable), not a
+production
 removal or an accepted-plan continuation test. Other instructions, tools, models,
 permissions, fixtures, graders, budgets, and deadlines stay matched.
 
@@ -46,7 +47,8 @@ and continuation qualification before a deletion recommendation can be shipped.
 - Product E2E TypeScript compilation: pass.
 - Product E2E support: 1,286 Vitest tests and 128 Node checks pass.
 - Catalog discovery: twelve explicit local Codex cells; excluded from `--all`.
-- Archived source hashes: conversion `08cb036df0e05b1d704dc0cd547c4e37b73078597c072a85ff982a2bb9b3a370`; planning `9c52a44a30ec8d306119da51bf298e9e3e6c382a9a9559ffd3054bf5e0c75f36`. Both match the named base Git blobs exactly.
+- Archived source hashes: conversion `08cb036df0e05b1d704dc0cd547c4e37b73078597c072a85ff982a2bb9b3a370`; planning
+  `9c52a44a30ec8d306119da51bf298e9e3e6c382a9a9559ffd3054bf5e0c75f36`. Both match the named base Git blobs exactly.
 - Generated capability inventory and catalog are synchronized.
 - No provider call has started. Live outcomes remain unqualified.
 
@@ -89,7 +91,8 @@ Repository checks at the previous source: full typecheck and build pass. Local
 full tests: 9,591 pass, 5,796 skip and one unchanged macOS real-Git streaming test
 hits its five-minute deadline; an isolated check also fails. Preserve this
 limitation. Normal CI found a different, exact cause: truncated random fixture
-company prefixes collided in chat integration setup. An initial per-suite counter fixed within-run collisions but review found that
+company prefixes collided in chat integration setup. An initial per-suite counter fixed within-run collisions but review
+found that
 its values repeat against an external database on subsequent runs. The corrected
 prefix contains the complete company UUID, with no truncation; distinct company
 IDs therefore produce distinct prefixes within and across runs. All five affected

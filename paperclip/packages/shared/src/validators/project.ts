@@ -133,6 +133,11 @@ export const createProjectSchema = z.object({
   workspace: createProjectWorkspaceSchema.optional(),
   repositoryIds: z.array(z.string().regex(/^\d+$/)).optional(),
   repositoryUrls: z.array(z.string().url().max(2000)).max(100).optional(),
+  repositorySources: z.array(z.object({
+    url: z.string().url().max(2000),
+    accessToken: z.string().trim().min(1).max(4096).regex(/^[^\s\x00-\x1f\x7f]+$/).optional(),
+    baseBranch: z.string().trim().min(1).max(255).optional(),
+  })).max(20).optional(),
 });
 
 export type CreateProject = z.infer<typeof createProjectSchema>;

@@ -40,9 +40,9 @@ Add a single storage subsystem for Paperclip that supports:
 
 - [ ] `packages/shared/src/constants.ts`: add `STORAGE_PROVIDERS` and `StorageProvider` type.
 - [ ] `packages/shared/src/config-schema.ts`: add `storageConfigSchema` with:
-  - provider: `local_disk | s3`
-  - localDisk.baseDir
-  - s3.bucket, s3.region, s3.endpoint?, s3.prefix?, s3.forcePathStyle?
+    - provider: `local_disk | s3`
+    - localDisk.baseDir
+    - s3.bucket, s3.region, s3.endpoint?, s3.prefix?, s3.forcePathStyle?
 - [ ] `packages/shared/src/index.ts`: export new storage config/types.
 - [ ] `cli/src/config/schema.ts`: ensure re-export includes new storage schema/types.
 - [ ] `cli/src/commands/configure.ts`: add `storage` section support.
@@ -94,11 +94,11 @@ Add a single storage subsystem for Paperclip that supports:
 ### Suggested Columns
 
 - `assets`:
-  - `id`, `company_id`, `provider`, `object_key`
-  - `content_type`, `byte_size`, `sha256`, `original_filename`
-  - `created_by_agent_id`, `created_by_user_id`, timestamps
+    - `id`, `company_id`, `provider`, `object_key`
+    - `content_type`, `byte_size`, `sha256`, `original_filename`
+    - `created_by_agent_id`, `created_by_user_id`, timestamps
 - `issue_attachments`:
-  - `id`, `company_id`, `issue_id`, `asset_id`, `issue_comment_id` (nullable), timestamps
+    - `id`, `company_id`, `issue_id`, `asset_id`, `issue_comment_id` (nullable), timestamps
 
 ### Acceptance Criteria
 
@@ -112,10 +112,10 @@ Add a single storage subsystem for Paperclip that supports:
 - [ ] `packages/shared/src/validators/issue.ts`: add schemas for upload/list/delete attachment operations.
 - [ ] `server/src/services/issues.ts`: add attachment CRUD helpers with company checks.
 - [ ] `server/src/routes/issues.ts`: add endpoints:
-  - `POST /companies/:companyId/issues/:issueId/attachments` (multipart)
-  - `GET /issues/:issueId/attachments`
-  - `GET /attachments/:attachmentId/content`
-  - `DELETE /attachments/:attachmentId`
+    - `POST /companies/:companyId/issues/:issueId/attachments` (multipart)
+    - `GET /issues/:issueId/attachments`
+    - `GET /attachments/:attachmentId/content`
+    - `DELETE /attachments/:attachmentId`
 - [ ] `server/src/routes/authz.ts`: reuse/enforce company access for attachment endpoints.
 - [ ] `server/src/services/activity-log.ts` usage callsites: log attachment add/remove mutations.
 - [ ] `server/src/app.ts`: ensure multipart parsing middleware is in place for upload route.

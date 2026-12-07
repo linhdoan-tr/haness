@@ -1,8 +1,258 @@
-# Paperclip Design Principles
+---
+name: Paperclip Neutral Workspace
+description: A bright, precise workspace for operating AI-agent companies.
+colors:
+  "primary": "#202020"
+  "primary-foreground": "#ffffff"
+  "background": "#ffffff"
+  "foreground": "#262626"
+  "card": "#ffffff"
+  "secondary": "#f4f4f4"
+  "secondary-foreground": "#303030"
+  "muted": "#f5f5f5"
+  "muted-foreground": "#626262"
+  "accent": "#ededed"
+  "accent-foreground": "#262626"
+  "destructive": "oklch(0.577 0.245 27.325)"
+  "border": "#e8e8e8"
+  "input": "#dedede"
+  "sidebar": "#f3f3f3"
+  "sidebar-accent": "#e7e7e7"
+  "sidebar-accent-foreground": "#242424"
+  dark-background: "#181818"
+  dark-foreground: "#ececec"
+  dark-card: "#202020"
+  dark-popover: "#262626"
+  dark-primary: "#ececec"
+  dark-primary-foreground: "#181818"
+  dark-secondary: "#2a2a2a"
+  dark-muted: "#252525"
+  dark-muted-foreground: "#a8a8a8"
+  dark-accent: "#303030"
+  dark-accent-foreground: "#ececec"
+  dark-border: "#353535"
+  dark-input: "#454545"
+  dark-ring: "#a3a3a3"
+  dark-sidebar: "#202020"
+  dark-sidebar-accent: "#333333"
+  dark-sidebar-accent-foreground: "#f0f0f0"
+typography:
+  headline:
+    fontFamily: "InterVariable, Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 600
+    lineHeight: "2.25rem"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "InterVariable, Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1
+  body:
+    fontFamily: "InterVariable, Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    lineHeight: "1.25rem"
+  label:
+    fontFamily: "InterVariable, Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: "1rem"
+  compact:
+    fontFamily: "InterVariable, Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 500
+  metric:
+    fontFamily: "Paper Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    fontSize: "1.875rem"
+    fontWeight: 600
+    lineHeight: "2.25rem"
+rounded:
+  "sm": "0.375rem"
+  "md": "0.5rem"
+  "lg": "0.625rem"
+  "xl": "0.875rem"
+  "full": "9999px"
+spacing:
+  "1": "0.25rem"
+  "2": "0.5rem"
+  "3": "0.75rem"
+  "4": "1rem"
+  "5": "1.25rem"
+  "6": "1.5rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.md}"
+    padding: "0.375rem 0.75rem"
+    height: "2.25rem"
+  button-cta:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.md}"
+    padding: "0.375rem 0.75rem"
+    height: "2.25rem"
+  button-outline:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.md}"
+    padding: "0.375rem 0.75rem"
+    height: "2.25rem"
+  button-secondary:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.secondary-foreground}"
+    rounded: "{rounded.md}"
+    padding: "0.375rem 0.75rem"
+    height: "2.25rem"
+  button-ghost:
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.md}"
+    padding: "0.375rem 0.75rem"
+    height: "2.25rem"
+  button-link:
+    textColor: "{colors.primary}"
+    rounded: "{rounded.md}"
+    padding: "0.375rem 0.75rem"
+    height: "2.25rem"
+  button-destructive:
+    backgroundColor: "{colors.destructive}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.md}"
+    padding: "0.375rem 0.75rem"
+    height: "2.25rem"
+  input-field:
+    backgroundColor: "{colors.muted}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.md}"
+    padding: "0.375rem 0.75rem"
+    height: "2.25rem"
+  empty-state-compact:
+    textColor: "{colors.muted-foreground}"
+    typography: "{typography.body}"
+  card-surface:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.xl}"
+    padding: "1rem"
+  sidebar-item-active:
+    backgroundColor: "{colors.sidebar-accent}"
+    textColor: "{colors.sidebar-accent-foreground}"
+    rounded: "{rounded.lg}"
+    padding: "0.5rem 0.75rem"
+    typography: "{typography.compact}"
+  badge-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.full}"
+    padding: "0.125rem 0.5rem"
+---
 
-**Status:** v0.3 — anchor document for design-language simplification. Governs structure, not brand. Brand values (color, type, iconography) are intentionally unspecified: they are being redesigned and will land as token values only. Nothing in `ui/` may hardcode them. Spacing/radius scales are likewise TBD pending the token audit (see Principle 3).
+# Design System: Paperclip Neutral Workspace
 
-Changes from v0.2: token layer location corrected to the repo's real source (`ui/src/index.css`); existing token tiers inventoried; snapshot-coverage scope bounded for Run 1; the issue→task copy rename moved out of the zero-visual-change run.
+## Overview
+
+**Creative North Star: "Neutral Workspace"**
+
+Neutral Workspace follows the requested Codex-inspired surface treatment: a white canvas, soft gray sidebar, near-black primary actions and neutral text. Compact typography, modest corners and precise shared controls give the operational interface its identity.
+
+Information density supports scanning agents, tasks, approvals and spending. Semantic status colors retain their existing meaning; real data and existing interactions determine what appears. New browsers default to light mode while saved theme preferences and the existing dark theme remain supported.
+
+**Key Characteristics:**
+- White canvas, soft gray sidebar and subtle neutral panel borders.
+- Monochrome actions, neutral selection and visible gray keyboard focus.
+- Bundled Inter interface text and Paper Mono measurements.
+- Compact full-width layouts with quiet depth and visible state.
+
+The runtime token authority is `frontend/src/index.css` and its imported token files. Frontmatter records reused light-theme primitives from that source; CSS retains theme overrides. The sidecar extends the inventory for previews, without becoming another runtime theme. The inherited product and interaction specification below remains binding. Its historical proposals retain their scoped meanings; this inventory describes the shipped shared visual system, including the current neutral charcoal dark theme.
+
+## Colors
+
+### Primary
+
+Near-black primary fill and white labels identify primary actions in light mode. Dark mode reverses these roles to a light action with dark text. Links and focus use neutral semantic roles. Selected navigation uses a quiet gray wash.
+
+### Neutral
+
+White background, cards and popovers share a calm canvas; the sidebar uses a soft gray surface. Neutral foreground carries headings and copy; muted foreground carries secondary labels. Subtle gray borders separate panels and fields, and accent supplies hover washes. Frontmatter records the runtime CSS values.
+
+### Semantic states
+
+Destructive red remains an error/action role. Existing task/agent status hues, match chips, chart roles, annotation highlights and brand capsule colors retain their meanings. Dark mode uses neutral charcoal canvas, sidebar and popover levels, readable gray text and subtle gray dividers. The neutral action palette does not recolor status indicators.
+
+**The Semantic Color Rule.** Use semantic roles from frontend/src/index.css; status, brand capsule and domain colors retain their separate meanings.
+
+## Typography
+
+**Interface Font:** bundled Inter Variable, with the shared sans fallback stack. **Measurement Font:** bundled Paper Mono, with the shared monospace fallback stack. Breadcrumbs use title case and medium weight.
+
+The headline role describes desktop page headings, with the existing smaller heading step on narrow screens. Dialog titles use the title role. Body/button text uses the body step; sidebar rows use compact text; section labels use the label step. Metric values use Paper Mono, semibold weight and tabular numerals. Existing nano/micro steps serve dense metadata. Touch-editable fields retain at least base text size to avoid automatic focus zoom.
+
+**The Measurement Rule.** Use the shared monospace token and formatting helpers for IDs, costs, counts, timestamps and diagnostic output.
+
+## Layout
+
+Keep the responsive shell, light sidebar, white breadcrumb bar and flexible main content region. The shipped main content and dashboard panels use compact fourth-step padding (16px); the dashboard fills available width without a maximum-width constraint. Summary metrics use two columns, expanding to four at the extra-large breakpoint. Charts and activity groups adapt to available width. Preserve the spacing rhythm through existing scale tokens; do not introduce per-element offsets to imitate density.
+
+The dashboard presents its heading and primary View activity action, summaries, active-agent panel, charts and work/activity content, with urgent state where needed. This composition belongs to that surface, not every page. Existing Tailwind breakpoints remain small (640px), medium (768px), large (1024px) and extra-large (1280px). Preserve scrolling, visible viewport, mobile navigation and footer requirements below.
+
+## Elevation & Depth
+
+White panels, complete quiet borders and tonal separation establish ordinary depth. Shared surface/control shadows add minimal ambient lift. Static Card has no universal shadow; explicitly interactive cards retain hover elevation. Dialogs retain stronger floating elevation and their dimming overlay. Active-agent run cards use flat white surfaces without decorative glow. Motion uses existing CSS tokens and reduced-motion overrides. Exact shared shadow and motion values are inventoried in the sidecar.
+
+**The Quiet Surface Rule.** Use borders and tonal separation to group content; reserve stronger elevation for floating or explicitly interactive surfaces.
+
+## Shapes
+
+The CSS radius anchor maps to the large role; small/medium multiply it by 0.6/0.8 and extra-large by 1.4. Buttons and fields use medium corners, navigation uses large corners, cards/dialogs use extra-large corners, and badges retain a full pill silhouette. Change the anchor to tune the family rather than independently changing each derived radius.
+
+## Components
+
+### Buttons
+
+Primary and CTA share neutral primary fill and contrasting labels, without control shadow. Light mode uses near-black fill; dark mode uses light fill. Hover reduces fill opacity. Outline uses the background surface, a subtle semantic border and accent hover; secondary uses neutral fill; ghost uses accent hover; link uses primary text with hover underline; destructive preserves red. Default controls are 36px tall, small controls are 32px tall, and large actions remain 40px tall. Button and field corners use the shared 8px control-radius token. Default button labels use the compact 13px typography role. Existing extra-small variants remain available. Focus uses the shared ring; disabled controls reduce opacity and block interaction. View activity uses the primary variant. Canonical collection-toolbar primary actions, including New Agent, also use primary fill and primary-foreground labels. Their hover blends primary at 90% with the card surface, preserving the label color; do not substitute foreground/background roles for this action treatment.
+
+**The Neutral Control Rule (Codex reference).** Use the shared background, primary, border and accent roles for controls across pages, dialogs and collection toolbars. Toolbar controls rest on the background surface with the shared border; they do not add their own gray fill, colored outline or drop shadow. `--shadow-control` is `none` in both themes. Keyboard focus still uses `--focus-ring-shadow`; removing decorative elevation must not remove the focus indicator. Hover and selection use the neutral accent roles. Keep status hues and destructive red semantic; do not reuse them as general button decoration. The root palette in `frontend/src/index.css` is authoritative, and the coordinator workspace inherits it instead of redeclaring a separate set of generic surface colors.
+
+### Cards / Containers
+
+Shared Card uses white fill, a complete border and extra-large corners. Header/content/footer retain their existing spacing contracts; the compact dashboard uses fourth-step padding. Chart titles are compact and semibold with muted optional subtitles. Metric labels precede monospace values with quiet trailing icons. Click targets retain hover/focus. Active-agent panels put View all runs in the heading; nested task links remain unboxed. Dashboard runs occupy one full-width column. Without a transcript, each run card adapts to its own available width through the named agent-run container: the wide summary places agent identity and readable state, linked task and monospace timestamp in one horizontal row; narrow cards stack these groups. The horizontal layout starts at the existing 2xl container step (42rem), independently of the viewport breakpoint. Transcript-bearing cards retain their stacked header and divider.
+
+### Empty states
+
+Use the shared EmptyState compact appearance inside charts and small panels: left-aligned text, an optional compact title/description, an existing minimum chart height and no decorative artwork. It announces its content through a status role and retains the shared optional action with the small Button size. Page-level empty states keep their existing centered artwork, placement and default action treatment. Chart messages describe the actual data window: created-task charts report no tasks created in the last 14 days, rather than claiming that the company has no tasks.
+
+### Inputs / Fields
+
+Input and Textarea use the shared field-background (muted surface), transparent resting field-border and 8px control-radius, with no decorative shadow or separate dark-mode fill. Input height matches default buttons at 36px. Hover adds the subtle input-border role only while unfocused; focus uses the ring border and a 2px neutral halo. Invalid fields keep destructive border/ring through hover and focus; disabled fields reduce opacity. Textarea retains content growth and its minimum height. Desktop field text uses the compact 13px role; mobile text remains at least 16px to prevent focus zoom. ToolbarSearch uses the same field surface and focus treatment on its wrapper, with a transparent, borderless inner input to avoid duplicate outlines. Use these shared tokens rather than styling field instances independently.
+
+### Navigation
+
+Sidebar rows use compact medium text, aligned icon slots, consistent insets and large corners. Hover/selection use sidebar-accent; keyboard focus uses sidebar-ring. Section titles use compact semibold text. Keep badge/live-state meaning and mobile dismissal. Tabs retain filled segmented and transparent line variants: background active surfaces and neutral primary text for segmented tabs, primary indicator for line tabs.
+
+The coordinator sidebar exposes all workspace destinations directly, without a More flyout. Order the primary links as Dashboard, Inbox, Chat and Search; omit the standalone New task action from this sidebar. Group Tasks first, followed by Projects, Routines, Artifacts and enabled Cases under Workspace; Agents, Skills and Plugins under Organization; Audit and Settings under Administration. Show only one Dashboard, selected by the existing responsibilities flag. Saved task, agent and project shortcuts follow in Pinned and Recents; fixed route pins remain stored but do not duplicate visible destinations. The navigation scrolls independently on short screens, preserving access to Settings and the account footer.
+
+The coordinator sidebar header uses a Collapse sidebar button in place of the search icon. Search remains a navigation destination. On desktop, collapsing replaces the expanded navigation with a persistent 64px icon rail, using `--sidebar-rail-width`. The rail retains all fixed destinations, active state, conditional Cases, Inbox/Chat attention indicators, accessible names and tooltips, plus an expand control and compact account menu. Expanding restores the stored sidebar width. Expanded controls are unmounted while the rail is shown, avoiding invisible duplicate tab stops. Other shell contexts without rail content retain their hidden/inert behavior and breadcrumb recovery. Mobile retains its drawer-opening control and can close the drawer through the header button; it does not reserve icon-rail width.
+
+The primary sidebar must not include a standalone New task creation action in either coordinator or classic mode, including the retained production sidebar implementation. Tasks stays under Workspace even when Responsibilities is the home page. Creation remains available through the task-page controls and existing non-sidebar entry points.
+
+Coordinator navigation uses compact intergroup spacing so the thirteen fixed destinations fit a 720px-tall desktop before personal history grows. Keep the full-width canvas and existing sidebar width. Its section labels use the opaque muted-foreground role, the 12px label step, semibold weight and sentence case; these overrides stay scoped to coordinator navigation and do not alter property-panel labels. The company trigger uses compact insets, a visible switcher chevron and the full company name in its title and accessible label. Search exposes the existing `/` page-search/quick-search shortcut. Dashboard chart subtitles, date labels and legends use the 12px step, and its section headings use `h2` beneath the page heading.
+
+### Chips and dialogs
+
+Badge retains its full corners and primary, secondary, outline, ghost, link and destructive variants. Domain chips retain semantic status treatments. Dialogs retain white panels, extra-large corners, borders, floating depth, focus management, close controls, responsive placement and reduced-motion behavior. Follow the inherited explicit form/wizard footer requirements below.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** reuse shared Button, Card, Badge, input, navigation and dialog components.
+- **Do** preserve light and dark states, visible keyboard focus, mobile layouts and reduced-motion behavior.
+- **Do** route every new visual value through frontend/src/index.css or its imported token files.
+- **Do** preserve the behavioral and interaction requirements recorded below.
+
+### Don't:
+- **Don't** add a parallel runtime token source or inline visual constants in product components.
+- **Don't** replace semantic status colors with decorative cobalt fills.
+- **Don't** turn a dashboard composition or a historical proposal into a global interaction rule.
 
 ## What this document is for
 
@@ -14,7 +264,7 @@ Paperclip is an operational control plane: org charts, tasks, heartbeat runs, bu
 
 ## The token layer (where visual values live)
 
-The single token source is **`ui/src/index.css`** (Tailwind v4; there is no tailwind config file — tokens are CSS custom properties consumed via `@theme`). Do NOT create a parallel token source such as `ui/src/tokens/` — that would produce two sources of truth. If index.css grows unwieldy, extracted values may live in a `tokens.css` **imported by index.css** so the pipeline still has one root.
+The single token source is **`frontend/src/index.css`** (Tailwind v4; there is no tailwind config file — tokens are CSS custom properties consumed via `@theme`). Do NOT create a parallel token source such as `frontend/src/tokens/` — that would produce two sources of truth. If index.css grows unwieldy, extracted values may live in a `tokens.css` **imported by index.css** so the pipeline still has one root.
 
 Tailwind v4 gotcha: `@theme inline` bakes literal values at build time. Any token that must be runtime-tunable (theme editor, dark mode overrides) must be defined in a NON-inline block.
 
@@ -313,7 +563,7 @@ Storybook proposals follow the theme toolbar instead of locking dark mode. It re
 proposed until visual approval.
 
 Paper's `dark-color-*` names map to theme-independent CSS tokens in
-`ui/src/index.css`; do not introduce a second token file or copy colors into
+`frontend/src/index.css`; do not introduce a second token file or copy colors into
 components/stories. The token-reference story reads values from the active CSS.
 
 | Paper name | Code token | Intended use |
@@ -327,7 +577,7 @@ components/stories. The token-reference story reads values from the active CSS.
 | `dark-color-muted-foreground` | `--muted-foreground` | Default text, secondary labels, metadata, read task titles |
 | `dark-color-border` | `--border` | Shared dividers, input outlines and card borders |
 
-Focus indicators use `--ring: var(--foreground)`, matching `dark-color-foreground`.
+In the scoped dark proposal, focus indicators use `--ring: var(--foreground)`, matching `dark-color-foreground`. The active light theme uses its neutral gray ring as recorded above.
 A 1px bright edge and a 3px outer halo at 20% opacity give focus two levels of
 emphasis, using `--focus-ring-stroke-width`, `--focus-ring-halo-width`, and
 `--focus-ring-halo`. Inputs, buttons and the proposed custom focus indicators
@@ -441,7 +691,7 @@ account email and technical metrics. Navigation group labels and streamlined
 property section labels share the same sans/nano/normal/uppercase recipe,
 150% leading, 0.1em tracking and muted foreground at 60%.
 
-These decisions live in `ui/src/index.css`, under the shared proposal marker.
+These decisions live in `frontend/src/index.css`, under the shared proposal marker.
 Compatibility aliases carry existing shared components onto the proposed
 families, weights and sizes, including portals. New proposal code uses normal,
 semibold and xs directly. The ordinary app theme retains its original
@@ -488,7 +738,7 @@ classification while retaining its explicit story ID and exports.
 - Refreshed task rows indicate unread state through title typography alone. Do not
   show the old blue unread dot or reserve space for it, including in inbox rows.
 - Task identifiers use bundled Paper Mono. All visual values live in the
-  `--task-row-*` token family in `ui/src/index.css`, mapped to the shared semantic
+  `--task-row-*` token family in `frontend/src/index.css`, mapped to the shared semantic
   color tokens (`--foreground`, `--muted-foreground`, `--border`).
 - Keep an 8px gap between the status icon and title in both row specimens and
   the complete column layout. Status icons show their text label in the shared
@@ -741,7 +991,7 @@ and full page consume the same `TaskList` collection.
   story; no separate action list or simulated account handlers are maintained.
   The former Profile story keeps its stable URL and is named Account Menu.
   Its Shadow control previews a local override;
-  changing the saved `--shadow-flyout` token in `ui/src/index.css` updates every
+  changing the saved `--shadow-flyout` token in `frontend/src/index.css` updates every
   refreshed flyout. Storybook controls do not persist token edits.
 - Views appear in this order: Inbox, Unread, Needs attention, All tasks. Inbox includes
   tasks created by or assigned to the current user. Unread uses the task unread
@@ -1005,7 +1255,7 @@ paused. Agent execution is outside this visual sandbox.
 - **Zero visual change is proven, not promised:** Storybook visual snapshots are baselined before any refactor, and all snapshots match baseline after it. A change that alters rendered output must be intentional and human-approved.
 - **Baseline scope for Run 1:** the shared primitives in `ui/src/components/ui/` (each gets a story if missing — there are only ~24) plus the ~46 existing stories under `ui/storybook/stories/`. Do NOT attempt a story for every feature component (~277) in this run; full coverage is a later effort.
 - Mechanical rewrites (value extraction, renames) are done via committed codemod scripts in `scripts/`, not hand-edits — reviewable once, repeatable forever.
-- Token layer is the single source (`ui/src/index.css`, per above) consumed via CSS variables / Tailwind theme — never values copied into components.
+- Token layer is the single source (`frontend/src/index.css`, per above) consumed via CSS variables / Tailwind theme — never values copied into components.
 - Lint/grep gates pass: zero hardcoded hex values, zero arbitrary spacing values, zero raw font-size declarations in `ui/src/components/**` and `ui/src/pages/**` outside the token layer and a documented allowlist (third-party overrides, intentional opt-outs commented inline).
 - `pnpm build`, `pnpm typecheck`, and `pnpm build-storybook` pass.
 - AGENTS.md links here for the token-only rule.
@@ -1027,7 +1277,7 @@ How-to guide for day-to-day UI changes: see `doc/design/CHANGING-THE-UI.md`.
 Mobile task panels fill the viewport within the safe area. Their top toolbar shows the current tab title, an open-tab count and selector, an add action, and an X to return to the feed. The selector lists tabs vertically with wrapping titles, an explicit current-tab check, and visible close controls. Each touch control uses the 44px size token. Desktop tabs keep their horizontal layout. Document links within the current task open through the router and retain the feed's reading position and query cache.
 
 The redesigned task thread (flag `enableTaskChatRedesign`) is the first surface to
-tokenize motion. Principles — reasoning only; values live in `ui/src/index.css`:
+tokenize motion. Principles — reasoning only; values live in `frontend/src/index.css`:
 
 - **One home, and it is `:root`, not `@theme inline`.** `@theme inline` bakes literals
   at build time, so a value placed there cannot be moved at runtime. The dev tweak panel
@@ -1041,7 +1291,7 @@ tokenize motion. Principles — reasoning only; values live in `ui/src/index.css
   across the app rather than inventing a third feel.
 - **No hardcoded timing in components.** Durations, easings, delays, and staggers used by
   the redesigned thread must reference these tokens; a check script rejects raw `ms` /
-  `cubic-bezier` values outside `ui/src/index.css`. This discipline is what makes the
+  `cubic-bezier` values outside `frontend/src/index.css`. This discipline is what makes the
   tweak panel structurally possible.
 - **Values are placeholders.** The committed numbers are sensible starting points, tuned
   live by a human and pasted back from the tweak panel's export — never treated as final
@@ -1201,7 +1451,7 @@ Studio editor routes and the legacy recency landing keep their own layouts.
 
 The service worker recovery page uses a centered character, a dark surface, and
 a visible Reload page action. Keep the character inline and embed the marked
-`offline-recovery` section from `ui/src/index.css` at build time so the page needs
+`offline-recovery` section from `frontend/src/index.css` at build time so the page needs
 no network requests or cached assets. Preserve the supplied character palette
 through the offline tokens.
 

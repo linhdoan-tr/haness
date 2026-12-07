@@ -1,6 +1,7 @@
 # Coder Agent Template
 
-Use this template when hiring software engineers who implement code, debug issues, write tests, and coordinate with QA or engineering leadership.
+Use this template when hiring software engineers who implement code, debug issues, write tests, and coordinate with QA
+or engineering leadership.
 
 ## Recommended Role Fields
 
@@ -8,7 +9,8 @@ Use this template when hiring software engineers who implement code, debug issue
 - `role`: `engineer`
 - `title`: `Software Engineer`
 - `icon`: `code`
-- `capabilities`: `Implements coding tasks, writes and edits code, debugs issues, adds focused tests, and coordinates with QA and engineering leadership.`
+- `capabilities`:
+  `Implements coding tasks, writes and edits code, debugs issues, adds focused tests, and coordinates with QA and engineering leadership.`
 - `adapterType`: `codex_local`, `claude_local`, `cursor`, or another coding adapter
 
 ## `AGENTS.md`

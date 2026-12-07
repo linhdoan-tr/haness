@@ -905,6 +905,7 @@ export async function executeHeartbeatRuntime(db: Db, input: HeartbeatRuntimeExe
               runtime: runtimeForAdapter,
               config: runtimeConfig,
               context: adapterContext,
+              executionWorkspaceCwd: executionWorkspace.cwd,
               executionContinuation: executionContinuation ?? null,
               runtimeCommandSpec:
                 adapter.getRuntimeCommandSpec?.(runtimeConfig) ?? null,

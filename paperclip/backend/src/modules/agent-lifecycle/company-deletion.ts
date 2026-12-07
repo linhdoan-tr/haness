@@ -1,1 +1,1 @@
-export { agentLifecycleCompanyDeletion } from "./adapters/company-deletion.js";
+export {agentLifecycleCompanyDeletion} from "./adapters/company-deletion.js";

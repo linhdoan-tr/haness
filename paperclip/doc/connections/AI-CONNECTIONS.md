@@ -16,7 +16,8 @@ selector. Selecting “Sign in to another account” survives background refresh
 Claude authorization paste keeps upstream's immediate Connecting feedback.
 The onboarding sign-in link and footer use the same action. Either opens the
 provider in a new tab and disables the footer with Waiting for auth… for OpenAI
-or Waiting for code… for Claude. The Claude code field stays available. A Claude code entered without a paste event can be sent
+or Waiting for code… for Claude. The Claude code field stays available. A Claude code entered without a paste event can
+be sent
 with Submit code in the footer or Enter in the field. These actions submit to
 the current login session and do not open another provider window.
 Failed or expired sign-ins show a short message and a Retry sign-in footer
@@ -65,13 +66,13 @@ Storybook's simulated controllers and page annotations do not run in the app.
 
 The shared `AI_CONNECTION_CAPABILITIES` contract defines these combinations:
 
-| Provider | Sign-in method | Existing harness |
-| --- | --- | --- |
-| Claude / Anthropic | Claude subscription token or Anthropic API key | Claude |
-| OpenAI | ChatGPT/Codex subscription or OpenAI API key | Codex |
-| OpenRouter (legacy, no routing metadata) | API key | OpenCode or Pi, with an `openrouter/` model |
-| Google | Gemini API key; separate local Antigravity sign-in | Gemini CLI / Pi (API key); Antigravity candidate (pending execution acceptance) |
-| Grok / xAI | Grok subscription or xAI API key | Grok |
+| Provider                                 | Sign-in method                                     | Existing harness                                                                |
+|------------------------------------------|----------------------------------------------------|---------------------------------------------------------------------------------|
+| Claude / Anthropic                       | Claude subscription token or Anthropic API key     | Claude                                                                          |
+| OpenAI                                   | ChatGPT/Codex subscription or OpenAI API key       | Codex                                                                           |
+| OpenRouter (legacy, no routing metadata) | API key                                            | OpenCode or Pi, with an `openrouter/` model                                     |
+| Google                                   | Gemini API key; separate local Antigravity sign-in | Gemini CLI / Pi (API key); Antigravity candidate (pending execution acceptance) |
+| Grok / xAI                               | Grok subscription or xAI API key                   | Grok                                                                            |
 
 Native runner supports the corresponding existing Codex, OpenCode, and Claude
 ACP profiles. Connections creation and reconnect mount `AgentProviderConnection`,
@@ -103,9 +104,11 @@ keeps its crown and **Default unavailable** state until it is reconnected or
 explicitly replaced. Changing the preference grants no access and affects the
 next normal run admission; pinned selections and active runs retain their accounts.
 
-`runtimeConfig.aiConnection` contains `provider`, `mode`, and `method`. For responsible-user selections, `method` is a legacy wire hint retained for rolling upgrades; the resolver uses the selected account’s actual method:
+`runtimeConfig.aiConnection` contains `provider`, `mode`, and `method`. For responsible-user selections, `method` is a
+legacy wire hint retained for rolling upgrades; the resolver uses the selected account’s actual method:
 
-- `responsible_user`: resolve the run's responsible user's personal provider default, using that account's subscription or API key. The `method` hint does not restrict the responsible user's account.
+- `responsible_user`: resolve the run's responsible user's personal provider default, using that account's subscription
+  or API key. The `method` hint does not restrict the responsible user's account.
 - `shared`: use the named `connectionId` and `grantId`, with audience and agent
   access checks.
 - `delegated`: an explicit personal account selection (the wire name is retained
@@ -138,9 +141,15 @@ the connection name. Accounts with the same provider name can be distinguished
 before selection. These labels use existing authorized account metadata, never
 credentials or authentication paths.
 
-Personal defaults are unique per company, user, and provider. A Claude bot can use one user’s subscription and another user’s API key without changing its harness or model. Explicit shared selections remain pinned to the selected account and method.
+Personal defaults are unique per company, user, and provider. A Claude bot can use one user’s subscription and another
+user’s API key without changing its harness or model. Explicit shared selections remain pinned to the selected account
+and method.
 The first successful personal connection sets a default only when none exists.
-The additive `ai_provider_defaults` table preserves the legacy per-method preferences. Migration selects each user’s most recently updated provider preference (including unavailable accounts), and rerunning it never overwrites a provider default. New writes maintain the legacy table for older servers. A database trigger propagates older servers’ explicit default updates to the provider default. Inserting an additional method default does not replace an existing provider default.
+The additive `ai_provider_defaults` table preserves the legacy per-method preferences. Migration selects each user’s
+most recently updated provider preference (including unavailable accounts), and rerunning it never overwrites a provider
+default. New writes maintain the legacy table for older servers. A database trigger propagates older servers’ explicit
+default updates to the provider default. Inserting an additional method default does not replace an existing provider
+default.
 
 Revocation retains the unavailable default; connecting another account does not
 silently replace it. Change it explicitly on the account detail page.
@@ -187,7 +196,8 @@ without a provider name shows **Personal workspace** only when OpenAI reports
 its type. Missing names, ambiguous matches, and denied lookups show an unavailable
 state while keeping the saved email and connection controls. API keys and routed
 connections do not use this lookup.
-The endpoint and response formats follow OpenAI's [Codex backend client](https://github.com/openai/codex/blob/58627e6feac9f69cbbb405d85f4f7343eca75a35/codex-rs/backend-client/src/client.rs#L525)
+The endpoint and response formats follow
+OpenAI's [Codex backend client](https://github.com/openai/codex/blob/58627e6feac9f69cbbb405d85f4f7343eca75a35/codex-rs/backend-client/src/client.rs#L525)
 and [account response types](https://github.com/openai/codex/blob/58627e6feac9f69cbbb405d85f4f7343eca75a35/codex-rs/backend-client/src/types.rs#L130).
 
 `GET /api/companies/:companyId/ai-connections/:connectionId/identity?grantId=...`
@@ -265,13 +275,13 @@ A 403 returns `permission_denied` with no limits, distinct from expired
 authentication or exhausted capacity. Minting another inference-only token
 does not establish usage access. This probe cannot add scopes to a stored token.
 
-| Connection | Read-only source | Observations |
-| --- | --- | --- |
-| Codex subscription | `GET https://chatgpt.com/backend-api/wham/usage` with stored access token and account ID | Primary/secondary windows, additional feature/model limits, provider admission, workspace spend control, credit balance |
-| Claude subscription | `GET https://api.anthropic.com/api/oauth/usage`, with stored OAuth token and `anthropic-beta: oauth-2025-04-20` | Legacy and structured session/weekly/scoped windows, monthly extra usage, structured spend when legacy extra usage is absent |
-| Grok subscription | `GET https://cli-chat-proxy.grok.com/v1/billing?format=credits`, with stored token and `x-xai-token-auth: xai-grok-cli` | Included-plan utilization/period when reported, separately reported on-demand allowance and prepaid balance in USD cents |
-| OpenRouter API key | `GET https://openrouter.ai/api/v1/key` | Key credit cap, reset cadence, free-model daily request cap when returned |
-| Other API-key methods | No supported single-key allowance endpoint | Explicit `unsupported`; no provider or secret read |
+| Connection            | Read-only source                                                                                                        | Observations                                                                                                                 |
+|-----------------------|-------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| Codex subscription    | `GET https://chatgpt.com/backend-api/wham/usage` with stored access token and account ID                                | Primary/secondary windows, additional feature/model limits, provider admission, workspace spend control, credit balance      |
+| Claude subscription   | `GET https://api.anthropic.com/api/oauth/usage`, with stored OAuth token and `anthropic-beta: oauth-2025-04-20`         | Legacy and structured session/weekly/scoped windows, monthly extra usage, structured spend when legacy extra usage is absent |
+| Grok subscription     | `GET https://cli-chat-proxy.grok.com/v1/billing?format=credits`, with stored token and `x-xai-token-auth: xai-grok-cli` | Included-plan utilization/period when reported, separately reported on-demand allowance and prepaid balance in USD cents     |
+| OpenRouter API key    | `GET https://openrouter.ai/api/v1/key`                                                                                  | Key credit cap, reset cadence, free-model daily request cap when returned                                                    |
+| Other API-key methods | No supported single-key allowance endpoint                                                                              | Explicit `unsupported`; no provider or secret read                                                                           |
 
 These subscription sources are provider-client endpoints, not a promise of a
 stable public API. Codex's current endpoint/shape is grounded in the official
@@ -393,8 +403,8 @@ account binding. The original account is retained. Accepting the card resumes wi
 through the existing durable continuation delivery.
 
 For compatible legacy agents, the card offers the responsible person's provider
-connection without changing authentication automatically. After connecting,
-**Use connection and continue** checks agent-update permissions and validates in
+connection without changing authentication automatically. After connecting, **Use connection and continue** checks
+agent-update permissions and validates in
 the agent's execution environment before committing the agent binding, connection
 install, audit, and card completion in one transaction. A failed validation or
 completion leaves the request pending and the old agent configuration and access
@@ -461,8 +471,8 @@ Already-started native sessions retain their existing same-run recovery path;
 they must not be replaced by a fresh execution with a pre-provider receipt.
 
 Session reuse includes grant identity, responsible user, and credential
-generation. A changed identity starts a fresh provider session. Native Codex
-(`paperclip_runner`) honors the configured warm lifecycle. It copies refreshed
+generation. A changed identity starts a fresh provider session. Native Codex (`paperclip_runner`) honors the configured
+warm lifecycle. It copies refreshed
 credentials back to the current invocation before deleting that invocation's
 private home. The session-owned credential stays private until idle timeout or
 explicit closure. Each follow-up rechecks current authorization and account
@@ -477,8 +487,8 @@ executable and workspace. In this mode, the SSH user's provider login is not a
 fallback, and Paperclip does not replace that user's saved credentials. A
 missing or unavailable agent account prevents execution and provider probes.
 
-The **Use authentication configured on the remote machine** option under
-**Advanced** selects the remote user's provider login instead. New environments
+The **Use authentication configured on the remote machine** option under **Advanced** selects the remote user's provider
+login instead. New environments
 save `useHostAuth: false`; enabling it saves `true`, skips the agent's managed AI
 credential projection, and uses the preconfigured home for native Runner.
 Existing environments without the field default to the remote machine's
@@ -519,11 +529,12 @@ ACP runs also copy back subscription refreshes when the controller has an API
 key; the selected run's authentication decides whether copyback is needed. The merge rejects
 credentials from another account. Routed accounts can omit `auth.json`; the SSH
 reader reports confirmed file absence as `ENOENT`, which needs no copyback.
-Connection and file-read failures still fail the probe. A disconnected target can prevent remote cleanup; the run reports
+Connection and file-read failures still fail the probe. A disconnected target can prevent remote cleanup; the run
+reports
 the resulting failure rather than silently selecting another account.
 
-Claude and Codex CLI runs in an in-place SSH workspace keep conversation files
-(and Codex's native SQLite indexes) in a private remote home scoped to the company, agent, AI account,
+Claude and Codex CLI runs in an in-place SSH workspace keep conversation files (and Codex's native SQLite indexes) in a
+private remote home scoped to the company, agent, AI account,
 and conversation. The home path stays stable across turns and token refreshes.
 Each turn installs the current managed files, copies refreshed authentication
 back, and removes everything except conversation state, including on provider
@@ -571,7 +582,6 @@ framing. A fresh provider session always receives the complete bootstrap.
 Retained sandbox runner binaries are reused only after an exact SHA-256 match
 with the controller artifact and the normal capability checks. Run-scoped
 credential changes still require provider process rotation.
-
 
 Warm sandbox execution requires both `reuseLease: true` and
 `runnerLifecycleMode: "warm"` on the environment. `runnerIdleTimeoutMs` bounds
@@ -731,7 +741,11 @@ provider key with `AI_REPAIR_TEST_KEY`. The test verifies these boundaries befor
 revoking credentials or submitting work. Delete the disposable instance and revoke
 its provider key after the test; failed tests may leave a paused task for inspection.
 
-Authenticated public deployments must configure a trusted runtime host (`PAPERCLIP_TRUSTED_MCP_RUNTIME_HOST` or `PAPERCLIP_TOOL_RUNTIME_TRUSTED_HOST`) before offering server-host subscription login, matching the local stdio runtime boundary. Health reports this capability so setup can offer a supported environment or API key when local sign-in is unavailable. Private authenticated self-hosted instances support isolated local login without that extra setting. Isolated Claude credential files must be private, owned by the server user, bounded, and free of symlinks.
+Authenticated public deployments must configure a trusted runtime host (`PAPERCLIP_TRUSTED_MCP_RUNTIME_HOST` or
+`PAPERCLIP_TOOL_RUNTIME_TRUSTED_HOST`) before offering server-host subscription login, matching the local stdio runtime
+boundary. Health reports this capability so setup can offer a supported environment or API key when local sign-in is
+unavailable. Private authenticated self-hosted instances support isolated local login without that extra setting.
+Isolated Claude credential files must be private, owned by the server user, bounded, and free of symlinks.
 
 ### Hiring and delegated work
 
@@ -838,8 +852,8 @@ show the existing local brand artwork and reuse the existing access step. Custom
 URLs, protocol, AWS region, and credential fields appear only after choosing the
 corresponding connector. New connections default to everyone in the organization
 and all agents when the actor has permission; the existing Advanced disclosure
-contains the controls to narrow access, without a separate Access step. New-agent setup also offers the connection picker in its persistent
-**Advanced / Custom Gateway** tile.
+contains the controls to narrow access, without a separate Access step. New-agent setup also offers the connection
+picker in its persistent **Advanced / Custom Gateway** tile.
 
 At **Agents → [agent] → Harness / Runtime**, **Connection** is a dropdown of
 compatible saved connections, including explicit personal accounts. The existing
@@ -847,14 +861,14 @@ model picker uses that connection’s optional model IDs and accepts manual IDs.
 Changing connections preserves the model for explicit review. URLs and
 credentials belong to the connection; the model belongs to the agent.
 
-| Harness | Implemented managed routes |
-| --- | --- |
-| Codex legacy and Codex New Runner (app-server) | OpenRouter; custom/local OpenAI Responses endpoints |
-| Claude legacy and Claude New Runner (ACPX) | OpenRouter; custom/local Anthropic Messages; Bedrock API key |
-| OpenCode legacy and New Runner | OpenRouter; custom/local Chat Completions |
-| Pi legacy and New Runner | OpenRouter; native OpenAI, Anthropic, and Google API keys with a matching `provider/model` |
-| Hermes local | OpenRouter; custom/local Chat Completions |
-| Gemini CLI, Grok | Their native API connections; custom routes are not advertised |
+| Harness                                        | Implemented managed routes                                                                 |
+|------------------------------------------------|--------------------------------------------------------------------------------------------|
+| Codex legacy and Codex New Runner (app-server) | OpenRouter; custom/local OpenAI Responses endpoints                                        |
+| Claude legacy and Claude New Runner (ACPX)     | OpenRouter; custom/local Anthropic Messages; Bedrock API key                               |
+| OpenCode legacy and New Runner                 | OpenRouter; custom/local Chat Completions                                                  |
+| Pi legacy and New Runner                       | OpenRouter; native OpenAI, Anthropic, and Google API keys with a matching `provider/model` |
+| Hermes local                                   | OpenRouter; custom/local Chat Completions                                                  |
+| Gemini CLI, Grok                               | Their native API connections; custom routes are not advertised                             |
 
 Migration `0306` adds Google to both account-default provider constraints. Local
 Gemini connections seed the API-key auth choice in their disposable home before
@@ -1001,8 +1015,8 @@ provider verification, each connection grant has its own unconfirmed record;
 local claims alone cannot combine another user's account or billing editors.
 
 Supported exact plan identifiers with a stable account identity map to dated, USD, before-tax web list prices
-in `packages/shared/src/subscriptions.ts`. The UI labels these **Estimated** (or
-**Partially estimated** when combined with user-supplied prices). A generic
+in `packages/shared/src/subscriptions.ts`. The UI labels these **Estimated** (or **Partially estimated** when combined
+with user-supplied prices). A generic
 OpenAI Pro, Claude Max, team, or enterprise entitlement does not reliably
 identify the price: it stays **Price unknown** until its owner enters an amount.
 Annual prices are divided by 12 using exact decimal arithmetic. Supported

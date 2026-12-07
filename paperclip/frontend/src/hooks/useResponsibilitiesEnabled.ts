@@ -1,13 +1,14 @@
-import { useContext } from "react";
-import { QueryClient, QueryClientContext, useQuery } from "@tanstack/react-query";
-import { instanceSettingsApi } from "@/api/instanceSettings";
-import { queryKeys } from "@/lib/queryKeys";
+import {useContext} from "react";
+import {QueryClient, QueryClientContext, useQuery} from "@tanstack/react-query";
+import {instanceSettingsApi} from "@/api/instanceSettings";
+import {queryKeys} from "@/lib/queryKeys";
 
 /** Keeps `useQuery` mountable without a provider; never fetches (query disabled). */
 let detachedClient: QueryClient | null = null;
+
 function getDetachedClient(): QueryClient {
-  detachedClient ??= new QueryClient();
-  return detachedClient;
+    detachedClient ??= new QueryClient();
+    return detachedClient;
 }
 
 /**
@@ -25,30 +26,31 @@ function getDetachedClient(): QueryClient {
  * mountable in isolation.
  */
 export interface ResponsibilitiesFlag {
-  enabled: boolean;
-  loaded: boolean;
-  /** The settings read failed and nothing is cached. */
-  error: unknown;
-  retry: () => void;
+    enabled: boolean;
+    loaded: boolean;
+    /** The settings read failed and nothing is cached. */
+    error: unknown;
+    retry: () => void;
 }
 
-const noop = () => {};
+const noop = () => {
+};
 
 export function useResponsibilitiesEnabled(): ResponsibilitiesFlag {
-  const contextClient = useContext(QueryClientContext);
-  const { data, error, refetch } = useQuery(
-    {
-      queryKey: queryKeys.instance.experimentalSettings,
-      queryFn: () => instanceSettingsApi.getExperimental(),
-      enabled: contextClient != null,
-    },
-    contextClient ?? getDetachedClient(),
-  );
-  if (!contextClient) return { enabled: false, loaded: true, error: null, retry: noop };
-  return {
-    enabled: data?.enableResponsibilities === true,
-    loaded: data !== undefined,
-    error: data === undefined ? error ?? null : null,
-    retry: () => void refetch(),
-  };
+    const contextClient = useContext(QueryClientContext);
+    const {data, error, refetch} = useQuery(
+        {
+            queryKey: queryKeys.instance.experimentalSettings,
+            queryFn: () => instanceSettingsApi.getExperimental(),
+            enabled: contextClient != null,
+        },
+        contextClient ?? getDetachedClient(),
+    );
+    if (!contextClient) return {enabled: false, loaded: true, error: null, retry: noop};
+    return {
+        enabled: data?.enableResponsibilities === true,
+        loaded: data !== undefined,
+        error: data === undefined ? error ?? null : null,
+        retry: () => void refetch(),
+    };
 }

@@ -94,14 +94,14 @@ not evidence of authorization, persistence, concurrency, or real execution.
    ownership remains unset.
 4. Added lifecycle cleanup and existing membership rejoin behavior. Connected a
    user/company-scoped query hook to the reviewed presentation and defaults.
-5. Verified concurrency, backfill, lifecycle cleanup, user/company isolation
-   (including local trusted mode), drafts, recent selections, unavailable agents,
+5. Verified concurrency, backfill, lifecycle cleanup, user/company isolation (including local trusted mode), drafts,
+   recent selections, unavailable agents,
    and real desktop/mobile task and Chat journeys.
 
 ## Real test-drive acceptance (2026-10-07)
 
-- Isolated CLI test drive: `/tmp/paperclip-primary-agent-test-drive`, company
-  **Primary Agent Test Drive**, prefix `PRI`, at http://localhost:3104.
+- Isolated CLI test drive: `/tmp/paperclip-primary-agent-test-drive`, company **Primary Agent Test Drive**, prefix
+  `PRI`, at http://localhost:3104.
 - Maia was crowned automatically through the real creation API. Creating Alex
   preserved Maia. The simplified creation wizard's model-connection step rejected
   the disposable placeholder credential; Alex was created through the real API
@@ -112,10 +112,10 @@ not evidence of authorization, persistence, concurrency, or real execution.
 - Fresh browser-origin task composer selected Alex from the primary. After switching
   to Maia, the composer preserved recent Alex and Chat reopened Alex's recent
   conversation. An existing draft on the other origin remained intact.
-- Opening Chat used the primary with no new execution. Sending a message produced
-  **“Alex received this primary-agent chat.”** from a successful real Codex run.
-- Real task **PRI-3, Acknowledge Alex’s task receipt**, completed with
-  **“Task received by Alex”** and status `done`. The initial probe used an unsupported
+- Opening Chat used the primary with no new execution. Sending a message produced **“Alex received this primary-agent
+  chat.”** from a successful real Codex run.
+- Real task **PRI-3, Acknowledge Alex’s task receipt**, completed with **“Task received by Alex”** and status `done`.
+  The initial probe used an unsupported
   `gpt-5.4` subscription model; both agents were changed to `gpt-6.1-sol`, the successful
   checks were repeated, and the obsolete probe task was cancelled.
 - Mobile at 390 × 844: the reviewed modal fits, confirmation switches the crown,

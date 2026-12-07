@@ -39,9 +39,10 @@ An exhausted owner-verification notice can still need resolution even after its
 retry policy is cleared. Unrelated notices, uncommitted runs, resolved history,
 and otherwise idle configuration do not arm a recurring scan. Discovery reads
 IDs in keyset pages of 100 and the shared worker executes company-fair batches of
+
 25. Real resolution failures retain shared per-entry backoff, starting at 30
-seconds and bounded at five minutes. A successful attempt with remaining work
-retains a scoped 30-second retry. Startup reconstructs durable unfinished notices.
+    seconds and bounded at five minutes. A successful attempt with remaining work
+    retains a scoped 30-second retry. Startup reconstructs durable unfinished notices.
 
 The owner first checks for a matching notice to avoid taking lifecycle locks on
 the normal already-settled path. That read is an optimization, not authority.
@@ -63,15 +64,15 @@ observes exactly one recovery-action UPDATE.
 
 ## Producer and boundary audit
 
-| Producer | Wake contract |
-| --- | --- |
+| Producer                                                                    | Wake contract                                                                                                                             |
+|-----------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
 | Recovery-action insert, supersession, in-place update and budget exhaustion | Scoped notice hint before the existing transaction write. This includes changes to kind or wake policy alone, not just run/cause changes. |
-| Recovery-action resolution | Signal only after a matching pending row is found and before the write. An empty resolution call must not wake this worker. |
-| Native decision/finalization and pending-effect settlement | Existing finalization notification fanout now includes notices. The committed transaction remains authoritative. |
-| Run projection and heartbeat lifecycle status writers | Scoped signal before the write; finishing projection or releasing an ownership hold can make a notice actionable. |
-| Relevant issue changes | Existing issue transaction sends an issue-scoped hint. |
-| Worktree execution activation | Global reconstruction hint through the existing settings transaction. |
-| Recovery route reopening a resolved action | Explicit issue-scoped hint in the reopening transaction. |
+| Recovery-action resolution                                                  | Signal only after a matching pending row is found and before the write. An empty resolution call must not wake this worker.               |
+| Native decision/finalization and pending-effect settlement                  | Existing finalization notification fanout now includes notices. The committed transaction remains authoritative.                          |
+| Run projection and heartbeat lifecycle status writers                       | Scoped signal before the write; finishing projection or releasing an ownership hold can make a notice actionable.                         |
+| Relevant issue changes                                                      | Existing issue transaction sends an issue-scoped hint.                                                                                    |
+| Worktree execution activation                                               | Global reconstruction hint through the existing settings transaction.                                                                     |
+| Recovery route reopening a resolved action                                  | Explicit issue-scoped hint in the reopening transaction.                                                                                  |
 
 `native-workspace-export-retry` already uses the finalization fanout when it changes
 the action to `resume_native_run`; its coordinator becomes `result_accepted`, so

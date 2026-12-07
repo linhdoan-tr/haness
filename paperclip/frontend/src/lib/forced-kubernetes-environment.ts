@@ -1,4 +1,4 @@
-import type { Environment, InstanceExecutionMode } from "@paperclipai/shared";
+import type {Environment, InstanceExecutionMode} from "@paperclipai/shared";
 
 /**
  * Provider key (== plugin driverKey) of the first-party Kubernetes sandbox
@@ -15,26 +15,26 @@ export const KUBERNETES_PROVIDER_KEY = "kubernetes" as const;
  * the environment the server forces execution onto.
  */
 export function isKubernetesSandboxEnvironment(environment: Environment): boolean {
-  if (environment.driver !== "sandbox") return false;
-  const provider = environment.config?.provider;
-  return provider === KUBERNETES_PROVIDER_KEY;
+    if (environment.driver !== "sandbox") return false;
+    const provider = environment.config?.provider;
+    return provider === KUBERNETES_PROVIDER_KEY;
 }
 
 export interface ForcedKubernetesEnvironment {
-  /**
-   * Whether the instance execution policy forces all execution onto the
-   * Kubernetes sandbox. Driven entirely by the `executionMode` instance general
-   * setting: `"kubernetes"` forces; `"any"`/absent does not. A self-hoster who
-   * keeps the default `"any"` retains the full environment/adapter picker.
-   */
-  forced: boolean;
-  /**
-   * The company's managed Kubernetes sandbox environment, if one is present in
-   * the loaded environment list. `null` when forced but no such environment is
-   * available yet (the UI should show a clear notice rather than silently
-   * defaulting to local).
-   */
-  kubernetesEnvironment: Environment | null;
+    /**
+     * Whether the instance execution policy forces all execution onto the
+     * Kubernetes sandbox. Driven entirely by the `executionMode` instance general
+     * setting: `"kubernetes"` forces; `"any"`/absent does not. A self-hoster who
+     * keeps the default `"any"` retains the full environment/adapter picker.
+     */
+    forced: boolean;
+    /**
+     * The company's managed Kubernetes sandbox environment, if one is present in
+     * the loaded environment list. `null` when forced but no such environment is
+     * available yet (the UI should show a clear notice rather than silently
+     * defaulting to local).
+     */
+    kubernetesEnvironment: Environment | null;
 }
 
 /**
@@ -43,14 +43,14 @@ export interface ForcedKubernetesEnvironment {
  * rendering.
  */
 export function resolveForcedKubernetesEnvironment(
-  executionMode: InstanceExecutionMode | undefined,
-  environments: readonly Environment[],
+    executionMode: InstanceExecutionMode | undefined,
+    environments: readonly Environment[],
 ): ForcedKubernetesEnvironment {
-  const forced = executionMode === "kubernetes";
-  if (!forced) {
-    return { forced: false, kubernetesEnvironment: null };
-  }
-  const kubernetesEnvironment =
-    environments.find((environment) => isKubernetesSandboxEnvironment(environment)) ?? null;
-  return { forced: true, kubernetesEnvironment };
+    const forced = executionMode === "kubernetes";
+    if (!forced) {
+        return {forced: false, kubernetesEnvironment: null};
+    }
+    const kubernetesEnvironment =
+        environments.find((environment) => isKubernetesSandboxEnvironment(environment)) ?? null;
+    return {forced: true, kubernetesEnvironment};
 }

@@ -1,7 +1,7 @@
-import { and, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
-import { agentWakeupRequests, chatMessageLinks, type Db } from "@paperclipai/db";
-import { isUuidLike } from "@paperclipai/shared";
-import { withQueuedCommentIdsInWakePayload } from "../../../services/issue-queued-comment-queue.js";
+import {and, eq, inArray, ne, sql, type SQL} from "drizzle-orm";
+import {agentWakeupRequests, chatMessageLinks, type Db} from "@paperclipai/db";
+import {isUuidLike} from "@paperclipai/shared";
+import {withQueuedCommentIdsInWakePayload} from "../../../services/issue-queued-comment-queue.js";
 
 // A reviewed chat run attests exactly one conversation. A wake records its
 // conversation in `chatConversationId`, but a wake can also hold messages of
@@ -15,8 +15,9 @@ const DEFERRED_WAKE_CONTEXT_KEY = "_paperclipWakeContext";
 const CHAT_CONVERSATION_ID_KEY = "chatConversationId";
 
 function record(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
+    return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
+
 const UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$";
 
 /**
@@ -25,8 +26,8 @@ const UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{
  * `conversationId`.
  */
 export function deferredWakeHoldsNoOtherConversation(companyId: string, conversationId: string): SQL {
-  const ids = sql`${agentWakeupRequests.payload} -> ${DEFERRED_WAKE_CONTEXT_KEY}::text -> 'wakeCommentIds'`;
-  return sql`not exists (
+    const ids = sql`${agentWakeupRequests.payload} -> ${DEFERRED_WAKE_CONTEXT_KEY}::text -> 'wakeCommentIds'`;
+    return sql`not exists (
     select 1 from ${chatMessageLinks}
     where ${chatMessageLinks.companyId} = ${companyId}
       and ${chatMessageLinks.direction} = 'inbound'
@@ -41,22 +42,22 @@ export function deferredWakeHoldsNoOtherConversation(companyId: string, conversa
 
 /** The ids among `commentIds` that are inbound chat messages of a conversation other than `conversationId`. */
 export async function otherConversationCommentIds(
-  tx: Db,
-  input: { companyId: string; conversationId: string; commentIds: string[] },
+    tx: Db,
+    input: { companyId: string; conversationId: string; commentIds: string[] },
 ): Promise<string[]> {
-  const queryable = input.commentIds.filter((id) => isUuidLike(id));
-  if (queryable.length === 0) return [];
-  const rows = await tx
-    .selectDistinct({ commentId: chatMessageLinks.commentId })
-    .from(chatMessageLinks)
-    .where(and(
-      eq(chatMessageLinks.companyId, input.companyId),
-      eq(chatMessageLinks.direction, "inbound"),
-      inArray(chatMessageLinks.commentId, queryable),
-      ne(sql`${chatMessageLinks.conversationId}::text`, input.conversationId),
-    ));
-  const other = new Set(rows.map((row) => row.commentId));
-  return input.commentIds.filter((id) => other.has(id));
+    const queryable = input.commentIds.filter((id) => isUuidLike(id));
+    if (queryable.length === 0) return [];
+    const rows = await tx
+        .selectDistinct({commentId: chatMessageLinks.commentId})
+        .from(chatMessageLinks)
+        .where(and(
+            eq(chatMessageLinks.companyId, input.companyId),
+            eq(chatMessageLinks.direction, "inbound"),
+            inArray(chatMessageLinks.commentId, queryable),
+            ne(sql`${chatMessageLinks.conversationId}::text`, input.conversationId),
+        ));
+    const other = new Set(rows.map((row) => row.commentId));
+    return input.commentIds.filter((id) => other.has(id));
 }
 
 /**
@@ -70,44 +71,58 @@ export async function otherConversationCommentIds(
  * Returns true when the wake changed and must be read again.
  */
 export async function splitOtherConversationMessages(
-  tx: Db,
-  row: typeof agentWakeupRequests.$inferSelect,
-  input: { companyId: string; issueId: string; conversationId: string; queuedCommentIds: string[]; payload: Record<string, unknown> },
+    tx: Db,
+    row: typeof agentWakeupRequests.$inferSelect,
+    input: {
+        companyId: string;
+        issueId: string;
+        conversationId: string;
+        queuedCommentIds: string[];
+        payload: Record<string, unknown>
+    },
 ): Promise<boolean> {
-  const moved = await otherConversationCommentIds(tx, {
-    companyId: input.companyId, conversationId: input.conversationId, commentIds: input.queuedCommentIds,
-  });
-  if (moved.length === 0) return false;
-  const kept = input.queuedCommentIds.filter((id) => !moved.includes(id));
-  const now = new Date();
-  const deferred = and(eq(agentWakeupRequests.companyId, input.companyId), eq(agentWakeupRequests.id, row.id),
-    eq(agentWakeupRequests.status, "deferred_issue_execution"));
-  if (kept.length === 0) {
-    // Every message belongs to another conversation. Keep the wake and its id
-    // (an interrupt names the wake by id) and drop only its chat binding, so
-    // it runs as plain saved messages.
-    const { [CHAT_CONVERSATION_ID_KEY]: _dropped, ...context } = record(input.payload[DEFERRED_WAKE_CONTEXT_KEY]);
-    await tx.update(agentWakeupRequests).set({ updatedAt: now,
-      payload: withQueuedCommentIdsInWakePayload({ ...input.payload, mutation: "comment",
-        [DEFERRED_WAKE_CONTEXT_KEY]: { ...context, source: "issue.comment", wakeReason: "issue_commented" } }, moved) })
-      .where(deferred);
+    const moved = await otherConversationCommentIds(tx, {
+        companyId: input.companyId, conversationId: input.conversationId, commentIds: input.queuedCommentIds,
+    });
+    if (moved.length === 0) return false;
+    const kept = input.queuedCommentIds.filter((id) => !moved.includes(id));
+    const now = new Date();
+    const deferred = and(eq(agentWakeupRequests.companyId, input.companyId), eq(agentWakeupRequests.id, row.id),
+        eq(agentWakeupRequests.status, "deferred_issue_execution"));
+    if (kept.length === 0) {
+        // Every message belongs to another conversation. Keep the wake and its id
+        // (an interrupt names the wake by id) and drop only its chat binding, so
+        // it runs as plain saved messages.
+        const {[CHAT_CONVERSATION_ID_KEY]: _dropped, ...context} = record(input.payload[DEFERRED_WAKE_CONTEXT_KEY]);
+        await tx.update(agentWakeupRequests).set({
+            updatedAt: now,
+            payload: withQueuedCommentIdsInWakePayload({
+                ...input.payload, mutation: "comment",
+                [DEFERRED_WAKE_CONTEXT_KEY]: {...context, source: "issue.comment", wakeReason: "issue_commented"}
+            }, moved)
+        })
+            .where(deferred);
+        return true;
+    }
+    const updated = await tx.update(agentWakeupRequests)
+        .set({payload: withQueuedCommentIdsInWakePayload(input.payload, kept), updatedAt: now})
+        .where(deferred)
+        .returning({id: agentWakeupRequests.id});
+    // Another writer already moved the wake on; its messages stay where they are.
+    if (updated.length === 0) return true;
+    const latest = moved.at(-1)!;
+    await tx.insert(agentWakeupRequests).values({
+        companyId: input.companyId, agentId: row.agentId, source: "automation", triggerDetail: "system",
+        reason: "issue_commented", status: "deferred_issue_execution",
+        requestedByActorType: row.requestedByActorType, requestedByActorId: row.requestedByActorId,
+        requestedAt: new Date(row.requestedAt.getTime() - 1), updatedAt: now,
+        payload: withQueuedCommentIdsInWakePayload({
+            issueId: input.issueId, mutation: "comment", commentId: latest,
+            [DEFERRED_WAKE_CONTEXT_KEY]: {
+                issueId: input.issueId, taskId: input.issueId, wakeReason: "issue_commented",
+                source: "issue.comment", wakeCommentIds: moved, wakeCommentId: latest
+            }
+        }, moved),
+    });
     return true;
-  }
-  const updated = await tx.update(agentWakeupRequests)
-    .set({ payload: withQueuedCommentIdsInWakePayload(input.payload, kept), updatedAt: now })
-    .where(deferred)
-    .returning({ id: agentWakeupRequests.id });
-  // Another writer already moved the wake on; its messages stay where they are.
-  if (updated.length === 0) return true;
-  const latest = moved.at(-1)!;
-  await tx.insert(agentWakeupRequests).values({
-    companyId: input.companyId, agentId: row.agentId, source: "automation", triggerDetail: "system",
-    reason: "issue_commented", status: "deferred_issue_execution",
-    requestedByActorType: row.requestedByActorType, requestedByActorId: row.requestedByActorId,
-    requestedAt: new Date(row.requestedAt.getTime() - 1), updatedAt: now,
-    payload: withQueuedCommentIdsInWakePayload({ issueId: input.issueId, mutation: "comment", commentId: latest,
-      [DEFERRED_WAKE_CONTEXT_KEY]: { issueId: input.issueId, taskId: input.issueId, wakeReason: "issue_commented",
-        source: "issue.comment", wakeCommentIds: moved, wakeCommentId: latest } }, moved),
-  });
-  return true;
 }

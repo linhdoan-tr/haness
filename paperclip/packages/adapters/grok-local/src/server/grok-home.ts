@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { resolvePaperclipInstanceRootForAdapter } from "@paperclipai/adapter-utils/server-utils";
+import {resolvePaperclipInstanceRootForAdapter} from "@paperclipai/adapter-utils/server-utils";
 
 // `GROK_HOME` replaces `~/.grok` and holds `auth.json` plus session history.
 // Unlike Codex, a Grok `auth.json` has no fixed top-level key: it
@@ -16,25 +16,28 @@ const AUTH_FILE_NAME = "auth.json";
 
 /** Inspect only the selected private home, never Grok's remote registry. */
 export async function grokHomeHasSession(home: string, sessionId: string): Promise<boolean> {
-  if (!home || !/^[a-zA-Z0-9_-]{1,128}$/.test(sessionId)) return false;
-  let remaining = 5000;
-  async function inspect(directory: string, depth: number): Promise<boolean> {
-    let entries;
-    try { entries = await fs.opendir(directory); }
-    catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
-      throw error;
+    if (!home || !/^[a-zA-Z0-9_-]{1,128}$/.test(sessionId)) return false;
+    let remaining = 5000;
+
+    async function inspect(directory: string, depth: number): Promise<boolean> {
+        let entries;
+        try {
+            entries = await fs.opendir(directory);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+            throw error;
+        }
+        for await (const entry of entries) {
+            if (--remaining < 0) return false;
+            if (entry.isSymbolicLink()) continue;
+            if ((entry.isFile() || entry.isDirectory()) &&
+                (entry.name === sessionId || entry.name.startsWith(`${sessionId}.`))) return true;
+            if (entry.isDirectory() && depth > 0 && await inspect(path.join(directory, entry.name), depth - 1)) return true;
+        }
+        return false;
     }
-    for await (const entry of entries) {
-      if (--remaining < 0) return false;
-      if (entry.isSymbolicLink()) continue;
-      if ((entry.isFile() || entry.isDirectory()) &&
-          (entry.name === sessionId || entry.name.startsWith(`${sessionId}.`))) return true;
-      if (entry.isDirectory() && depth > 0 && await inspect(path.join(directory, entry.name), depth - 1)) return true;
-    }
-    return false;
-  }
-  return inspect(path.join(home, "sessions"), 2);
+
+    return inspect(path.join(home, "sessions"), 2);
 }
 
 /**
@@ -51,16 +54,16 @@ export const GROK_SYNC_ALLOWLIST = ["auth.json"] as const;
 // 8-4-4-4-12 hex UUID at the end of the string (the greedy `.+` backtracks
 // to that last separator).
 const GROK_IDENTITY_KEY_RE =
-  /^.+::[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+    /^.+::[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
 function nonEmpty(value: string | undefined): string | null {
-  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+    return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 }
 
 /** One parsed Grok auth payload: the composite identity key and its value object. */
 export interface GrokAuthPayload {
-  identityKey: string;
-  value: Record<string, unknown>;
+    identityKey: string;
+    value: Record<string, unknown>;
 }
 
 /**
@@ -70,26 +73,26 @@ export interface GrokAuthPayload {
  * object. Never assumes a fixed key name.
  */
 export function parseGrokAuthPayload(raw: unknown): GrokAuthPayload | null {
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return null;
-  const keys = Object.keys(raw as Record<string, unknown>);
-  if (keys.length !== 1) return null;
-  const [identityKey] = keys as [string];
-  if (!GROK_IDENTITY_KEY_RE.test(identityKey)) return null;
-  const value = (raw as Record<string, unknown>)[identityKey];
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
-  return { identityKey, value: value as Record<string, unknown> };
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const keys = Object.keys(raw as Record<string, unknown>);
+    if (keys.length !== 1) return null;
+    const [identityKey] = keys as [string];
+    if (!GROK_IDENTITY_KEY_RE.test(identityKey)) return null;
+    const value = (raw as Record<string, unknown>)[identityKey];
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
+    return {identityKey, value: value as Record<string, unknown>};
 }
 
 /** True when the payload value holds the two fields a run needs to authenticate. */
 export function hasUsableGrokAuthValue(value: Record<string, unknown>): boolean {
-  const key = value.key;
-  const refreshToken = value.refresh_token;
-  return (
-    typeof key === "string" &&
-    key.trim().length > 0 &&
-    typeof refreshToken === "string" &&
-    refreshToken.trim().length > 0
-  );
+    const key = value.key;
+    const refreshToken = value.refresh_token;
+    return (
+        typeof key === "string" &&
+        key.trim().length > 0 &&
+        typeof refreshToken === "string" &&
+        refreshToken.trim().length > 0
+    );
 }
 
 /**
@@ -98,14 +101,14 @@ export function hasUsableGrokAuthValue(value: Record<string, unknown>): boolean 
  * missing file, invalid JSON, or an unusable shape all resolve false.
  */
 export async function grokHomeHasUsableAuth(home: string): Promise<boolean> {
-  const authPath = path.join(home, AUTH_FILE_NAME);
-  try {
-    const raw = await fs.readFile(authPath, "utf8");
-    const parsed = parseGrokAuthPayload(JSON.parse(raw));
-    return parsed !== null && hasUsableGrokAuthValue(parsed.value);
-  } catch {
-    return false;
-  }
+    const authPath = path.join(home, AUTH_FILE_NAME);
+    try {
+        const raw = await fs.readFile(authPath, "utf8");
+        const parsed = parseGrokAuthPayload(JSON.parse(raw));
+        return parsed !== null && hasUsableGrokAuthValue(parsed.value);
+    } catch {
+        return false;
+    }
 }
 
 /**
@@ -115,22 +118,22 @@ export async function grokHomeHasUsableAuth(home: string): Promise<boolean> {
  * instance-global home, which a promotion must never write.
  */
 export function resolveManagedGrokHomeDir(
-  env: NodeJS.ProcessEnv,
-  companyId?: string,
+    env: NodeJS.ProcessEnv,
+    companyId?: string,
 ): string {
-  const instanceRoot = resolvePaperclipInstanceRootForAdapter({
-    homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
-    instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
-    env,
-  });
-  return companyId
-    ? path.resolve(instanceRoot, "companies", companyId, "grok-home")
-    : path.resolve(instanceRoot, "grok-home");
+    const instanceRoot = resolvePaperclipInstanceRootForAdapter({
+        homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
+        instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
+        env,
+    });
+    return companyId
+        ? path.resolve(instanceRoot, "companies", companyId, "grok-home")
+        : path.resolve(instanceRoot, "grok-home");
 }
 
 export interface StageGrokHomeForSyncOptions {
-  /** Run id, used only to make the staged temp-dir name traceable in logs. */
-  runId?: string;
+    /** Run id, used only to make the staged temp-dir name traceable in logs. */
+    runId?: string;
 }
 
 /**
@@ -139,12 +142,12 @@ export interface StageGrokHomeForSyncOptions {
  * any other read error propagates to the caller.
  */
 async function readFileBytesIfPresent(candidate: string): Promise<Buffer | null> {
-  try {
-    return await fs.readFile(candidate);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
-  }
+    try {
+        return await fs.readFile(candidate);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+        throw error;
+    }
 }
 
 /**
@@ -165,27 +168,28 @@ async function readFileBytesIfPresent(candidate: string): Promise<Buffer | null>
  * The caller owns removing the returned dir on run teardown.
  */
 export async function stageGrokHomeForSync(
-  effectiveGrokHome: string,
-  options: StageGrokHomeForSyncOptions = {},
+    effectiveGrokHome: string,
+    options: StageGrokHomeForSyncOptions = {},
 ): Promise<string> {
-  const runIdPart = nonEmpty(options.runId ?? undefined);
-  const stagedHome = await fs.mkdtemp(
-    path.join(os.tmpdir(), `paperclip-grok-home-sync-${runIdPart ? `${runIdPart}-` : ""}`),
-  );
-  try {
-    for (const entry of GROK_SYNC_ALLOWLIST) {
-      const bytes = await readFileBytesIfPresent(path.join(effectiveGrokHome, entry));
-      if (bytes === null) continue;
-      const target = path.join(stagedHome, entry);
-      await fs.writeFile(target, bytes, { mode: 0o600 });
-      // Explicit chmod so the mode is 0600 regardless of the process umask.
-      await fs.chmod(target, 0o600);
+    const runIdPart = nonEmpty(options.runId ?? undefined);
+    const stagedHome = await fs.mkdtemp(
+        path.join(os.tmpdir(), `paperclip-grok-home-sync-${runIdPart ? `${runIdPart}-` : ""}`),
+    );
+    try {
+        for (const entry of GROK_SYNC_ALLOWLIST) {
+            const bytes = await readFileBytesIfPresent(path.join(effectiveGrokHome, entry));
+            if (bytes === null) continue;
+            const target = path.join(stagedHome, entry);
+            await fs.writeFile(target, bytes, {mode: 0o600});
+            // Explicit chmod so the mode is 0600 regardless of the process umask.
+            await fs.chmod(target, 0o600);
+        }
+        return stagedHome;
+    } catch (error) {
+        // Fail-closed: never hand back a partial staged home. Remove the temp dir
+        // we created before propagating the failure.
+        await fs.rm(stagedHome, {recursive: true, force: true}).catch(() => {
+        });
+        throw error;
     }
-    return stagedHome;
-  } catch (error) {
-    // Fail-closed: never hand back a partial staged home. Remove the temp dir
-    // we created before propagating the failure.
-    await fs.rm(stagedHome, { recursive: true, force: true }).catch(() => {});
-    throw error;
-  }
 }

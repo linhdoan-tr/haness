@@ -13,14 +13,14 @@ transport, envelope checks, setup, and native interactions belong in provider
 folders. Do not put shared code in one provider's folder or use a mutable context
 bag to move the entire service unchanged.
 
-| Priority | Responsibility and destination | Estimated net reduction | Contract and state | Risk and verification |
-| --- | --- | ---: | --- | --- |
-| 1 | Native interaction callbacks and continuation: `interactions/`, `telegram/confirmation-actions.ts`, `discord/question-forms.ts` | 2,900 | Current actor/runtime/destination readers; durable token and interaction transactions; deferred wakeups. | Preserve token replay, audit order, provider acknowledgement, post-commit recovery, and live fault barriers. Existing public service, HTTP and real-database interaction tests before and after. |
-| 2 | Endpoint configuration and provider setup: provider `setup.ts`, shared credential persistence/configuration | 1,600–2,200 | Credential lease and current endpoint; provider registration outcome; stable native identity. | Preserve fail-closed persistence, webhook/receiver ownership, partial setup cleanup, and credential rotation races. Existing setup and runtime tests. |
-| 3 | Message admission and provider policy: shared intake workflow, GitHub message policy, provider envelope projections | 2,400–3,000 | Delivery claim and conversation/task admission; explicit provider policy results; per-service message provenance. | Preserve row locks, deduplication, author authority, task generations, attachments, and GitHub automatic/explicit admission. Existing real-database ingress and replay tests. |
-| 4 | Durable delivery and lifecycle: shared queue, provider lifecycle inputs | 1,700–2,000 | Conversation leases, replay decode, ordered drains, mutation reconciliation; shared live receipt state. | Preserve stale lease exclusion, event order, deletion/edit races, deferred startup and shutdown. Existing concurrency and lifecycle tests. |
-| 5 | Outbound publication: provider delivery modules and shared publication worker | 2,700–3,400 | Current-source authorization; exact transport parts; attempts, unknown outcomes, completion receipts and cleanup. | Preserve no duplicate sends, ambiguous acceptance, credential fencing, file recovery, concurrency and current task-control completion. Existing assembled publication and file tests. |
-| 6, if needed | Operator recovery and endpoint projections | 800–1,200 | Explicit replay/resolution and company-scoped board calls. | Preserve retry audit, current policy and authorization. Existing operator-resolution integration tests. |
+| Priority     | Responsibility and destination                                                                                                  | Estimated net reduction | Contract and state                                                                                                | Risk and verification                                                                                                                                                                            |
+|--------------|---------------------------------------------------------------------------------------------------------------------------------|------------------------:|-------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1            | Native interaction callbacks and continuation: `interactions/`, `telegram/confirmation-actions.ts`, `discord/question-forms.ts` |                   2,900 | Current actor/runtime/destination readers; durable token and interaction transactions; deferred wakeups.          | Preserve token replay, audit order, provider acknowledgement, post-commit recovery, and live fault barriers. Existing public service, HTTP and real-database interaction tests before and after. |
+| 2            | Endpoint configuration and provider setup: provider `setup.ts`, shared credential persistence/configuration                     |             1,600–2,200 | Credential lease and current endpoint; provider registration outcome; stable native identity.                     | Preserve fail-closed persistence, webhook/receiver ownership, partial setup cleanup, and credential rotation races. Existing setup and runtime tests.                                            |
+| 3            | Message admission and provider policy: shared intake workflow, GitHub message policy, provider envelope projections             |             2,400–3,000 | Delivery claim and conversation/task admission; explicit provider policy results; per-service message provenance. | Preserve row locks, deduplication, author authority, task generations, attachments, and GitHub automatic/explicit admission. Existing real-database ingress and replay tests.                    |
+| 4            | Durable delivery and lifecycle: shared queue, provider lifecycle inputs                                                         |             1,700–2,000 | Conversation leases, replay decode, ordered drains, mutation reconciliation; shared live receipt state.           | Preserve stale lease exclusion, event order, deletion/edit races, deferred startup and shutdown. Existing concurrency and lifecycle tests.                                                       |
+| 5            | Outbound publication: provider delivery modules and shared publication worker                                                   |             2,700–3,400 | Current-source authorization; exact transport parts; attempts, unknown outcomes, completion receipts and cleanup. | Preserve no duplicate sends, ambiguous acceptance, credential fencing, file recovery, concurrency and current task-control completion. Existing assembled publication and file tests.            |
+| 6, if needed | Operator recovery and endpoint projections                                                                                      |               800–1,200 | Explicit replay/resolution and company-scoped board calls.                                                        | Preserve retry audit, current policy and authorization. Existing operator-resolution integration tests.                                                                                          |
 
 The estimates are not a PR quota. Inspect every full execution path before moving
 it. Increase size only where a cohesive responsibility has a narrow contract.
@@ -100,7 +100,6 @@ GitHub restoration body, and retained service order. Live maps and lease hooks r
 their original lifetime. The publication predecessor's packaging retry passed unchanged. This fourth
 slice is published as PR #16096.
 
-
 ## Fifth extraction
 
 Inbound authority, envelope preparation, durable admission and resource admission
@@ -151,8 +150,8 @@ Keep the original failed runs in the verification record. No assertion or timeou
 was changed. The root PR remains open for fresh review and CI against master.
 
 The service now has 67 direct functions. The largest retained paths are message
-task handling (1,449 lines), webhook dispatch (685), operator action resolution
-(488), and publication resolution (343). Provider setup, transport preparation,
+task handling (1,449 lines), webhook dispatch (685), operator action resolution (488), and publication resolution (343).
+Provider setup, transport preparation,
 native interactions and destination admission live in their channel folders.
 Shared admission, delivery, lifecycle and publication transactions have named
 workflow modules. The retained message path calls those phases and keeps task

@@ -21,8 +21,8 @@ address already allocated before a later provider failure. Cancel and Done
 return to Connectors; Email settings opens the inbox settings. The email step
 groups the task/thread explanation under **How it Works**.
 
-After allocation, the address is shown as text with **Finish connecting**.
-**Choose a different address** restores the editable name and domain fields with
+After allocation, the address is shown as text with **Finish connecting**. **Choose a different address** restores the
+editable name and domain fields with
 a new setup identity. The previous inbox stays in AgentMail, and its draft can
 still be resumed from Connectors. Retrying never silently creates a replacement.
 Changing accounts also opens a new setup URL after saving the replacement key
@@ -32,7 +32,8 @@ Get API keys from [AgentMail's API-key page](https://console.agentmail.to/dashbo
 When an agent requests AgentMail in a chat or task, an inline card asks only for
 the key. It defaults to company-wide human access and this agent only, then
 creates an address (or connects the existing address for an inbox-scoped key).
-The agent resumes only after its inbox is usable. Access can be adjusted later on the saved connection’s Permissions page.
+The agent resumes only after its inbox is usable. Access can be adjusted later on the saved connection’s Permissions
+page.
 
 Setup accepts an AgentMail API key or the saved company credential from another
 AgentMail connection. Organization and pod keys create an inbox-scoped runtime
@@ -49,8 +50,8 @@ Organization/pod keys are preferred over inbox-only keys. The same picker is use
 by the inline card. Unrelated or unbound secrets are not suggested.
 
 An inbox-only key is caught on the agent/key step before the email form. Choose
-an account key to type a new name and pick a domain, or explicitly choose
-**Use the existing inbox instead**. Old locked drafts recover at this key choice.
+an account key to type a new name and pick a domain, or explicitly choose **Use the existing inbox instead**. Old locked
+drafts recover at this key choice.
 The selected credential or explicit new-key choice survives refresh without
 storing the key text. Failed inline setup offers **Change API key** before any
 address is allocated; it retires an empty draft and preserves the replacement
@@ -101,8 +102,8 @@ The catalog's **Remove connection** action uses the email inbox control API for
 AgentMail, including unfinished drafts. It preserves provider inboxes and task
 history while disconnecting Paperclip and removing its owned runtime credentials.
 
-Each inbox has distinct **Settings**, **Access**, **Conversations**, and
-**Activity** views. Access reuses the saved account's credential and agent controls,
+Each inbox has distinct **Settings**, **Access**, **Conversations**, and **Activity** views. Access reuses the saved
+account's credential and agent controls,
 so changes apply to every inbox using that account. Conversations links email
 threads to their tasks; Activity shows the shared delivery and publication feed.
 Settings leads with the agent’s email address: click it to copy with confirmation,
@@ -174,20 +175,20 @@ and immutable send intent in one transaction before contacting AgentMail.
 
 All paths below are relative to `/api`:
 
-| Operation | Path |
-| --- | --- |
-| Save credential and human/agent access | `POST /companies/:companyId/email/connections` |
-| Inspect a saved credential | `POST /companies/:companyId/email/connections/:connectionId/inspect` |
+| Operation                                                       | Path                                                                       |
+|-----------------------------------------------------------------|----------------------------------------------------------------------------|
+| Save credential and human/agent access                          | `POST /companies/:companyId/email/connections`                             |
+| Inspect a saved credential                                      | `POST /companies/:companyId/email/connections/:connectionId/inspect`       |
 | Check an address without creating an inbox (connection manager) | `POST /companies/:companyId/email/connections/:connectionId/check-address` |
-| List authorized inboxes | `GET /companies/:companyId/email/inboxes` |
-| Inspect setup credentials (connection manager) | `POST /companies/:companyId/email/inspect` |
-| Create or attach an inbox (connection manager) | `POST /companies/:companyId/email/inboxes` |
-| Pause, resume, disconnect | `POST /email/inboxes/:endpointId/control` |
-| Replace credentials / receiving mode | `POST /email/inboxes/:endpointId/reconnect` |
-| Start an email child task or reply | `POST /companies/:companyId/email/send` |
-| Read the email context of a bound task | `GET /companies/:companyId/email/tasks/:issueId` |
-| Read delivery outcome | `GET /companies/:companyId/email/deliveries/:publicationId` |
-| Resolve an uncertain outcome (connection manager) | `POST /companies/:companyId/email/deliveries/:publicationId/resolve` |
+| List authorized inboxes                                         | `GET /companies/:companyId/email/inboxes`                                  |
+| Inspect setup credentials (connection manager)                  | `POST /companies/:companyId/email/inspect`                                 |
+| Create or attach an inbox (connection manager)                  | `POST /companies/:companyId/email/inboxes`                                 |
+| Pause, resume, disconnect                                       | `POST /email/inboxes/:endpointId/control`                                  |
+| Replace credentials / receiving mode                            | `POST /email/inboxes/:endpointId/reconnect`                                |
+| Start an email child task or reply                              | `POST /companies/:companyId/email/send`                                    |
+| Read the email context of a bound task                          | `GET /companies/:companyId/email/tasks/:issueId`                           |
+| Read delivery outcome                                           | `GET /companies/:companyId/email/deliveries/:publicationId`                |
+| Resolve an uncertain outcome (connection manager)               | `POST /companies/:companyId/email/deliveries/:publicationId/resolve`       |
 
 A new send request:
 

@@ -1,12 +1,17 @@
 # Paperclip Module System
 
-> Supersession note: the company-template/package-format direction in this document is no longer current. For the current markdown-first company import/export plan, see `doc/plans/2026-03-13-company-import-export-v2.md` and `docs/companies/companies-spec.md`.
+> Supersession note: the company-template/package-format direction in this document is no longer current. For the
+> current markdown-first company import/export plan, see `doc/plans/2026-03-13-company-import-export-v2.md` and
+> `docs/companies/companies-spec.md`.
 
 ## Overview
 
-Paperclip's module system lets you extend the control plane with new capabilities — revenue tracking, observability, notifications, dashboards — without forking core. Modules are self-contained packages that register routes, UI pages, database tables, and lifecycle hooks.
+Paperclip's module system lets you extend the control plane with new capabilities — revenue tracking, observability,
+notifications, dashboards — without forking core. Modules are self-contained packages that register routes, UI pages,
+database tables, and lifecycle hooks.
 
-Separately, **Company Templates** are code-free data packages (agent teams, org charts, goal hierarchies) that you can import to bootstrap a new company.
+Separately, **Company Templates** are code-free data packages (agent teams, org charts, goal hierarchies) that you can
+import to bootstrap a new company.
 
 Both are discoverable through the **Company Store**.
 
@@ -14,13 +19,13 @@ Both are discoverable through the **Company Store**.
 
 ## Concepts
 
-| Concept | What it is | Contains code? |
-|---------|-----------|----------------|
-| **Module** | A package that extends Paperclip's API, UI, and data model | Yes |
-| **Company Template** | A data snapshot — agents, projects, goals, org structure | No (JSON only) |
-| **Company Store** | Registry for browsing/installing modules and templates | — |
-| **Hook** | A named event in the core that modules can subscribe to | — |
-| **Slot** | An exclusive category where only one module can be active (e.g., `observability`) | — |
+| Concept              | What it is                                                                        | Contains code? |
+|----------------------|-----------------------------------------------------------------------------------|----------------|
+| **Module**           | A package that extends Paperclip's API, UI, and data model                        | Yes            |
+| **Company Template** | A data snapshot — agents, projects, goals, org structure                          | No (JSON only) |
+| **Company Store**    | Registry for browsing/installing modules and templates                            | —              |
+| **Hook**             | A named event in the core that modules can subscribe to                           | —              |
+| **Slot**             | An exclusive category where only one module can be active (e.g., `observability`) | —              |
 
 ---
 
@@ -107,7 +112,8 @@ Modules live in a top-level `modules/` directory. Each module is a pnpm workspac
 Key fields:
 
 - **`id`**: Unique identifier, used as the npm package name suffix (`@paperclipai/mod-observability`)
-- **`slot`**: Optional exclusive category. If set, only one module with this slot can be active. Omit for modules that can coexist freely.
+- **`slot`**: Optional exclusive category. If set, only one module with this slot can be active. Omit for modules that
+  can coexist freely.
 - **`hooks`**: Which core events this module subscribes to. Declared upfront so the core knows what to emit.
 - **`routes.prefix`**: Mounted under `/api/modules/<prefix>`. The module owns this namespace.
 - **`ui.pages`**: Adds entries to the sidebar. Lazy-loaded React components.
@@ -177,7 +183,8 @@ interface ModuleAPI {
 }
 ```
 
-Modules get a scoped logger, access to the shared database, and read access to core services. They register their own routes and hook handlers. They do NOT monkey-patch core — they extend through defined interfaces.
+Modules get a scoped logger, access to the shared database, and read access to core services. They register their own
+routes and hook handlers. They do NOT monkey-patch core — they extend through defined interfaces.
 
 ---
 
@@ -185,23 +192,24 @@ Modules get a scoped logger, access to the shared database, and read access to c
 
 ### Core Hook Points
 
-Hooks are the primary integration point. The core emits events at well-defined moments. Modules subscribe in their `register` function.
+Hooks are the primary integration point. The core emits events at well-defined moments. Modules subscribe in their
+`register` function.
 
-| Hook | Payload | When |
-|------|---------|------|
-| `server:started` | `{ port }` | After the Express server begins listening |
-| `agent:created` | `{ agent }` | After a new agent is inserted |
-| `agent:updated` | `{ agent, changes }` | After an agent record is modified |
-| `agent:deleted` | `{ agent }` | After an agent is removed |
-| `agent:heartbeat` | `{ agentId, timestamp, meta }` | When an agent checks in. `meta` carries tokens_used, cost, latency, etc. |
-| `agent:status_changed` | `{ agent, from, to }` | When agent status transitions (idle→active, active→error, etc.) |
-| `issue:created` | `{ issue }` | After a new issue is inserted |
-| `issue:status_changed` | `{ issue, from, to }` | When issue moves between statuses |
-| `issue:assigned` | `{ issue, agent }` | When an issue is assigned to an agent |
-| `goal:created` | `{ goal }` | After a new goal is inserted |
-| `goal:completed` | `{ goal }` | When a goal's status becomes complete |
-| `budget:spend_recorded` | `{ agentId, amount, total }` | After spend is incremented |
-| `budget:threshold_crossed` | `{ agentId, budget, spent, percent }` | When an agent crosses 80%, 90%, or 100% of budget |
+| Hook                       | Payload                               | When                                                                     |
+|----------------------------|---------------------------------------|--------------------------------------------------------------------------|
+| `server:started`           | `{ port }`                            | After the Express server begins listening                                |
+| `agent:created`            | `{ agent }`                           | After a new agent is inserted                                            |
+| `agent:updated`            | `{ agent, changes }`                  | After an agent record is modified                                        |
+| `agent:deleted`            | `{ agent }`                           | After an agent is removed                                                |
+| `agent:heartbeat`          | `{ agentId, timestamp, meta }`        | When an agent checks in. `meta` carries tokens_used, cost, latency, etc. |
+| `agent:status_changed`     | `{ agent, from, to }`                 | When agent status transitions (idle→active, active→error, etc.)          |
+| `issue:created`            | `{ issue }`                           | After a new issue is inserted                                            |
+| `issue:status_changed`     | `{ issue, from, to }`                 | When issue moves between statuses                                        |
+| `issue:assigned`           | `{ issue, agent }`                    | When an issue is assigned to an agent                                    |
+| `goal:created`             | `{ goal }`                            | After a new goal is inserted                                             |
+| `goal:completed`           | `{ goal }`                            | When a goal's status becomes complete                                    |
+| `budget:spend_recorded`    | `{ agentId, amount, total }`          | After spend is incremented                                               |
+| `budget:threshold_crossed` | `{ agentId, budget, spent, percent }` | When an agent crosses 80%, 90%, or 100% of budget                        |
 
 ### Hook Execution Model
 
@@ -227,12 +235,14 @@ class HookBus {
 ```
 
 Design rules:
+
 - **Hooks are fire-and-forget.** A failing hook handler never crashes or blocks the core operation.
 - **Hooks are concurrent.** All handlers for an event run in parallel via `Promise.allSettled`.
 - **Hooks are post-commit.** They fire after the database write succeeds, not before. No vetoing.
 - **Hooks receive immutable snapshots.** Handlers get a copy of the data, not a mutable reference.
 
-This keeps the core fast and resilient. If you need pre-commit validation (e.g., "reject this budget change"), that's a different mechanism (middleware/interceptor) we can add later if needed.
+This keeps the core fast and resilient. If you need pre-commit validation (e.g., "reject this budget change"), that's a
+different mechanism (middleware/interceptor) we can add later if needed.
 
 ### Observability Hook Example
 
@@ -262,7 +272,8 @@ export function createHeartbeatHandler(db: Db) {
 }
 ```
 
-Every heartbeat, the observability module records token usage into its own `mod_observability_token_metrics` table. The core doesn't know or care about this table — it just emits the hook.
+Every heartbeat, the observability module records token usage into its own `mod_observability_token_metrics` table. The
+core doesn't know or care about this table — it just emits the hook.
 
 ---
 
@@ -304,7 +315,8 @@ Each module manages its own migrations in `src/migrations/`. The core migration 
 3. Each module's migrations are tracked in a `mod_migrations` table with the module ID
 4. `pnpm db:migrate` runs everything. `pnpm db:migrate --module observability` runs one.
 
-Modules can reference core tables via foreign keys (e.g., `agent_id → agents.id`) but core tables never reference module tables. This is a strict one-way dependency.
+Modules can reference core tables via foreign keys (e.g., `agent_id → agents.id`) but core tables never reference module
+tables. This is a strict one-way dependency.
 
 ---
 
@@ -355,6 +367,7 @@ Module config lives in the server's environment or a config file:
 ### Disabling a Module
 
 Setting a module's enabled state to false:
+
 1. Stops its background services
 2. Unmounts its routes (returns 404)
 3. Unsubscribes its hook handlers
@@ -367,6 +380,7 @@ Setting a module's enabled state to false:
 ### How Module UI Works
 
 The core UI shell provides:
+
 - A sidebar with slots for module-contributed nav items
 - A dashboard with widget mount points
 - A module settings page
@@ -530,7 +544,8 @@ A company template is a JSON file describing a full company structure:
 }
 ```
 
-Templates use `ref` strings (not UUIDs) for internal cross-references. On import, the system maps refs to generated UUIDs.
+Templates use `ref` strings (not UUIDs) for internal cross-references. On import, the system maps refs to generated
+UUIDs.
 
 ### Import Flow
 
@@ -558,7 +573,8 @@ This makes companies shareable and clonable.
 
 ## Company Store
 
-The Company Store is a registry for discovering and installing modules and templates. For v1, it's a curated GitHub repo with a JSON index. Later it could become a hosted service.
+The Company Store is a registry for discovering and installing modules and templates. For v1, it's a curated GitHub repo
+with a JSON index. Later it could become a hosted service.
 
 ### Index Format
 
@@ -601,27 +617,27 @@ pnpm paperclipai store export                  # export current company as templ
 
 ### Tier 1 — Build first (core extensions)
 
-| Module | What it does | Key hooks |
-|--------|-------------|-----------|
-| **Observability** | Token usage tracking, cost metrics, agent performance dashboards, Prometheus export | `agent:heartbeat`, `budget:spend_recorded` |
-| **Revenue Tracking** | Connect Stripe/crypto wallets, track income, show P&L against agent costs | `budget:spend_recorded` |
-| **Notifications** | Slack/Discord/email alerts on configurable triggers | All hooks (configurable) |
+| Module               | What it does                                                                        | Key hooks                                  |
+|----------------------|-------------------------------------------------------------------------------------|--------------------------------------------|
+| **Observability**    | Token usage tracking, cost metrics, agent performance dashboards, Prometheus export | `agent:heartbeat`, `budget:spend_recorded` |
+| **Revenue Tracking** | Connect Stripe/crypto wallets, track income, show P&L against agent costs           | `budget:spend_recorded`                    |
+| **Notifications**    | Slack/Discord/email alerts on configurable triggers                                 | All hooks (configurable)                   |
 
 ### Tier 2 — High value
 
-| Module | What it does | Key hooks |
-|--------|-------------|-----------|
-| **Analytics Dashboard** | Burn rate trends, agent utilization over time, goal velocity charts | `agent:heartbeat`, `issue:status_changed`, `goal:completed` |
-| **Workflow Automation** | If/then rules: "when issue is done, create follow-up", "when budget at 90%, pause agent" | `issue:status_changed`, `budget:threshold_crossed` |
-| **Knowledge Base** | Shared document store, vector search, agents read/write organizational knowledge | `agent:heartbeat` (for context injection) |
+| Module                  | What it does                                                                             | Key hooks                                                   |
+|-------------------------|------------------------------------------------------------------------------------------|-------------------------------------------------------------|
+| **Analytics Dashboard** | Burn rate trends, agent utilization over time, goal velocity charts                      | `agent:heartbeat`, `issue:status_changed`, `goal:completed` |
+| **Workflow Automation** | If/then rules: "when issue is done, create follow-up", "when budget at 90%, pause agent" | `issue:status_changed`, `budget:threshold_crossed`          |
+| **Knowledge Base**      | Shared document store, vector search, agents read/write organizational knowledge         | `agent:heartbeat` (for context injection)                   |
 
 ### Tier 3 — Nice to have
 
-| Module | What it does | Key hooks |
-|--------|-------------|-----------|
-| **Audit & Compliance** | Immutable audit trail, approval workflows, spend authorization | All write hooks |
-| **Agent Logs / Replay** | Full execution traces per agent, token-by-token replay | `agent:heartbeat` |
-| **Multi-tenant** | Separate companies/orgs within one Paperclip instance | `server:started` |
+| Module                  | What it does                                                   | Key hooks         |
+|-------------------------|----------------------------------------------------------------|-------------------|
+| **Audit & Compliance**  | Immutable audit trail, approval workflows, spend authorization | All write hooks   |
+| **Agent Logs / Replay** | Full execution traces per agent, token-by-token replay         | `agent:heartbeat` |
+| **Multi-tenant**        | Separate companies/orgs within one Paperclip instance          | `server:started`  |
 
 ---
 
@@ -672,16 +688,21 @@ Add new package:
 
 ## Design Principles
 
-1. **Modules extend, never patch.** Modules add new routes, tables, and hook handlers. They never modify core tables or override core routes.
+1. **Modules extend, never patch.** Modules add new routes, tables, and hook handlers. They never modify core tables or
+   override core routes.
 
 2. **Hooks are post-commit, fire-and-forget.** Module failures never break core operations.
 
-3. **One-way dependency.** Modules depend on core. Core never depends on modules. Module tables can FK to core tables, not the reverse.
+3. **One-way dependency.** Modules depend on core. Core never depends on modules. Module tables can FK to core tables,
+   not the reverse.
 
-4. **Declarative manifest, imperative registration.** Static metadata in JSON (validated without running code). Runtime behavior registered via the API.
+4. **Declarative manifest, imperative registration.** Static metadata in JSON (validated without running code). Runtime
+   behavior registered via the API.
 
-5. **Namespace isolation.** Module routes live under `/api/modules/<id>/`. Module tables are prefixed `mod_<id>_`. Module config is scoped to its ID.
+5. **Namespace isolation.** Module routes live under `/api/modules/<id>/`. Module tables are prefixed `mod_<id>_`.
+   Module config is scoped to its ID.
 
 6. **Graceful degradation.** If a module fails to load, log the error and continue. The rest of the system works fine.
 
-7. **Data survives disable.** Disabling a module stops its code but preserves its data. Re-enabling picks up where it left off.
+7. **Data survives disable.** Disabling a module stops its code but preserves its data. Re-enabling picks up where it
+   left off.

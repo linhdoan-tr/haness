@@ -14,26 +14,26 @@ Do not mark an item done from a timer removal or a green check alone.
 
 ## Scope and completion ledger
 
-| ID | Original checklist duty | Required slices / disposition | PR / evidence |
-| --- | --- | --- | --- |
-| 01 | Custom-image setup expiry | Session writes, existing expiry, startup/retry/drain | [#17443](https://github.com/paperclipai/paperclip/pull/17443), merged after CI and passing reviews |
-| 02 | Remaining chat maintenance | Provider runtime discovery; voice reconciliation; milestones; wake notices; interaction continuations; terminal confirmations; GitHub recovery; Teams maintenance, separately by owner | Pending |
-| 03 | Run and task recovery | Orphan runs and active leases; shutdown workspace settlement; scheduled retries; queued runs; stranded assignments; resolved dependencies; task watchdogs; silent-run monitoring; stale locks | Pending |
-| 04 | Decision retention and notifications | Retention deadlines and notification delivery are separate reasons | Approval retention [#17497](https://github.com/paperclipai/paperclip/pull/17497) and archive delivery [#17475](https://github.com/paperclipai/paperclip/pull/17475) merged; other source retention pending |
-| 05 | Decision expiry and interrupted effects | Expiry, effect recovery, continuation recovery | Continuations [#17478](https://github.com/paperclipai/paperclip/pull/17478) merged; expiry [#17479](https://github.com/paperclipai/paperclip/pull/17479) merged; effects [#17482](https://github.com/paperclipai/paperclip/pull/17482) merged; targets [#17486](https://github.com/paperclipai/paperclip/pull/17486) merged |
-| 06 | Tool connection health | Configuration/use activation and defined proactive health deadlines | [#17554](https://github.com/paperclipai/paperclip/pull/17554) merged after all checks and both 5/5 reviews |
-| 07 | Secret proposals, tool reviews, gateway tokens | Separate expiry/scrub/recovery owners | Slices 02–07 merged: [secret proposals](https://github.com/paperclipai/paperclip/pull/17446), [credentials](https://github.com/paperclipai/paperclip/pull/17450), [review expiry](https://github.com/paperclipai/paperclip/pull/17453), [approved recovery](https://github.com/paperclipai/paperclip/pull/17454), [interrupted claims](https://github.com/paperclipai/paperclip/pull/17458), [projection](https://github.com/paperclipai/paperclip/pull/17468) |
-| 08 | GitHub connection events and continuity | Event discovery/replay and credential continuity separately | Pending |
-| 09 | Merged-PR confirmations | Candidate writes, webhook activation where supported, outstanding-candidate fallback | Pending |
-| 10 | External-object refresh | Configuration changes, refresh deadlines, source events | Pending |
-| 11 | Status-card evaluation | Settings/card mutations and evaluation deadlines | Pending |
-| 12 | Plugin scheduled jobs | Registration/update/removal and actual job deadlines | #17518 published; see latest-head gate records below |
-| 13 | Routine, agent-timer and issue-monitor scheduling | Remove periodic wake backstops after complete producer coverage; routine execution-status reconciliation separately | Routine schedules implemented in slice 61; issue/agent timers still pending |
-| 14 | Skill-version retention and native-harness backup expiration | Separate retention owners and existing retention guarantees | Pending |
-| 15 | Automatic database backups | Shared scheduling, actual backup deadlines, existing checkpoint contract | Slice 60 implemented; remote acceptance pending; see `2026-10-26-database-backup-sleep-schedule.md` |
-| 16 | Aggregate maintenance tick | Retire enabled and disabled branches after all constituent owners migrate | Pending |
-| 17 | Grok routine dispatch | Committed reservations and feature changes; prepared-only recovery | [#17490](https://github.com/paperclipai/paperclip/pull/17490) merged after exact-head 5/5 reviews and passing CI |
-| 18 | Abandoned import transfer spools | Creation/completion events, existing retention deadline, startup recovery | [#17835](https://github.com/paperclipai/paperclip/pull/17835), implemented; remote acceptance pending |
+| ID | Original checklist duty                                      | Required slices / disposition                                                                                                                                                                 | PR / evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+|----|--------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01 | Custom-image setup expiry                                    | Session writes, existing expiry, startup/retry/drain                                                                                                                                          | [#17443](https://github.com/paperclipai/paperclip/pull/17443), merged after CI and passing reviews                                                                                                                                                                                                                                                                                                                                                             |
+| 02 | Remaining chat maintenance                                   | Provider runtime discovery; voice reconciliation; milestones; wake notices; interaction continuations; terminal confirmations; GitHub recovery; Teams maintenance, separately by owner        | Pending                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 03 | Run and task recovery                                        | Orphan runs and active leases; shutdown workspace settlement; scheduled retries; queued runs; stranded assignments; resolved dependencies; task watchdogs; silent-run monitoring; stale locks | Pending                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 04 | Decision retention and notifications                         | Retention deadlines and notification delivery are separate reasons                                                                                                                            | Approval retention [#17497](https://github.com/paperclipai/paperclip/pull/17497) and archive delivery [#17475](https://github.com/paperclipai/paperclip/pull/17475) merged; other source retention pending                                                                                                                                                                                                                                                     |
+| 05 | Decision expiry and interrupted effects                      | Expiry, effect recovery, continuation recovery                                                                                                                                                | Continuations [#17478](https://github.com/paperclipai/paperclip/pull/17478) merged; expiry [#17479](https://github.com/paperclipai/paperclip/pull/17479) merged; effects [#17482](https://github.com/paperclipai/paperclip/pull/17482) merged; targets [#17486](https://github.com/paperclipai/paperclip/pull/17486) merged                                                                                                                                    |
+| 06 | Tool connection health                                       | Configuration/use activation and defined proactive health deadlines                                                                                                                           | [#17554](https://github.com/paperclipai/paperclip/pull/17554) merged after all checks and both 5/5 reviews                                                                                                                                                                                                                                                                                                                                                     |
+| 07 | Secret proposals, tool reviews, gateway tokens               | Separate expiry/scrub/recovery owners                                                                                                                                                         | Slices 02–07 merged: [secret proposals](https://github.com/paperclipai/paperclip/pull/17446), [credentials](https://github.com/paperclipai/paperclip/pull/17450), [review expiry](https://github.com/paperclipai/paperclip/pull/17453), [approved recovery](https://github.com/paperclipai/paperclip/pull/17454), [interrupted claims](https://github.com/paperclipai/paperclip/pull/17458), [projection](https://github.com/paperclipai/paperclip/pull/17468) |
+| 08 | GitHub connection events and continuity                      | Event discovery/replay and credential continuity separately                                                                                                                                   | Pending                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 09 | Merged-PR confirmations                                      | Candidate writes, webhook activation where supported, outstanding-candidate fallback                                                                                                          | Pending                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 10 | External-object refresh                                      | Configuration changes, refresh deadlines, source events                                                                                                                                       | Pending                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 11 | Status-card evaluation                                       | Settings/card mutations and evaluation deadlines                                                                                                                                              | Pending                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 12 | Plugin scheduled jobs                                        | Registration/update/removal and actual job deadlines                                                                                                                                          | #17518 published; see latest-head gate records below                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 13 | Routine, agent-timer and issue-monitor scheduling            | Remove periodic wake backstops after complete producer coverage; routine execution-status reconciliation separately                                                                           | Routine schedules implemented in slice 61; issue/agent timers still pending                                                                                                                                                                                                                                                                                                                                                                                    |
+| 14 | Skill-version retention and native-harness backup expiration | Separate retention owners and existing retention guarantees                                                                                                                                   | Pending                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 15 | Automatic database backups                                   | Shared scheduling, actual backup deadlines, existing checkpoint contract                                                                                                                      | Slice 60 implemented; remote acceptance pending; see `2026-10-26-database-backup-sleep-schedule.md`                                                                                                                                                                                                                                                                                                                                                            |
+| 16 | Aggregate maintenance tick                                   | Retire enabled and disabled branches after all constituent owners migrate                                                                                                                     | Pending                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 17 | Grok routine dispatch                                        | Committed reservations and feature changes; prepared-only recovery                                                                                                                            | [#17490](https://github.com/paperclipai/paperclip/pull/17490) merged after exact-head 5/5 reviews and passing CI                                                                                                                                                                                                                                                                                                                                               |
+| 18 | Abandoned import transfer spools                             | Creation/completion events, existing retention deadline, startup recovery                                                                                                                     | [#17835](https://github.com/paperclipai/paperclip/pull/17835), implemented; remote acceptance pending                                                                                                                                                                                                                                                                                                                                                          |
 
 ## Stack and verification contract
 
@@ -81,7 +81,8 @@ Inspected after gateway credential slice `75332b9641`. The existing
 4. Interaction projection repair: terminal requests whose interaction result
    does not reflect the authoritative request/invocation state.
 
-The next branch is `codex/sleep-04-tool-review-expiry`. Implementation now separates pending expiry with commit-aware signals and its
+The next branch is `codex/sleep-04-tool-review-expiry`. Implementation now separates pending expiry with commit-aware
+signals and its
 existing deadline. Preserve the other three duties while migrating the first, then
 retire them individually. Keep the public/manual recovery entry point compatible
 or update all callers and tests explicitly; tests currently call the combined
@@ -121,10 +122,10 @@ run also exposed fixture cleanup ordering: this repository uses ordered hooks,
 so the worker must stop before the outer hook deletes rows. The corrected full
 selection passes. The current implementation adds a partial pending-expiry
 index, applies/replays its migration, and preserves approval-time rejection and
-separate approved/executing/projection recovery. Workspace typecheck/build and all 92 existing gateway acceptance tests also
+separate approved/executing/projection recovery. Workspace typecheck/build and all 92 existing gateway acceptance tests
+also
 passed. The first acceptance command matched no files; the corrected
 `tool-gateway.test.ts` selection passed. Fresh PR CI/review remains required.
-
 
 ## Approved-review follow-up repairs (2026-10-26)
 
@@ -202,7 +203,6 @@ All 16 login-cleanup tests passed locally on recheck. The run remains active;
 an attempted single-job rerun was rejected as not rerunnable. Recheck after the
 run finishes before requesting its one justified retry. Do not report it green.
 
-
 Slice 05 implementation now separates approved recovery from the aggregate tick.
 The existing review notification boundary wakes it after outer commit. Legacy
 inert approvals and completed Test-tab history become quiet; unresolved work
@@ -218,7 +218,6 @@ login-cleanup timeout after all 16 local tests passed. #17453 has a Runner
 prepared-launch close failure. Seven focused local Runner cases also fail, so
 this is under investigation rather than assumed flaky. No retry of that run has
 been requested. Neither parent is reported green without fresh evidence.
-
 
 Slice 05 is [#17454](https://github.com/paperclipai/paperclip/pull/17454).
 Review identified a real one-shot outcome-write error path. A new regression
@@ -238,7 +237,6 @@ path independently of embedded support. Its initial browser shard failed during
 unrelated plan-task fixture company deletion with a concurrent activity-log FK
 violation. Inspect fresh-head CI before deciding whether that needs a repair.
 
-
 ## Slice 06: interrupted tool executions
 
 Branch `codex/sleep-06-interrupted-tool-recovery` is based on #17454 and includes
@@ -250,8 +248,8 @@ producers and request settlements use the existing review notification boundary.
 A partial index supports the first deadline. The aggregate tick now excludes
 interrupted claims; projection repair remains its own pending slice.
 
-Sixteen new worker cases and the existing service/startup selection pass
-(136 total on the combined head). Workspace typecheck/build and migration checks
+Sixteen new worker cases and the existing service/startup selection pass (136 total on the combined head). Workspace
+typecheck/build and migration checks
 pass. Two fake-clock fixture ordering failures were corrected to wait for real
 settlement while advancing retry time. The combined tool-access run had one
 unchanged connection-archive timeout; it passed in isolation. The full suite
@@ -295,7 +293,6 @@ running with no failure in the latest snapshot. The next branch is
 `codex/sleep-07-tool-review-projection`, based on #17458. No seventh implementation
 or readiness is claimed yet. The full remaining inventory stays in scope.
 
-
 ## Slice 07: tool-review interaction projection
 
 The implementation removes the last combined review sweep from the main tick.
@@ -322,7 +319,6 @@ the behavior document; the complete isolated suite then passed. Both parent
 PRs #17454 and #17458 now have every check passed and are mergeable, including
 the additional Paperclip Review checks. Full CI/review for slice 07 is next.
 
-
 Slice 07 current integration: master `f6bc653f7f` contains the first six landed
 slices and the independent identity/resume/sidebar performance work. This slice
 adds generated concurrent interaction-link index migration `0386_steady_epoch`
@@ -334,7 +330,6 @@ cases, server types and build pass; 35 independent master files are preserved
 exactly. Current-head CI and Greptile/Ponytail review remain required. Earlier
 case counts above describe the broader selections at their original revisions.
 
-
 Slice 07 follow-up: scoped hints avoid redundant discovery, empty sweeps avoid a
 second candidate read, and unresolved-card retries back off to five minutes.
 Fresh writes reactivate promptly and settlement is quiet. The full affected
@@ -342,7 +337,6 @@ gateway/startup/deadline selection passes 222 cases; server types/build pass.
 The initial invalid one-wake-per-approval assertion and corrected isolated-hint
 measurement are retained in the behavior document. Current-head CI/reviews remain
 required before this slice can merge.
-
 
 ## Slice 08: decision-archive notification delivery
 
@@ -366,7 +360,6 @@ counter regression and corrected disabled-mode expectation are recorded in the
 behavior document. Full current-head CI and both reviews remain required.
 Retention eligibility/scanning, decision expiry, effect recovery, and decision
 continuation delivery remain independent unfinished reasons in the full ledger.
-
 
 Slice 08 is [#17475](https://github.com/paperclipai/paperclip/pull/17475), head
 `692e3ee02c`, based on #17468. The PR is attached and Greptile review was
@@ -431,7 +424,6 @@ Slice 08 review update: Greptile is 5/5 on `692e3ee02c` with no actionable
 findings. The latest CI snapshot has 10 successful checks and 44 in progress,
 with no failures. This is a live CI wait, not a readiness or completion claim.
 
-
 ## Slice 09 implementation: decision continuations
 
 The continuation owner and worker are implemented on `codex/sleep-09-decision-continuations`.
@@ -454,7 +446,6 @@ Paperclip Review check was skipped. Fresh master is `fe85fd7ac4`, still at
 migration 0377. The stack remains open and unmerged. The full inventory above
 remains the completion scope.
 
-
 Slice 09 is [#17478](https://github.com/paperclipai/paperclip/pull/17478), initially
 `66bbef521e`. Review found a concurrent archive result race and unbounded backlog
 shutdown. Both failed real-boundary regressions before repair. The local repair
@@ -471,7 +462,6 @@ admitted failure finished; the assertion now verifies all errors after settled
 recovery. No hold or retry was weakened. This branch must receive the parent
 review repairs and adapt its own paged expiry worker to cancellation before PR
 publication. No tenth PR or readiness is claimed.
-
 
 Slice 09 review follow-up: every failed archive-proposal settlement explicitly
 creates its origin-agent continuation obligation. Three recovered-row regressions
@@ -494,9 +484,6 @@ Eight slices are merged after archive delivery #17475. Slice 09 now reconciles
 with its exact squash `5785090ff1`; all 31 independent master files are preserved.
 The 97 decision/startup/deadline cases and server types/build pass after the
 Runner vendor rebuild. Fresh master-target CI and reviews remain required.
-
-
-
 
 ## Slice 10: decision TTL expiry
 
@@ -532,9 +519,6 @@ Slice 10 creation signal follow-up: single and bundle creation now notify expiry
 only through the central owner. Terminal updates still signal continuation. Both
 real regressions failed before repair; all 117 current expiry/decision/startup/
 deadline cases, server types and build pass. Fresh CI/reviews remain required.
-
-
-
 
 Slice 10 is [#17479](https://github.com/paperclipai/paperclip/pull/17479), head
 `63b58cc26f`, based on the repaired continuation branch. It is attached to this
@@ -598,7 +582,6 @@ changes during execution, fair bounded paging, and shutdown. Run existing
 archive and continuation regressions on the combined stack. The full original
 inventory remains the goal after this slice.
 
-
 ## Slice 11: interrupted decision effects
 
 The effect-recovery owner and worker now use committed decision changes and the
@@ -627,14 +610,12 @@ is unchanged. The initial overlap assertion failure and its earlier-queue deadli
 explanation are recorded in the behavior audit. Seven slices are merged; this
 PR and the remaining stack still require fresh current-head CI and both reviews.
 
-
 Slice 10 merged after exact-head Greptile/Ponytail 5/5 and all 58 check contexts
 passed or were neutral/skipped: `aa03d2c4c2` → `3421366903`. Slice 11 normally
 integrates that landed parent and all 21 independent master files. All 143 cases
 in its five complete suites pass. Its preceding CI shard interruption remains
 recorded in the owning effect-recovery audit; it is not a passing receipt. Fresh
 CI/reviews are required on the reconciled head.
-
 
 Slice 11 is [#17482](https://github.com/paperclipai/paperclip/pull/17482), head
 `a5b5994c1d`, based on #17479. It is attached and Greptile review was requested.
@@ -704,7 +685,6 @@ changes, fair paging, drain/resume, and shutdown. Exercise relevant route/servic
 consumers when adding notification calls to their existing transaction boundary.
 Do not remove the periodic target sweep before this coverage exists.
 
-
 ## Slice 12 implementation: decision targets
 
 The target owner, scoped notification adapter, and audited producer calls are
@@ -715,7 +695,8 @@ See [target invalidation](../idle-decision-targets.md) for scope and policy.
 
 The combined real-database/consumer selection passes 233 tests. Workspace
 typecheck and build pass. The final target run also passes all 18 cases, including the additional
-same-scope concurrent-change regression (234 unique selected cases in total). No new table or migration is introduced. Existing
+same-scope concurrent-change regression (234 unique selected cases in total). No new table or migration is introduced.
+Existing
 indexes support both lookup shapes in the 40,000-row completed-history probe.
 
 Slice 11 #17482 has Greptile 5/5 at `a5b5994c1d` and no unresolved findings.
@@ -753,7 +734,6 @@ removing the new lock also failed a controlled concurrent-proposal test. All
 types/build pass. The existing restrictive company-deletion FKs and explicit
 combined-service compatibility path remain documented. Fresh head gates required.
 
-
 Slice 12 final combined-sweep cleanup: the repository/package/SDK audit found no
 production consumer or public exposure of `decisionService.sweepExpired` after
 the final duty split. Removed that method, its cursor/flags/imports and the
@@ -764,15 +744,12 @@ server types and build pass after integrating parent `c304273b75`. This supersed
 the earlier manual-caller compatibility claim. Both creation signals remain:
 expiry-only creation and scoped target invalidation. Fresh head gates required.
 
-
 Slice 11 merged at `c304273b75` → `e9e84bb8a1` after exact-head Greptile/Ponytail
 5/5 and all 58 checks passed or were neutral/skipped. Slice 12 normally merges
 that landed dependency and preserves four independent Runner E2E accounting
 files. All runtime and acceptance test sources are byte-identical to its tested
 `85ce6545bf` tree (248 cases, server types/build). Fresh final-head CI and reviews
 remain required after retargeting to master.
-
-
 
 ## Slice 13: Grok routine dispatch
 
@@ -785,13 +762,11 @@ See [Grok dispatch](../idle-grok-dispatch.md). Build, populated query proof, PR
 publication, and fresh review/CI remain required. Decision retention and every
 other pending inventory owner remain in scope.
 
-
-Slice 13 final local verification also passes all 154 affected settings cases
-(259 selected tests total), workspace typecheck, production build, migration
+Slice 13 final local verification also passes all 154 affected settings cases (259 selected tests total), workspace
+typecheck, production build, migration
 checks/replay, and a generic-plan query probe with 40,000 completed dispatches.
 Both queries use the prepared-only partial index with six shared buffers,
 including the routine join. Remote CI/review remain required.
-
 
 Slice 13 normally integrates target parent `85ce6545bf`. Its Grok implementation
 is unchanged; migration 0391 is regenerated after the current parent's history.
@@ -801,7 +776,6 @@ suites, server types/build, schema drift, migration safety and fresh apply/repla
 pass. Prior browser fixture-cleanup failure evidence remains in its owning audit.
 Fresh current-head CI and Greptile/Ponytail are required before merge.
 
-
 Slice 12 merged `e6dff4b06f` → `8dfed893d8` after exact-head Greptile/Ponytail 5/5
 and all 58 checks passed or were neutral/skipped. One failed-job retry passed;
 the original CLI startup/ZIP timeouts and local startup limitation remain in its
@@ -810,7 +784,6 @@ independent Runner E2E accounting files. All runtime and acceptance sources matc
 its tested/reviewed `679f523d78` tree; the 273-case, type/build and migration
 receipts retain their original revisions. Migration 0391 and all parent journal
 entries are unchanged. Fresh final-head CI and reviews required against master.
-
 
 ## Next owner audit: decision retention
 
@@ -843,18 +816,18 @@ changes; they must not require another unrelated source write to take effect.
 
 Current feed sources and eligibility dependencies observed in attention.ts:
 
-| Source | Activity timestamp / eligibility dependencies to audit |
-| --- | --- |
-| approval | Approval updatedAt; pending status; issue approval links |
-| issue_thread_interaction | Interaction updatedAt; pending status; issue and audience policy |
-| decision | Decision updatedAt; open status; current feed selection has a default 500-row cap |
-| join_request | Join updatedAt; pending_approval; matching company invite |
-| recovery_action | Recovery updatedAt; active/escalated; human owner and visible source issue |
-| blocker_attention | Prospective blockedTransitionAt or terminal blocker's updatedAt; dependency graph, liveness, monitor and unblock-owner state |
-| review | Issue updatedAt; in_review; human participant/assignee, pending approval, or stalled review liveness |
-| failed_run | finishedAt/updatedAt/createdAt; bounded-retry-exhaustion event; failed/timed_out; nonterminated agent; no newer run for that agent/task |
-| budget_alert | Incident updatedAt; current budget overview/window; hard threshold or observed >=85% |
-| agent_error_alert | Agent updatedAt; error status |
+| Source                   | Activity timestamp / eligibility dependencies to audit                                                                                  |
+|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| approval                 | Approval updatedAt; pending status; issue approval links                                                                                |
+| issue_thread_interaction | Interaction updatedAt; pending status; issue and audience policy                                                                        |
+| decision                 | Decision updatedAt; open status; current feed selection has a default 500-row cap                                                       |
+| join_request             | Join updatedAt; pending_approval; matching company invite                                                                               |
+| recovery_action          | Recovery updatedAt; active/escalated; human owner and visible source issue                                                              |
+| blocker_attention        | Prospective blockedTransitionAt or terminal blocker's updatedAt; dependency graph, liveness, monitor and unblock-owner state            |
+| review                   | Issue updatedAt; in_review; human participant/assignee, pending approval, or stalled review liveness                                    |
+| failed_run               | finishedAt/updatedAt/createdAt; bounded-retry-exhaustion event; failed/timed_out; nonterminated agent; no newer run for that agent/task |
+| budget_alert             | Incident updatedAt; current budget overview/window; hard threshold or observed >=85%                                                    |
+| agent_error_alert        | Agent updatedAt; error status                                                                                                           |
 
 `productivity_review` remains in the source-kind contract and retention origin
 resolver, but this inspected feed does not directly emit that kind. Do not invent
@@ -891,7 +864,6 @@ between the feed read and archive. Preserve or strengthen that boundary explicit
 without silently archiving freshly active work. No retention code or PR is yet
 claimed for this branch.
 
-
 Latest remote verification: #17486 has fresh Greptile 5/5 at `1bbfc69590`,
 all review findings resolved, and one live build job still pending in run
 40132295156. #17490 has fresh Greptile 5/5 at `706beb01f2`, no review threads,
@@ -900,7 +872,6 @@ at this snapshot). These are verified live waits, not completed checks. Do not
 rerun them merely because a later observation times out. Continue inspecting
 these runs while implementing retention, and propagate any required parent
 repair into the later branch. No stack PR was merged.
-
 
 ## Approval retention implementation in progress
 
@@ -941,7 +912,6 @@ and attention suites now accept validated disposable external test databases.
 Expanded consumer verification, final index/migration proof, build and PR review
 remain required. No slice-14 PR has been published yet.
 
-
 Slice 14 expanded proof: all 20 worker lifecycle cases pass. The shared execution
 visibility predicate is used directly, and a waiting Slack conversation with a
 pending approval remains eligible with its archive notification persisted. The
@@ -956,14 +926,12 @@ four shared buffer hits and 0.314 ms execution; test data rolled back. Migration
 replay and checks pass. Workspace types, build and tool-gateway tests remain live
 in the current verification run. This is not final acceptance.
 
-
 Slice 14 final local verification passes 317 selected tests: 20 new lifecycle,
 96 approval/attention/retention/startup/budget consumers (including the repaired
 budget case), and 201 tool-gateway cases. Workspace typecheck, production build,
 migration numbering/safety, fresh replay and idempotent index replay pass. The
 implementation is committed as `ea3dd40cdd`; remote publication, CI and review
 remain required. The earlier failures remain recorded above.
-
 
 ## Slice 14 publication and precision review repair
 
@@ -990,15 +958,14 @@ confirmed. These are concrete remaining verification duties, not waived by the
 earlier green checks.
 
 Branch `codex/sleep-15-join-retention` exists at the initial slice-14 head, with
-no implementation yet. Its producer audit found request writes in access routes
-(accept, replay, auto-approve, approve, reject, key claim), Slack identity access
+no implementation yet. Its producer audit found request writes in access routes (accept, replay, auto-approve, approve,
+reject, key claim), Slack identity access
 creation, and company deletion. Eligibility is pending_approval plus matching
 invite/company and active company. Invite expiry/revocation do not remove the
 existing feed item. Preserve that policy. Retention controls and company status
 changes must notify this owner. Decision retention remains separately pending;
 its visibility dependencies differ, and normal decisions already have a
 maximum 30-day TTL before the 90-day archive threshold.
-
 
 Slice 14 current review repairs: share first-linked-issue/execution visibility in
 one owner used by the feed and worker; keep actor read filtering. Materialize
@@ -1010,7 +977,6 @@ server types/build, schema drift, migration safety and fresh apply/replay pass.
 Index 0392 is generated after all 390 unchanged parent journal entries; five
 snapshots remain. Current parent is `679f523d78`; fresh head gates remain required.
 
-
 Slice 14 wake-amplification follow-up: ordinary approval/link/revision/resubmit
 writes no longer notify tool reviews. Approve/reject/cancel retain their existing
 terminal wake contract. Retention uses a thirty-second aggregate notification
@@ -1020,7 +986,6 @@ producer (313 pass/1 fail); it is restored. All 315 cases in eight complete suit
 including 30 worker cases, and server types/build pass at `dd844f4e8c`. Prior
 coalescing-fixture, security and Greptile service failures remain in the owning
 audit. Fresh exact-head checks and reviews are required on publication.
-
 
 Slice 13 merged `15cddfcb0c` → `2adcde162e` after exact-head Greptile/Ponytail
 5/5 and all 58 check contexts passed or were neutral/skipped. Slice 14 normally
@@ -1067,7 +1032,6 @@ cases and server typechecking pass. See
 [workspace pagination](../idle-terminal-workspace-pagination.md). Publication and
 fresh CI/review are next. Join retention remains the next new migration duty.
 
-
 Terminal workspace precision follow-up #17505 normally integrates approval wake
 parent `3efda33812`. All 136 cases across four complete workspace/worker/rehome/
 nested-clone suites, server types and build pass at `9d846c84e7`. The preceding
@@ -1075,7 +1039,6 @@ nested-clone suites, server types and build pass at `9d846c84e7`. The preceding
 the suites prepared their own schemas. Current reused-fixture evidence and old
 starvation/clock/setup failures are distinguished in its owning audit. No new
 schema or wake mechanism. Fresh head CI and reviews required; parent unmerged.
-
 
 Slice 14 merged `a26d865c99` → `553a004926` after exact-head Greptile/Ponytail
 5/5 and all 58 checks passed or were neutral/skipped. Terminal precision #17505
@@ -1107,7 +1070,6 @@ After join retention, migrate the remaining attention source owners separately:
 decisions, interactions, recovery actions, reviews, and other source kinds. Keep
 the full original server inventory and later aggregate-tick retirement in scope.
 
-
 Slice 15 review repair: approval and join retention share the bounded archive
 sweep; owners retain eligibility and source-row locks. SQL deadlines round up
 from database precision. Unseen join controls materialize state atomically in
@@ -1122,7 +1084,6 @@ All six isolated database fixtures pass actual migration apply/replay. Index 039
 is generated after 391 unchanged parent entries; five snapshots remain. Parent
 `0b0e844b77` adds only four Runner E2E accounting files and ledger changes; runtime
 and acceptance sources are unchanged. Fresh publication checks/reviews required.
-
 
 Slice 15 final master integration: #17505 merged as `d23dd19750` after both
 final-head 5/5 reviews and all 58 accepted checks. Join retention now targets
@@ -1162,7 +1123,6 @@ without preserving queue population. Other source seeding remains to be migrated
 threads. Its unchanged login-cleanup consume test failed in CI; all 16 local
 login-cleanup tests pass. One justified retry of failed run 40139410144 was
 requested. Do not mark that PR green until the retry completes successfully.
-
 
 Slice 16 is [#17510](https://github.com/paperclipai/paperclip/pull/17510).
 Greptile identified a queue/item lock-order inversion. A real PostgreSQL test
@@ -1215,7 +1175,6 @@ but review found retained completion writes missing from shutdown and a stale
 deadline update race. Repair those and preserve independent job progress when
 one completion write fails before treating the slice as ready.
 
-
 Plugin review repair: real PostgreSQL cases reproduced lost shutdown settlement,
 independent-job starvation after a completion write error, and restoration of an
 old deadline by a concurrent registry update. Stop now flushes retained results
@@ -1225,19 +1184,17 @@ typechecking pass. #17510 at 400f4c0fc8 cleared the security gate and previous C
 failures, but environment-cleanup pagination has a 32-versus-33 assertion race
 in server shard 1. Diagnose and repair it before accepting the stack.
 
-
 Plugin round-two review repair restores a 30-second minimum between requested
 full refreshes without adding idle polling. A burst regression failed at 16
 reads before repair and passes at at most one afterward. Failed plugin stop
 no longer skips application/worker teardown; retained settlement is retried once
 after cleanup while the pool is open, with persistent errors still reported.
-The final 48 shutdown/plugin cases and earlier 75-case consumer selection pass
-(76 unique cases), with server types/build passing. Fresh remote gates remain.
+The final 48 shutdown/plugin cases and earlier 75-case consumer selection pass (76 unique cases), with server
+types/build passing. Fresh remote gates remain.
 Approval #17510 has passing latest-head CI and Greptile 5/5 at 0c7109c103, but
 Paperclip review identified persistent-failure backoff and duplicated PR matching
 that still require repair. Tool health remains the next new migration after
 these owning-PR repairs.
-
 
 Approval queue follow-up: persistent projection failure reproduced 120 failed
 transactions in two simulated minutes. Per-scope exponential backoff now caps
@@ -1249,7 +1206,6 @@ cases pass, along with server types/build. One initial consumer command skipped
 six queue tests because its DB variable was missing; the corrected run executes
 and passes them. Fresh remote checks and review remain required after publication.
 
-
 Slice 16 current parent: approval seeding integrates published join retention
 `b41c51c70f`. Only the original 25 seeding paths differ from the tested parent;
 all other files match it. The worker shares the first-linked-issue policy, and
@@ -1259,7 +1215,6 @@ suites, server types and production build pass at `4e725e2055`. An initial
 integration typecheck caught incorrect gateway company references; those are
 repaired with the existing session company. The final parent merge adds only
 two documents. Fresh final-head CI/reviews and the parent's merge remain required.
-
 
 Slice 16 now integrates landed join retention `8406047b4e` and targets master.
 Its own diff is still the original 25 seeding paths; all database metadata matches
@@ -1280,14 +1235,12 @@ existing-worker suites pass at `36be0bd733`, plus server types/build. This is no
 a guarantee about every network or shutdown operation. Final parent integration,
 fresh remote review and all CI gates remain required.
 
-
 Plugin slice 17 integrates final seeding parent `51668b8240`. Its original
 seventeen-file boundary is preserved, and every plugin/runtime/shutdown source
 is unchanged from the 247-case proof. All 63 cases across complete plugin,
 seeding and scoped-deadline suites now pass at `56ce7c1d2a`, plus server
 types/build. Hold its final publication for the parent's accepted merge, then
 reconcile the landed master parent and require fresh exact-head review/CI.
-
 
 Approval queue seeding #17510 merged as `4e27a82a42` after final-head 5/5
 Greptile/Ponytail and all 58 accepted checks. Plugin scheduling now targets master
@@ -1332,7 +1285,6 @@ owner in [Discord command registration](2026-10-25-discord-command-registration-
 Runtime discovery, active lease renewal, voice, Teams, and every original pending
 inventory item remain in scope. No merges are authorized.
 
-
 ## Slice 19 foundation and health review status
 
 Discord registration now has a normalized saved-deadline reader, scoped store
@@ -1347,7 +1299,6 @@ Tool-health #17554 at `da4089960619d3da2112a4eed3cc7a3d97dbebf8` has passing
 Actions checks and fresh Greptile 5/5 after the failed-probe warning repair.
 Paperclip Review remains queued, so final acceptance is still open. Its PR body
 now records 771 selected local tests and the outstanding gate. No PR was merged.
-
 
 ## Slice 19 integration
 
@@ -1364,7 +1315,6 @@ follow-ups for cross-company backlog fairness and direct service-producer tests.
 These remain owning-PR work despite green Actions and Greptile 5/5. The same
 fairness defect was reproduced and repaired in the Discord worker. Shared helper
 commit `e77979d4fc` is ready to carry into #17554. No PR is newly accepted or merged.
-
 
 ## Discord publication and health fairness repair
 
@@ -1393,7 +1343,6 @@ AgentMail activation/pause, GitHub installation event, and access-removal produc
 tests are complete. Then push the owning PR, request fresh review, and merge it
 into the Discord branch. Full original inventory and earlier unresolved CI remain.
 
-
 Health producer review coverage is now implemented and verified. The actual
 AgentMail setup/health/pause, GitHub installation-event, and member-removal paths
 move or cancel the live coordinator deadline. All 66 owner-suite cases pass on
@@ -1405,7 +1354,6 @@ The Discord initial head has Greptile 5/5; its CI and Paperclip review were stil
 running when inspected. The remaining original inventory and #17490 failure
 remain open; no stack PR is merged or declared fully accepted.
 
-
 Discord's first Paperclip review (4/5) identified a dispatch-capacity issue shared
 by health: 25 checks per 30 seconds delays a large already-due backlog. Health's
 actual-probe timestamp regression failed with a 30.7-second gap, then passed when
@@ -1414,7 +1362,6 @@ batching cases pass; server types pass. Propagate the parent and apply the same
 bounded continuation to Discord, with its own regression. The Discord review also
 requests preserving queued scopes after malformed hints and broader producer
 coverage. Its initial head has Greptile 5/5 but these findings remain open.
-
 
 Discord review repairs are in progress. Both new worker regressions failed before
 repair: the 300-command backlog did not drain promptly, and an unknown hint lost
@@ -1427,7 +1374,6 @@ removed the initial missing-worker failure but reproduced this actual SQL failur
 Keep the failing producer test; repair the deletion dependency in its own stack
 PR before publishing the Discord follow-up. Current local changes are not final
 acceptance. The original full inventory and remaining CI gates are still open.
-
 
 Company deletion prerequisite is [#17561](https://github.com/paperclipai/paperclip/pull/17561),
 head `4d721402d2`, based on #17554. Both new regressions failed first; all six
@@ -1453,7 +1399,6 @@ registration, voice, and active transport renewals. The full original inventory,
 #17490 E2E cancellation failure, final stack/master reconciliation, and all PR
 acceptance gates remain required. No stack merge is authorized.
 
-
 Prerequisite #17561 review found that retained chat conversations/publications
 also restrict issue deletion. Expanded real-history fixtures reproduced that
 failure, and cleanup now runs immediately after locking the company. All six
@@ -1465,7 +1410,6 @@ pass on the merged branch. The 1,413 deselected broad chat cases are not passes.
 Health `f8ad26f0ff` now has fresh Greptile 5/5 and no failed checks; Paperclip Review
 was still queued at the last inspection. The full goal remains active.
 
-
 Health security repair: five real connection API updates in a 205-connection
 company reproduced 1,025 inventory rows. Individual writers now signal their
 connection IDs; application writers signal their application IDs. Genuine broad
@@ -1475,7 +1419,6 @@ targeted health/producer/consumer cases and server typecheck/build pass. Publish
 the repair to #17554, propagate through company-deletion #17561 into Discord
 #17557, and require fresh remote gates. No PR in this stack is merged. The next
 new owner remains chat runtime discovery; the full remaining ledger is unchanged.
-
 
 Published health security repair is 9ef6e4f4c8; fresh security and Greptile checks
 pass, with Actions still running at inspection. Company cleanup inherits it at
@@ -1487,7 +1430,6 @@ loops or changing domain backoff. All 152 selected command/coordinator/health,
 producer/Slack, delivery/standby/startup cases and server types/build pass. Publish
 for fresh CI/review. The full inventory, #17490 CI failure, and stack/master
 reconciliation remain open; no merge authority is implied.
-
 
 ## Slice 20 receiver implementation
 
@@ -1507,7 +1449,6 @@ have no failed or pending checks (Paperclip Review skipped). No merge was made.
 The older #17490 E2E cancellation failure remains unresolved. The entire original
 inventory stays in scope, with voice the next separate reason after receivers.
 
-
 Receiver discovery is published and attached as [#17572](https://github.com/paperclipai/paperclip/pull/17572)
 at 643f4766227e15006b684d2cc7bea7ddd5cc2147, based on #17557. Its live CI run is
 40173962833; security and reviews are pending. All 218 selected local cases,
@@ -1517,6 +1458,7 @@ cleanup, inbound history retention, and call reports. See
 [the voice owner audit](2026-10-25-voice-maintenance-sleep-audit.md).
 Branch codex/sleep-21-voice-session-recovery starts with the first reason; the
 other four remain explicit required slices. No voice migration is implemented yet.
+
 ## Receiver review repair
 
 The real company-removal producer regression reproduced two inventory reads for
@@ -1533,7 +1475,6 @@ consumer/workspace verification remains recorded above; these 45 overlap that
 coverage and are not an additional unique total. Publication requires fresh
 remote CI and review. The full migration inventory remains outstanding.
 
-
 Voice recovery checkpoint: receiver repair `1604a9fcba` is published to #17572
 and incorporated into the unpublished voice child. The complete 93-case voice
 suite, eight new recovery lifecycle tests, and 16 startup wiring cases pass.
@@ -1541,7 +1482,6 @@ See the voice audit for precise coverage and remaining work. Receiver CI
 40175242445 is live with no failures at inspection; no final acceptance or merge
 is claimed. All remaining reasons, older #17490 failure, and final master
 reconciliation stay in scope.
-
 
 Live voice recovery is [#17576](https://github.com/paperclipai/paperclip/pull/17576),
 head 8f5e861dbd, based on #17572. All 837 selected tests, workspace typecheck and
@@ -1568,7 +1508,6 @@ cleanup audit in `2026-10-25-voice-inbound-cleanup-sleep-audit.md`. It explicitl
 separates retention and reports and requires proof of approval/cleanup handoff,
 termination confirmation, and protection against deleting unfinished cleanup.
 
-
 Voice reply review repairs are published at #17578 head `90caaf3fa9`: shared scoped
 worker, actual authority-restoration wiring regression, 191 overlapping selected
 consumer tests and workspace types/build passing. Removing the real notification
@@ -1582,7 +1521,6 @@ confirmation, retention protection and scheduler/producer migration remain requi
 The full original inventory, older #17490 E2E failure, and stack/master reconciliation
 remain outstanding. No stack PR has been merged by this work.
 
-
 Slice 23 inbound cleanup now uses committed admission/session changes and actual
 expiry/retry deadlines. The admission row separately records physical confirmation
 and saved provider account. Locked claims, legacy handoff repair, bound-call owner
@@ -1592,7 +1530,6 @@ acceptance remain pending. History retention and call reports remain separate ne
 slices. Parent #17578 at 90caaf3fa9 has no pending/failed checks and exact-head
 Greptile 5/5; the second Paperclip reviewer stopped before completion. The original
 remaining inventory, #17490 E2E failure and final reconciliation remain in scope.
-
 
 Inbound cleanup is [#17580](https://github.com/paperclipai/paperclip/pull/17580),
 head 4b4bf2d8af6e08d3859ada4b720e7fbd3ea27e24, stacked on #17578. It is
@@ -1653,6 +1590,7 @@ cleanup and retention workers had 37 passing cases. CI/reviews remain required.
 Next owner audit splits Teams unused-consent expiry from abandoned send/upload
 attempt recovery, preserving one reason per PR. Company deletion cleanup policy
 and the earlier E2E failure remain unresolved completion duties.
+
 ## Acceptance follow-up after the plugin parent merged (October 27)
 
 Eighteen preceding sleep PRs are merged through plugin scheduling #17518 at
@@ -1674,10 +1612,10 @@ Nineteen sleep PRs are merged through health #17554. Receiver discovery #17572
 now includes current Discord parent `cedf2030c4`, retaining the original 27-file
 scope. Its existing slow-failure and stop-wake repairs have guarded mutation
 proofs, 131 targeted cases pass, and both newly supported external fixtures
-self-migrate. See [the owning audit](2026-10-25-chat-receiver-discovery-sleep-audit.md#current-parent-and-review-acceptance-october-27)
+self-migrate.
+See [the owning audit](2026-10-25-chat-receiver-discovery-sleep-audit.md#current-parent-and-review-acceptance-october-27)
 for exact evidence and the older CI runner-loss failure. Fresh CI/reviews and
 parent landing are still required. The original remaining-duty inventory is unchanged.
-
 
 ## Voice inventory amplification acceptance, October 27
 
@@ -1687,7 +1625,8 @@ and one health check over 205 future calls previously selected 1,230 call rows;
 they now select zero and preserve the saved deadline. Startup and changed-parent
 reconstruction use bounded pages and retain concurrent wakes.
 
-The updated [voice audit](2026-10-25-voice-maintenance-sleep-audit.md#voice-session-inventory-amplification-repair-october-27)
+The
+updated [voice audit](2026-10-25-voice-maintenance-sleep-audit.md#voice-session-inventory-amplification-repair-october-27)
 records all 725 distinct targeted passing cases, typecheck, build, failed attempts
 and guarded regressions. This is worker acceptance, not deployed sleep proof.
 Fresh exact-head review and CI remain required before the voice PR can merge.
@@ -1696,17 +1635,17 @@ Fresh exact-head review and CI remain required before the voice PR can merge.
 
 Company deletion has landed. The Discord command slice retains only its original
 26-file delta against the landed parent and current master at `f8563d2507`. All
-141 targeted cases, server typecheck and build pass. The [owning audit](2026-10-25-discord-command-registration-sleep-audit.md#acceptance-after-the-company-deletion-parent-landed-october-27)
+141 targeted cases, server typecheck and build pass.
+The [owning audit](2026-10-25-discord-command-registration-sleep-audit.md#acceptance-after-the-company-deletion-parent-landed-october-27)
 records exact scope, fixture setup and remaining remote gates.
-
 
 ## Receiver integration with landed foundations, October 27
 
 Receiver discovery keeps its 27-file scope on Discord parent `547fdf2139` and
 preserves current master queue declarations. All 131 targeted cases, server
-typecheck and build pass. See the [receiver audit](2026-10-25-chat-receiver-discovery-sleep-audit.md#landed-foundation-integration-acceptance-october-27).
+typecheck and build pass. See
+the [receiver audit](2026-10-25-chat-receiver-discovery-sleep-audit.md#landed-foundation-integration-acceptance-october-27).
 Fresh exact-head review, CI and parent landing remain required.
-
 
 ## Voice integration with landed foundations, October 27
 
@@ -1716,13 +1655,13 @@ again. The [voice audit](2026-10-25-voice-maintenance-sleep-audit.md#landed-foun
 records exact scope, database setup, the initial partial tool-access run and
 remaining remote gates.
 
-
 ## Reply delivery preserves bounded parent reconstruction, October 27
 
 The reply child includes voice recovery `712f3862b5`. Its existing shared-worker
 extraction now supports the parent's paged result contract. The real inherited
 205-call regression fails before repair and passes afterward; all 445 distinct
-targeted cases, production typecheck and server build pass. The [reply audit](2026-10-25-voice-reply-delivery-sleep-audit.md#current-parent-paging-contract-acceptance-october-27)
+targeted cases, production typecheck and server build pass.
+The [reply audit](2026-10-25-voice-reply-delivery-sleep-audit.md#current-parent-paging-contract-acceptance-october-27)
 records the 31-file scope and effects on the four existing shared consumers.
 Current-head review, CI and parent landing remain required.
 
@@ -1730,10 +1669,10 @@ Current-head review, CI and parent landing remain required.
 
 Receiver `ab39569250` supplies the landed policy checker now required by trusted
 CI. Voice server/package code and tests remain identical to the 725-case tested
-head. The policy checker and its Node tests pass. The [voice audit](2026-10-25-voice-maintenance-sleep-audit.md#trusted-policy-checkout-compatibility-october-27)
+head. The policy checker and its Node tests pass.
+The [voice audit](2026-10-25-voice-maintenance-sleep-audit.md#trusted-policy-checkout-compatibility-october-27)
 keeps the four old failed gates, including the independent runner shutdown,
 separate from current local evidence. Fresh review and CI remain required.
-
 
 ## Voice review follow-up, October 28
 
@@ -1741,20 +1680,20 @@ Voice recovery isolates a failed broad inventory retry from ready exact hints
 and cached due calls, while retaining on-use authority checks and exact-scope
 fences. The generation test uses controlled scheduler turns instead of elapsed
 SQL time. All 210 current targeted cases, production typecheck and server build
-pass; guarded mutations catch both regressions. The [voice audit](2026-10-25-voice-maintenance-sleep-audit.md#wildcard-failure-and-deterministic-generation-acceptance-october-28)
+pass; guarded mutations catch both regressions.
+The [voice audit](2026-10-25-voice-maintenance-sleep-audit.md#wildcard-failure-and-deterministic-generation-acceptance-october-28)
 keeps the actual CI assertion failure and earlier failed attempts separate.
-
 
 ## Reply publication inventory acceptance, October 28
 
 Reply delivery now scopes final publication wakes to the actual conversation and
 returns at most 100 identity rows per refresh. Five real publications previously
 selected 1,065/1,060 rows across unrelated calls; both paths pass the same 125-row
-budget after repair. The [reply audit](2026-10-25-voice-reply-delivery-sleep-audit.md#publication-inventory-and-paging-acceptance-october-28)
+budget after repair.
+The [reply audit](2026-10-25-voice-reply-delivery-sleep-audit.md#publication-inventory-and-paging-acceptance-october-28)
 records restart, denial-cursor and guarded-mutation coverage. All 449 current
 targeted cases, server typecheck/build and the policy check pass on parent
 `ad79c7e805`. Fresh exact-head review, CI and parent landing remain required.
-
 
 ## Inbound cleanup current-parent acceptance, October 28
 
@@ -1768,17 +1707,16 @@ records 266 passing cases, negative probes, migration lineage, preserved failure
 and limits. Exact-head review, CI, and the preceding stack still must pass before
 landing. History retention and call reports remain separate duties.
 
-
 ## Inbound history retention current-parent acceptance, October 28
 
 Retention #17583 includes cleanup parent `b8b12199b9` and preserves its generated
 0395 migration. The existing shared page contract now yields after 100 history
 rows per scope refresh and resets on same-owner restart. All 280 distinct cases,
-server types/build and module boundaries pass. The [retention audit](2026-10-25-voice-inbound-retention-sleep-audit.md#current-parent-paging-and-restart-acceptance-october-28)
+server types/build and module boundaries pass.
+The [retention audit](2026-10-25-voice-inbound-retention-sleep-audit.md#current-parent-paging-and-restart-acceptance-october-28)
 records the 13-path scope, real 105-row reconstruction, negative probe, setup and
 merge failures, and limits. Latest-head review, CI and parent landing remain
 required. Call-report reconciliation follows as a separate duty.
-
 
 ## Retention notification review follow-up, October 28
 
@@ -1791,18 +1729,17 @@ saved deadline. Confirmed deletes also avoid a redundant reload. The
 records 282 passing cases, types/build, failures, writer coverage and limits.
 Current-head review/CI and the earlier stack remain required.
 
-
 ## Report current-parent acceptance, October 28
 
 Report scheduling #17586 integrates retention `68b62b6d13` and uses the existing
 shared paged result contract. It yields after 100 headers per scope refresh,
 resets same-owner partial scans and retains the finite 24-hour report obligation.
 Officially generated migration 0396 preserves the preceding 394 SQL files and
-retains the five newest snapshots. The [report acceptance ledger](2026-10-25-voice-call-report-sleep-audit.md#current-parent-reconstruction-and-migration-acceptance-october-28)
+retains the five newest snapshots.
+The [report acceptance ledger](2026-10-25-voice-call-report-sleep-audit.md#current-parent-reconstruction-and-migration-acceptance-october-28)
 records 302 passing cases, types/build, migration/plan checks, guarded restart and
 fairness probes, failures and limits. Current-head review, all CI and parent
 landing still gate this slice. The full remaining stack stays in scope.
-
 
 ## Report notification review follow-up, October 28
 
@@ -1813,7 +1750,6 @@ notifications and startup; those saves select zero rows and preserve the deadlin
 The [report notification ledger](2026-10-25-voice-call-report-sleep-audit.md#configuration-scope-review-repair-october-28)
 records 303 passing cases, types/build, the narrower contract and limits. Fresh
 exact-head review and CI are required after the repair.
-
 
 ## Slice 26: Teams unused-consent expiry
 
@@ -1827,12 +1763,10 @@ Parent #17586 Actions/security/Greptile pass at 250fca6cff; Paperclip Review is
 still running. The original full inventory, older E2E failure, deletion-policy
 finding and master reconciliation remain outstanding. No stack PR is merged.
 
-
 Slice 26 is published as [#17590](https://github.com/paperclipai/paperclip/pull/17590)
 at 5ddb4543ed, based on #17586. It is attached; remote gates remain required.
 Slice 27 begins the separate Teams abandoned transport-attempt audit. The full
 original inventory, older findings and final master reconciliation remain open.
-
 
 ## Slice 27: Teams abandoned transport attempts
 
@@ -1846,7 +1780,6 @@ typecheck and build pass; publication and remote acceptance remain open.
 support and report-query indexing. Fix at that parent and propagate before
 acceptance. All original remaining work and previous unresolved findings remain.
 
-
 Teams attempts are published as [#17592](https://github.com/paperclipai/paperclip/pull/17592).
 Voice report review repair 94c60683b8 adds the bounded report-window index and
 precise keyset pagination, with the single-active-writer contract explicit. The
@@ -1858,7 +1791,6 @@ apply. The next new reason is chat run-milestone projection, separate from wake
 notices, terminal confirmations, interaction continuations and GitHub recovery.
 The entire original inventory and older unresolved findings remain open.
 
-
 Slice 28 native finalization checkpoint: existing native finalizer transactions
 now signal milestone projection; governed review metadata restoration avoids
 unchanged writes and signals only actual changes. Both missing wake and repeated
@@ -1869,14 +1801,12 @@ remains until status-decision/effect, admission, lineage, publication, and remai
 producer coverage is complete. This is local progress, not a published migration
 or completion of the full stack.
 
-
 Slice 28 now also covers new native status-decision commits and pending-effect
 receipts, after their no-op exits. Two regressions failed first; all 18 milestone
 worker cases, nine native chat recovery integrations, and server production types
 pass after repair. Real late continuation receipts now reactivate projection.
 Next is heartbeat queue/admission/recovery producer coverage. Periodic projection
 and all remaining inventory/remote acceptance duties remain outstanding.
-
 
 Slice 28 queue checkpoint: issue admission, ordinary/comment claims, drain
 release, coalesced lineage and native review claims now notify from their owning
@@ -1888,7 +1818,6 @@ cancellation/promotion/receipt writers, and native reviewer acceptance gap.
 Periodic projection remains until producer coverage is complete; no new PR or
 full-goal completion is claimed.
 
-
 Slice 28 retry/recovery checkpoint: due retry promotion, suppressed retry and
 stale-run cancellation, deferred wake promotion and immediate recovery admission
 now signal from their existing transactions. Five real missing-notice regressions
@@ -1897,7 +1826,6 @@ server production types pass. The slice audit preserves the initial invalid
 staleness fixture and corrected causal evidence. Periodic projection remains
 until all supported producers are covered. Remaining original inventory, open
 PR gates/findings and final master reconciliation are unchanged.
-
 
 Slice 28 native wake receipt checkpoint: interrupted recovery, same-scope
 coalescence and fresh admission receipt writes now notify from narrow database
@@ -1909,7 +1837,6 @@ limits. No periodic projector has been removed yet. Fresh remote inspection
 still finds #17590 Paperclip Review queued, #17592 neutral, and #17490 E2E shard
 3 plus aggregate failing. Those gates and all remaining original scope stay open.
 
-
 Slice 28 raw queue cancellation checkpoint: general chat-control recovery,
 superseded case handoffs, stale scheduled retries and reassigned execution owners
 now signal before terminal writes. Missing notices were reproduced for the first
@@ -1917,7 +1844,6 @@ two; replacement-admission tests cover the latter two and their early intent
 placement is audited. All 60 milestone/queue tests and server production types
 pass. Queued-comment/lineage and remaining dependency producers still prevent
 removing periodic projection. No new PR, merge, or full-goal completion is claimed.
-
 
 Slice 28 lineage checkpoint: queued-comment run-context rewrites, deletion and
 cancellation signal through their existing adapter transaction. Real queue
@@ -1944,14 +1870,12 @@ typecheck passed at their recorded checkpoints. See the detailed milestone audit
 for retained regression/setup failures, controlled ports and remaining coverage.
 The initial draft CI was running; no final green-check or readiness claim is made.
 
-
 Slice 28 now also wakes lifecycle projection from confirmation accept/reject and
 live/historical comment invalidation of questions and confirmations. Six real
 producer regressions failed before the added intent signals. All 169 cases across
 the worker and interaction-service suites pass, as does production server
 typechecking. The draft remains incomplete: other producers and production
 registration/polling removal are still pending. See the milestone audit for logs.
-
 
 Slice 28 creation/sibling replacement now registers intent before the first
 interaction write. Both question and confirmation replacement failed before the
@@ -1960,16 +1884,14 @@ typechecking pass. Remaining terminal-interaction writers are document-target
 expiry, deleted-addressee cancellation and startup supersession; other producer
 audits and production migration remain pending.
 
-
 Slice 28 covers the remaining direct terminal-interaction writers in the
 interaction service: document-target expiry, deleted addressees and startup
 supersession. Seven real-producer regressions failed before the fix; all 191
 worker/integration/unit cases and production server typechecking pass. Database
 fixture setup/cleanup moved to a cohesive helper, keeping the worker test file
-below 1,000 lines. The broader raw-writer audit still includes external services
-(secret proposals, tool reviews, conversation reset and native review retirement),
+below 1,000 lines. The broader raw-writer audit still includes external services (secret proposals, tool reviews,
+conversation reset and native review retirement),
 plus the previously listed publication/configuration/recovery dependencies.
-
 
 Slice 28 now covers binding-proposal terminal reflection and tool-review human
 verdict/expiry reflection. Nine governed-producer cases (including outer rollback
@@ -1979,7 +1901,6 @@ The audit retains the initial invalid tool-publication fixture assertion and
 corrected before-fix failures. Native external-review supersession is already
 covered by its status-decision outer transaction. Other external interaction and
 lineage producers remain under audit; the draft is not production-wired yet.
-
 
 Slice 28 covers native automatic/obsolete review retirement and conversation
 reset with seven additional governed cases, including retained-history and
@@ -1992,14 +1913,12 @@ retains the invalid fixture and missed test-file selection. Polling removal,
 remaining producers, fresh CI/review, older findings and the full inventory remain
 unfinished; no stack merge or whole-goal completion is claimed.
 
-
 Slice 28 also covers interactive callback recovery of an unknown prompt receipt.
 Its existing Slack acceptance test failed before the answer-write barrier without
 the receipt signal, then five Slack/Discord/Telegram cases and server production
 types passed after the one-line integration. File transport and ordinary tool
 receipt ordering were audited without adding unnecessary notifications. Remaining
 configuration/recovery producers and production wiring still gate polling removal.
-
 
 ## Drain review repair and fresh stack gates
 
@@ -2011,8 +1930,8 @@ pass and that review thread is resolved. Slice 22 carries the repair into its
 shared dispatcher at b2af095de2. Open/uncertain writes remain fenced centrally;
 settled hints and their next deadlines survive resume without holding idle active.
 
-The fix is propagated through #17580 (0aab051900), #17583 (c46bcbf9ff), #17586
-(6d99318a8d), #17590 (0bb6de2343), #17592 (6e40ac2570) and #17606 (71a84ee0c0).
+The fix is propagated through #17580 (0aab051900), #17583 (c46bcbf9ff), #17586 (6d99318a8d), #17590 (0bb6de2343), #17592
+(6e40ac2570) and #17606 (71a84ee0c0).
 Report and retention resume tests initially returned early because their flush
 helper checked only the active counter. Those parent-owned tests now advance the
 actual retained nextWakeAt and prove the durable result, plus unchanged idle
@@ -2020,6 +1939,7 @@ snapshots while paused. See 2026-10-25-voice-drain-repair.md for all retained
 failure logs, including one invalid intermediate report-field assertion.
 
 Verified selection at the combined tip:
+
 - 99 chat lifecycle/governed/voice recovery cases pass.
 - 24 Teams consent/abandoned-attempt scheduler cases pass.
 - 38 inbound cleanup, retention and call-report cases pass after test repairs.
@@ -2034,8 +1954,8 @@ The inbound cleanup/company-deletion review and security finding is NOT repaired
 by this drain change; current pending checks do not discharge that finding.
 No blind reruns or merges into master occurred.
 
-Next actionable parent audit: tool health (#17554), Discord command registration
-(#17557), and receiver discovery (#17572) still contain the same unconditional
+Next actionable parent audit: tool health (#17554), Discord command registration (#17557), and receiver discovery
+(#17572) still contain the same unconditional
 hasPending dirty-scope predicate. Reproduce their idle-hold behavior, repair at
 their owning branches, and propagate. Their currently passing CI is not evidence
 against that missing idle-counter assertion. Then continue milestone configuration
@@ -2072,7 +1992,6 @@ Origin/master refreshed to e335265568 (task-run UI polling removal #17608).
 Full base reconciliation, remaining recurring-work slices, milestone startup
 wiring, fresh reviews, and all latest-head CI gates remain required.
 
-
 Slice 28 Telegram migration now registers affected issue intents in its owning
 transaction before reactivating/rebinding conversations. The missing wake was
 reproduced first. All 92 milestone/resource/governed tests, eight existing
@@ -2088,7 +2007,6 @@ and a database-only delay, without proving the CI deadlock's competing owner.
 Those failures, parent security/deletion findings, all other original slices,
 fresh remote review and reconciliation with master 7ebf98eafd remain open.
 
-
 Slice 28 ordinary ingress now wakes existing milestone debt before reactivating
 conversation bindings and writing inbound links. A real Slack ingress regression
 failed before repair and passes without depending on a new run being created.
@@ -2096,7 +2014,6 @@ All 12 selected ingress/revocation/Telegram migration cases and server types/bui
 pass. The milestone audit records evidence, isolated DB, and remaining authority/
 lineage producers. This is another producer checkpoint in draft #17606, not
 production polling removal or completion of the full requested stack.
-
 
 Slice 28 now signals successful inbound action settlement and repaired delivery
 acceptance for already-admitted runs. Both post-close missing notices reproduced
@@ -2107,7 +2024,6 @@ honor the existing retry. Identity activation and remaining authority/lineage
 producers still gate production polling removal. All original slices and older
 parent CI/review findings remain required.
 
-
 Slice 28 identity activation now signals the bound issue before changing the
 responsible user. Two before-fix failures now pass with outer commit/rollback,
 pending steering, replay and settled quiet checks. All 43 existing identity and
@@ -2116,14 +2032,12 @@ server types/build pass. Recovery terminalization/classification writers are the
 next audit. Master 34409a92c4 was fetched without disturbing this draft. The
 worker is still not production-registered and all original stack duties remain.
 
-
 Slice 28 now covers orphan-run terminalization in stale-lock recovery. Both
 real-producer missing-notice cases failed before repair and pass afterward;
 all 40 existing stale-lock ownership/race cases and server types/build pass.
 The conditional update and provider/process authority retain their existing
 owners. Adapter-failure classification and remaining producer audits still gate
 production registration; this does not migrate the stale-lock polling duty itself.
-
 
 Slice 28 now covers the late adapter-failure classification write, which can
 return an old failed run to the existing publication window after the issue's
@@ -2132,7 +2046,6 @@ milestone cases, 89 recovery-action cases and server types/build pass. Four
 classification callers reuse their issue identity, with no new queue table or
 provider policy in shared code. Authority/configuration audit and production
 wiring remain next; the original full stack and remote gates remain incomplete.
-
 
 Slice 28 now covers nine real authority-restoration owners: connection/resource
 reach, unlinked policy, identity confirmation, four membership paths and task
@@ -2144,7 +2057,6 @@ relaxed. Cloud trusted-header membership sync and board claim remain alternate
 writers to cover before production registration/poll removal. Older parent
 findings and the complete original stack remain open.
 
-
 Slice 28 now covers Cloud trusted-header sync and board claim. The missing
 Cloud notice and absent board-claim intents were reproduced before repair.
 All 39 post-close cases plus 30 provisioning/auth/claim cases pass; server types
@@ -2153,7 +2065,6 @@ stay silent. See the milestone audit for transaction boundaries and retained log
 The previous pushed head 0f38d1079d has the recurring E2E shard-3 cancellation
 failure; process-identity event append deadlock evidence is retained for diagnosis.
 Production registration/poll removal and the entire remaining stack are still open.
-
 
 Slice 28 production milestone migration: the app now registers the scoped
 lifecycle worker and the periodic coordinator invokes only native progress.
@@ -2165,7 +2076,6 @@ audit has a consolidated alternate-writer disposition table. Native progress
 remains the next separate reason. Remote gates, parent findings and the rest of
 the original stack are not complete; local cancellation success does not repair
 the recorded CI deadlock.
-
 
 Slice 28 review repair: cover GitHub observed-identity linking, suppress
 unchanged native-finalization recovery wakes, and repair the voice callback and
@@ -2209,7 +2119,6 @@ This update does not clear the older Grok/runtime-discovery CI failures, voice
 session recovery review, or inbound voice cleanup ownership findings, and it does
 not shrink the remaining original checklist.
 
-
 ## Slice 30 gate and slice 31 projection checkpoint (2026-10-25)
 
 [#17647](https://github.com/paperclipai/paperclip/pull/17647) at
@@ -2230,7 +2139,6 @@ has unresolved company-offboarding/cleanup findings 4370459800/4370543984. These
 are required repairs, not exemptions. The full original migration scope,
 master reconciliation, and all latest-head gates remain required.
 
-
 ## Slice 31 worker and producer checkpoint (2026-10-25)
 
 Failed-retry notices now register a scoped worker and leave periodic publication
@@ -2243,7 +2151,6 @@ failures, exact commands/logs, and native source-cleanup qualification still ope
 This is a draft checkpoint, not a merge-ready claim. Older parent gates and every
 remaining original recurring-server duty stay in scope. No merge occurred.
 
-
 ## Slice 31 native producer repairs
 
 Draft [#17649](https://github.com/paperclipai/paperclip/pull/17649) now covers
@@ -2254,7 +2161,6 @@ filesystem execution proof, and retains the fake-clock connection failure and
 Runner CI receipt timeout. Existing lease acceptance, updated full acceptance,
 remote gates, older parent findings, and every remaining original duty are still
 required. No stack PR has been merged.
-
 
 ## Slice 31 accepted checkpoint and slice 32 owner audit
 
@@ -2276,7 +2182,6 @@ implementation or PR yet. Older #17490/#17572 CI failures, #17576 inventory
 amplification findings, #17580 offboarding/cleanup ownership findings, the entire
 remaining original list, final master reconciliation and all final-head checks
 remain required. All stack PRs remain unmerged.
-
 
 ## Slice 32 implementation checkpoint
 
@@ -2482,7 +2387,6 @@ Earlier #17490/#17572 CI failures, #17576/#17580 review findings, the entire
 remaining original list, and final reconciliation with master stay open. The
 current inspected master is `5a28f7acf8`; no stack PR has been merged.
 
-
 ## Slice 38 review repair and corrected acceptance
 
 Initial #17666 at `936e132c01` has 52 passing checks and a valid Greptile P1:
@@ -2498,7 +2402,6 @@ on a fresh database; the earlier result is not full publication acceptance.
 Earlier stack CI/review issues, all remaining migrations, and master reconciliation
 remain outstanding. No stack PR is merged or claimed ready as a whole.
 
-
 Slice 38 production repair is pushed at `491a7e1eef`; fresh review is 5/5 and
 the P1 thread is resolved. Workspace types/build passed. The corrected complete
 three-suite run passed 1,605 tests and failed one assertion that read the timer
@@ -2506,7 +2409,6 @@ before worker settlement. The assertion now waits for settled idle tracking and
 the actual future deadline; all 37 affected lifecycle/publication/startup cases
 pass. The full failure remains in the audit; latest-head remote gates are required.
 No full-run success or stack completion is inferred from that focused repair.
-
 
 ## Slice 38 accepted; slice 39 retry cancellation
 
@@ -2530,7 +2432,6 @@ Final combined owner acceptance passed all 164 tests in five suites, with no
 skips, in 41.14 seconds using separate dispatch and recovery databases. Together
 with the 30 retry-route tests this covers 194 tests. Remote PR gates remain pending.
 
-
 ## Startup CI fixture repair
 
 Initial head bd490ee50b failed server shard 4/12: eleven tests in the startup
@@ -2551,7 +2452,6 @@ Slice 40 will own captured-byte commit only. See
 [instruction recovery audit](2026-10-25-instruction-recovery-sleep-audit.md).
 Existing instruction-copy and directory suites pass 20 and 87 tests respectively
 on separate external PostgreSQL databases before any production behavior changes.
-
 
 ## Slice 39 accepted; slice 40 captured instruction commits
 
@@ -2620,19 +2520,34 @@ keeps teardown with the existing stop-only worker. Exact-head remote acceptance
 is still required. The full remaining stack and older unresolved gates remain
 in scope.
 
-Slice 43 final local acceptance: 120 owner/startup cases plus 209 affected consumer cases pass, without skips. Workspace typecheck/build, final server types, migration application/replay and index-plan checks passed. The negative fixture FK rejection and its correction remain in the owner audit. Remote CI and review are still required.
+Slice 43 final local acceptance: 120 owner/startup cases plus 209 affected consumer cases pass, without skips. Workspace
+typecheck/build, final server types, migration application/replay and index-plan checks passed. The negative fixture FK
+rejection and its correction remain in the owner audit. Remote CI and review are still required.
 
 ## Slice 43 accepted; slice 44 obsolete policy reviews
 
-Cancelled workspace preservation is draft [#17677](https://github.com/paperclipai/paperclip/pull/17677) at `33567f91551d60053722c013f0d9b402c1db29e6`. All 53 checks passed, Greptile reviewed that head at 5/5, and there are no unresolved review threads. It remains unmerged.
+Cancelled workspace preservation is draft [#17677](https://github.com/paperclipai/paperclip/pull/17677) at
+`33567f91551d60053722c013f0d9b402c1db29e6`. All 53 checks passed, Greptile reviewed that head at 5/5, and there are no
+unresolved review threads. It remains unmerged.
 
-The native finalization audit found separate historical unsafe-export recovery, obsolete policy-review cleanup, automatic completion-review cleanup, effect delivery, committed response repair, evidence reassessment and workspace/result finalization. Slice 44 owns obsolete policy-review cleanup only. See [its audit](2026-10-25-obsolete-policy-review-sleep-audit.md). The owner/startup selection passes 116 tests after repairing a reproduced notification serialization bug. Consumer and final workspace verification remain pending. Older stack gates and final master reconciliation remain outstanding.
+The native finalization audit found separate historical unsafe-export recovery, obsolete policy-review cleanup,
+automatic completion-review cleanup, effect delivery, committed response repair, evidence reassessment and
+workspace/result finalization. Slice 44 owns obsolete policy-review cleanup only.
+See [its audit](2026-10-25-obsolete-policy-review-sleep-audit.md). The owner/startup selection passes 116 tests after
+repairing a reproduced notification serialization bug. Consumer and final workspace verification remain pending. Older
+stack gates and final master reconciliation remain outstanding.
 
 ## Slice 44 accepted; slice 45 automatic completion reviews
 
-Obsolete policy-review cleanup is draft [#17679](https://github.com/paperclipai/paperclip/pull/17679) at `e671c66bba6e9a42aa570826e6f3420dba199399`. All 53 checks pass, Greptile reviewed that head at 5/5, and no unresolved threads remain. It is mergeable and unmerged.
+Obsolete policy-review cleanup is draft [#17679](https://github.com/paperclipai/paperclip/pull/17679) at
+`e671c66bba6e9a42aa570826e6f3420dba199399`. All 53 checks pass, Greptile reviewed that head at 5/5, and no unresolved
+threads remain. It is mergeable and unmerged.
 
-Slice 45 owns automatic completion-review retirement only. It preserves direct finalizer ordering and the durable withdrawal trigger for reassessment. The worker's raw lookup propagates failures so failed discovery cannot look empty. See [the audit](2026-10-25-automatic-completion-review-sleep-audit.md). All 370 local owner/startup/consumer tests pass, as do workspace types/build. Exact-head remote gates remain required. Older stack CI/review gaps, master reconciliation and the remaining original duties are still outstanding.
+Slice 45 owns automatic completion-review retirement only. It preserves direct finalizer ordering and the durable
+withdrawal trigger for reassessment. The worker's raw lookup propagates failures so failed discovery cannot look empty.
+See [the audit](2026-10-25-automatic-completion-review-sleep-audit.md). All 370 local owner/startup/consumer tests pass,
+as do workspace types/build. Exact-head remote gates remain required. Older stack CI/review gaps, master reconciliation
+and the remaining original duties are still outstanding.
 
 ## Slice 45 accepted; slice 46 unsafe-export audit
 
@@ -2648,7 +2563,6 @@ Slice 46 now has a scoped worker and initial producer coverage, with the periodi
 backstop deliberately retained until the direct-writer audit is complete. See
 [the unsafe-export audit](2026-10-25-unsafe-workspace-export-sleep-audit.md) for
 work predicates, remaining producers, test evidence, and preserved failures.
-
 
 ## Slice 46 producer wiring and verification
 
@@ -2689,7 +2603,6 @@ Older gates were revalidated: #17490 and #17572 still have E2E shard 3 and aggre
 failures at their recorded heads. #17576 additionally reports an action-required
 check. #17580 has successful/neutral CI, but its recorded review findings still
 require resolution. These remain part of the full requested stack finish line.
-
 
 ## Slice 46 accepted; slice 47 locally verified
 
@@ -2764,7 +2677,6 @@ baseline pass; candidate discovery, producer coverage, lifecycle wiring, and
 periodic removal remain. Older unresolved stack gates and every other original
 recurring-server duty still require completion. The active goal is not complete.
 
-
 ## Slice 48 local worker progress
 
 Accepted-response recovery now has a local scoped worker, locked retry/effect
@@ -2795,7 +2707,6 @@ Earlier harness/test failures and the 10,000-unpresented-row discovery measureme
 are preserved in the response audit. No startup wiring, periodic removal, PR
 publication, remote acceptance, or whole-instance sleep is claimed yet.
 
-
 ## Slice 48 startup integration, 2026-10-26
 
 The response worker now registers under enabled maintenance and releases its
@@ -2805,7 +2716,6 @@ active. The startup suite passes 66 cases, and two database regressions confirm
 periodic calls defer to the new worker. Workspace types pass. Full local tests
 remain in progress with embedded-database initialization failures; build and
 remote checks remain pending. The stack goal is still incomplete.
-
 
 ## Slice 48 review repair, 2026-10-26
 
@@ -2819,7 +2729,6 @@ unproven. Remote failures at `79bf36cbf8` include an early startup-settlement te
 assertion (repaired), a workspace staging timeout, and an E2E runner shutdown.
 See the response audit for logs. Fresh-head CI/review, earlier stack findings,
 master reconciliation, and all remaining original duties stay open. Nothing merged.
-
 
 ## Slice 48 full-history acceptance repair
 
@@ -2866,7 +2775,6 @@ in the owner audit. Execution-state-only restoration, real coordinator release,
 query cost, registration/periodic removal and final acceptance remain. No PR yet,
 no merge, and the full original stack scope remains open.
 
-
 ## Slice 49 startup and cost checkpoint
 
 Governed-review response recovery now owns both periodic repair entrances and
@@ -2880,7 +2788,6 @@ between pages on drain. Fresh migration and interrupted/concurrent replay pass.
 The audit preserves the initial query, migration and test-clock failures. Full
 local tests are running; remote acceptance, older stack findings, master
 reconciliation and every remaining original duty are still open. Nothing merged.
-
 
 ## Slice 49 publication; slice 50 owner audit
 
@@ -2899,7 +2806,6 @@ and decision owner. Its producer/guard inventory is in the dated reassessment
 audit. No implementation or periodic removal is claimed for slice 50 yet. Earlier
 stack gates, master reconciliation and the full remaining scope remain open.
 
-
 Slice 49 remote acceptance: #17702 at
 `be6ca6151bb04e25f691a830734ddb5856701d27` now has all 53 checks passing,
 Greptile 5/5 at that exact head and zero unresolved review threads. It remains
@@ -2907,7 +2813,6 @@ draft and unmerged. /tmp/sleep49-final-gates.json, /tmp/sleep49-comments.json
 and /tmp/sleep49-review-threads.json preserve the observations. The PR body
 records the passing remote gates and keeps the local embedded-database failure
 visible. Slice 50 and all other remaining original obligations are incomplete.
-
 
 Slice 50 extraction checkpoint: reassessment and its pure policy now have native
 runtime owners, with the original reconciler delegating to them. All 94 status
@@ -2991,7 +2896,6 @@ remaining authority/producer audits, task-history/query costs, wiring, periodic
 removal and remote gates remain outstanding. The full stack remains incomplete;
 nothing merged.
 
-
 Slice 50 dependency checkpoint: seven stale-completion races are reproduced and
 fixed through the existing dependency-readiness owner. Scheduled status commit
 locks/rechecks prerequisite and workspace-finalization sources with nonblocking
@@ -3002,7 +2906,6 @@ failures and their repairs. Remaining authority/producer coverage, cost, startup
 integration, periodic removal, remote gates, earlier stack findings and the full
 original scope remain open. Nothing merged.
 
-
 Slice 50 evidence checkpoint: seven races reproduced completion using revoked,
 removed or concurrently edited evidence. The assessment owner now reclassifies
 and locks referenced evidence inside scheduled status commit; changed facts and
@@ -3012,7 +2915,6 @@ failures and the remaining identity/producer and cost limits. Startup wiring,
 periodic removal, remote gates, older stack findings and all remaining recurring
 work are still incomplete. Nothing merged.
 
-
 Slice 50 OAuth producer checkpoint: authorization-card creation/reopening now
 signals both native review workers from the same short transaction as its card
 and state link. Three missing-settlement-signal regressions were reproduced;
@@ -3021,7 +2923,6 @@ The audit retains before/after evidence and the remaining handoff/authority
 coverage limits. Master is freshly verified at 1fbbef45a8. Discovery/cost proof,
 startup wiring, periodic removal, remote acceptance, earlier stack findings and
 the full original recurring-work scope remain incomplete. Nothing merged.
-
 
 Slice 50 scale checkpoint: 10,000 separate selected completed task/run histories
 produce zero company candidates (~35 ms); 10,000 actual candidates reconstruct
@@ -3034,7 +2935,6 @@ lifecycle cases and server types pass. Remaining producer/authority audit,
 startup integration, periodic removal, remote gates and the full original stack
 scope remain open. Nothing merged.
 
-
 Slice 50 startup checkpoint: enabled maintenance now registers the reassessment
 worker and periodic recovery skips its classification/decision path. The separate
 historical supersession guard is preserved before workspace recovery. Two missing
@@ -3044,7 +2944,6 @@ The owner audit records the intentional separation of reassessment from independ
 workspace settlement and the retained failure evidence. Remaining producer/authority
 audit, full acceptance, publication, remote gates and all other original duties
 remain incomplete. Nothing merged; the goal remains active.
-
 
 Slice 50 is draft [#17709](https://github.com/paperclipai/paperclip/pull/17709),
 based on #17702. Initial head 91a6c14170 passed all 52 CI checks; Greptile 4/5
@@ -3056,7 +2955,6 @@ The owner audit preserves the wrong initial ordinary-release completion assertio
 and its authority-preserving correction. Fresh-head gates remain pending; nothing
 merged. Earlier E2E failures on #17490/#17572 and voice findings on #17576/#17580
 were revalidated and remain unresolved. All original remaining duties stay in scope.
-
 
 Slice 50 repaired-head acceptance: #17709 at
 `9a9e4262bb9beb39d67d26320c14e99651b6d6bd` now has all 53 checks passing,
@@ -3073,7 +2971,6 @@ finalization cases, 72 exact physical-cleanup cases and server types pass. See
 physical-owner, shutdown and outcome gaps. No scheduled cleanup worker is wired
 and periodic cleanup remains enabled. The full scope remains incomplete.
 
-
 Slice 51 outcome checkpoint: pre-claim database/commit failures now propagate
 instead of being discarded as ineligible history. Typed waiting outcomes preserve
 process/session/environment/maintenance ownership and the actual coordinator lease
@@ -3085,7 +2982,6 @@ The owner audit preserves the reused-fixture failure and initial fixture type er
 Worker registration, producer/release notifications, quiet/lifecycle/cost proof,
 periodic removal and a slice 51 PR remain outstanding. No polling duty is claimed
 removed by this checkpoint; all original stack scope stays active and unmerged.
-
 
 Slice 51 worker checkpoint: retained cleanup now has scoped shared-scheduler
 reconstruction, exact lease deadlines, a concrete process-exit probe and event
@@ -3099,7 +2995,6 @@ drain ownership, large-history costs, startup wiring, periodic removal, publicat
 and remote acceptance remain open. Periodic cleanup is still enabled; no new PR
 or merge is claimed and the full original stack scope stays active.
 
-
 Slice 51 durable release checkpoint: six real-producer missed wakes were
 reproduced and repaired: single/run-wide lease release, settled process release,
 stop-only cleanup, export-resume settlement and confirmed sandbox absence.
@@ -3110,7 +3005,6 @@ and distinguishes controlled stop evidence from actual physical/provider proof.
 Local session and maintenance releases, remaining finalization producers, callback
 ownership, startup wiring, cost proof, periodic removal and PR gates remain open.
 Periodic cleanup remains enabled. No PR or merge; all original scope stays open.
-
 
 Slice 51 local owner checkpoint: session execution/initialization releases and
 all warm-session retirement paths now emit local scoped hints. Warm removal checks
@@ -3123,7 +3017,6 @@ boundary gap. Startup registration, periodic removal, cost proof, remaining
 producers and PR acceptance remain incomplete. Nothing published or merged;
 all original recurring-server duties and older stack gates remain open.
 
-
 Slice 51 maintenance and terminal-producer checkpoint: cleanup now owns original
 Runner maintenance attempts/callbacks through settlement, using Runner's existing
 drain boundary. Finalizer projection and heartbeat terminal writes now notify
@@ -3134,7 +3027,6 @@ cases and server types pass; 15 embedded-DB cases remain excluded for the record
 host limitation. The audit records earlier failures and fixture corrections.
 Startup wiring, query cost, periodic removal, full gates and publication remain.
 No PR or merge; the complete recurring-server scope and older stack gates stay open.
-
 
 Slice 51 startup integration: the enabled server now registers retained cleanup
 and its shutdown subscription. The periodic orphan pass skips this duty; explicit
@@ -3147,7 +3039,6 @@ probe measures broad discovery at 28–30 ms locally and run-scoped discovery at
 0.030 ms; broad discovery remains linear in history and no deployed claim is made.
 Full workspace acceptance, PR publication/review, older gates and every remaining
 duty stay open. No merge has occurred.
-
 
 Slice 51 publication: [#17717](https://github.com/paperclipai/paperclip/pull/17717)
 is draft on #17709. Published head `8c62a6b0c0` passed workspace types/build and
@@ -3209,7 +3100,6 @@ activation publishes a reconstruction signal. All 15 lifecycle cases pass,
 including real settings activation after quiet. Latest validation/review are still
 pending; the scope remains active with no merge.
 
-
 Slice 52 startup repair: Greptile reached 5/5 at `020ccbc66d` with both threads
 resolved, but CI server shard 4/12 found a missing startup fixture method. Added
 that method and enabled/disabled lifecycle coverage, then corrected the exact
@@ -3225,7 +3115,6 @@ Verify each duty's prior suppression contract and its settings activation wake
 before declaring it safe. This is outstanding stack acceptance work, not a claim
 that every listed duty has the same defect. All remaining duties and older gates
 remain active; no merge is authorized.
-
 
 Slice 52 producer audit correction: the hidden PRP coordinator has a second
 accepted-result writer. Added its missing transaction-aware workspace hint after
@@ -3292,7 +3181,6 @@ affected cases (442 total), plus workspace typechecking. Build and remote
 acceptance remain pending. All other inventory, prior gate failures,
 suppression audits and master propagation remain active obligations.
 
-
 ## Slice 56: external conversation settlement
 
 This slice moves eligible answered-conversation settlement to committed wakes and
@@ -3310,7 +3198,6 @@ stacked on its parent. Full-stack master propagation and fresh acceptance remain
 required. No merge or deployed host-sleep claim is made. See the PR for final
 verification and review evidence; a local test pass does not close earlier stack
 gate or suppression debts.
-
 
 ## Slice 56 gates; slice 57 Muse terminal settlement
 
@@ -3482,14 +3369,13 @@ SQL, and joins a scheduled backup during shutdown. Enabled backups still owe
 periodic work; this does not claim they become event-only or that Cloud persists
 this deadline. Existing host-sleep gates remain unchanged.
 
-Nine worker lifecycle cases and the complete affected six-suite set passed
-(152 cases), as did workspace typechecking and the full build. A real PostgreSQL
+Nine worker lifecycle cases and the complete affected six-suite set passed (152 cases), as did workspace typechecking
+and the full build. A real PostgreSQL
 backup/restore probe also passed after correcting two harness-only errors.
 Full local test:run and remote acceptance remain outstanding. See the dedicated
 [backup scheduling audit](2026-10-26-database-backup-sleep-schedule.md) for limits.
 Skill retention, native harness expiration, and the other original inventory
 duties remain open; this is not completion of the full stack request.
-
 
 ## Slice 61: routine schedules
 
@@ -3509,7 +3395,6 @@ cluster ran the same acceptance suites. No further IPC cleanup was performed.
 Remote checks/review and full-stack acceptance remain pending. See the
 [routine scheduling audit](2026-10-27-routine-schedule-sleep.md) for producer coverage,
 lifecycle evidence, harness corrections and the supported single-process writer model.
-
 
 ## Slice 64 — skill-version cache retention (2026-10-27)
 

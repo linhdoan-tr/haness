@@ -1,13 +1,17 @@
-import type { IssueAttachment, IssueDocumentSummary, IssueWorkProduct } from "@paperclipai/shared";
-import { getAttachmentArtifactWorkProductMetadata, isArtifactReviewDocumentKey, isSystemIssueDocumentKey } from "@paperclipai/shared";
+import type {IssueAttachment, IssueDocumentSummary, IssueWorkProduct} from "@paperclipai/shared";
+import {
+    getAttachmentArtifactWorkProductMetadata,
+    isArtifactReviewDocumentKey,
+    isSystemIssueDocumentKey
+} from "@paperclipai/shared";
 
 /**
  * Documents authored here; Plans and file reviews retain their own workflows.
  * A cached row without a string key cannot be authored, so it is never general.
  */
 export function isGeneralTaskDocumentKey(key: string | null | undefined): boolean {
-  if (typeof key !== "string") return false;
-  return key.trim().toLowerCase() !== "plan" && !isArtifactReviewDocumentKey(key) && !isSystemIssueDocumentKey(key);
+    if (typeof key !== "string") return false;
+    return key.trim().toLowerCase() !== "plan" && !isArtifactReviewDocumentKey(key) && !isSystemIssueDocumentKey(key);
 }
 
 /**
@@ -22,10 +26,10 @@ export function isGeneralTaskDocumentKey(key: string | null | undefined): boolea
  * predate attribution, while user uploads always arrive through a comment.
  */
 export function isAgentAttachment(
-  attachment: Pick<IssueAttachment, "createdByAgentId" | "createdByUserId" | "issueCommentId">,
+    attachment: Pick<IssueAttachment, "createdByAgentId" | "createdByUserId" | "issueCommentId">,
 ): boolean {
-  if (attachment.createdByAgentId) return true;
-  return !attachment.createdByUserId && !attachment.issueCommentId;
+    if (attachment.createdByAgentId) return true;
+    return !attachment.createdByUserId && !attachment.issueCommentId;
 }
 
 /**
@@ -35,14 +39,14 @@ export function isAgentAttachment(
  * so it is the right dedupe set for the Artifacts tab's Files section.
  */
 export function getAttachmentBackedWorkProductAttachmentIds(
-  workProducts: IssueWorkProduct[] | null | undefined,
+    workProducts: IssueWorkProduct[] | null | undefined,
 ): Set<string> {
-  const ids = new Set<string>();
-  for (const workProduct of workProducts ?? []) {
-    const metadata = getAttachmentArtifactWorkProductMetadata(workProduct);
-    if (metadata) ids.add(metadata.attachmentId);
-  }
-  return ids;
+    const ids = new Set<string>();
+    for (const workProduct of workProducts ?? []) {
+        const metadata = getAttachmentArtifactWorkProductMetadata(workProduct);
+        if (metadata) ids.add(metadata.attachmentId);
+    }
+    return ids;
 }
 
 /**
@@ -51,22 +55,22 @@ export function getAttachmentBackedWorkProductAttachmentIds(
  * tab lists each file once.
  */
 export function selectAgentArtifactAttachments(
-  attachments: IssueAttachment[] | null | undefined,
-  workProducts: IssueWorkProduct[] | null | undefined,
+    attachments: IssueAttachment[] | null | undefined,
+    workProducts: IssueWorkProduct[] | null | undefined,
 ): IssueAttachment[] {
-  const promoted = getAttachmentBackedWorkProductAttachmentIds(workProducts);
-  return (attachments ?? []).filter(
-    (attachment) => isAgentAttachment(attachment) && !promoted.has(attachment.id),
-  );
+    const promoted = getAttachmentBackedWorkProductAttachmentIds(workProducts);
+    return (attachments ?? []).filter(
+        (attachment) => isAgentAttachment(attachment) && !promoted.has(attachment.id),
+    );
 }
 
 /** All task files, regardless of author, with promoted work products deduped. */
 export function selectArtifactAttachments(
-  attachments: IssueAttachment[] | null | undefined,
-  workProducts: IssueWorkProduct[] | null | undefined,
+    attachments: IssueAttachment[] | null | undefined,
+    workProducts: IssueWorkProduct[] | null | undefined,
 ): IssueAttachment[] {
-  const promoted = getAttachmentBackedWorkProductAttachmentIds(workProducts);
-  return (attachments ?? []).filter(attachment => !promoted.has(attachment.id));
+    const promoted = getAttachmentBackedWorkProductAttachmentIds(workProducts);
+    return (attachments ?? []).filter(attachment => !promoted.has(attachment.id));
 }
 
 /**
@@ -77,23 +81,23 @@ export function selectArtifactAttachments(
  * returned; titles announce expiry where the producer recorded it.
  */
 export function workProductHref(
-  workProduct: Pick<IssueWorkProduct, "url" | "metadata">,
+    workProduct: Pick<IssueWorkProduct, "url" | "metadata">,
 ): string | null {
-  if (workProduct.url) return workProduct.url;
-  const metadata = workProduct.metadata;
-  if (!metadata) return null;
-  for (const key of ["openPath", "url"]) {
-    const value = metadata[key];
-    if (typeof value === "string" && value.trim().length > 0) return value;
-  }
-  return null;
+    if (workProduct.url) return workProduct.url;
+    const metadata = workProduct.metadata;
+    if (!metadata) return null;
+    for (const key of ["openPath", "url"]) {
+        const value = metadata[key];
+        if (typeof value === "string" && value.trim().length > 0) return value;
+    }
+    return null;
 }
 
 /** Display title for an issue document: its title, else its key humanized. */
 export function documentDisplayTitle(
-  doc: Pick<IssueDocumentSummary, "key" | "title">,
+    doc: Pick<IssueDocumentSummary, "key" | "title">,
 ): string {
-  if (doc.title?.trim()) return doc.title;
-  const words = doc.key.replace(/[-_]+/g, " ").trim();
-  return words.charAt(0).toUpperCase() + words.slice(1);
+    if (doc.title?.trim()) return doc.title;
+    const words = doc.key.replace(/[-_]+/g, " ").trim();
+    return words.charAt(0).toUpperCase() + words.slice(1);
 }

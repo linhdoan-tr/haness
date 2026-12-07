@@ -1,10 +1,10 @@
-import type { CapabilityIssueThreadSnapshot } from "../../../src/issue-thread/types";
-import type { CapabilityDevtoolsSnapshot } from "../../../src/devtools";
-import type { CapabilityJsonValue } from "../../../src/mock-core/capability-control-plane-types";
+import type {CapabilityIssueThreadSnapshot} from "../../../src/issue-thread/types";
+import type {CapabilityDevtoolsSnapshot} from "../../../src/devtools";
+import type {CapabilityJsonValue} from "../../../src/mock-core/capability-control-plane-types";
 import {
-  CAPABILITY_TURN_STREAM_ACCEPT,
-  CapabilityTurnStreamError,
-  readCapabilityTurnStream,
+    CAPABILITY_TURN_STREAM_ACCEPT,
+    CapabilityTurnStreamError,
+    readCapabilityTurnStream,
 } from "../../../src/live/turn-stream";
 
 /**
@@ -33,51 +33,51 @@ const BASE = "/api/capability/ui";
 const CREDENTIALS = "same-origin" as const;
 
 export interface CapabilityCleanRoomIdentity {
-  token: string;
-  sequence: number;
-  companyId: string;
-  actorId: string;
-  taskId: string;
-  identifier: string;
+    token: string;
+    sequence: number;
+    companyId: string;
+    actorId: string;
+    taskId: string;
+    identifier: string;
 }
 
 export interface CapabilityHarnessConfiguration {
-  provider: "codex" | "opencode" | "acpx";
-  model: string | null;
-  acpxAgent?: "claude" | "codex";
-  lifecyclePolicy:
-    | { mode: "per_turn"; idleTimeoutMs: null }
-    | { mode: "warm"; idleTimeoutMs: number };
+    provider: "codex" | "opencode" | "acpx";
+    model: string | null;
+    acpxAgent?: "claude" | "codex";
+    lifecyclePolicy:
+        | { mode: "per_turn"; idleTimeoutMs: null }
+        | { mode: "warm"; idleTimeoutMs: number };
 }
 
 export interface CapabilityLiveResponse {
-  sessionId: string;
-  view: CapabilityIssueThreadSnapshot;
-  surface?: "issue" | "cleanroom";
-  /** Present on the clean-room surface so the UI can show which tenant is live. */
-  identity?: CapabilityCleanRoomIdentity;
-  limits?: { maxTurns: number; maxMessageBytes: number };
-  turns?: number;
-  configuration?: CapabilityHarnessConfiguration;
-  runtime?: {
-    providerSessionId: string | null;
-    driverSessionId?: string | null;
-    runnerPid: number | null;
-    providerPid: number | null;
-    sidecarPid?: number | null;
-    agentPid?: number | null;
-    providerVersion?: string | null;
-    agentServerVersion?: string | null;
-    agentRuntimeVersion?: string | null;
-    acpProtocolVersion?: number | null;
-    executionKind: "local_process" | "remote_service";
-    status: string;
-  };
+    sessionId: string;
+    view: CapabilityIssueThreadSnapshot;
+    surface?: "issue" | "cleanroom";
+    /** Present on the clean-room surface so the UI can show which tenant is live. */
+    identity?: CapabilityCleanRoomIdentity;
+    limits?: { maxTurns: number; maxMessageBytes: number };
+    turns?: number;
+    configuration?: CapabilityHarnessConfiguration;
+    runtime?: {
+        providerSessionId: string | null;
+        driverSessionId?: string | null;
+        runnerPid: number | null;
+        providerPid: number | null;
+        sidecarPid?: number | null;
+        agentPid?: number | null;
+        providerVersion?: string | null;
+        agentServerVersion?: string | null;
+        agentRuntimeVersion?: string | null;
+        acpProtocolVersion?: number | null;
+        executionKind: "local_process" | "remote_service";
+        status: string;
+    };
 }
 
 export interface CapabilityToolTestResponse extends CapabilityLiveResponse {
-  toolResult: CapabilityJsonValue;
-  toolTurnId: string;
+    toolResult: CapabilityJsonValue;
+    toolTurnId: string;
 }
 
 /**
@@ -87,148 +87,148 @@ export interface CapabilityToolTestResponse extends CapabilityLiveResponse {
  * degrading into a fixture.
  */
 export class CapabilityLiveError extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-  ) {
-    super(message);
-    this.name = "CapabilityLiveError";
-  }
+    constructor(
+        readonly code: string,
+        message: string,
+    ) {
+        super(message);
+        this.name = "CapabilityLiveError";
+    }
 }
 
 async function readError(response: Response, path: string): Promise<CapabilityLiveError> {
-  try {
-    const body = (await response.json()) as { error?: string; message?: string };
-    return new CapabilityLiveError(
-      body.error ?? `http_${response.status}`,
-      body.message ?? `${path} failed with ${response.status}`,
-    );
-  } catch {
-    return new CapabilityLiveError(`http_${response.status}`, `${path} failed with ${response.status}`);
-  }
+    try {
+        const body = (await response.json()) as { error?: string; message?: string };
+        return new CapabilityLiveError(
+            body.error ?? `http_${response.status}`,
+            body.message ?? `${path} failed with ${response.status}`,
+        );
+    } catch {
+        return new CapabilityLiveError(`http_${response.status}`, `${path} failed with ${response.status}`);
+    }
 }
 
 async function post<T = CapabilityLiveResponse>(path: string, body: unknown): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-    credentials: CREDENTIALS,
-  });
-  if (!response.ok) throw await readError(response, path);
-  return (await response.json()) as T;
+    const response = await fetch(`${BASE}${path}`, {
+        method: "POST",
+        headers: {"content-type": "application/json"},
+        body: JSON.stringify(body),
+        credentials: CREDENTIALS,
+    });
+    if (!response.ok) throw await readError(response, path);
+    return (await response.json()) as T;
 }
 
 /** Interim projection delivered while the turn is still running. */
 export type CapabilityTurnFrameHandler = (view: CapabilityIssueThreadSnapshot) => void;
 
 export interface CapabilitySendOptions {
-  onFrame?: CapabilityTurnFrameHandler;
-  /** Abort the turn stream — used when the surface is torn down or rotated. */
-  signal?: AbortSignal;
+    onFrame?: CapabilityTurnFrameHandler;
+    /** Abort the turn stream — used when the surface is torn down or rotated. */
+    signal?: AbortSignal;
 }
 
 async function postTurnStream(
-  path: string,
-  body: unknown,
-  options: CapabilitySendOptions,
+    path: string,
+    body: unknown,
+    options: CapabilitySendOptions,
 ): Promise<CapabilityLiveResponse> {
-  const response = await fetch(`${BASE}${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: CAPABILITY_TURN_STREAM_ACCEPT },
-    body: JSON.stringify(body),
-    credentials: CREDENTIALS,
-    ...(options.signal === undefined ? {} : { signal: options.signal }),
-  });
-  // Admission failures still answer with a JSON body and a real status code,
-  // because they are decided before the first frame is written.
-  if (!response.ok) throw await readError(response, path);
-  try {
-    return await readCapabilityTurnStream<CapabilityIssueThreadSnapshot, CapabilityLiveResponse>(
-      response,
-      (frame) => options.onFrame?.(frame.view),
-    );
-  } catch (cause) {
-    if (cause instanceof CapabilityTurnStreamError) {
-      throw new CapabilityLiveError(cause.code, cause.message);
+    const response = await fetch(`${BASE}${path}`, {
+        method: "POST",
+        headers: {"content-type": "application/json", accept: CAPABILITY_TURN_STREAM_ACCEPT},
+        body: JSON.stringify(body),
+        credentials: CREDENTIALS,
+        ...(options.signal === undefined ? {} : {signal: options.signal}),
+    });
+    // Admission failures still answer with a JSON body and a real status code,
+    // because they are decided before the first frame is written.
+    if (!response.ok) throw await readError(response, path);
+    try {
+        return await readCapabilityTurnStream<CapabilityIssueThreadSnapshot, CapabilityLiveResponse>(
+            response,
+            (frame) => options.onFrame?.(frame.view),
+        );
+    } catch (cause) {
+        if (cause instanceof CapabilityTurnStreamError) {
+            throw new CapabilityLiveError(cause.code, cause.message);
+        }
+        throw cause;
     }
-    throw cause;
-  }
 }
 
 export const capabilityLiveClient = {
-  async devtools(sessionId: string): Promise<CapabilityDevtoolsSnapshot> {
-    const response = await fetch(`${BASE}/devtools?sessionId=${encodeURIComponent(sessionId)}`, {
-      credentials: CREDENTIALS,
-    });
-    if (!response.ok) throw await readError(response, "/devtools");
-    return (await response.json()) as CapabilityDevtoolsSnapshot;
-  },
-  fork(sessionId: string, revision: number): Promise<CapabilityLiveResponse> {
-    return post("/devtools/fork", { sessionId, revision });
-  },
-  invokeTool(
-    sessionId: string,
-    operationId: string,
-    input: CapabilityJsonValue,
-  ): Promise<CapabilityToolTestResponse> {
-    return post("/tool", { sessionId, operationId, input }) as Promise<CapabilityToolTestResponse>;
-  },
-  async load(sessionId: string | null): Promise<CapabilityLiveResponse> {
-    const query = sessionId === null ? "" : `?sessionId=${encodeURIComponent(sessionId)}`;
-    const response = await fetch(`${BASE}/session${query}`, { credentials: CREDENTIALS });
-    if (!response.ok) throw await readError(response, "/session");
-    return (await response.json()) as CapabilityLiveResponse;
-  },
-  create(scenario: string): Promise<CapabilityLiveResponse> {
-    return post("/session", { scenario });
-  },
-  /** Reconnect to a clean room, or open one when there is nothing to resume. */
-  async loadCleanRoom(sessionId: string | null, configuration: CapabilityHarnessConfiguration): Promise<CapabilityLiveResponse> {
-    const query = new URLSearchParams({ provider: configuration.provider });
-    if (sessionId !== null) query.set("sessionId", sessionId);
-    if (configuration.model !== null) query.set("model", configuration.model);
-    if (configuration.acpxAgent) query.set("acpxAgent", configuration.acpxAgent);
-    query.set("lifecycleMode", configuration.lifecyclePolicy.mode);
-    if (configuration.lifecyclePolicy.mode === "warm") {
-      query.set("idleTimeoutMs", String(configuration.lifecyclePolicy.idleTimeoutMs));
-    }
-    const response = await fetch(`${BASE}/cleanroom/session?${query.toString()}`, { credentials: CREDENTIALS });
-    if (!response.ok) throw await readError(response, "/cleanroom/session");
-    return (await response.json()) as CapabilityLiveResponse;
-  },
-  /** `New chat`: retire the current room and mint a new mock tenant. */
-  newCleanRoom(sessionId: string | null, configuration: CapabilityHarnessConfiguration): Promise<CapabilityLiveResponse> {
-    return post("/cleanroom/session", { ...(sessionId === null ? {} : { sessionId }), ...configuration });
-  },
-  /**
-   * Runs one turn. `onFrame` fires for every interim projection the server
-   * writes while the POST is open; the resolved value is the settled payload.
-   */
-  send(
-    sessionId: string,
-    message: string,
-    options: CapabilitySendOptions = {},
-  ): Promise<CapabilityLiveResponse> {
-    return postTurnStream("/message", { sessionId, message }, options);
-  },
-  stop(sessionId: string): Promise<CapabilityLiveResponse> {
-    return post("/interrupt", { sessionId });
-  },
-  reset(sessionId: string): Promise<CapabilityLiveResponse> {
-    return post("/reset", { sessionId });
-  },
-  reconnect(sessionId: string): Promise<CapabilityLiveResponse> {
-    return post("/reconnect", { sessionId });
-  },
-  respond(
-    sessionId: string,
-    interactionId: string,
-    outcome: string,
-    result: unknown,
-  ): Promise<CapabilityLiveResponse> {
-    return post("/interaction", { sessionId, interactionId, outcome, result });
-  },
+    async devtools(sessionId: string): Promise<CapabilityDevtoolsSnapshot> {
+        const response = await fetch(`${BASE}/devtools?sessionId=${encodeURIComponent(sessionId)}`, {
+            credentials: CREDENTIALS,
+        });
+        if (!response.ok) throw await readError(response, "/devtools");
+        return (await response.json()) as CapabilityDevtoolsSnapshot;
+    },
+    fork(sessionId: string, revision: number): Promise<CapabilityLiveResponse> {
+        return post("/devtools/fork", {sessionId, revision});
+    },
+    invokeTool(
+        sessionId: string,
+        operationId: string,
+        input: CapabilityJsonValue,
+    ): Promise<CapabilityToolTestResponse> {
+        return post("/tool", {sessionId, operationId, input}) as Promise<CapabilityToolTestResponse>;
+    },
+    async load(sessionId: string | null): Promise<CapabilityLiveResponse> {
+        const query = sessionId === null ? "" : `?sessionId=${encodeURIComponent(sessionId)}`;
+        const response = await fetch(`${BASE}/session${query}`, {credentials: CREDENTIALS});
+        if (!response.ok) throw await readError(response, "/session");
+        return (await response.json()) as CapabilityLiveResponse;
+    },
+    create(scenario: string): Promise<CapabilityLiveResponse> {
+        return post("/session", {scenario});
+    },
+    /** Reconnect to a clean room, or open one when there is nothing to resume. */
+    async loadCleanRoom(sessionId: string | null, configuration: CapabilityHarnessConfiguration): Promise<CapabilityLiveResponse> {
+        const query = new URLSearchParams({provider: configuration.provider});
+        if (sessionId !== null) query.set("sessionId", sessionId);
+        if (configuration.model !== null) query.set("model", configuration.model);
+        if (configuration.acpxAgent) query.set("acpxAgent", configuration.acpxAgent);
+        query.set("lifecycleMode", configuration.lifecyclePolicy.mode);
+        if (configuration.lifecyclePolicy.mode === "warm") {
+            query.set("idleTimeoutMs", String(configuration.lifecyclePolicy.idleTimeoutMs));
+        }
+        const response = await fetch(`${BASE}/cleanroom/session?${query.toString()}`, {credentials: CREDENTIALS});
+        if (!response.ok) throw await readError(response, "/cleanroom/session");
+        return (await response.json()) as CapabilityLiveResponse;
+    },
+    /** `New chat`: retire the current room and mint a new mock tenant. */
+    newCleanRoom(sessionId: string | null, configuration: CapabilityHarnessConfiguration): Promise<CapabilityLiveResponse> {
+        return post("/cleanroom/session", {...(sessionId === null ? {} : {sessionId}), ...configuration});
+    },
+    /**
+     * Runs one turn. `onFrame` fires for every interim projection the server
+     * writes while the POST is open; the resolved value is the settled payload.
+     */
+    send(
+        sessionId: string,
+        message: string,
+        options: CapabilitySendOptions = {},
+    ): Promise<CapabilityLiveResponse> {
+        return postTurnStream("/message", {sessionId, message}, options);
+    },
+    stop(sessionId: string): Promise<CapabilityLiveResponse> {
+        return post("/interrupt", {sessionId});
+    },
+    reset(sessionId: string): Promise<CapabilityLiveResponse> {
+        return post("/reset", {sessionId});
+    },
+    reconnect(sessionId: string): Promise<CapabilityLiveResponse> {
+        return post("/reconnect", {sessionId});
+    },
+    respond(
+        sessionId: string,
+        interactionId: string,
+        outcome: string,
+        result: unknown,
+    ): Promise<CapabilityLiveResponse> {
+        return post("/interaction", {sessionId, interactionId, outcome, result});
+    },
 };
 
 const SESSION_STORAGE_KEY = "paperclip-runner.capability.session";
@@ -240,21 +240,21 @@ const SESSION_STORAGE_KEY = "paperclip-runner.capability.session";
 const CLEAN_ROOM_STORAGE_KEY = "paperclip-runner.capability.cleanroom.session";
 
 function storageKey(surface: "issue" | "cleanroom"): string {
-  return surface === "cleanroom" ? CLEAN_ROOM_STORAGE_KEY : SESSION_STORAGE_KEY;
+    return surface === "cleanroom" ? CLEAN_ROOM_STORAGE_KEY : SESSION_STORAGE_KEY;
 }
 
 export function rememberSession(sessionId: string, surface: "issue" | "cleanroom" = "issue"): void {
-  try {
-    window.localStorage.setItem(storageKey(surface), sessionId);
-  } catch {
-    // Refresh restore falls back to a fresh session when storage is blocked.
-  }
+    try {
+        window.localStorage.setItem(storageKey(surface), sessionId);
+    } catch {
+        // Refresh restore falls back to a fresh session when storage is blocked.
+    }
 }
 
 export function recallSession(surface: "issue" | "cleanroom" = "issue"): string | null {
-  try {
-    return window.localStorage.getItem(storageKey(surface));
-  } catch {
-    return null;
-  }
+    try {
+        return window.localStorage.getItem(storageKey(surface));
+    } catch {
+        return null;
+    }
 }

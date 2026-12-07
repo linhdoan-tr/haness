@@ -30,8 +30,8 @@ sends no model prompt. Authentication, entitlement/policy, installation, and
 unavailable-model errors are reported separately. Remote verification releases
 its owned login lease and does not fall back to the controller host.
 
-In an agent's **Harness / Runtime** settings, select **Paperclip Runner**,
-**ACP agents**, **GitHub Copilot**, and a model from authenticated discovery.
+In an agent's **Harness / Runtime** settings, select **Paperclip Runner**, **ACP agents**, **GitHub Copilot**, and a
+model from authenticated discovery.
 Saving and reopening retain `provider: acpx`, `acpxAgent: copilot`, and that exact
 model. Auto/default and unavailable models are rejected. The qualification
 model is `gpt-5.6-luna`, subject to current authenticated availability. Reconnecting
@@ -62,7 +62,9 @@ GitHub supplies no invoice value; included credits are not recorded as measured
 zero-dollar usage. Session-scoped notices cannot establish task completion,
 artifacts, or charges.
 
-Model discovery uses the selected environment and can create a short-lived Daytona sandbox. Copilot model choices refresh when opening a task selector, changing an account or environment, reconnecting, or explicitly refreshing. Background live-data reconciliation does not repeat this probe.
+Model discovery uses the selected environment and can create a short-lived Daytona sandbox. Copilot model choices
+refresh when opening a task selector, changing an account or environment, reconnecting, or explicitly refreshing.
+Background live-data reconciliation does not repeat this probe.
 
 The qualification record retains one Daytona tool-dispatch timeout whose exact
 cause is unresolved. Its unchanged instrumented recheck passed after independent

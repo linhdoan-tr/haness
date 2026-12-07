@@ -43,18 +43,18 @@ redesigned or replaced with a new queue.
 
 ## Producer audit
 
-| Writer | Wake coverage |
-| --- | --- |
-| Routine create/update, including status | Existing transaction-aware routine signal |
-| Trigger create/update/delete | Existing transaction-aware routine signal |
-| Revision restore and recreated triggers | Existing transaction-aware routine signal |
-| Company import and built-in routines | Use routine-service create/update/trigger APIs; separate direct writes change metadata only |
-| Manual run naming a schedule | New signal before the transaction changes its next-run timestamp |
-| Company pause/reactivation/archive | New signal in the existing company transaction |
-| Budget-induced company pause/resume | New signal in the existing accounting transaction |
-| Company deletion | New signal before deleting routine data in the company transaction |
-| Scheduler's claimed next-run update | Worker reloads after its own pass; no self-notification per catch-up run |
-| Folder moves, revision pointers, webhook secret/delivery metadata | Do not change schedule eligibility or deadlines |
+| Writer                                                            | Wake coverage                                                                               |
+|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| Routine create/update, including status                           | Existing transaction-aware routine signal                                                   |
+| Trigger create/update/delete                                      | Existing transaction-aware routine signal                                                   |
+| Revision restore and recreated triggers                           | Existing transaction-aware routine signal                                                   |
+| Company import and built-in routines                              | Use routine-service create/update/trigger APIs; separate direct writes change metadata only |
+| Manual run naming a schedule                                      | New signal before the transaction changes its next-run timestamp                            |
+| Company pause/reactivation/archive                                | New signal in the existing company transaction                                              |
+| Budget-induced company pause/resume                               | New signal in the existing accounting transaction                                           |
+| Company deletion                                                  | New signal before deleting routine data in the company transaction                          |
+| Scheduler's claimed next-run update                               | Worker reloads after its own pass; no self-notification per catch-up run                    |
+| Folder moves, revision pointers, webhook secret/delivery metadata | Do not change schedule eligibility or deadlines                                             |
 
 Ordinary API, MCP, plugin and import callers use these owning services. The Grok
 bot uses a different table and has its own migration. Company name/prefix repairs,
@@ -105,6 +105,7 @@ remain in the full owner acceptance set. Startup tests assert that the routine
 worker's wake is not called by the recurring heartbeat.
 
 Harness failures are retained separately from product regressions:
+
 - The company-deletion fixture initially lacked a running agent lifecycle driver.
   Its deletion case now seeds completed termination before exercising the real
   company deletion transaction; it does not mock deletion or weaken its guard.

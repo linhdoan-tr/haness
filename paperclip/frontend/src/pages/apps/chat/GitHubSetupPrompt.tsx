@@ -1,4 +1,4 @@
-import { buildSetupPrompt, SetupPrompt } from "./SetupPrompt";
+import {buildSetupPrompt, SetupPrompt} from "./SetupPrompt";
 
 export const githubSetupPrompt = `Help me set up a GitHub review bot in Paperclip. Use your embedded browser to operate the real Paperclip and GitHub interfaces. Do not use a Chrome extension. If you do not have embedded browser tools, tell me before starting.
 
@@ -39,9 +39,10 @@ Use the following workflow. Work through normal UI controls, inspect the result 
 Finish with links to the Paperclip connection, assigned agent, any test task/run and PR/check, plus a concise summary of enabled repositories, permitted requesters, responsible-user policy, automatic triggers, rating threshold, formal-review permissions, and whether GitHub actually requires the check. Distinguish verified outcomes from anything still awaiting a user action. Leave the setup resumable if a step is blocked.`;
 
 export function buildGitHubSetupPrompt(instanceUrl: string) {
-  return buildSetupPrompt(instanceUrl, githubSetupPrompt);
+    return buildSetupPrompt(instanceUrl, githubSetupPrompt);
 }
 
-export function GitHubSetupPrompt({ instanceUrl = window.location.origin }: { instanceUrl?: string }) {
-  return <SetupPrompt prompt={buildGitHubSetupPrompt(instanceUrl)} description="Paste this into your agent to configure your GitHub review bot." />;
+export function GitHubSetupPrompt({instanceUrl = window.location.origin}: { instanceUrl?: string }) {
+    return <SetupPrompt prompt={buildGitHubSetupPrompt(instanceUrl)}
+                        description="Paste this into your agent to configure your GitHub review bot."/>;
 }

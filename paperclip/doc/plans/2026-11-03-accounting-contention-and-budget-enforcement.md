@@ -64,12 +64,12 @@ holds that lock until the transaction ends. Different companies can proceed
 independently; writers for one company serialize. Ordinary report reads already
 use a read-only repeatable-read snapshot and do not take this writer lock.
 
-| Path | Work sharing the company lock before this change |
-| --- | --- |
-| Usage receipt | Lock run, validate source/sequence and replay hash, insert immutable receipt, update running usage, evaluate affected budgets if monetary exposure changed |
-| Admission | Read company/agent/project state and policies, calculate exposure, reconcile budget holds/incidents, reserve estimated capacity before dispatch |
+| Path             | Work sharing the company lock before this change                                                                                                                            |
+|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Usage receipt    | Lock run, validate source/sequence and replay hash, insert immutable receipt, update running usage, evaluate affected budgets if monetary exposure changed                  |
+| Admission        | Read company/agent/project state and policies, calculate exposure, reconcile budget holds/incidents, reserve estimated capacity before dispatch                             |
 | Final settlement | Recover durable receipt files, validate completion, settle reservation, insert ledger entries, update projections and runtime totals, acknowledge the run, evaluate budgets |
-| Other mutations | Direct cost reports, billing imports/corrections, accounting repairs, paid browser/decision/fast-response/classifier operations, and agent lifecycle operations |
+| Other mutations  | Direct cost reports, billing imports/corrections, accounting repairs, paid browser/decision/fast-response/classifier operations, and agent lifecycle operations             |
 
 The wrapper was unconditional. Having no configured budget did not bypass the
 lock. The public `getInvocationBlock` method also used this mutating wrapper.
@@ -144,12 +144,12 @@ sample is **2026-11-03 16:45–17:45 UTC**, service revision
 The aggregate measurements are reproduced below. Private trace links and host
 identifiers remain outside the repository.
 
-| Observed span | Count | p50 | p95 | p99 | Maximum |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Company lock acquisition | 9,421 | 13.00 ms | 206.85 ms | 725.14 ms | 4,301.53 ms |
-| Accounting transaction | 9,421 | 87.16 ms | 486.95 ms | 1,147.10 ms | 5,594.19 ms |
-| Admission evaluation | 8,082 | 43.45 ms | 166.84 ms | 342.13 ms | 1,212.92 ms |
-| Final settlement | 216 | 355.90 ms | 1,894.05 ms | 3,149.67 ms | 5,594.33 ms |
+| Observed span            | Count |       p50 |         p95 |         p99 |     Maximum |
+|--------------------------|------:|----------:|------------:|------------:|------------:|
+| Company lock acquisition | 9,421 |  13.00 ms |   206.85 ms |   725.14 ms | 4,301.53 ms |
+| Accounting transaction   | 9,421 |  87.16 ms |   486.95 ms | 1,147.10 ms | 5,594.19 ms |
+| Admission evaluation     | 8,082 |  43.45 ms |   166.84 ms |   342.13 ms | 1,212.92 ms |
+| Final settlement         |   216 | 355.90 ms | 1,894.05 ms | 3,149.67 ms | 5,594.33 ms |
 
 These are span counts; nested spans must not be added as independent operations.
 There were 23 `budget.admission.reserve` spans in the same window. The much larger
@@ -187,15 +187,15 @@ Limits of this evidence:
 
 ## Proposed behavior
 
-| Responsibility | Proposed contract |
-| --- | --- |
-| Receipt acceptance | Durable commit before acknowledgement; source ownership, sequence, hash conflicts and company scope remain enforced |
-| Ledger and settlement | Idempotent transaction scoped to the run/invocation; no lost charges, duplicate application, or transient live-plus-final double counting |
-| Budget detection | Coalesced evaluation from committed evidence; a measurable delay is allowed |
-| New work | Check current authoritative pause/Stop and known budget-block state at dispatch; concurrent admission against a not-yet-reflected spend increase can overshoot |
-| Automatic cancellation | Commit durable stop intent, then use the existing scoped cancellation worker; provider shutdown remains a separate obligation |
-| Manual Stop and authorization | Preserve current execution-authority checks; budget approximation does not weaken them |
-| Unknown accounting | Retain unresolved obligations and existing configured unknown-usage restrictions; missing evidence is never a zero-cost receipt |
+| Responsibility                | Proposed contract                                                                                                                                              |
+|-------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Receipt acceptance            | Durable commit before acknowledgement; source ownership, sequence, hash conflicts and company scope remain enforced                                            |
+| Ledger and settlement         | Idempotent transaction scoped to the run/invocation; no lost charges, duplicate application, or transient live-plus-final double counting                      |
+| Budget detection              | Coalesced evaluation from committed evidence; a measurable delay is allowed                                                                                    |
+| New work                      | Check current authoritative pause/Stop and known budget-block state at dispatch; concurrent admission against a not-yet-reflected spend increase can overshoot |
+| Automatic cancellation        | Commit durable stop intent, then use the existing scoped cancellation worker; provider shutdown remains a separate obligation                                  |
+| Manual Stop and authorization | Preserve current execution-authority checks; budget approximation does not weaken them                                                                         |
+| Unknown accounting            | Retain unresolved obligations and existing configured unknown-usage restrictions; missing evidence is never a zero-cost receipt                                |
 
 Suggested initial service targets, to validate before adopting as promises:
 
@@ -339,14 +339,14 @@ explicitly recorded connection-pool limits. Simulated provider events should
 exercise real receipt ingestion and settlement, followed by a smaller real
 provider qualification. Keep load tests off the active staging instance.
 
-| Dimension | Required cases |
-| --- | --- |
-| Distribution | 100, 1,000, then 10,000 active runs; one company and many companies |
-| Receipt cadence | One update per run per 60 seconds, 10 seconds and 1 second; record actual target-provider cadence before choosing the release load |
-| Policies | None; company; agent/project only; overlapping scopes and windows |
-| History | Increasing ledger history independently of active-run count |
-| Event shape | Cost-changing, unchanged, subscription, duplicate, stale, conflicting and out-of-order reports; reconnect bursts |
-| Races/failures | Simultaneous settlement and receipt, worker crash, failed/ambiguous commit, source replacement, policy change, manual Stop, late final charge, unknown price and UTC rollover |
+| Dimension       | Required cases                                                                                                                                                                |
+|-----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Distribution    | 100, 1,000, then 10,000 active runs; one company and many companies                                                                                                           |
+| Receipt cadence | One update per run per 60 seconds, 10 seconds and 1 second; record actual target-provider cadence before choosing the release load                                            |
+| Policies        | None; company; agent/project only; overlapping scopes and windows                                                                                                             |
+| History         | Increasing ledger history independently of active-run count                                                                                                                   |
+| Event shape     | Cost-changing, unchanged, subscription, duplicate, stale, conflicting and out-of-order reports; reconnect bursts                                                              |
+| Races/failures  | Simultaneous settlement and receipt, worker crash, failed/ambiguous commit, source replacement, policy change, manual Stop, late final charge, unknown price and UTC rollover |
 
 At 10,000 runs the illustrative receipt cadences imply about 167, 1,000, and
 10,000 receipts/second before admission or settlement. This defines a workload,

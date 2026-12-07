@@ -19,7 +19,7 @@ name: Merge queue checks
 on:
   merge_group:
 
-permissions: {}
+permissions: { }
 
 concurrency:
   group: merge-queue-checks-${{ github.ref }}

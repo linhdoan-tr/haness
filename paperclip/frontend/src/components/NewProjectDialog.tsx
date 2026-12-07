@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { PROJECT_COLORS, type Project, type ProjectRepository } from "@paperclipai/shared";
+import { PROJECT_COLORS, type Project } from "@paperclipai/shared";
 import { X } from "lucide-react";
 import { useDialog } from "../context/DialogContext";
 import { useCompany } from "../context/CompanyContext";
@@ -13,10 +13,6 @@ import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { QueryErrorState, useQueryView } from "./QueryView";
 import { NativeSelect } from "./ui/select";
 import { Button } from "./ui/button";
-import { ProjectRepositoryInput, repositoryOptionsKey } from "./ProjectRepositoryInput";
-import { ConnectionSetupFlow } from "@/features/connections/ConnectionSetupFlow";
-import { GitlabRepoPicker } from "./integrations/GitlabRepoPicker";
-import { gitlabApi, type GitlabLinkedRepo } from "@/api/gitlab";
 
 export function NewProjectDialog() {
   const { newProjectOpen, closeNewProject } = useDialog();
@@ -30,9 +26,6 @@ export function NewProjectForm({ companyId, onClose, onCreated }: { companyId: s
   const client = useQueryClient();
   const [name, setName] = useState("");
   const [color] = useState(() => PROJECT_COLORS[Math.floor(Math.random() * PROJECT_COLORS.length)]!);
-  const [repos, setRepos] = useState<ProjectRepository[]>([]);
-  const [gitlabRepos, setGitlabRepos] = useState<GitlabLinkedRepo[]>([]);
-  const [connecting, setConnecting] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [selectedEnvironmentId, setSelectedEnvironmentId] = useState<string | null>(null);
   const environments = useQuery({ queryKey: queryKeys.projects.environments(companyId), queryFn: () => projectsApi.environmentOptions(companyId), gcTime: 0 });
@@ -45,12 +38,9 @@ export function NewProjectForm({ companyId, onClose, onCreated }: { companyId: s
   const environmentReady = Boolean(environmentView.kind !== "error" && options && (!options.error || selectedGroup) && (!options.groups.length || selectedGroup));
 
   const create = useMutation({
-    mutationFn: () => projectsApi.create(companyId, { name: name.trim(), color, status: "planned", repositoryIds: repos.map((repo) => repo.id), ...(selectedGroup ? { environmentId, expectedStorageProviderPluginId: selectedGroup.storageProviderPluginId } : {}) }),
+    mutationFn: () => projectsApi.create(companyId, { name: name.trim(), color, status: "planned", ...(selectedGroup ? { environmentId, expectedStorageProviderPluginId: selectedGroup.storageProviderPluginId } : {}) }),
     onSuccess: async (project) => {
       trackRecentProject(project.id, companyId);
-      if (gitlabRepos.length > 0) {
-        try { await gitlabApi.setProjectRepos(companyId, project.id, gitlabRepos); } catch { /* non-fatal: repos can be linked later on the project */ }
-      }
       void client.invalidateQueries({ queryKey: queryKeys.projects.all(companyId) });
       await onCreated?.(project);
       onClose();
@@ -60,13 +50,7 @@ export function NewProjectForm({ companyId, onClose, onCreated }: { companyId: s
     <DialogContent showCloseButton={false} aria-describedby={undefined}
       className="flex max-h-(--sz-calc-18) flex-col gap-0 overflow-hidden p-0 shadow-sm sm:max-w-lg"
       onOpenAutoFocus={(event) => { event.preventDefault(); input.current?.focus(); }}>
-      {connecting ? <div className="min-h-0 overflow-y-auto p-5">
-        <DialogTitle className="sr-only">Connect GitHub</DialogTitle>
-        <ConnectionSetupFlow host="dialog" serviceSlug="github" forceNewConnection onCancel={() => setConnecting(false)} onComplete={() => {
-          void client.invalidateQueries({ queryKey: repositoryOptionsKey(companyId) });
-          setConnecting(false);
-        }} />
-      </div> : <form className="flex min-h-0 flex-col overflow-hidden" onSubmit={(event) => { event.preventDefault(); if (name.trim() && environmentReady && !create.isPending) create.mutate(); }}>
+      <form className="flex min-h-0 flex-col overflow-hidden" onSubmit={(event) => { event.preventDefault(); if (name.trim() && environmentReady && !create.isPending) create.mutate(); }}>
         <div className="flex shrink-0 flex-col gap-4 px-5 pb-4 pt-5">
           <div className="flex items-center justify-between gap-3">
             <DialogTitle className="text-lg font-semibold">Create project</DialogTitle>
@@ -78,7 +62,7 @@ export function NewProjectForm({ companyId, onClose, onCreated }: { companyId: s
               className="h-10 w-full min-w-0 border-0 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm" />
           </div>
         </div>
-        <div role="region" aria-label="Source repositories" tabIndex={0} className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-1 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring">
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-1">
           {options && options.groups.length > 1 && <div className="mb-4 space-y-2">
             <label htmlFor="project-environment" className="text-sm font-medium">Available in</label>
             <NativeSelect id="project-environment" value={selectedGroup?.environments[0].id ?? ""} disabled={create.isPending}
@@ -94,18 +78,14 @@ export function NewProjectForm({ companyId, onClose, onCreated }: { companyId: s
           {environmentView.kind === "error" && <QueryErrorState error={environmentView.error} size="inline" action="load project environments"
             className="mb-3" onRetry={environmentView.retry} retrying={environmentView.isFetching} />}
           {options?.error && !selectedGroup && <p role="alert" className="mb-3 text-sm text-destructive">{options.error}</p>}
-          <ProjectRepositoryInput companyId={companyId} selected={repos} onChange={setRepos} onConnect={() => setConnecting(true)} disabled={create.isPending} />
-          <div className="mt-4 space-y-2 border-t border-border pt-4">
-            <label className="text-sm font-medium">GitLab repositories</label>
-            <GitlabRepoPicker companyId={companyId} selected={gitlabRepos} onChange={setGitlabRepos} disabled={create.isPending} onNavigateAway={onClose} />
-          </div>
+          <p className="text-xs text-muted-foreground">You can add repositories and configure workspaces inside the project after creating it.</p>
         </div>
         {create.status === "error" && <p role="alert" className="px-5 pt-3 text-sm text-destructive">{describeError(create.error).body}</p>}
         <div className="flex shrink-0 justify-between gap-2 px-5 py-5">
           <Button type="button" variant="ghost" disabled={create.isPending} onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={!name.trim() || !environmentReady || create.isPending}>{create.isPending ? "Creating…" : "Create project"}</Button>
         </div>
-      </form>}
+      </form>
     </DialogContent>
   </Dialog>;
 }

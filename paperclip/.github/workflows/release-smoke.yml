@@ -296,7 +296,7 @@ jobs:
 
   qualification_native:
     if: ${{ !cancelled() && inputs.qualification_source_sha != '' && needs.qualification_daemons.result == 'success' }}
-    needs: [qualification_daemons, qualification_pack]
+    needs: [ qualification_daemons, qualification_pack ]
     name: Clean installed package (${{ matrix.target }})
     runs-on: ${{ matrix.host }}
     timeout-minutes: 30

@@ -25,14 +25,14 @@ disclosed local timeout and passing owner reproduction, lives in
 
 ## Measured change
 
-| File | Before lines | After lines | Net removed | Cases retained |
-| --- | ---: | ---: | ---: | ---: |
-| server/src/__tests__/environment-runtime.test.ts | 8,110 | 7,223 | 887 | 162 |
-| server/src/__tests__/execution-workspaces-service.test.ts | 4,751 | 4,638 | 113 | 67 |
-| server/src/__tests__/company-portability.test.ts | 6,194 | 6,100 | 94 | 94 |
-| ui/src/pages/IssueDetail.test.tsx | 6,652 | 6,338 | 314 | 141 |
-| ui/src/components/IssueChatThread.test.tsx | 5,032 | 4,399 | 633 | 100 |
-| **Changed owners** | **30,739** | **28,698** | **2,041** | **564** |
+| File                                                      | Before lines | After lines | Net removed | Cases retained |
+|-----------------------------------------------------------|-------------:|------------:|------------:|---------------:|
+| server/src/__tests__/environment-runtime.test.ts          |        8,110 |       7,223 |         887 |            162 |
+| server/src/__tests__/execution-workspaces-service.test.ts |        4,751 |       4,638 |         113 |             67 |
+| server/src/__tests__/company-portability.test.ts          |        6,194 |       6,100 |          94 |             94 |
+| ui/src/pages/IssueDetail.test.tsx                         |        6,652 |       6,338 |         314 |            141 |
+| ui/src/components/IssueChatThread.test.tsx                |        5,032 |       4,399 |         633 |            100 |
+| **Changed owners**                                        |   **30,739** |  **28,698** |   **2,041** |        **564** |
 
 The remaining 426 validation cases are unchanged TaskChatThread (225) and
 AppsConnect (201) siblings. Figures exclude this report. No case, timeout,

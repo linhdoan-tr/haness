@@ -4,7 +4,8 @@ Published static assets for the Paperclip board UI.
 
 ## What gets published
 
-The npm package contains the production build under `dist/`. It does not ship the UI source tree or workspace-only dependencies.
+The npm package contains the production build under `dist/`. It does not ship the UI source tree or workspace-only
+dependencies.
 
 ## Storybook
 

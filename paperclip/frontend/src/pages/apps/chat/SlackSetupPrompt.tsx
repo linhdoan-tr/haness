@@ -1,4 +1,4 @@
-import { buildSetupPrompt, SetupPrompt } from "./SetupPrompt";
+import {buildSetupPrompt, SetupPrompt} from "./SetupPrompt";
 
 export const slackSetupPrompt = `Help me completely set up a Slack chat bot in Paperclip. Use your browser or computer-use tools to operate the real Paperclip app, Slack app settings, and Slack workspace in the browser. Complete the work through their normal UI, not a shell script, direct API calls, or a simulated demo. If you cannot operate these interfaces, tell me before starting.
 
@@ -33,9 +33,10 @@ For the own-app path, create Slack app automatically. Review Slack app name, Bot
 Finish with concise links to the Paperclip connection, Slack app settings, test conversation and task/run when available. State the chosen agent/workspace, avatar status, allowed test destination, identity-link status, and what was actually verified. Name any pending admin, avatar, or optional test action explicitly. If blocked, use Save & exit to preserve progress and give the exact next action rather than claiming onboarding is complete.`;
 
 export function buildSlackSetupPrompt(instanceUrl: string) {
-  return buildSetupPrompt(instanceUrl, slackSetupPrompt);
+    return buildSetupPrompt(instanceUrl, slackSetupPrompt);
 }
 
-export function SlackSetupPrompt({ instanceUrl = window.location.origin }: { instanceUrl?: string }) {
-  return <SetupPrompt prompt={buildSlackSetupPrompt(instanceUrl)} description="Paste this into your agent to configure your Slack bot." />;
+export function SlackSetupPrompt({instanceUrl = window.location.origin}: { instanceUrl?: string }) {
+    return <SetupPrompt prompt={buildSlackSetupPrompt(instanceUrl)}
+                        description="Paste this into your agent to configure your Slack bot."/>;
 }

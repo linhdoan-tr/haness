@@ -1,12 +1,23 @@
-import { sql } from "drizzle-orm";
-import { issueRecoveryActions } from "@paperclipai/db";
-import { REMOTE_WORKSPACE_CAPTURE_POLICY_VERSION } from "./remote-workspace-snapshot-archive.js";
-import { CAPTURE_POLICY_REARM_CODES, FINISHED_COORDINATOR_PHASES, PERMANENT_SOURCE_RETRY_CLASSES, UNVERIFIABLE_SOURCE_CODES, isExhaustedStopProofWait, STOP_PROOF_MAX_REARMS, STOP_PROOF_RECOVERY_KEY, STOP_PROOF_RECOVERY_SCHEMA, STOP_PROOF_WAIT_CODE,
-  stopProofRearmsSpent, type SystemRecoveryState } from "./system-recovery-state.js";
-import { canonicalExecutionUuid } from "./execution-identity.js";
+import {sql} from "drizzle-orm";
+import {issueRecoveryActions} from "@paperclipai/db";
+import {REMOTE_WORKSPACE_CAPTURE_POLICY_VERSION} from "./remote-workspace-snapshot-archive.js";
+import {
+    CAPTURE_POLICY_REARM_CODES,
+    FINISHED_COORDINATOR_PHASES,
+    isExhaustedStopProofWait,
+    PERMANENT_SOURCE_RETRY_CLASSES,
+    STOP_PROOF_MAX_REARMS,
+    STOP_PROOF_RECOVERY_KEY,
+    STOP_PROOF_RECOVERY_SCHEMA,
+    STOP_PROOF_WAIT_CODE,
+    stopProofRearmsSpent,
+    type SystemRecoveryState,
+    UNVERIFIABLE_SOURCE_CODES
+} from "./system-recovery-state.js";
+import {canonicalExecutionUuid} from "./execution-identity.js";
 
 /** Source refusals that repeat on every retry (see workspace-recovery-fallback). */
-export { PERMANENT_SOURCE_RETRY_CLASSES, UNVERIFIABLE_SOURCE_CODES };
+export {PERMANENT_SOURCE_RETRY_CLASSES, UNVERIFIABLE_SOURCE_CODES};
 export const RETAINED_SOURCE_FALLBACK_CHECK_KEY = "retainedSourceFallbackCheck";
 /** Holds of an accepted result whose copy-back could not finish. */
 export const EXPORT_HOLD_CAUSES = ["native_workspace_sync_out_unrecoverable", "native_workspace_sync_out_retry_exhausted"] as const;
@@ -26,17 +37,17 @@ const field = (value: unknown, key: string) => value && typeof value === "object
 
 /** Whether this recovery action is a retained-file hold the fallback may settle. */
 export function isRetainedFileHold(action: HoldAction) {
-  if ((EXPORT_HOLD_CAUSES as readonly string[]).includes(action.cause)) return ["active", "escalated"].includes(action.status);
-  const automatic = action.evidence.automaticRecovery;
-  return action.cause === NATIVE_NO_REPLAY_HOLD_CAUSE
-    && (["active", "escalated"].includes(action.status) || (action.status === "resolved" && action.outcome === "blocked"))
-    && field(automatic, "policy") === "preserve_without_replay_v1" && field(automatic, "replay") === "blocked"
-    && typeof action.evidence.runId === "string" && field(automatic, "runId") === action.evidence.runId;
+    if ((EXPORT_HOLD_CAUSES as readonly string[]).includes(action.cause)) return ["active", "escalated"].includes(action.status);
+    const automatic = action.evidence.automaticRecovery;
+    return action.cause === NATIVE_NO_REPLAY_HOLD_CAUSE
+        && (["active", "escalated"].includes(action.status) || (action.status === "resolved" && action.outcome === "blocked"))
+        && field(automatic, "policy") === "preserve_without_replay_v1" && field(automatic, "replay") === "blocked"
+        && typeof action.evidence.runId === "string" && field(automatic, "runId") === action.evidence.runId;
 }
 
 /** SQL form of isRetainedFileHold. */
 function retainedFileHoldCondition() {
-  return sql`((${issueRecoveryActions.cause} in (${list(EXPORT_HOLD_CAUSES)}) and ${issueRecoveryActions.status} in ('active', 'escalated'))
+    return sql`((${issueRecoveryActions.cause} in (${list(EXPORT_HOLD_CAUSES)}) and ${issueRecoveryActions.status} in ('active', 'escalated'))
     or (${issueRecoveryActions.cause} = ${NATIVE_NO_REPLAY_HOLD_CAUSE}
       and (${issueRecoveryActions.status} in ('active', 'escalated')
         or (${issueRecoveryActions.status} = 'resolved' and ${issueRecoveryActions.outcome} = 'blocked'))
@@ -47,21 +58,21 @@ function retainedFileHoldCondition() {
 
 /** Whether a hold names the superseded export of its own source run. */
 export function isSupersededWorkspaceExportHold(evidence: Record<string, unknown> | null | undefined) {
-  const marker = evidence?.[SUPERSEDED_WORKSPACE_EXPORT_KEY];
-  return field(marker, "schema") === SUPERSEDED_WORKSPACE_EXPORT_SCHEMA && typeof evidence?.runId === "string"
-    && field(marker, "runId") === evidence.runId;
+    const marker = evidence?.[SUPERSEDED_WORKSPACE_EXPORT_KEY];
+    return field(marker, "schema") === SUPERSEDED_WORKSPACE_EXPORT_SCHEMA && typeof evidence?.runId === "string"
+        && field(marker, "runId") === evidence.runId;
 }
 
 /** Whether an exhausted hold may continue from the last save: its source is
  * refused permanently, its stop stayed unproven through every re-arm, or it
  * holds the files of a superseded result whose bounded re-export is spent. */
 export function retainedHoldFallbackEligible(evidence: Record<string, unknown> | null | undefined, state: SystemRecoveryState | null) {
-  if (!state || state.state !== "exhausted") return false;
-  if (isSupersededWorkspaceExportHold(evidence)) return true;
-  const failure = state.failure;
-  if (failure && (UNVERIFIABLE_SOURCE_CODES as readonly string[]).includes(failure.code)
-    && (PERMANENT_SOURCE_RETRY_CLASSES as readonly string[]).includes(failure.retryClass)) return true;
-  return isExhaustedStopProofWait(state) && stopProofRearmsSpent(evidence);
+    if (!state || state.state !== "exhausted") return false;
+    if (isSupersededWorkspaceExportHold(evidence)) return true;
+    const failure = state.failure;
+    if (failure && (UNVERIFIABLE_SOURCE_CODES as readonly string[]).includes(failure.code)
+        && (PERMANENT_SOURCE_RETRY_CLASSES as readonly string[]).includes(failure.retryClass)) return true;
+    return isExhaustedStopProofWait(state) && stopProofRearmsSpent(evidence);
 }
 
 // The source run's id as a uuid, or null when the saved text is not the
@@ -91,7 +102,7 @@ const staleUnfinishedFinalizerOwner = sql`exists (select 1 from native_run_final
  * saved by older releases carry no marker and are due immediately. A live
  * finalizer lease makes the re-arm due at its expiry (stopProofRearmDueAt). */
 export function stopProofRearmPendingCondition() {
-  return sql`(${issueRecoveryActions.status} in ('active', 'escalated')
+    return sql`(${issueRecoveryActions.status} in ('active', 'escalated')
     and ${exhaustedStopProofWait}
     and not ${staleUnfinishedFinalizerOwner}
     and ${issueRecoveryActions.evidence}->'retainedSourceFallback' is null
@@ -103,14 +114,14 @@ export function stopProofRearmPendingCondition() {
  * and no earlier than the expiry of a controller or finalizer lease that the
  * source run still holds, so a held run is checked at that deadline only. */
 export function stopProofRearmDueAt() {
-  return sql`greatest(case when ${stopProofMarker}->>'schema' = ${STOP_PROOF_RECOVERY_SCHEMA}
+    return sql`greatest(case when ${stopProofMarker}->>'schema' = ${STOP_PROOF_RECOVERY_SCHEMA}
       and jsonb_typeof(${stopProofMarker}->'nextRearmAt') = 'number' then (${stopProofMarker}->>'nextRearmAt')::bigint else 0 end,
     ${sourceRunLeasesExpireAt()})`;
 }
 
 /** The latest expiry of a controller or finalizer lease the source run holds (0 = none). */
 function sourceRunLeasesExpireAt() {
-  return sql`greatest(coalesce((select (extract(epoch from source.controller_lease_expires_at) * 1000)::bigint from heartbeat_runs source
+    return sql`greatest(coalesce((select (extract(epoch from source.controller_lease_expires_at) * 1000)::bigint from heartbeat_runs source
       where source.company_id = ${issueRecoveryActions.companyId} and source.id = ${sourceRunId}), 0),
     coalesce((select max((extract(epoch from finalizer.lease_expires_at) * 1000)::bigint) from native_run_finalizations finalizer
       where finalizer.company_id = ${issueRecoveryActions.companyId} and finalizer.run_id = ${sourceRunId}
@@ -118,7 +129,7 @@ function sourceRunLeasesExpireAt() {
 }
 
 export function stopProofRearmDueCondition(now: number) {
-  return sql`(${stopProofRearmPendingCondition()} and ${stopProofRearmDueAt()} <= ${now}::bigint)`;
+    return sql`(${stopProofRearmPendingCondition()} and ${stopProofRearmDueAt()} <= ${now}::bigint)`;
 }
 
 const capturePolicyVersion = sql`case when jsonb_typeof(${issueRecoveryActions.evidence}#>'{systemRecovery,capturePolicyVersion}') = 'number'
@@ -128,7 +139,7 @@ const capturePolicyVersion = sql`case when jsonb_typeof(${issueRecoveryActions.e
  * retried under the current policy (isCapturePolicyRearmable). Saves exhausted
  * by older releases carry no version and are due at once, with no migration. */
 export function capturePolicyRearmPendingCondition() {
-  return sql`(${issueRecoveryActions.status} in ('active', 'escalated')
+    return sql`(${issueRecoveryActions.status} in ('active', 'escalated')
     and ${issueRecoveryActions.evidence}#>>'{systemRecovery,state}' = 'exhausted'
     and ${issueRecoveryActions.evidence}#>>'{systemRecovery,phase}' = 'preserve_files'
     and ${issueRecoveryActions.evidence}#>>'{systemRecovery,failure,code}' in (${list(CAPTURE_POLICY_REARM_CODES)})
@@ -139,11 +150,11 @@ export function capturePolicyRearmPendingCondition() {
 }
 
 export function capturePolicyRearmDueAt() {
-  return sourceRunLeasesExpireAt();
+    return sourceRunLeasesExpireAt();
 }
 
 export function capturePolicyRearmDueCondition(now: number) {
-  return sql`(${capturePolicyRearmPendingCondition()} and ${capturePolicyRearmDueAt()} <= ${now}::bigint)`;
+    return sql`(${capturePolicyRearmPendingCondition()} and ${capturePolicyRearmDueAt()} <= ${now}::bigint)`;
 }
 
 const check = sql`${issueRecoveryActions.evidence}->${RETAINED_SOURCE_FALLBACK_CHECK_KEY}`;
@@ -164,7 +175,7 @@ const leaseChangedSinceCheck = sql`(jsonb_typeof(${check}->'checkedAt') = 'numbe
  * Retry or a new generation reconsiders it).
  */
 export function retainedSourceFallbackPendingCondition() {
-  return sql`((${issueRecoveryActions.status} in ('active', 'escalated') or ${retainedFileHoldCondition()})
+    return sql`((${issueRecoveryActions.status} in ('active', 'escalated') or ${retainedFileHoldCondition()})
     and ${issueRecoveryActions.evidence}#>>'{systemRecovery,state}' = 'exhausted'
     and ${issueRecoveryActions.evidence}->'retainedSourceFallback' is null
     and ((${retainedFileHoldCondition()}
@@ -197,10 +208,10 @@ export function retainedSourceFallbackPendingCondition() {
 
 /** When the pending fallback is next due, in epoch milliseconds (0 = now). */
 export function retainedSourceFallbackDueAt() {
-  return sql`case when ${check}->>'generationId' = ${issueRecoveryActions.evidence}#>>'{systemRecovery,generationId}'
+    return sql`case when ${check}->>'generationId' = ${issueRecoveryActions.evidence}#>>'{systemRecovery,generationId}'
     and jsonb_typeof(${check}->'nextCheckAt') = 'number' then (${check}->>'nextCheckAt')::bigint else 0 end`;
 }
 
 export function retainedSourceFallbackDueCondition(now: number) {
-  return sql`(${retainedSourceFallbackPendingCondition()} and ${retainedSourceFallbackDueAt()} <= ${now}::bigint)`;
+    return sql`(${retainedSourceFallbackPendingCondition()} and ${retainedSourceFallbackDueAt()} <= ${now}::bigint)`;
 }

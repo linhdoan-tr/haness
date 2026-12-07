@@ -50,11 +50,26 @@
           "defaultValue": "fra",
           "helperMd": "Used to verify the token and for actions that do not name a metro.",
           "options": [
-            { "value": "dal", "label": "Dallas (dal)" },
-            { "value": "fra", "label": "Frankfurt (fra)" },
-            { "value": "sfo", "label": "San Francisco (sfo)" },
-            { "value": "sin", "label": "Singapore (sin)" },
-            { "value": "was", "label": "Washington, DC (was)" }
+            {
+              "value": "dal",
+              "label": "Dallas (dal)"
+            },
+            {
+              "value": "fra",
+              "label": "Frankfurt (fra)"
+            },
+            {
+              "value": "sfo",
+              "label": "San Francisco (sfo)"
+            },
+            {
+              "value": "sin",
+              "label": "Singapore (sin)"
+            },
+            {
+              "value": "was",
+              "label": "Washington, DC (was)"
+            }
           ]
         }
       ],

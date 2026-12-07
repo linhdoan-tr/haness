@@ -1,3 +1,3 @@
 export function useAgentChatEnabled() {
-  return { enabled: true, loaded: true };
+    return {enabled: true, loaded: true};
 }

@@ -1,6 +1,7 @@
 # Worked examples
 
-Four complete wireframes you can copy and modify. Each one is a valid standalone SVG file. The annotation list under each example is what you should reproduce in your reply when emitting a wireframe.
+Four complete wireframes you can copy and modify. Each one is a valid standalone SVG file. The annotation list under
+each example is what you should reproduce in your reply when emitting a wireframe.
 
 ---
 
@@ -71,6 +72,7 @@ Four complete wireframes you can copy and modify. Each one is a valid standalone
 ```
 
 **Annotations:**
+
 1. Status bar placeholder
 2. Brand mark
 3. Page title + subtitle
@@ -188,6 +190,7 @@ Four complete wireframes you can copy and modify. Each one is a valid standalone
 ```
 
 **Annotations:**
+
 1. Sidebar nav with active "Dashboard"
 2. Top bar with global search and account menu
 3. Page header with title, subtitle, and primary CTA
@@ -289,6 +292,7 @@ Four complete wireframes you can copy and modify. Each one is a valid standalone
 ```
 
 **Annotations:**
+
 1. Top bar with section name
 2. Settings sub-nav (Personal / Workspace groups)
 3. Form: avatar with upload, display name, email + help text, role dropdown, save / cancel actions
@@ -351,6 +355,7 @@ Four complete wireframes you can copy and modify. Each one is a valid standalone
 ```
 
 **Annotations:**
+
 1. Backdrop dims the underlying page
 2. Confirmation modal: title, body copy, type-to-confirm field, Cancel + destructive Confirm
 3. Reviewer note (red dashed): the destructive button must remain disabled until the typed input matches
@@ -359,4 +364,7 @@ Four complete wireframes you can copy and modify. Each one is a valid standalone
 
 ## Multi-screen flow
 
-When emitting a flow, render each screen as its own `<g transform="translate(x,0)">` inside one SVG, separated by 80px gutters and connected with arrow primitives from `components.md`. Or emit one SVG per screen and a `flow.svg` summary that arranges thumbnails (scaled with `transform="scale(0.25)"`) left-to-right. Either is acceptable; pick whichever the reviewer can scan faster.
+When emitting a flow, render each screen as its own `<g transform="translate(x,0)">` inside one SVG, separated by 80px
+gutters and connected with arrow primitives from `components.md`. Or emit one SVG per screen and a `flow.svg` summary
+that arranges thumbnails (scaled with `transform="scale(0.25)"`) left-to-right. Either is acceptable; pick whichever the
+reviewer can scan faster.

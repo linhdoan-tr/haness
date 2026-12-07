@@ -216,7 +216,7 @@ export function resolveEffectiveAgentEnv(
 }
 
 export function supportsAdapterModelRefresh(adapterType: string): boolean {
-  return adapterType === "claude_local" || adapterType === "codex_local" || adapterType === "paperclip_runner" || adapterType === "opencode_local";
+  return adapterType === "claude_local" || adapterType === "codex_local" || adapterType === "paperclip_runner" || adapterType === "opencode_local" || adapterType === "deepseek_harness";
 }
 
 export function resolvePaperclipRunnerTransitionModel(
@@ -1687,6 +1687,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
           ? eff("adapterConfig", "variant", String(config.variant ?? ""))
           : eff("adapterConfig", thinkingEffortKey, String(config[thinkingEffortKey] ?? ""));
   const showThinkingEffort = !(harnessType === "pi_local" && fieldsAdapterType === "paperclip_runner")
+    && adapterType !== "deepseek_harness"
     && adapterType !== "gemini_local"
     && harnessType !== "cursor_cloud"
     && (adapterType !== "paperclip_runner" || isRunnerHarness);
@@ -2359,7 +2360,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
       {(
         <div data-config-section="configuration" className={cn(!cards && "border-b border-border")}>
           {cards
-            ? (untitled("configuration") ? null : <h3 className="text-sm font-medium mb-3">Configuration</h3>)
+            ? (untitled("configuration") ? null : <h3 className="text-sm font-medium mb-3">{props.sectionTitles?.configuration ?? "Configuration"}</h3>)
             : <div className="px-4 py-2 text-xs font-medium text-muted-foreground">Configuration</div>
           }
           <div data-agent-tile={panels ? "" : undefined} className={cn(cards ? cardBody : "px-4 pb-3 space-y-3")}>
@@ -2648,7 +2649,7 @@ export function AgentConfigForm(props: AgentConfigFormProps) {
 
       {/* ---- Debugging ---- */}
       {!isExternalRunner && !isCreate && canConfigureProviderTrace ? (
-        <div className={cn(!cards && "border-b border-border")}>
+        <div data-config-section="debugging" className={cn(!cards && "border-b border-border")}>
           {cards ? (
             <h3 className="mb-3 flex items-center gap-2 text-sm font-medium">
               <Bug className="h-3 w-3" /> Debugging

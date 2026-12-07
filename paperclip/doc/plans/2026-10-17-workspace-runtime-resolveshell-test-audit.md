@@ -10,9 +10,9 @@ Applied skill: installed test-audit, SKILL.md sha256
 
 ## Change and keeper
 
-| Candidate | Decision | Contract | Keeper | Evidence |
-| --- | --- | --- | --- | --- |
-| `falls back to /bin/sh on darwin when SHELL is unset` (resolveShell describe) | Delete | Non-win32 fallback returns `/bin/sh`. | `falls back to /bin/sh on non-Windows when SHELL is unset` (linux row) | `resolveShell()` computes the fallback from a single two-arm ternary, `process.platform === "win32" ? "sh" : "/bin/sh"`. darwin and linux both evaluate the same non-win32 arm and assert the same value through the same production path, so the darwin row cannot fail while the linux row passes. Inputs and assertions are otherwise identical (unset SHELL, mocked platform, fallback value). |
+| Candidate                                                                     | Decision | Contract                              | Keeper                                                                 | Evidence                                                                                                                                                                                                                                                                                                                                                                                           |
+|-------------------------------------------------------------------------------|----------|---------------------------------------|------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `falls back to /bin/sh on darwin when SHELL is unset` (resolveShell describe) | Delete   | Non-win32 fallback returns `/bin/sh`. | `falls back to /bin/sh on non-Windows when SHELL is unset` (linux row) | `resolveShell()` computes the fallback from a single two-arm ternary, `process.platform === "win32" ? "sh" : "/bin/sh"`. darwin and linux both evaluate the same non-win32 arm and assert the same value through the same production path, so the darwin row cannot fail while the linux row passes. Inputs and assertions are otherwise identical (unset SHELL, mocked platform, fallback value). |
 
 Retained siblings in the same describe: the win32 row (only observation of
 the `"sh"` arm), the empty-string and whitespace-only rows (missing versus
@@ -31,8 +31,8 @@ Node 25.9.0, isolated checkout with `pnpm install --filter @paperclipai/server..
 2. Candidate (darwin row deleted): 8/8 passed.
 3. Control: temporarily changed the production fallback arm to
    `"/bin/bash"` and reran the same focused selection (re-verified
-   2026-10-17). Exactly three rows failed at the same assertion shape
-   (`expected '/bin/bash' to be '/bin/sh'`): the retained linux unset
+   2026-10-17). Exactly three rows failed at the same assertion shape (`expected '/bin/bash' to be '/bin/sh'`): the
+   retained linux unset
    row (the deleted darwin row's keeper), the empty-`SHELL` row, and
    the missing-absolute-path row. The win32 rows and the set-`SHELL`
    rows still passed (3 failed, 5 passed). This proves the retained
@@ -62,11 +62,11 @@ workflow, or shard manifest is touched.
 same-content rewritten history` (line ~3461): identical git topology (each
 branch one commit ahead of main), identical assertion union through
 `expectPersistedBranchMismatchRejected` (verdict `diverged`, reason
-`expected branch and current HEAD differ`), and the differing fixture bytes
-(file names, commit messages) are never read by
+`expected branch and current HEAD differ`), and the differing fixture bytes (file names, commit messages) are never read
+by
 `inspectGitWorktreeBranchIncoherence`, which decides on cleanliness, branch
-existence, ancestry, and worktree registration only. The third sibling
-(`live branch is behind`) is retained: its topology makes the actual branch
+existence, ancestry, and worktree registration only. The third sibling (`live branch is behind`) is retained: its
+topology makes the actual branch
 an ancestor in the reverse direction, so it uniquely guards the ancestry
 comparison's direction. Deletion of the unrelated-task row is deferred
 because the local environment cannot produce a passing baseline for these

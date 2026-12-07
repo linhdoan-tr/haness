@@ -40,11 +40,11 @@ path/query/body arguments and required fields. Toolbox actions also take a
 `sandboxId`. Returned provider objects are not reduced to Paperclip task data.
 The selected connection credential is redacted from results and errors.
 
-| Action group | Permission classification |
-| --- | --- |
-| Ordinary reads, file downloads, and read-only lookups | Read |
-| Resource creation, file/Git changes, lifecycle and configuration changes | Write |
-| Deletion (including TTL/auto-delete), command/code/interactive input, reset/restore, secret/credential access, signed access links and file/account access changes | Destructive |
+| Action group                                                                                                                                                       | Permission classification |
+|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------|
+| Ordinary reads, file downloads, and read-only lookups                                                                                                              | Read                      |
+| Resource creation, file/Git changes, lifecycle and configuration changes                                                                                           | Write                     |
+| Deletion (including TTL/auto-delete), command/code/interactive input, reset/restore, secret/credential access, signed access links and file/account access changes | Destructive               |
 
 The source inventory also records **two WebSocket upgrade endpoints**:
 interactive interpreter execution and PTY connection. These are streaming

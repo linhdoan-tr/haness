@@ -1,31 +1,31 @@
-import type { KvStateSnapshot } from "./store.js";
+import type {KvStateSnapshot} from "./store.js";
 
 export interface RenderOptions {
-  tokenRequired?: boolean;
+    tokenRequired?: boolean;
 }
 
 function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+    return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
 function renderRows(snapshot: KvStateSnapshot): string {
-  if (snapshot.entries.length === 0) {
-    return `<tr class="empty"><td colspan="3">No values yet — call the <code>kv_set</code> tool to add one.</td></tr>`;
-  }
-  return snapshot.entries
-    .map(
-      (entry) => `<tr>
+    if (snapshot.entries.length === 0) {
+        return `<tr class="empty"><td colspan="3">No values yet — call the <code>kv_set</code> tool to add one.</td></tr>`;
+    }
+    return snapshot.entries
+        .map(
+            (entry) => `<tr>
         <td class="key">${escapeHtml(entry.key)}</td>
         <td class="value">${escapeHtml(entry.value)}</td>
         <td class="updated">${escapeHtml(entry.updatedAt)}</td>
       </tr>`,
-    )
-    .join("\n");
+        )
+        .join("\n");
 }
 
 /**
@@ -34,9 +34,9 @@ function renderRows(snapshot: KvStateSnapshot): string {
  * refresh.
  */
 export function renderStatePage(snapshot: KvStateSnapshot, options: RenderOptions = {}): string {
-  const tokenRequired = options.tokenRequired === true;
+    const tokenRequired = options.tokenRequired === true;
 
-  return `<!doctype html>
+    return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />

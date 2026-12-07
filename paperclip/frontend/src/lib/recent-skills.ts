@@ -1,7 +1,4 @@
-import {
-  readRecentSelectionIds,
-  trackRecentSelectionId,
-} from "./recent-selections";
+import {readRecentSelectionIds, trackRecentSelectionId,} from "./recent-selections";
 
 // Per-browser record of skills recently opened in Skill Studio, powering the
 // "Recently visited" section of the Studio landing (PAP-13150). Same
@@ -9,9 +6,9 @@ import {
 const STORAGE_KEY = "paperclip:recent-studio-skills";
 
 export function getRecentStudioSkillIds(): string[] {
-  return readRecentSelectionIds(STORAGE_KEY);
+    return readRecentSelectionIds(STORAGE_KEY);
 }
 
 export function trackRecentStudioSkill(skillId: string): void {
-  trackRecentSelectionId(STORAGE_KEY, skillId);
+    trackRecentSelectionId(STORAGE_KEY, skillId);
 }

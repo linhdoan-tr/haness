@@ -25,15 +25,15 @@ Paperclip does not create or import profiles.
 
 ## Reviewed actions
 
-| Action | Risk | Scope and behavior |
-| --- | --- | --- |
-| `browser_start` | Destructive-capable | Delegate a task; optional allowed profile and lower cost cap. |
-| `browser_status` | Read | Current run status, sanitized result, progress and recorded run cost. |
+| Action             | Risk                | Scope and behavior                                                       |
+|--------------------|---------------------|--------------------------------------------------------------------------|
+| `browser_start`    | Destructive-capable | Delegate a task; optional allowed profile and lower cost cap.            |
+| `browser_status`   | Read                | Current run status, sanitized result, progress and recorded run cost.    |
 | `browser_continue` | Destructive-capable | Start a new turn in an idle owned conversation. Busy sessions reject it. |
-| `browser_cancel` | Destructive-capable | Cancel hosted agent work; keep the browser for the idle window. |
-| `browser_end` | Destructive-capable | Cancel work and stop every browser registered to the conversation. |
-| `browser_sessions` | Read | List conversations for the current task, agent and selected grant only. |
-| `browser_profiles` | Read | List existing profiles explicitly allowed for the selected grant. |
+| `browser_cancel`   | Destructive-capable | Cancel hosted agent work; keep the browser for the idle window.          |
+| `browser_end`      | Destructive-capable | Cancel work and stop every browser registered to the conversation.       |
+| `browser_sessions` | Read                | List conversations for the current task, agent and selected grant only.  |
+| `browser_profiles` | Read                | List existing profiles explicitly allowed for the selected grant.        |
 
 Start, continue and control are conservative because a natural-language browser
 task can change external systems. They use the normal Allowed / Ask first / Off
@@ -85,8 +85,8 @@ Each new ready browser session opens once per task/account in the right panel. A
 card and the panel launcher reopen it. Switching tabs preserves the iframe.
 Closing the tab hides it; **Close browser** in the footer menu stops the provider browser. **Stop browsing**
 requests hosted-run cancellation. Visible viewers keep completed browsers open;
-leaving the viewer starts a ten-minute idle window.
-**Keep browser open** in the footer menu renews that window, bounded by provider expiry.
+leaving the viewer starts a ten-minute idle window. **Keep browser open** in the footer menu renews that window, bounded
+by provider expiry.
 Only the final five minutes show a seconds countdown and a direct **Keep browsing**
 action. **Reconnect view** reloads the live display without restarting browser work.
 The footer has no cost display. **Browser size** defaults to **Fit to pane**.
@@ -96,8 +96,8 @@ newest pending dimensions are retained; requests are serialized. The iframe is
 not reloaded. Fixed presets disable automatic fitting until Fit to pane is chosen.
 Only the visible panel in a visible document resizes. One viewer holds a 20-second
 in-memory lease, renewed every eight seconds and released when hidden/unmounted.
-Other viewers show **Size follows another viewer** and can explicitly choose
-**Fit to this pane instead**. Automatic updates never take over a live lease or
+Other viewers show **Size follows another viewer** and can explicitly choose **Fit to this pane instead**. Automatic
+updates never take over a live lease or
 override a newer fixed selection. A resize failure pauses fitting until a size
 is explicitly selected again. Socket/server restart resets the mode to fitting.
 
@@ -250,10 +250,10 @@ creation API documents the same opt-in and notes its stealth tradeoff.
 
 Live test results, using the same browser and page throughout each test:
 
-| Browser configuration | Requested viewport | Measured page viewport | Result |
-| --- | --- | --- | --- |
-| Agent run, default resizing policy | 480 × 800, then 900 × 700 | Stayed 1280 × 588 | CDP commands succeeded but had no effect; native window resizing also had no effect |
-| Standalone browser, `allowResizing: true` | 480 × 800, then 900 × 700 | 480 × 800, then 900 × 700 | Responsive layout and screenshot dimensions changed |
+| Browser configuration                            | Requested viewport        | Measured page viewport    | Result                                                                                |
+|--------------------------------------------------|---------------------------|---------------------------|---------------------------------------------------------------------------------------|
+| Agent run, default resizing policy               | 480 × 800, then 900 × 700 | Stayed 1280 × 588         | CDP commands succeeded but had no effect; native window resizing also had no effect   |
+| Standalone browser, `allowResizing: true`        | 480 × 800, then 900 × 700 | 480 × 800, then 900 × 700 | Responsive layout and screenshot dimensions changed                                   |
 | Agent run, `browserSettings.allowResizing: true` | 480 × 800, then 900 × 700 | 480 × 800, then 900 × 700 | Both changes occurred while run status was `running`; live viewer followed the change |
 
 The successful command was server-side CDP `Emulation.setDeviceMetricsOverride`
@@ -370,7 +370,8 @@ browser. Do not promise that a local Touch ID or iCloud passkey will work in the
 embedded viewer. The documented alternatives are saved login profiles, passwords
 and TOTP codes, and human entry of verification codes. Profile sync transfers
 login cookies and browser state, not a password manager; sites can reject a
-transferred login or require another verification step. See [profile sync](https://docs.browser-use.com/cloud/guides/profile-sync)
+transferred login or require another verification step.
+See [profile sync](https://docs.browser-use.com/cloud/guides/profile-sync)
 and [1Password integration](https://docs.browser-use.com/cloud/guides/1password).
 
 ## Uncertain starts and rejected continuations

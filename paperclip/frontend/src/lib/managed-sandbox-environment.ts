@@ -1,4 +1,4 @@
-import type { Environment } from "@paperclipai/shared";
+import type {Environment} from "@paperclipai/shared";
 
 /**
  * True iff the environment row was provisioned by the platform (the
@@ -8,9 +8,9 @@ import type { Environment } from "@paperclipai/shared";
  * save fail at the API.
  */
 export function isPlatformManagedEnvironment(
-  environment: Pick<Environment, "metadata"> | null | undefined,
+    environment: Pick<Environment, "metadata"> | null | undefined,
 ): boolean {
-  return environment?.metadata?.managedByPaperclip === true;
+    return environment?.metadata?.managedByPaperclip === true;
 }
 
 /**
@@ -21,10 +21,10 @@ export function isPlatformManagedEnvironment(
  * keep the driver suffix so mixed lists (ssh vs sandbox) stay tellable apart.
  */
 export function environmentDisplayLabel(
-  environment: Pick<Environment, "name" | "driver" | "metadata">,
+    environment: Pick<Environment, "name" | "driver" | "metadata">,
 ): string {
-  if (isPlatformManagedEnvironment(environment)) return environment.name;
-  return `${environment.name} · ${environment.driver}`;
+    if (isPlatformManagedEnvironment(environment)) return environment.name;
+    return `${environment.name} · ${environment.driver}`;
 }
 
 /**
@@ -34,9 +34,9 @@ export function environmentDisplayLabel(
  * same flag, so this is defense in depth for cached or stale lists.
  */
 export function filterManagedSandboxSelectableEnvironments<
-  T extends Pick<Environment, "driver">,
+    T extends Pick<Environment, "driver">,
 >(environments: readonly T[], managedSandboxOnly: boolean): T[] {
-  return managedSandboxOnly
-    ? environments.filter((environment) => environment.driver !== "local")
-    : [...environments];
+    return managedSandboxOnly
+        ? environments.filter((environment) => environment.driver !== "local")
+        : [...environments];
 }

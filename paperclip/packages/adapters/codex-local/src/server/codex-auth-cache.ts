@@ -1,12 +1,12 @@
-import { AsyncLocalStorage } from "node:async_hooks";
-import { lstat, mkdir, open, readFile, realpath, rename, rm } from "node:fs/promises";
+import {AsyncLocalStorage} from "node:async_hooks";
+import {lstat, mkdir, open, readFile, realpath, rename, rm} from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
-import { resolvePaperclipInstanceRootForAdapter } from "@paperclipai/adapter-utils/server-utils";
-import { withDirectoryMergeLock } from "@paperclipai/adapter-utils/workspace-restore-merge";
-import { toAccountHandle } from "@paperclipai/shared";
-import { USE_SOURCE_EXIT, decideCodexAuthMerge } from "./codex-auth-merge-decision.js";
-import { writeCredentialSeedOrNewer } from "./codex-auth-seed-write.js";
+import {randomUUID} from "node:crypto";
+import {resolvePaperclipInstanceRootForAdapter} from "@paperclipai/adapter-utils/server-utils";
+import {withDirectoryMergeLock} from "@paperclipai/adapter-utils/workspace-restore-merge";
+import {toAccountHandle} from "@paperclipai/shared";
+import {decideCodexAuthMerge, USE_SOURCE_EXIT} from "./codex-auth-merge-decision.js";
+import {writeCredentialSeedOrNewer} from "./codex-auth-seed-write.js";
 
 // The identity-keyed host credential store keeps one usable subscription
 // credential per identity (`account_id`) in a SEPARATE host tree, outside the
@@ -39,7 +39,7 @@ const FALSY_ENV_RE = /^(0|false|no|off)$/i;
 // mode fills an ABSENT destination slot from a usable subscription source.
 
 function nonEmpty(value: string | undefined): string | null {
-  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+    return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 }
 
 /**
@@ -48,9 +48,9 @@ function nonEmpty(value: string | undefined): string | null {
  * (`0`, `false`, `no`, or `off`).
  */
 export function isCodexAuthCacheEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  const raw = env[CODEX_AUTH_CACHE_OFF_SWITCH_ENV];
-  if (typeof raw !== "string") return true;
-  return !FALSY_ENV_RE.test(raw.trim());
+    const raw = env[CODEX_AUTH_CACHE_OFF_SWITCH_ENV];
+    if (typeof raw !== "string") return true;
+    return !FALSY_ENV_RE.test(raw.trim());
 }
 
 /**
@@ -61,22 +61,22 @@ export function isCodexAuthCacheEnabled(env: NodeJS.ProcessEnv = process.env): b
  * condition 3.)
  */
 function toSafePathSegment(value: string, label: string): string {
-  const trimmed = typeof value === "string" ? value.trim() : "";
-  if (trimmed.length === 0) {
-    throw new Error(`codex auth cache: ${label} is empty`);
-  }
-  if (trimmed === "." || trimmed === "..") {
-    throw new Error(`codex auth cache: ${label} is a relative path segment`);
-  }
-  if (trimmed.includes("/") || trimmed.includes("\\") || trimmed.includes("\0")) {
-    throw new Error(`codex auth cache: ${label} contains a path separator`);
-  }
-  // Defense in depth: a safe segment is exactly its own basename. Anything else
-  // carries a separator or a relative segment the checks above must have caught.
-  if (path.basename(trimmed) !== trimmed) {
-    throw new Error(`codex auth cache: ${label} is not a single path segment`);
-  }
-  return trimmed;
+    const trimmed = typeof value === "string" ? value.trim() : "";
+    if (trimmed.length === 0) {
+        throw new Error(`codex auth cache: ${label} is empty`);
+    }
+    if (trimmed === "." || trimmed === "..") {
+        throw new Error(`codex auth cache: ${label} is a relative path segment`);
+    }
+    if (trimmed.includes("/") || trimmed.includes("\\") || trimmed.includes("\0")) {
+        throw new Error(`codex auth cache: ${label} contains a path separator`);
+    }
+    // Defense in depth: a safe segment is exactly its own basename. Anything else
+    // carries a separator or a relative segment the checks above must have caught.
+    if (path.basename(trimmed) !== trimmed) {
+        throw new Error(`codex auth cache: ${label} is not a single path segment`);
+    }
+    return trimmed;
 }
 
 /**
@@ -86,7 +86,7 @@ function toSafePathSegment(value: string, label: string): string {
  * segment. (Security condition 3.)
  */
 export function toCacheKey(accountId: string): string {
-  return toSafePathSegment(accountId, "account_id");
+    return toSafePathSegment(accountId, "account_id");
 }
 
 /**
@@ -101,16 +101,16 @@ export function toCacheKey(accountId: string): string {
  * condition 1.)
  */
 export function resolveCodexAuthCacheDir(
-  env: NodeJS.ProcessEnv = process.env,
-  companyId: string,
+    env: NodeJS.ProcessEnv = process.env,
+    companyId: string,
 ): string {
-  const safeCompanyId = toSafePathSegment(companyId, "companyId");
-  const instanceRoot = resolvePaperclipInstanceRootForAdapter({
-    homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
-    instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
-    env,
-  });
-  return path.resolve(instanceRoot, "companies", safeCompanyId, CACHE_DIR_NAME);
+    const safeCompanyId = toSafePathSegment(companyId, "companyId");
+    const instanceRoot = resolvePaperclipInstanceRootForAdapter({
+        homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
+        instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
+        env,
+    });
+    return path.resolve(instanceRoot, "companies", safeCompanyId, CACHE_DIR_NAME);
 }
 
 /**
@@ -125,19 +125,19 @@ export function resolveCodexAuthCacheDir(
  * credential for the host login.
  */
 export function isCodexAuthCachePath(
-  env: NodeJS.ProcessEnv,
-  homePath: string,
+    env: NodeJS.ProcessEnv,
+    homePath: string,
 ): boolean {
-  const instanceRoot = resolvePaperclipInstanceRootForAdapter({
-    homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
-    instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
-    env,
-  });
-  const companiesRoot = path.resolve(instanceRoot, "companies");
-  const resolved = path.resolve(homePath);
-  if (!resolved.startsWith(companiesRoot + path.sep)) return false;
-  const segments = resolved.slice(companiesRoot.length + 1).split(path.sep);
-  return segments.length >= 2 && segments[1] === CACHE_DIR_NAME;
+    const instanceRoot = resolvePaperclipInstanceRootForAdapter({
+        homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
+        instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
+        env,
+    });
+    const companiesRoot = path.resolve(instanceRoot, "companies");
+    const resolved = path.resolve(homePath);
+    if (!resolved.startsWith(companiesRoot + path.sep)) return false;
+    const segments = resolved.slice(companiesRoot.length + 1).split(path.sep);
+    return segments.length >= 2 && segments[1] === CACHE_DIR_NAME;
 }
 
 /**
@@ -151,27 +151,27 @@ export function isCodexAuthCachePath(
  * condition 3.)
  */
 export function resolveCodexAuthCacheEntryPath(
-  env: NodeJS.ProcessEnv = process.env,
-  accountId: string,
-  companyId: string,
+    env: NodeJS.ProcessEnv = process.env,
+    accountId: string,
+    companyId: string,
 ): string {
-  const handle = toAccountHandle(accountId);
-  if (!handle) {
-    throw new Error("codex auth cache: account_id is not a valid account handle");
-  }
-  const resolvedRoot = resolveCodexAuthCacheDir(env, companyId);
-  const safeKey = toCacheKey(handle);
-  const entryDir = path.resolve(resolvedRoot, safeKey);
-  const entryPath = path.resolve(entryDir, CACHE_ENTRY_FILE);
-  const expectedEntryPath = path.join(resolvedRoot, safeKey, CACHE_ENTRY_FILE);
-  if (
-    !entryDir.startsWith(resolvedRoot + path.sep) ||
-    path.dirname(entryDir) !== resolvedRoot ||
-    entryPath !== expectedEntryPath
-  ) {
-    throw new Error("codex auth cache: resolved entry path escapes the cache root");
-  }
-  return entryPath;
+    const handle = toAccountHandle(accountId);
+    if (!handle) {
+        throw new Error("codex auth cache: account_id is not a valid account handle");
+    }
+    const resolvedRoot = resolveCodexAuthCacheDir(env, companyId);
+    const safeKey = toCacheKey(handle);
+    const entryDir = path.resolve(resolvedRoot, safeKey);
+    const entryPath = path.resolve(entryDir, CACHE_ENTRY_FILE);
+    const expectedEntryPath = path.join(resolvedRoot, safeKey, CACHE_ENTRY_FILE);
+    if (
+        !entryDir.startsWith(resolvedRoot + path.sep) ||
+        path.dirname(entryDir) !== resolvedRoot ||
+        entryPath !== expectedEntryPath
+    ) {
+        throw new Error("codex auth cache: resolved entry path escapes the cache root");
+    }
+    return entryPath;
 }
 
 /**
@@ -180,17 +180,17 @@ export function resolveCodexAuthCacheEntryPath(
  * so the cache never writes through a planted symlink. (Security condition 3.)
  */
 async function ensurePrivateDir(dir: string): Promise<void> {
-  const existing = await lstat(dir).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "ENOENT") return null;
-    throw error;
-  });
-  if (existing) {
-    if (existing.isSymbolicLink() || !existing.isDirectory()) {
-      throw new Error("codex auth cache: cache path is a symlink or a non-directory");
+    const existing = await lstat(dir).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return null;
+        throw error;
+    });
+    if (existing) {
+        if (existing.isSymbolicLink() || !existing.isDirectory()) {
+            throw new Error("codex auth cache: cache path is a symlink or a non-directory");
+        }
+        return;
     }
-    return;
-  }
-  await mkdir(dir, { recursive: true, mode: PRIVATE_DIR_MODE });
+    await mkdir(dir, {recursive: true, mode: PRIVATE_DIR_MODE});
 }
 
 /**
@@ -200,22 +200,22 @@ async function ensurePrivateDir(dir: string): Promise<void> {
  * Use this on the write path before the entry is written.
  */
 export async function ensureCodexAuthCacheEntryDir(
-  env: NodeJS.ProcessEnv = process.env,
-  accountId: string,
-  companyId: string,
+    env: NodeJS.ProcessEnv = process.env,
+    accountId: string,
+    companyId: string,
 ): Promise<string> {
-  const entryPath = resolveCodexAuthCacheEntryPath(env, accountId, companyId);
-  await ensurePrivateDir(resolveCodexAuthCacheDir(env, companyId));
-  await ensurePrivateDir(path.dirname(entryPath));
-  return entryPath;
+    const entryPath = resolveCodexAuthCacheEntryPath(env, accountId, companyId);
+    await ensurePrivateDir(resolveCodexAuthCacheDir(env, companyId));
+    await ensurePrivateDir(path.dirname(entryPath));
+    return entryPath;
 }
 
 export interface EnsureCodexAuthCacheEntryDirExclusiveResult {
-  /** The entry path: `<accountHomeDir>/auth.json`. */
-  entryPath: string;
-  /** True only when this exact call found the account's own home directory
-   *  absent and created it. */
-  created: boolean;
+    /** The entry path: `<accountHomeDir>/auth.json`. */
+    entryPath: string;
+    /** True only when this exact call found the account's own home directory
+     *  absent and created it. */
+    created: boolean;
 }
 
 /**
@@ -230,28 +230,28 @@ export interface EnsureCodexAuthCacheEntryDirExclusiveResult {
  * caller's login already wrote to and named with a company secret.
  */
 export async function ensureCodexAuthCacheEntryDirExclusive(
-  env: NodeJS.ProcessEnv = process.env,
-  accountId: string,
-  companyId: string,
+    env: NodeJS.ProcessEnv = process.env,
+    accountId: string,
+    companyId: string,
 ): Promise<EnsureCodexAuthCacheEntryDirExclusiveResult> {
-  const cacheRoot = resolveCodexAuthCacheDir(env, companyId);
-  await ensurePrivateDir(cacheRoot);
-  return withDirectoryMergeLock(
-    cacheRoot,
-    async () => {
-      const entryPath = resolveCodexAuthCacheEntryPath(env, accountId, companyId);
-      const entryDir = path.dirname(entryPath);
-      const created = await lstat(entryDir)
-        .then(() => false)
-        .catch((error: NodeJS.ErrnoException) => {
-          if (error.code === "ENOENT") return true;
-          throw error;
-        });
-      await ensurePrivateDir(entryDir);
-      return { entryPath, created };
-    },
-    env,
-  );
+    const cacheRoot = resolveCodexAuthCacheDir(env, companyId);
+    await ensurePrivateDir(cacheRoot);
+    return withDirectoryMergeLock(
+        cacheRoot,
+        async () => {
+            const entryPath = resolveCodexAuthCacheEntryPath(env, accountId, companyId);
+            const entryDir = path.dirname(entryPath);
+            const created = await lstat(entryDir)
+                .then(() => false)
+                .catch((error: NodeJS.ErrnoException) => {
+                    if (error.code === "ENOENT") return true;
+                    throw error;
+                });
+            await ensurePrivateDir(entryDir);
+            return {entryPath, created};
+        },
+        env,
+    );
 }
 
 /**
@@ -265,17 +265,17 @@ export async function ensureCodexAuthCacheEntryDirExclusive(
  * inside itself.
  */
 function resolveCodexAuthCacheNamedLockDir(
-  env: NodeJS.ProcessEnv = process.env,
-  companyId: string,
-  lockName: string,
+    env: NodeJS.ProcessEnv = process.env,
+    companyId: string,
+    lockName: string,
 ): string {
-  const safeCompanyId = toSafePathSegment(companyId, "companyId");
-  const instanceRoot = resolvePaperclipInstanceRootForAdapter({
-    homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
-    instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
-    env,
-  });
-  return path.resolve(instanceRoot, "companies", safeCompanyId, lockName);
+    const safeCompanyId = toSafePathSegment(companyId, "companyId");
+    const instanceRoot = resolvePaperclipInstanceRootForAdapter({
+        homeDir: nonEmpty(env.PAPERCLIP_HOME) ?? undefined,
+        instanceId: nonEmpty(env.PAPERCLIP_INSTANCE_ID) ?? undefined,
+        env,
+    });
+    return path.resolve(instanceRoot, "companies", safeCompanyId, lockName);
 }
 
 /**
@@ -299,13 +299,13 @@ function resolveCodexAuthCacheNamedLockDir(
  * on the now-empty slot, before the next login's sequence starts.
  */
 export async function withCodexAccountHomePromotionLock<T>(
-  env: NodeJS.ProcessEnv = process.env,
-  companyId: string,
-  fn: () => Promise<T>,
+    env: NodeJS.ProcessEnv = process.env,
+    companyId: string,
+    fn: () => Promise<T>,
 ): Promise<T> {
-  const lockDir = resolveCodexAuthCacheNamedLockDir(env, companyId, "codex-auth-cache-promotion-lock");
-  await ensurePrivateDir(lockDir);
-  return withDirectoryMergeLock(lockDir, fn, env);
+    const lockDir = resolveCodexAuthCacheNamedLockDir(env, companyId, "codex-auth-cache-promotion-lock");
+    await ensurePrivateDir(lockDir);
+    return withDirectoryMergeLock(lockDir, fn, env);
 }
 
 /**
@@ -341,22 +341,25 @@ export async function withCodexAccountHomePromotionLock<T>(
 const secretMutationOwnership = new AsyncLocalStorage<Map<string, { active: boolean }>>();
 
 export async function withAccountHomeSecretMutationLock<T>(
-  env: NodeJS.ProcessEnv = process.env,
-  companyId: string,
-  fn: () => Promise<T>,
+    env: NodeJS.ProcessEnv = process.env,
+    companyId: string,
+    fn: () => Promise<T>,
 ): Promise<T> {
-  const lockDir = resolveCodexAuthCacheNamedLockDir(env, companyId, "codex-account-home-secret-mutation-lock");
-  await ensurePrivateDir(lockDir);
-  const key = await realpath(lockDir);
-  const inherited = secretMutationOwnership.getStore();
-  if (inherited?.get(key)?.active) return fn();
-  return withDirectoryMergeLock(lockDir, async () => {
-    const ownership = { active: true };
-    const scope = new Map(inherited);
-    scope.set(key, ownership);
-    try { return await secretMutationOwnership.run(scope, fn); }
-    finally { ownership.active = false; }
-  }, env);
+    const lockDir = resolveCodexAuthCacheNamedLockDir(env, companyId, "codex-account-home-secret-mutation-lock");
+    await ensurePrivateDir(lockDir);
+    const key = await realpath(lockDir);
+    const inherited = secretMutationOwnership.getStore();
+    if (inherited?.get(key)?.active) return fn();
+    return withDirectoryMergeLock(lockDir, async () => {
+        const ownership = {active: true};
+        const scope = new Map(inherited);
+        scope.set(key, ownership);
+        try {
+            return await secretMutationOwnership.run(scope, fn);
+        } finally {
+            ownership.active = false;
+        }
+    }, env);
 }
 
 /**
@@ -381,23 +384,23 @@ export async function withAccountHomeSecretMutationLock<T>(
  * a hand-typed token.
  */
 export async function assertAccountHomeCacheDirStillValid(
-  env: NodeJS.ProcessEnv = process.env,
-  companyId: string,
-  value: string,
+    env: NodeJS.ProcessEnv = process.env,
+    companyId: string,
+    value: string,
 ): Promise<void> {
-  const cacheRoot = resolveCodexAuthCacheDir(env, companyId);
-  if (!value.startsWith(cacheRoot + path.sep)) return;
-  const exists = await lstat(value)
-    .then(() => true)
-    .catch((error: NodeJS.ErrnoException) => {
-      if (error.code === "ENOENT") return false;
-      throw error;
-    });
-  if (!exists) {
-    throw new Error(
-      "codex auth cache: account-home directory no longer exists; refusing to write a secret that names it",
-    );
-  }
+    const cacheRoot = resolveCodexAuthCacheDir(env, companyId);
+    if (!value.startsWith(cacheRoot + path.sep)) return;
+    const exists = await lstat(value)
+        .then(() => true)
+        .catch((error: NodeJS.ErrnoException) => {
+            if (error.code === "ENOENT") return false;
+            throw error;
+        });
+    if (!exists) {
+        throw new Error(
+            "codex auth cache: account-home directory no longer exists; refusing to write a secret that names it",
+        );
+    }
 }
 
 /**
@@ -414,37 +417,37 @@ export async function assertAccountHomeCacheDirStillValid(
  * two distinct identifiers collapse onto the same account handle.
  */
 export function readSubscriptionAccountId(bytes: Buffer): string | null {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(bytes.toString("utf8"));
-  } catch {
-    return null;
-  }
-  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return null;
-  }
-  const record = parsed as Record<string, unknown>;
-  const apiKey = record.OPENAI_API_KEY;
-  if (typeof apiKey === "string" && apiKey.trim().length > 0) {
-    return null;
-  }
-  const tokens = record.tokens;
-  if (tokens === null || typeof tokens !== "object" || Array.isArray(tokens)) {
-    return null;
-  }
-  const tokenRecord = tokens as Record<string, unknown>;
-  const rawAccountId = typeof tokenRecord.account_id === "string" ? tokenRecord.account_id : "";
-  // A blank-or-whitespace-only value is absent; a value with real content
-  // keeps its exact, untrimmed form.
-  const accountId = rawAccountId.trim().length > 0 ? rawAccountId : "";
-  const hasTokenMaterial = ["id_token", "access_token", "refresh_token"].some((key) => {
-    const value = tokenRecord[key];
-    return typeof value === "string" && value.trim().length > 0;
-  });
-  if (!accountId || !hasTokenMaterial) {
-    return null;
-  }
-  return accountId;
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(bytes.toString("utf8"));
+    } catch {
+        return null;
+    }
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return null;
+    }
+    const record = parsed as Record<string, unknown>;
+    const apiKey = record.OPENAI_API_KEY;
+    if (typeof apiKey === "string" && apiKey.trim().length > 0) {
+        return null;
+    }
+    const tokens = record.tokens;
+    if (tokens === null || typeof tokens !== "object" || Array.isArray(tokens)) {
+        return null;
+    }
+    const tokenRecord = tokens as Record<string, unknown>;
+    const rawAccountId = typeof tokenRecord.account_id === "string" ? tokenRecord.account_id : "";
+    // A blank-or-whitespace-only value is absent; a value with real content
+    // keeps its exact, untrimmed form.
+    const accountId = rawAccountId.trim().length > 0 ? rawAccountId : "";
+    const hasTokenMaterial = ["id_token", "access_token", "refresh_token"].some((key) => {
+        const value = tokenRecord[key];
+        return typeof value === "string" && value.trim().length > 0;
+    });
+    if (!accountId || !hasTokenMaterial) {
+        return null;
+    }
+    return accountId;
 }
 
 export type WriteCodexAuthCacheEntryOutcome = "written" | "kept-slot";
@@ -457,25 +460,25 @@ export type WriteCodexAuthCacheEntryOutcome = "written" | "kept-slot";
  * logs token bytes or a raw `account_id`.
  */
 export async function writeCodexAuthCacheEntry(input: {
-  sandboxAuthBytes: Buffer;
-  cacheEntryPath: string;
-  log: (line: string) => void | Promise<void>;
-  /** Environment for the merge lock root. Defaults to `process.env`. */
-  env?: NodeJS.ProcessEnv;
+    sandboxAuthBytes: Buffer;
+    cacheEntryPath: string;
+    log: (line: string) => void | Promise<void>;
+    /** Environment for the merge lock root. Defaults to `process.env`. */
+    env?: NodeJS.ProcessEnv;
 }): Promise<WriteCodexAuthCacheEntryOutcome> {
-  const outcome = await writeCredentialSeedOrNewer({
-    sourceBytes: input.sandboxAuthBytes,
-    destinationPath: input.cacheEntryPath,
-    seedIfDestAbsent: true,
-    log: input.log,
-    writtenLine: "[paperclip] Codex auth cache: wrote the per-identity cache slot at mode 0600.",
-    keptLine:
-      "[paperclip] Codex auth cache: kept the cache slot (source is not a strictly-newer same-identity subscription credential).",
-    tempPrefix: "auth.json.cache-source",
-    errorLabel: "codex auth cache",
-    env: input.env,
-  });
-  return outcome === "written" ? "written" : "kept-slot";
+    const outcome = await writeCredentialSeedOrNewer({
+        sourceBytes: input.sandboxAuthBytes,
+        destinationPath: input.cacheEntryPath,
+        seedIfDestAbsent: true,
+        log: input.log,
+        writtenLine: "[paperclip] Codex auth cache: wrote the per-identity cache slot at mode 0600.",
+        keptLine:
+            "[paperclip] Codex auth cache: kept the cache slot (source is not a strictly-newer same-identity subscription credential).",
+        tempPrefix: "auth.json.cache-source",
+        errorLabel: "codex auth cache",
+        env: input.env,
+    });
+    return outcome === "written" ? "written" : "kept-slot";
 }
 
 export type VendCodexAuthOutcome = "vended" | "kept-host" | "no-host-identity";
@@ -498,75 +501,75 @@ export type VendCodexAuthOutcome = "vended" | "kept-host" | "no-host-identity";
  * `account_id`.
  */
 export async function selectVendCredential(
-  sharedHomeAuthPath: string,
-  resolveCacheEntryPath: (accountId: string) => string,
-  log: (line: string) => void | Promise<void>,
-  env: NodeJS.ProcessEnv = process.env,
+    sharedHomeAuthPath: string,
+    resolveCacheEntryPath: (accountId: string) => string,
+    log: (line: string) => void | Promise<void>,
+    env: NodeJS.ProcessEnv = process.env,
 ): Promise<VendCodexAuthOutcome> {
-  const hostBytes = await readFile(sharedHomeAuthPath).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "ENOENT") return null;
-    throw error;
-  });
-  const hostAccountId = hostBytes ? readSubscriptionAccountId(hostBytes) : null;
-  if (!hostAccountId) {
-    // No host identity: the vend does nothing (identity-anchor rule).
-    return "no-host-identity";
-  }
-
-  let cacheEntryPath: string;
-  try {
-    cacheEntryPath = resolveCacheEntryPath(hostAccountId);
-  } catch {
-    // A host identity that cannot form a safe cache key never vends.
-    return "no-host-identity";
-  }
-
-  const hostDir = path.dirname(sharedHomeAuthPath);
-  return withDirectoryMergeLock(hostDir, async () => {
-    // Read the cached bytes under the lock, then stage exactly those bytes into a
-    // private (0600) temp next to the host target. The predicate reads the temp,
-    // so the vend installs exactly the bytes the predicate approved. This closes
-    // the read-after-validate skew: a separate reader of `cacheEntryPath` could
-    // otherwise see different bytes than the ones installed. The rename over the
-    // host target stays device-local and atomic.
-    const cacheBytes = await readFile(cacheEntryPath).catch((error: NodeJS.ErrnoException) => {
-      if (error.code === "ENOENT") return null;
-      throw error;
+    const hostBytes = await readFile(sharedHomeAuthPath).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return null;
+        throw error;
     });
-    if (!cacheBytes) {
-      await log("[paperclip] Codex auth cache: no cached credential for the host identity; host credential kept.");
-      return "kept-host";
+    const hostAccountId = hostBytes ? readSubscriptionAccountId(hostBytes) : null;
+    if (!hostAccountId) {
+        // No host identity: the vend does nothing (identity-anchor rule).
+        return "no-host-identity";
     }
-    const stagedTempPath = path.join(
-      hostDir,
-      `.auth.json.vend-${process.pid}-${randomUUID()}.tmp`,
-    );
-    const handle = await open(stagedTempPath, "wx", 0o600);
+
+    let cacheEntryPath: string;
     try {
-      await handle.writeFile(cacheBytes);
-      await handle.close();
-      // Default-mode predicate: install the cache copy only when it is strictly
-      // newer for the SAME identity. Same-identity + strictly-newer keeps the
-      // change additive and semantics-preserving.
-      const decision = await decideCodexAuthMerge(stagedTempPath, sharedHomeAuthPath, {
-        errorLabel: "codex auth cache",
-      });
-      if (decision === USE_SOURCE_EXIT) {
-        await rename(stagedTempPath, sharedHomeAuthPath);
-        await log(
-          "[paperclip] Codex auth cache: refreshed the host credential with a strictly-newer cached copy of the same identity at mode 0600.",
-        );
-        return "vended";
-      }
-      await log(
-        "[paperclip] Codex auth cache: host credential kept (the cached copy is not strictly newer for the same identity).",
-      );
-      return "kept-host";
-    } finally {
-      await handle.close().catch(() => undefined);
-      await rm(stagedTempPath, { force: true }).catch(() => undefined);
+        cacheEntryPath = resolveCacheEntryPath(hostAccountId);
+    } catch {
+        // A host identity that cannot form a safe cache key never vends.
+        return "no-host-identity";
     }
-  }, env);
+
+    const hostDir = path.dirname(sharedHomeAuthPath);
+    return withDirectoryMergeLock(hostDir, async () => {
+        // Read the cached bytes under the lock, then stage exactly those bytes into a
+        // private (0600) temp next to the host target. The predicate reads the temp,
+        // so the vend installs exactly the bytes the predicate approved. This closes
+        // the read-after-validate skew: a separate reader of `cacheEntryPath` could
+        // otherwise see different bytes than the ones installed. The rename over the
+        // host target stays device-local and atomic.
+        const cacheBytes = await readFile(cacheEntryPath).catch((error: NodeJS.ErrnoException) => {
+            if (error.code === "ENOENT") return null;
+            throw error;
+        });
+        if (!cacheBytes) {
+            await log("[paperclip] Codex auth cache: no cached credential for the host identity; host credential kept.");
+            return "kept-host";
+        }
+        const stagedTempPath = path.join(
+            hostDir,
+            `.auth.json.vend-${process.pid}-${randomUUID()}.tmp`,
+        );
+        const handle = await open(stagedTempPath, "wx", 0o600);
+        try {
+            await handle.writeFile(cacheBytes);
+            await handle.close();
+            // Default-mode predicate: install the cache copy only when it is strictly
+            // newer for the SAME identity. Same-identity + strictly-newer keeps the
+            // change additive and semantics-preserving.
+            const decision = await decideCodexAuthMerge(stagedTempPath, sharedHomeAuthPath, {
+                errorLabel: "codex auth cache",
+            });
+            if (decision === USE_SOURCE_EXIT) {
+                await rename(stagedTempPath, sharedHomeAuthPath);
+                await log(
+                    "[paperclip] Codex auth cache: refreshed the host credential with a strictly-newer cached copy of the same identity at mode 0600.",
+                );
+                return "vended";
+            }
+            await log(
+                "[paperclip] Codex auth cache: host credential kept (the cached copy is not strictly newer for the same identity).",
+            );
+            return "kept-host";
+        } finally {
+            await handle.close().catch(() => undefined);
+            await rm(stagedTempPath, {force: true}).catch(() => undefined);
+        }
+    }, env);
 }
 
 /**
@@ -575,27 +578,27 @@ export async function selectVendCredential(
  * root. A missing slot is a benign no-op. Any other removal error is fail-loud.
  */
 export async function clearCodexAuthCacheEntry(
-  env: NodeJS.ProcessEnv = process.env,
-  accountId: string,
-  companyId: string,
+    env: NodeJS.ProcessEnv = process.env,
+    accountId: string,
+    companyId: string,
 ): Promise<void> {
-  const entryPath = resolveCodexAuthCacheEntryPath(env, accountId, companyId);
-  const entryDir = path.dirname(entryPath);
-  // A missing slot is a benign no-op. Pre-check before the lock: the merge lock
-  // sits next to the slot under the cache root, so locking a slot whose cache
-  // root does not exist would fail on the lock directory itself.
-  const existing = await lstat(entryDir).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "ENOENT") return null;
-    throw error;
-  });
-  if (!existing) return;
-  await withDirectoryMergeLock(
-    entryDir,
-    async () => {
-      await rm(entryDir, { recursive: true, force: true });
-    },
-    env,
-  );
+    const entryPath = resolveCodexAuthCacheEntryPath(env, accountId, companyId);
+    const entryDir = path.dirname(entryPath);
+    // A missing slot is a benign no-op. Pre-check before the lock: the merge lock
+    // sits next to the slot under the cache root, so locking a slot whose cache
+    // root does not exist would fail on the lock directory itself.
+    const existing = await lstat(entryDir).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return null;
+        throw error;
+    });
+    if (!existing) return;
+    await withDirectoryMergeLock(
+        entryDir,
+        async () => {
+            await rm(entryDir, {recursive: true, force: true});
+        },
+        env,
+    );
 }
 
 /**
@@ -603,9 +606,9 @@ export async function clearCodexAuthCacheEntry(
  * benign no-op.
  */
 export async function clearCodexAuthCache(
-  env: NodeJS.ProcessEnv = process.env,
-  companyId: string,
+    env: NodeJS.ProcessEnv = process.env,
+    companyId: string,
 ): Promise<void> {
-  const cacheDir = resolveCodexAuthCacheDir(env, companyId);
-  await rm(cacheDir, { recursive: true, force: true });
+    const cacheDir = resolveCodexAuthCacheDir(env, companyId);
+    await rm(cacheDir, {recursive: true, force: true});
 }

@@ -12,13 +12,13 @@ implementation is `voice/voice-session-service.ts`. Its reconcile method hides
 five distinct obligations. Each needs its own PR, preserving the others until
 its producer and deadline contracts are implemented.
 
-| Slice | Existing behavior | Proposed owner and trigger |
-| --- | --- | --- |
-| Live session recovery (this branch) | Reads experimental settings, scans live sessions for expiry, ending, disabled endpoints/connections, generation mismatch and 30-second active-state checks | Voice session owner; committed lifecycle/authorization changes plus real expiry, cleanup and active-call inspection deadlines |
-| Reply push | `pushVoiceReplies` scans for provider delivery work | Existing reply/session records, committed source changes, pending provider delivery and claim/retry deadlines |
-| Inbound admission expiry and provider cleanup | Scans guest/approval/denied/expired calls past expiresAt, inspects/ends exact provider sessions | Inbound owner; admission/lifecycle/decision changes, saved expiry and unresolved end retries |
-| Inbound history retention | Deletes denied/expired/ended rows without sessionId or intakeIssueId once both expiresAt and updatedAt are seven days old | Retention owner; deadline max(expiresAt, updatedAt) + seven days, mutation invalidation and startup reconstruction |
-| Call reports | Fetches reports for terminal sessions with provider IDs within 24 hours of endedAt; follows nextCheckAt backoff | Report owner; terminal/lifecycle/report events and saved report recheck deadlines, preserving late recording/transcript behavior |
+| Slice                                         | Existing behavior                                                                                                                                          | Proposed owner and trigger                                                                                                       |
+|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| Live session recovery (this branch)           | Reads experimental settings, scans live sessions for expiry, ending, disabled endpoints/connections, generation mismatch and 30-second active-state checks | Voice session owner; committed lifecycle/authorization changes plus real expiry, cleanup and active-call inspection deadlines    |
+| Reply push                                    | `pushVoiceReplies` scans for provider delivery work                                                                                                        | Existing reply/session records, committed source changes, pending provider delivery and claim/retry deadlines                    |
+| Inbound admission expiry and provider cleanup | Scans guest/approval/denied/expired calls past expiresAt, inspects/ends exact provider sessions                                                            | Inbound owner; admission/lifecycle/decision changes, saved expiry and unresolved end retries                                     |
+| Inbound history retention                     | Deletes denied/expired/ended rows without sessionId or intakeIssueId once both expiresAt and updatedAt are seven days old                                  | Retention owner; deadline max(expiresAt, updatedAt) + seven days, mutation invalidation and startup reconstruction               |
+| Call reports                                  | Fetches reports for terminal sessions with provider IDs within 24 hours of endedAt; follows nextCheckAt backoff                                            | Report owner; terminal/lifecycle/report events and saved report recheck deadlines, preserving late recording/transcript behavior |
 
 Removing one invocation of the outer reconcile method would drop several owners.
 First expose the live-session operation independently, register it with the
@@ -88,7 +88,6 @@ security and Paperclip review are pending. This is not stack completion or merge
 permission. The full original ledger, #17490 failure and final master
 reconciliation remain required.
 
-
 ## Initial implementation checkpoint
 
 Live-session recovery now has a voice-owned paged deadline reader and a scoped
@@ -112,7 +111,6 @@ requests suppressing rediscovery after discovery-initiated stops. Its optional
 full-refresh coalescing observation will also be addressed in the owning parent
 before this branch is published. Preserve all unfinished voice changes in this
 commit while repairing that parent.
-
 
 ## Expanded lifecycle checkpoint
 
@@ -141,7 +139,6 @@ Outstanding before publication: complete producer/authorization-change audit,
 current-state races, cross-company fairness and failed-scope coverage, affected
 shared producer consumers, full workspace verification and remote gates. The
 other four voice duties and every remaining original stack item remain required.
-
 
 ## Producer and race audit completion
 
@@ -221,7 +218,6 @@ multi-writer support, or savings is inferred from this worker migration. The ori
 in scope. Current exact-head reviews, security, CI, and parent landing are still
 required before merging #17576.
 
-
 ## Landed-foundation acceptance, October 27
 
 The voice repair now integrates receiver parent `6e88ca0201`, including Discord
@@ -242,7 +238,6 @@ listener warnings remain in logs. Only documentation changes follow these checks
 Fresh current-head reviews, CI and parent landing remain required. No full local
 matrix, provider acceptance, external wake or deployed sleep result is claimed.
 
-
 ## Trusted-policy checkout compatibility, October 27
 
 CI run `40632057899` on `712f3862b5` failed policy because the trusted workflow
@@ -260,7 +255,6 @@ executes successfully, and its complete Node test file passes locally. No sleep
 implementation, test assertion or workflow gate is weakened. Fresh CI must prove
 the full build and aggregate gates; the interrupted build is not relabeled as a
 pass. Fresh Ponytail and Greptile acceptance still precede any merge.
-
 
 ## Wildcard failure and deterministic generation acceptance, October 28
 

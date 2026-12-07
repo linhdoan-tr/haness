@@ -6,8 +6,15 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    "types": ["node"],
-    "typeRoots": ["../../cli/node_modules/@types"]
+    "types": [
+      "node"
+    ],
+    "typeRoots": [
+      "../../cli/node_modules/@types"
+    ]
   },
-  "include": ["./**/*.ts", "../scale-agents-ramp.ts"]
+  "include": [
+    "./**/*.ts",
+    "../scale-agents-ramp.ts"
+  ]
 }

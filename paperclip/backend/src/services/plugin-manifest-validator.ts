@@ -9,10 +9,9 @@
  * @see PLUGIN_SPEC.md §10 — Plugin Manifest
  * @see packages/shared/src/validators/plugin.ts — Zod schema definition
  */
-import { pluginManifestV1Schema } from "@paperclipai/shared";
-import type { PaperclipPluginManifestV1 } from "@paperclipai/shared";
-import { PLUGIN_API_VERSION } from "@paperclipai/shared";
-import { badRequest } from "../errors.js";
+import type {PaperclipPluginManifestV1} from "@paperclipai/shared";
+import {PLUGIN_API_VERSION, pluginManifestV1Schema} from "@paperclipai/shared";
+import {badRequest} from "../errors.js";
 
 // ---------------------------------------------------------------------------
 // Supported manifest API versions
@@ -33,8 +32,8 @@ const SUPPORTED_VERSIONS = [PLUGIN_API_VERSION] as const;
  * Successful parse result.
  */
 export interface ManifestParseSuccess {
-  success: true;
-  manifest: PaperclipPluginManifestV1;
+    success: true;
+    manifest: PaperclipPluginManifestV1;
 }
 
 /**
@@ -42,9 +41,9 @@ export interface ManifestParseSuccess {
  * wrong; `details` is the raw Zod error list for programmatic inspection.
  */
 export interface ManifestParseFailure {
-  success: false;
-  errors: string;
-  details: Array<{ path: (string | number)[]; message: string }>;
+    success: false;
+    errors: string;
+    details: Array<{ path: (string | number)[]; message: string }>;
 }
 
 /** Union of parse outcomes. */
@@ -60,34 +59,34 @@ export type ManifestParseResult = ManifestParseSuccess | ManifestParseFailure;
  * @see PLUGIN_SPEC.md §10 — Plugin Manifest
  */
 export interface PluginManifestValidator {
-  /**
-   * Try to parse `input` as a plugin manifest.
-   *
-   * Returns a {@link ManifestParseSuccess} when the input passes all
-   * validation rules, or a {@link ManifestParseFailure} with human-readable
-   * error messages when it does not.
-   *
-   * This is the "safe" variant — it never throws.
-   */
-  parse(input: unknown): ManifestParseResult;
+    /**
+     * Try to parse `input` as a plugin manifest.
+     *
+     * Returns a {@link ManifestParseSuccess} when the input passes all
+     * validation rules, or a {@link ManifestParseFailure} with human-readable
+     * error messages when it does not.
+     *
+     * This is the "safe" variant — it never throws.
+     */
+    parse(input: unknown): ManifestParseResult;
 
-  /**
-   * Parse `input` as a plugin manifest, throwing a 400 HttpError on failure.
-   *
-   * Use this at install time when an invalid manifest should surface as an
-   * HTTP error to the caller.
-   *
-   * @throws {HttpError} 400 Bad Request if the manifest is invalid.
-   */
-  parseOrThrow(input: unknown): PaperclipPluginManifestV1;
+    /**
+     * Parse `input` as a plugin manifest, throwing a 400 HttpError on failure.
+     *
+     * Use this at install time when an invalid manifest should surface as an
+     * HTTP error to the caller.
+     *
+     * @throws {HttpError} 400 Bad Request if the manifest is invalid.
+     */
+    parseOrThrow(input: unknown): PaperclipPluginManifestV1;
 
-  /**
-   * Return the list of plugin API versions supported by this host.
-   *
-   * Callers can use this to present the supported version range to operators
-   * or to decide whether a candidate plugin can be installed.
-   */
-  getSupportedVersions(): readonly number[];
+    /**
+     * Return the list of plugin API versions supported by this host.
+     *
+     * Callers can use this to present the supported version range to operators
+     * or to decide whether a candidate plugin can be installed.
+     */
+    getSupportedVersions(): readonly number[];
 }
 
 // ---------------------------------------------------------------------------
@@ -117,52 +116,52 @@ export interface PluginManifestValidator {
  * ```
  */
 export function pluginManifestValidator(): PluginManifestValidator {
-  return {
-    parse(input: unknown): ManifestParseResult {
-      const result = pluginManifestV1Schema.safeParse(input);
+    return {
+        parse(input: unknown): ManifestParseResult {
+            const result = pluginManifestV1Schema.safeParse(input);
 
-      if (result.success) {
-        return {
-          success: true,
-          manifest: result.data as PaperclipPluginManifestV1,
-        };
-      }
+            if (result.success) {
+                return {
+                    success: true,
+                    manifest: result.data as PaperclipPluginManifestV1,
+                };
+            }
 
-      const details = result.error.issues.map((issue) => ({
-        // Zod 4 types an issue path as `PropertyKey[]`, which can include a
-        // symbol. A manifest path only has string or number segments, so map a
-        // rare symbol segment to its string form for a stable message.
-        path: issue.path.map((segment) =>
-          typeof segment === "symbol" ? segment.toString() : segment,
-        ),
-        message: issue.message,
-      }));
+            const details = result.error.issues.map((issue) => ({
+                // Zod 4 types an issue path as `PropertyKey[]`, which can include a
+                // symbol. A manifest path only has string or number segments, so map a
+                // rare symbol segment to its string form for a stable message.
+                path: issue.path.map((segment) =>
+                    typeof segment === "symbol" ? segment.toString() : segment,
+                ),
+                message: issue.message,
+            }));
 
-      const errors = details
-        .map(({ path, message }) =>
-          path.length > 0 ? `${path.join(".")}: ${message}` : message,
-        )
-        .join("; ");
+            const errors = details
+                .map(({path, message}) =>
+                    path.length > 0 ? `${path.join(".")}: ${message}` : message,
+                )
+                .join("; ");
 
-      return {
-        success: false,
-        errors,
-        details,
-      };
-    },
+            return {
+                success: false,
+                errors,
+                details,
+            };
+        },
 
-    parseOrThrow(input: unknown): PaperclipPluginManifestV1 {
-      const result = this.parse(input);
+        parseOrThrow(input: unknown): PaperclipPluginManifestV1 {
+            const result = this.parse(input);
 
-      if (!result.success) {
-        throw badRequest(`Invalid plugin manifest: ${result.errors}`, result.details);
-      }
+            if (!result.success) {
+                throw badRequest(`Invalid plugin manifest: ${result.errors}`, result.details);
+            }
 
-      return result.manifest;
-    },
+            return result.manifest;
+        },
 
-    getSupportedVersions(): readonly number[] {
-      return SUPPORTED_VERSIONS;
-    },
-  };
+        getSupportedVersions(): readonly number[] {
+            return SUPPORTED_VERSIONS;
+        },
+    };
 }

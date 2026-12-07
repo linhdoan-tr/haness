@@ -6,7 +6,7 @@ on:
     inputs:
       operation:
         type: choice
-        options: [evaluate, bootstrap]
+        options: [ evaluate, bootstrap ]
         default: evaluate
         description: Run the exact TestOps selection, or register its catalog plan
       ALLURE_JOB_RUN_ID:
@@ -135,7 +135,7 @@ jobs:
 
   build:
     name: Build the immutable catalog source without service or model credentials
-    needs: [authorize, select]
+    needs: [ authorize, select ]
     if: needs.authorize.outputs.operation == 'evaluate'
     runs-on: ${{ needs.authorize.outputs.runner }}
     timeout-minutes: 45
@@ -197,7 +197,7 @@ jobs:
 
   chat:
     name: ${{ matrix.executionId }}
-    needs: [authorize, select, build]
+    needs: [ authorize, select, build ]
     if: needs.authorize.outputs.operation == 'evaluate' && needs.select.outputs.native_count != '0'
     strategy:
       fail-fast: false
@@ -224,7 +224,7 @@ jobs:
 
   chat_external:
     name: ${{ matrix.executionId }}
-    needs: [authorize, select, build]
+    needs: [ authorize, select, build ]
     if: needs.authorize.outputs.operation == 'evaluate' && needs.select.outputs.external_count != '0'
     strategy:
       fail-fast: false
@@ -251,7 +251,7 @@ jobs:
 
   aggregate:
     name: Validate and merge every selected metadata-only projection
-    needs: [authorize, select, build, chat, chat_external]
+    needs: [ authorize, select, build, chat, chat_external ]
     if: always() && !cancelled() && needs.authorize.outputs.operation == 'evaluate' && needs.select.result == 'success' && needs.build.result == 'success' && (needs.chat.result == 'success' || needs.chat.result == 'failure' || needs.chat_external.result == 'success' || needs.chat_external.result == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -311,7 +311,7 @@ jobs:
 
   verify:
     name: Verify final coverage without uploading any result again
-    needs: [authorize, select, aggregate]
+    needs: [ authorize, select, aggregate ]
     if: always() && !cancelled() && needs.authorize.outputs.operation == 'evaluate' && needs.aggregate.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10

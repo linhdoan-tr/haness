@@ -1,11 +1,7 @@
-import {
-  SETTING_DEFAULTS_ENV_KEY,
-  parseSettingDefaults,
-  type OperatorSettingDefaults,
-} from "@paperclipai/shared";
-import { logger } from "../middleware/logger.js";
+import {type OperatorSettingDefaults, parseSettingDefaults, SETTING_DEFAULTS_ENV_KEY,} from "@paperclipai/shared";
+import {logger} from "../middleware/logger.js";
 
-export { SETTING_DEFAULTS_ENV_KEY };
+export {SETTING_DEFAULTS_ENV_KEY};
 
 export type SettingDefaultsEnv = Record<string, string | undefined>;
 
@@ -24,17 +20,17 @@ let cache: { raw: string | undefined; defaults: OperatorSettingDefaults | null }
  * is loud and immediate.
  */
 export function getOperatorSettingDefaults(
-  env: SettingDefaultsEnv = process.env,
+    env: SettingDefaultsEnv = process.env,
 ): OperatorSettingDefaults | null {
-  const raw = env[SETTING_DEFAULTS_ENV_KEY];
-  if (cache && cache.raw === raw) return cache.defaults;
-  const { defaults, unknown } = parseSettingDefaults(raw);
-  if (unknown.length > 0) {
-    logger.warn(
-      { unknownKeys: unknown },
-      `${SETTING_DEFAULTS_ENV_KEY} contains unknown fields; they are ignored`,
-    );
-  }
-  cache = { raw, defaults };
-  return cache.defaults;
+    const raw = env[SETTING_DEFAULTS_ENV_KEY];
+    if (cache && cache.raw === raw) return cache.defaults;
+    const {defaults, unknown} = parseSettingDefaults(raw);
+    if (unknown.length > 0) {
+        logger.warn(
+            {unknownKeys: unknown},
+            `${SETTING_DEFAULTS_ENV_KEY} contains unknown fields; they are ignored`,
+        );
+    }
+    cache = {raw, defaults};
+    return cache.defaults;
 }

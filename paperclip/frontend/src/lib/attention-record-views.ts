@@ -1,7 +1,7 @@
-import type { QueryClient } from "@tanstack/react-query";
-import type { AttentionItem } from "@paperclipai/shared";
-import { queryKeys } from "./queryKeys";
-import type { IssueThreadInteraction } from "./issue-thread-interactions";
+import type {QueryClient} from "@tanstack/react-query";
+import type {AttentionItem} from "@paperclipai/shared";
+import {queryKeys} from "./queryKeys";
+import type {IssueThreadInteraction} from "./issue-thread-interactions";
 
 /**
  * One record, many views (PAP-749 design review, Part 2). A card's source
@@ -11,44 +11,44 @@ import type { IssueThreadInteraction } from "./issue-thread-interactions";
  * from LiveUpdatesProvider.
  */
 export function attentionRecordQueryKeys(companyId: string, item: AttentionItem): ReadonlyArray<readonly unknown[]> {
-  const keys: Array<readonly unknown[]> = [queryKeys.attention(companyId)];
-  const metadata = item.subject.metadata;
-  switch (item.sourceKind) {
-    case "issue_thread_interaction": {
-      // Task detail caches interactions under the route's identifier, while
-      // the card resolver uses the task UUID.
-      const refs = new Set(
-        [metadata?.issueId, item.relatedIssue?.id, item.relatedIssue?.identifier]
-          .filter((ref): ref is string => typeof ref === "string" && ref.length > 0),
-      );
-      for (const ref of refs) keys.push(queryKeys.issues.interactions(ref));
-      keys.push(["issues", "pending-questions"], ["issues", "decision-receipts"]);
-      break;
+    const keys: Array<readonly unknown[]> = [queryKeys.attention(companyId)];
+    const metadata = item.subject.metadata;
+    switch (item.sourceKind) {
+        case "issue_thread_interaction": {
+            // Task detail caches interactions under the route's identifier, while
+            // the card resolver uses the task UUID.
+            const refs = new Set(
+                [metadata?.issueId, item.relatedIssue?.id, item.relatedIssue?.identifier]
+                    .filter((ref): ref is string => typeof ref === "string" && ref.length > 0),
+            );
+            for (const ref of refs) keys.push(queryKeys.issues.interactions(ref));
+            keys.push(["issues", "pending-questions"], ["issues", "decision-receipts"]);
+            break;
+        }
+        case "approval":
+            keys.push(["approvals", companyId], queryKeys.approvals.detail(item.subject.id));
+            break;
+        case "decision":
+            keys.push(["decisions", companyId], queryKeys.decisions.detail(item.subject.id), ["issues", "decision-receipts"]);
+            break;
+        case "join_request":
+            keys.push(queryKeys.access.joinRequests(companyId));
+            break;
+        case "budget_alert": {
+            // A hard stop answers its override approval in the same write (PAP-768).
+            keys.push(queryKeys.budgets.overview(companyId), ["approvals", companyId]);
+            const approvalId = metadata?.approvalId;
+            if (typeof approvalId === "string" && approvalId) keys.push(queryKeys.approvals.detail(approvalId));
+            break;
+        }
     }
-    case "approval":
-      keys.push(["approvals", companyId], queryKeys.approvals.detail(item.subject.id));
-      break;
-    case "decision":
-      keys.push(["decisions", companyId], queryKeys.decisions.detail(item.subject.id), ["issues", "decision-receipts"]);
-      break;
-    case "join_request":
-      keys.push(queryKeys.access.joinRequests(companyId));
-      break;
-    case "budget_alert": {
-      // A hard stop answers its override approval in the same write (PAP-768).
-      keys.push(queryKeys.budgets.overview(companyId), ["approvals", companyId]);
-      const approvalId = metadata?.approvalId;
-      if (typeof approvalId === "string" && approvalId) keys.push(queryKeys.approvals.detail(approvalId));
-      break;
-    }
-  }
-  return keys;
+    return keys;
 }
 
 export function invalidateAttentionRecordViews(queryClient: QueryClient, companyId: string, item: AttentionItem) {
-  for (const queryKey of attentionRecordQueryKeys(companyId, item)) {
-    void queryClient.invalidateQueries({ queryKey });
-  }
+    for (const queryKey of attentionRecordQueryKeys(companyId, item)) {
+        void queryClient.invalidateQueries({queryKey});
+    }
 }
 
 /**
@@ -60,19 +60,19 @@ export function invalidateAttentionRecordViews(queryClient: QueryClient, company
  * Other people's tabs get the same change from LiveUpdatesProvider.
  */
 export function invalidateInteractionRecordViews(queryClient: QueryClient, companyId: string, interaction?: IssueThreadInteraction) {
-  const keys = [["issues", "interactions"], queryKeys.attention(companyId), ["issues", "pending-questions"], ["issues", "decision-receipts"]];
-  // Initial reads can also predate this write. Cancel before invalidation so
-  // they cannot restore a question that has already been answered.
-  for (const queryKey of keys) {
-    void queryClient.cancelQueries({ queryKey });
-  }
-  if (interaction) {
-    // UUID and identifier routes can both be mounted. Give every cached copy
-    // the same canonical receipt before their authoritative reads complete.
-    queryClient.setQueriesData<IssueThreadInteraction[]>(
-      { queryKey: ["issues", "interactions"] },
-      current => current?.map(entry => entry.id === interaction.id ? interaction : entry),
-    );
-  }
-  for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
+    const keys = [["issues", "interactions"], queryKeys.attention(companyId), ["issues", "pending-questions"], ["issues", "decision-receipts"]];
+    // Initial reads can also predate this write. Cancel before invalidation so
+    // they cannot restore a question that has already been answered.
+    for (const queryKey of keys) {
+        void queryClient.cancelQueries({queryKey});
+    }
+    if (interaction) {
+        // UUID and identifier routes can both be mounted. Give every cached copy
+        // the same canonical receipt before their authoritative reads complete.
+        queryClient.setQueriesData<IssueThreadInteraction[]>(
+            {queryKey: ["issues", "interactions"]},
+            current => current?.map(entry => entry.id === interaction.id ? interaction : entry),
+        );
+    }
+    for (const queryKey of keys) void queryClient.invalidateQueries({queryKey});
 }

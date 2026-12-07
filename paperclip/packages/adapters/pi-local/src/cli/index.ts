@@ -1,1 +1,1 @@
-export { printPiStreamEvent } from "./format-event.js";
+export {printPiStreamEvent} from "./format-event.js";

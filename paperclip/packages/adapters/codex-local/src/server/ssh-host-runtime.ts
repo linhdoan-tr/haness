@@ -1,35 +1,40 @@
-import { shellQuote } from "@paperclipai/adapter-utils/ssh";
+import {shellQuote} from "@paperclipai/adapter-utils/ssh";
 
 export async function readCodexSshHostHome(input: {
-  configuredHome?: string;
-  run: (command: string) => Promise<{ stdout: string }>;
+    configuredHome?: string;
+    run: (command: string) => Promise<{ stdout: string }>;
 }): Promise<{ home: string; config: string; exists: boolean }> {
-  const result = await input.run(`set -eu
+    const result = await input.run(`set -eu
 native_codex_home=${input.configuredHome ? shellQuote(input.configuredHome) : '"${CODEX_HOME:-$HOME/.codex}"'}
 case "$native_codex_home" in /*) ;; *) echo 'Remote CODEX_HOME must be absolute' >&2; exit 1 ;; esac
 printf '%s' "$native_codex_home" | base64 | tr -d '\\r\\n'
 printf '\\n'
 if [ -e "$native_codex_home/config.toml" ]; then printf 'present\\n'; base64 < "$native_codex_home/config.toml"; else printf 'absent\\n'; fi`);
-  const [encodedHome, status, ...encodedConfig] = result.stdout.split("\n");
-  const home = Buffer.from(encodedHome ?? "", "base64").toString("utf8");
-  if (!home.startsWith("/") || !["present", "absent"].includes(status ?? "")) throw new Error("Cannot read remote Codex configuration");
-  return { home, config: Buffer.from(encodedConfig.join(""), "base64").toString("utf8"), exists: status === "present" };
+    const [encodedHome, status, ...encodedConfig] = result.stdout.split("\n");
+    const home = Buffer.from(encodedHome ?? "", "base64").toString("utf8");
+    if (!home.startsWith("/") || !["present", "absent"].includes(status ?? "")) throw new Error("Cannot read remote Codex configuration");
+    return {home, config: Buffer.from(encodedConfig.join(""), "base64").toString("utf8"), exists: status === "present"};
 }
 
 export async function readCodexSshHostProfile(input: {
-  home: string; profile: string; run: (command: string) => Promise<{ stdout: string }>;
+    home: string; profile: string; run: (command: string) => Promise<{ stdout: string }>;
 }): Promise<string> {
-  if (!/^[A-Za-z0-9_-]+$/.test(input.profile)) throw new Error("Invalid remote Codex profile");
-  const result = await input.run(`set -eu
+    if (!/^[A-Za-z0-9_-]+$/.test(input.profile)) throw new Error("Invalid remote Codex profile");
+    const result = await input.run(`set -eu
 profile_file=${shellQuote(`${input.home}/${input.profile}.config.toml`)}
 test -f "$profile_file" && test ! -L "$profile_file"
 base64 < "$profile_file"`);
-  return Buffer.from(result.stdout, "base64").toString("utf8");
+    return Buffer.from(result.stdout, "base64").toString("utf8");
 }
 
-export function buildCodexSshHostRuntimeInstall(input: { home: string; assetDir: string; exists: boolean; profileFilename?: string }): string {
-  if (input.profileFilename && !/^[A-Za-z0-9_-]+\.config\.toml$/.test(input.profileFilename)) throw new Error("Invalid Codex runtime profile");
-  const script = `set -eu
+export function buildCodexSshHostRuntimeInstall(input: {
+    home: string;
+    assetDir: string;
+    exists: boolean;
+    profileFilename?: string
+}): string {
+    if (input.profileFilename && !/^[A-Za-z0-9_-]+\.config\.toml$/.test(input.profileFilename)) throw new Error("Invalid Codex runtime profile");
+    const script = `set -eu
 umask 077
 native_codex_home=$1
 asset=$2
@@ -84,5 +89,5 @@ chmod 600 "$tmp"
 mv -f "$tmp" "$native_codex_home/config.toml"
 mv -f "$tmp.skills" "$manifest"
 ${input.profileFilename ? `cp "$asset/"${shellQuote(input.profileFilename)} "$native_codex_home/"${shellQuote(input.profileFilename)}` : ""}`;
-  return `sh -c ${shellQuote(script)} -- ${shellQuote(input.home)} ${shellQuote(input.assetDir)}`;
+    return `sh -c ${shellQuote(script)} -- ${shellQuote(input.home)} ${shellQuote(input.assetDir)}`;
 }

@@ -1,117 +1,117 @@
-import { execFileSync } from "node:child_process";
+import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import {fileURLToPath} from "node:url";
 
 const VALID_TEMPLATES = ["default", "connector", "workspace", "environment"] as const;
 type PluginTemplate = (typeof VALID_TEMPLATES)[number];
 const VALID_CATEGORIES = new Set(["connector", "workspace", "automation", "ui", "environment"] as const);
 
 export interface ScaffoldPluginOptions {
-  pluginName: string;
-  outputDir: string;
-  template?: PluginTemplate;
-  displayName?: string;
-  description?: string;
-  author?: string;
-  category?: "connector" | "workspace" | "automation" | "ui" | "environment";
-  sdkPath?: string;
+    pluginName: string;
+    outputDir: string;
+    template?: PluginTemplate;
+    displayName?: string;
+    description?: string;
+    author?: string;
+    category?: "connector" | "workspace" | "automation" | "ui" | "environment";
+    sdkPath?: string;
 }
 
 /** Validate npm-style plugin package names (scoped or unscoped). */
 export function isValidPluginName(name: string): boolean {
-  const scopedPattern = /^@[a-z0-9_-]+\/[a-z0-9._-]+$/;
-  const unscopedPattern = /^[a-z0-9._-]+$/;
-  return scopedPattern.test(name) || unscopedPattern.test(name);
+    const scopedPattern = /^@[a-z0-9_-]+\/[a-z0-9._-]+$/;
+    const unscopedPattern = /^[a-z0-9._-]+$/;
+    return scopedPattern.test(name) || unscopedPattern.test(name);
 }
 
 /** Convert `@scope/name` to an output directory basename (`name`). */
 function packageToDirName(pluginName: string): string {
-  return pluginName.replace(/^@[^/]+\//, "");
+    return pluginName.replace(/^@[^/]+\//, "");
 }
 
 /** Convert an npm package name into a manifest-safe plugin id. */
 function packageToManifestId(pluginName: string): string {
-  if (!pluginName.startsWith("@")) {
-    return pluginName;
-  }
+    if (!pluginName.startsWith("@")) {
+        return pluginName;
+    }
 
-  return pluginName.slice(1).replace("/", ".");
+    return pluginName.slice(1).replace("/", ".");
 }
 
 /** Build a human-readable display name from package name tokens. */
 function makeDisplayName(pluginName: string): string {
-  const raw = packageToDirName(pluginName).replace(/[._-]+/g, " ").trim();
-  return raw
-    .split(/\s+/)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+    const raw = packageToDirName(pluginName).replace(/[._-]+/g, " ").trim();
+    return raw
+        .split(/\s+/)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
 }
 
 function writeFile(target: string, content: string) {
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, content);
+    fs.mkdirSync(path.dirname(target), {recursive: true});
+    fs.writeFileSync(target, content);
 }
 
 function quote(value: string): string {
-  return JSON.stringify(value);
+    return JSON.stringify(value);
 }
 
 function toPosixPath(value: string): string {
-  return value.split(path.sep).join("/");
+    return value.split(path.sep).join("/");
 }
 
 export function shellQuote(value: string): string {
-  if (/^[A-Za-z0-9_/:=.,@%+-]+$/.test(value)) return value;
-  return `'${value.replace(/'/g, "'\"'\"'")}'`;
+    if (/^[A-Za-z0-9_/:=.,@%+-]+$/.test(value)) return value;
+    return `'${value.replace(/'/g, "'\"'\"'")}'`;
 }
 
 function formatFileDependency(absPath: string): string {
-  return `file:${toPosixPath(path.resolve(absPath))}`;
+    return `file:${toPosixPath(path.resolve(absPath))}`;
 }
 
 function getLocalSdkPackagePath(): string {
-  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "sdk");
+    return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "sdk");
 }
 
 function getRepoRootFromSdkPath(sdkPath: string): string {
-  return path.resolve(sdkPath, "..", "..", "..");
+    return path.resolve(sdkPath, "..", "..", "..");
 }
 
 function getLocalSharedPackagePath(sdkPath: string): string {
-  return path.resolve(getRepoRootFromSdkPath(sdkPath), "packages", "shared");
+    return path.resolve(getRepoRootFromSdkPath(sdkPath), "packages", "shared");
 }
 
 function isInsideDir(targetPath: string, parentPath: string): boolean {
-  const relative = path.relative(parentPath, targetPath);
-  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+    const relative = path.relative(parentPath, targetPath);
+    return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
 }
 
 function packLocalPackage(packagePath: string, outputDir: string): string {
-  const packageJsonPath = path.join(packagePath, "package.json");
-  if (!fs.existsSync(packageJsonPath)) {
-    throw new Error(`Package package.json not found at ${packageJsonPath}`);
-  }
+    const packageJsonPath = path.join(packagePath, "package.json");
+    if (!fs.existsSync(packageJsonPath)) {
+        throw new Error(`Package package.json not found at ${packageJsonPath}`);
+    }
 
-  const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as {
-    name?: string;
-    version?: string;
-  };
-  const packageName = packageJson.name ?? path.basename(packagePath);
-  const packageVersion = packageJson.version ?? "0.0.0";
-  const tarballFileName = `${packageName.replace(/^@/, "").replace("/", "-")}-${packageVersion}.tgz`;
-  const sdkBundleDir = path.join(outputDir, ".paperclip-sdk");
+    const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as {
+        name?: string;
+        version?: string;
+    };
+    const packageName = packageJson.name ?? path.basename(packagePath);
+    const packageVersion = packageJson.version ?? "0.0.0";
+    const tarballFileName = `${packageName.replace(/^@/, "").replace("/", "-")}-${packageVersion}.tgz`;
+    const sdkBundleDir = path.join(outputDir, ".paperclip-sdk");
 
-  fs.mkdirSync(sdkBundleDir, { recursive: true });
-  execFileSync("pnpm", ["build"], { cwd: packagePath, stdio: "pipe" });
-  execFileSync("pnpm", ["pack", "--pack-destination", sdkBundleDir], { cwd: packagePath, stdio: "pipe" });
+    fs.mkdirSync(sdkBundleDir, {recursive: true});
+    execFileSync("pnpm", ["build"], {cwd: packagePath, stdio: "pipe"});
+    execFileSync("pnpm", ["pack", "--pack-destination", sdkBundleDir], {cwd: packagePath, stdio: "pipe"});
 
-  const tarballPath = path.join(sdkBundleDir, tarballFileName);
-  if (!fs.existsSync(tarballPath)) {
-    throw new Error(`Packed tarball was not created at ${tarballPath}`);
-  }
+    const tarballPath = path.join(sdkBundleDir, tarballFileName);
+    if (!fs.existsSync(tarballPath)) {
+        throw new Error(`Packed tarball was not created at ${tarballPath}`);
+    }
 
-  return tarballPath;
+    return tarballPath;
 }
 
 /**
@@ -121,120 +121,120 @@ function packLocalPackage(packagePath: string, outputDir: string): string {
  * and a local dev server script for hot-reload workflow.
  */
 export function scaffoldPluginProject(options: ScaffoldPluginOptions): string {
-  const template = options.template ?? "default";
-  if (!VALID_TEMPLATES.includes(template)) {
-    throw new Error(`Invalid template '${template}'. Expected one of: ${VALID_TEMPLATES.join(", ")}`);
-  }
-
-  if (!isValidPluginName(options.pluginName)) {
-    throw new Error("Invalid plugin name. Must be lowercase and may include scope, dots, underscores, or hyphens.");
-  }
-
-  if (options.category && !VALID_CATEGORIES.has(options.category)) {
-    throw new Error(`Invalid category '${options.category}'. Expected one of: ${[...VALID_CATEGORIES].join(", ")}`);
-  }
-
-  const outputDir = path.resolve(options.outputDir);
-  if (fs.existsSync(outputDir)) {
-    throw new Error(`Directory already exists: ${outputDir}`);
-  }
-
-  const displayName = options.displayName ?? makeDisplayName(options.pluginName);
-  const description = options.description ?? "A Paperclip plugin";
-  const author = options.author ?? "Plugin Author";
-  const category = options.category ?? (template === "workspace" ? "workspace" : template === "environment" ? "environment" : "connector");
-  const manifestId = packageToManifestId(options.pluginName);
-  const localSdkPath = path.resolve(options.sdkPath ?? getLocalSdkPackagePath());
-  const localSharedPath = getLocalSharedPackagePath(localSdkPath);
-  const repoRoot = getRepoRootFromSdkPath(localSdkPath);
-  const useWorkspaceSdk = isInsideDir(outputDir, repoRoot);
-
-  fs.mkdirSync(outputDir, { recursive: true });
-
-  const packedSharedTarball = useWorkspaceSdk ? null : packLocalPackage(localSharedPath, outputDir);
-  const sdkDependency = useWorkspaceSdk
-    ? "workspace:*"
-    : `file:${toPosixPath(path.relative(outputDir, packLocalPackage(localSdkPath, outputDir)))}`;
-
-  const packageJson = {
-    name: options.pluginName,
-    version: "0.1.0",
-    type: "module",
-    private: true,
-    description,
-    scripts: {
-      build: "node ./esbuild.config.mjs",
-      "build:rollup": "rollup -c",
-      dev: "node ./esbuild.config.mjs --watch",
-      "dev:ui": "paperclip-plugin-dev-server --root . --ui-dir dist/ui --port 4177",
-      test: "vitest run --config ./vitest.config.ts",
-      typecheck: "tsc --noEmit"
-    },
-    paperclipPlugin: {
-      manifest: "./dist/manifest.js",
-      worker: "./dist/worker.js",
-      ui: "./dist/ui/"
-    },
-    keywords: ["paperclip", "plugin", category],
-    author,
-    license: "MIT",
-    ...(packedSharedTarball
-      ? {
-        pnpm: {
-          overrides: {
-            "@paperclipai/shared": `file:${toPosixPath(path.relative(outputDir, packedSharedTarball))}`,
-          },
-        },
-      }
-      : {}),
-    devDependencies: {
-      ...(packedSharedTarball
-        ? {
-          "@paperclipai/shared": `file:${toPosixPath(path.relative(outputDir, packedSharedTarball))}`,
-        }
-        : {}),
-      "@paperclipai/plugin-sdk": sdkDependency,
-      "@rollup/plugin-node-resolve": "^16.0.1",
-      "@rollup/plugin-typescript": "^12.1.2",
-      "@types/node": "^24.0.0",
-      "@types/react": "^19.0.8",
-      esbuild: "^0.27.3",
-      rollup: "^4.38.0",
-      tslib: "^2.8.1",
-      typescript: "^5.7.3",
-      vitest: "^3.0.5"
-    },
-    peerDependencies: {
-      react: ">=18"
+    const template = options.template ?? "default";
+    if (!VALID_TEMPLATES.includes(template)) {
+        throw new Error(`Invalid template '${template}'. Expected one of: ${VALID_TEMPLATES.join(", ")}`);
     }
-  };
 
-  writeFile(path.join(outputDir, "package.json"), `${JSON.stringify(packageJson, null, 2)}\n`);
+    if (!isValidPluginName(options.pluginName)) {
+        throw new Error("Invalid plugin name. Must be lowercase and may include scope, dots, underscores, or hyphens.");
+    }
 
-  const tsconfig = {
-    compilerOptions: {
-      target: "ES2022",
-      module: "NodeNext",
-      moduleResolution: "NodeNext",
-      lib: ["ES2022", "DOM"],
-      jsx: "react-jsx",
-      strict: true,
-      skipLibCheck: true,
-      declaration: true,
-      declarationMap: true,
-      sourceMap: true,
-      outDir: "dist",
-      rootDir: "."
-    },
-    include: ["src", "tests"],
-    exclude: ["dist", "node_modules"]
-  };
+    if (options.category && !VALID_CATEGORIES.has(options.category)) {
+        throw new Error(`Invalid category '${options.category}'. Expected one of: ${[...VALID_CATEGORIES].join(", ")}`);
+    }
 
-  writeFile(path.join(outputDir, "tsconfig.json"), `${JSON.stringify(tsconfig, null, 2)}\n`);
+    const outputDir = path.resolve(options.outputDir);
+    if (fs.existsSync(outputDir)) {
+        throw new Error(`Directory already exists: ${outputDir}`);
+    }
 
-  writeFile(
-    path.join(outputDir, "esbuild.config.mjs"),
-    `import esbuild from "esbuild";
+    const displayName = options.displayName ?? makeDisplayName(options.pluginName);
+    const description = options.description ?? "A Paperclip plugin";
+    const author = options.author ?? "Plugin Author";
+    const category = options.category ?? (template === "workspace" ? "workspace" : template === "environment" ? "environment" : "connector");
+    const manifestId = packageToManifestId(options.pluginName);
+    const localSdkPath = path.resolve(options.sdkPath ?? getLocalSdkPackagePath());
+    const localSharedPath = getLocalSharedPackagePath(localSdkPath);
+    const repoRoot = getRepoRootFromSdkPath(localSdkPath);
+    const useWorkspaceSdk = isInsideDir(outputDir, repoRoot);
+
+    fs.mkdirSync(outputDir, {recursive: true});
+
+    const packedSharedTarball = useWorkspaceSdk ? null : packLocalPackage(localSharedPath, outputDir);
+    const sdkDependency = useWorkspaceSdk
+        ? "workspace:*"
+        : `file:${toPosixPath(path.relative(outputDir, packLocalPackage(localSdkPath, outputDir)))}`;
+
+    const packageJson = {
+        name: options.pluginName,
+        version: "0.1.0",
+        type: "module",
+        private: true,
+        description,
+        scripts: {
+            build: "node ./esbuild.config.mjs",
+            "build:rollup": "rollup -c",
+            dev: "node ./esbuild.config.mjs --watch",
+            "dev:ui": "paperclip-plugin-dev-server --root . --ui-dir dist/ui --port 4177",
+            test: "vitest run --config ./vitest.config.ts",
+            typecheck: "tsc --noEmit"
+        },
+        paperclipPlugin: {
+            manifest: "./dist/manifest.js",
+            worker: "./dist/worker.js",
+            ui: "./dist/ui/"
+        },
+        keywords: ["paperclip", "plugin", category],
+        author,
+        license: "MIT",
+        ...(packedSharedTarball
+            ? {
+                pnpm: {
+                    overrides: {
+                        "@paperclipai/shared": `file:${toPosixPath(path.relative(outputDir, packedSharedTarball))}`,
+                    },
+                },
+            }
+            : {}),
+        devDependencies: {
+            ...(packedSharedTarball
+                ? {
+                    "@paperclipai/shared": `file:${toPosixPath(path.relative(outputDir, packedSharedTarball))}`,
+                }
+                : {}),
+            "@paperclipai/plugin-sdk": sdkDependency,
+            "@rollup/plugin-node-resolve": "^16.0.1",
+            "@rollup/plugin-typescript": "^12.1.2",
+            "@types/node": "^24.0.0",
+            "@types/react": "^19.0.8",
+            esbuild: "^0.27.3",
+            rollup: "^4.38.0",
+            tslib: "^2.8.1",
+            typescript: "^5.7.3",
+            vitest: "^3.0.5"
+        },
+        peerDependencies: {
+            react: ">=18"
+        }
+    };
+
+    writeFile(path.join(outputDir, "package.json"), `${JSON.stringify(packageJson, null, 2)}\n`);
+
+    const tsconfig = {
+        compilerOptions: {
+            target: "ES2022",
+            module: "NodeNext",
+            moduleResolution: "NodeNext",
+            lib: ["ES2022", "DOM"],
+            jsx: "react-jsx",
+            strict: true,
+            skipLibCheck: true,
+            declaration: true,
+            declarationMap: true,
+            sourceMap: true,
+            outDir: "dist",
+            rootDir: "."
+        },
+        include: ["src", "tests"],
+        exclude: ["dist", "node_modules"]
+    };
+
+    writeFile(path.join(outputDir, "tsconfig.json"), `${JSON.stringify(tsconfig, null, 2)}\n`);
+
+    writeFile(
+        path.join(outputDir, "esbuild.config.mjs"),
+        `import esbuild from "esbuild";
 import { createPluginBundlerPresets } from "@paperclipai/plugin-sdk/bundlers";
 
 const presets = createPluginBundlerPresets({ uiEntry: "src/ui/index.tsx" });
@@ -252,11 +252,11 @@ if (watch) {
   await Promise.all([workerCtx.dispose(), manifestCtx.dispose(), uiCtx.dispose()]);
 }
 `,
-  );
+    );
 
-  writeFile(
-    path.join(outputDir, "rollup.config.mjs"),
-    `import { nodeResolve } from "@rollup/plugin-node-resolve";
+    writeFile(
+        path.join(outputDir, "rollup.config.mjs"),
+        `import { nodeResolve } from "@rollup/plugin-node-resolve";
 import typescript from "@rollup/plugin-typescript";
 import { createPluginBundlerPresets } from "@paperclipai/plugin-sdk/bundlers";
 
@@ -285,11 +285,11 @@ export default [
   withPlugins(presets.rollup.ui),
 ].filter(Boolean);
 `,
-  );
+    );
 
-  writeFile(
-    path.join(outputDir, "vitest.config.ts"),
-    `import { defineConfig } from "vitest/config";
+    writeFile(
+        path.join(outputDir, "vitest.config.ts"),
+        `import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
@@ -298,12 +298,12 @@ export default defineConfig({
   },
 });
 `,
-  );
+    );
 
-  if (template === "environment") {
-    writeFile(
-      path.join(outputDir, "src", "manifest.ts"),
-      `import type { PaperclipPluginManifestV1 } from "@paperclipai/plugin-sdk";
+    if (template === "environment") {
+        writeFile(
+            path.join(outputDir, "src", "manifest.ts"),
+            `import type { PaperclipPluginManifestV1 } from "@paperclipai/plugin-sdk";
 
 const manifest: PaperclipPluginManifestV1 = {
   id: ${quote(manifestId)},
@@ -343,11 +343,11 @@ const manifest: PaperclipPluginManifestV1 = {
 
 export default manifest;
 `,
-    );
+        );
 
-    writeFile(
-      path.join(outputDir, "src", "worker.ts"),
-      `import { definePlugin, runWorker } from "@paperclipai/plugin-sdk";
+        writeFile(
+            path.join(outputDir, "src", "worker.ts"),
+            `import { definePlugin, runWorker } from "@paperclipai/plugin-sdk";
 import type {
   PluginEnvironmentValidateConfigParams,
   PluginEnvironmentProbeParams,
@@ -423,11 +423,11 @@ const plugin = definePlugin({
 export default plugin;
 runWorker(plugin, import.meta.url);
 `,
-    );
+        );
 
-    writeFile(
-      path.join(outputDir, "src", "ui", "index.tsx"),
-      `import { usePluginData, type PluginWidgetProps } from "@paperclipai/plugin-sdk/ui";
+        writeFile(
+            path.join(outputDir, "src", "ui", "index.tsx"),
+            `import { usePluginData, type PluginWidgetProps } from "@paperclipai/plugin-sdk/ui";
 
 type HealthData = {
   status: "ok" | "degraded" | "error";
@@ -449,11 +449,11 @@ export function DashboardWidget(_props: PluginWidgetProps) {
   );
 }
 `,
-    );
+        );
 
-    writeFile(
-      path.join(outputDir, "tests", "plugin.spec.ts"),
-      `import { describe, expect, it } from "vitest";
+        writeFile(
+            path.join(outputDir, "tests", "plugin.spec.ts"),
+            `import { describe, expect, it } from "vitest";
 import {
   createEnvironmentTestHarness,
   createFakeEnvironmentDriver,
@@ -526,11 +526,11 @@ describe("environment plugin scaffold", () => {
   });
 });
 `,
-    );
-  } else {
-    writeFile(
-      path.join(outputDir, "src", "manifest.ts"),
-      `import type { PaperclipPluginManifestV1 } from "@paperclipai/plugin-sdk";
+        );
+    } else {
+        writeFile(
+            path.join(outputDir, "src", "manifest.ts"),
+            `import type { PaperclipPluginManifestV1 } from "@paperclipai/plugin-sdk";
 
 const manifest: PaperclipPluginManifestV1 = {
   id: ${quote(manifestId)},
@@ -612,11 +612,11 @@ const manifest: PaperclipPluginManifestV1 = {
 
 export default manifest;
 `,
-    );
+        );
 
-    writeFile(
-      path.join(outputDir, "src", "worker.ts"),
-      `import { definePlugin, runWorker } from "@paperclipai/plugin-sdk";
+        writeFile(
+            path.join(outputDir, "src", "worker.ts"),
+            `import { definePlugin, runWorker } from "@paperclipai/plugin-sdk";
 
 const plugin = definePlugin({
   async setup(ctx) {
@@ -652,11 +652,11 @@ const plugin = definePlugin({
 export default plugin;
 runWorker(plugin, import.meta.url);
 `,
-    );
+        );
 
-    writeFile(
-      path.join(outputDir, "src", "ui", "index.tsx"),
-      `import { usePluginAction, usePluginData, type PluginWidgetProps } from "@paperclipai/plugin-sdk/ui";
+        writeFile(
+            path.join(outputDir, "src", "ui", "index.tsx"),
+            `import { usePluginAction, usePluginData, type PluginWidgetProps } from "@paperclipai/plugin-sdk/ui";
 
 type HealthData = {
   status: "ok" | "degraded" | "error";
@@ -680,11 +680,11 @@ export function DashboardWidget(_props: PluginWidgetProps) {
   );
 }
 `,
-    );
+        );
 
-    writeFile(
-      path.join(outputDir, "tests", "plugin.spec.ts"),
-      `import { describe, expect, it } from "vitest";
+        writeFile(
+            path.join(outputDir, "tests", "plugin.spec.ts"),
+            `import { describe, expect, it } from "vitest";
 import { createTestHarness } from "@paperclipai/plugin-sdk/testing";
 import manifest from "../src/manifest.js";
 import plugin from "../src/worker.js";
@@ -719,12 +719,12 @@ describe("plugin scaffold", () => {
   });` : ""}
 });
 `,
-    );
-  }
+        );
+    }
 
-  writeFile(
-    path.join(outputDir, "README.md"),
-    `# ${displayName}
+    writeFile(
+        path.join(outputDir, "README.md"),
+        `# ${displayName}
 
 ${description}
 
@@ -743,8 +743,8 @@ output and reloads the plugin worker. Local installs run trusted code from this
 folder on your machine.
 
 ${sdkDependency.startsWith("file:")
-  ? `This scaffold snapshots \`@paperclipai/plugin-sdk\` and \`@paperclipai/shared\` from a local Paperclip checkout at:\n\n\`${toPosixPath(localSdkPath)}\`\n\nThe packed tarballs live in \`.paperclip-sdk/\` for local development. Before publishing this plugin, switch those dependencies to published package versions once they are available on npm.\n\n`
-  : ""}
+            ? `This scaffold snapshots \`@paperclipai/plugin-sdk\` and \`@paperclipai/shared\` from a local Paperclip checkout at:\n\n\`${toPosixPath(localSdkPath)}\`\n\nThe packed tarballs live in \`.paperclip-sdk/\` for local development. Before publishing this plugin, switch those dependencies to published package versions once they are available on npm.\n\n`
+            : ""}
 
 ## Install Into Paperclip
 
@@ -757,9 +757,9 @@ paperclipai plugin install ${shellQuote(toPosixPath(outputDir))}
 - \`pnpm build\` uses esbuild presets from \`@paperclipai/plugin-sdk/bundlers\`.
 - \`pnpm build:rollup\` uses rollup presets from the same SDK.
 `,
-  );
+    );
 
-  writeFile(path.join(outputDir, ".gitignore"), "dist\nnode_modules\n.paperclip-sdk\n");
+    writeFile(path.join(outputDir, ".gitignore"), "dist\nnode_modules\n.paperclip-sdk\n");
 
-  return outputDir;
+    return outputDir;
 }

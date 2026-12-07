@@ -35,6 +35,7 @@ const DOCS_URL = "https://docs.paperclip.ing/";
 const FEEDBACK_URL = "https://paperclip.ing/feedback";
 
 interface SidebarAccountMenuProps {
+  compact?: boolean;
   deploymentMode?: DeploymentMode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -116,6 +117,7 @@ function MenuAction({
 }
 
 export function SidebarAccountMenu({
+  compact = false,
   deploymentMode,
   open: controlledOpen,
   onOpenChange,
@@ -169,8 +171,8 @@ export function SidebarAccountMenu({
   }
 
   return (
-    <div data-sidebar-account="" className="bg-border/50 px-3 py-2 dark:bg-muted">
-      <div className="flex items-center gap-0.5 px-2">
+    <div data-sidebar-account="" className={cn("bg-border/50 px-3 py-2 dark:bg-muted", compact && "px-2")}>
+      <div className={cn("flex items-center gap-0.5 px-2", compact && "justify-center px-0")}>
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <button
@@ -178,14 +180,16 @@ export function SidebarAccountMenu({
               className={cn(
                 "flex min-w-0 items-center gap-2.5 rounded-lg text-left text-(length:--text-compact) font-medium text-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                 "flex-1 px-2 py-1.5",
+                compact && "size-10 flex-none justify-center p-0",
               )}
               aria-label="Open account menu"
+              title={compact ? displayName : undefined}
             >
               <Avatar size="sm">
                 {session?.user.image ? <AvatarImage src={session.user.image} alt={displayName} /> : null}
                 <AvatarFallback>{initials}</AvatarFallback>
               </Avatar>
-              <TruncatedText className="min-w-0 flex-1 truncate">{displayName}</TruncatedText>
+              {!compact && <TruncatedText className="min-w-0 flex-1 truncate">{displayName}</TruncatedText>}
             </button>
           </PopoverTrigger>
           <FlyoutContent
@@ -276,8 +280,8 @@ export function SidebarAccountMenu({
             </FlyoutOptions>
           </FlyoutContent>
         </Popover>
-        {slackFeedback && <SidebarSlackFeedback feedback={slackFeedback} className="hover:bg-sidebar-accent" />}
-        {!isCloud ? (
+        {!compact && slackFeedback && <SidebarSlackFeedback feedback={slackFeedback} className="hover:bg-sidebar-accent" />}
+        {!compact && !isCloud ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <a

@@ -27,10 +27,8 @@ Sources: `src/tools/capability-tool-authorization.ts`,
   `denied`.
 
 Invocation is evaluated in order and fails at the first rule that rejects:
-policy-denied operation IDs; task-mode membership
-(`operation_not_available_in_task_mode`); role check
-(`actor_role_not_authorized`); policy-denied claims
-(`required_claim_denied_by_policy`); missing grants
+policy-denied operation IDs; task-mode membership (`operation_not_available_in_task_mode`); role check
+(`actor_role_not_authorized`); policy-denied claims (`required_claim_denied_by_policy`); missing grants
 (`required_claim_missing`); `read_secret_value` requires
 `policy.allowSecretValueAccess` (`secret_value_access_disabled`);
 `generic_api_request` requires the escape hatch to be enabled and the target to
@@ -43,8 +41,8 @@ Self-approval is prohibited even with the role and an explicit decision claim.
 ## How grants unlock optional tools
 
 The actor's grants are the union of `capabilityGrants` (the actor's own) and
-`scenarioGrants` (seeded per scenario). An optional tool unlocks only when
-**every** entry in its `requiredClaims` is present in that union. Each
+`scenarioGrants` (seeded per scenario). An optional tool unlocks only when **every** entry in its `requiredClaims` is
+present in that union. Each
 authorization record stores the `consideredClaims`, `grantedClaims`, and
 `missingClaims`, so a denial explains exactly which claim was absent.
 

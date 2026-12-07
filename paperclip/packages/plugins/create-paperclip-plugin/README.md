@@ -21,17 +21,22 @@ Supported templates: `default`, `connector`, `workspace`
 Supported categories: `connector`, `workspace`, `automation`, `ui`
 
 Generates:
+
 - typed manifest + worker entrypoint
 - example UI widget using the supported `@paperclipai/plugin-sdk/ui` hooks
 - test file using `@paperclipai/plugin-sdk/testing`
 - `esbuild` and `rollup` config files using SDK bundler presets
 - dev server script for hot-reload (`paperclip-plugin-dev-server`)
 
-The scaffold starts with plain React elements so the generated plugin stays minimal. For Paperclip-native controls, import shared host components such as `MarkdownEditor`, `FileTree`, `AssigneePicker`, and `ProjectPicker` from `@paperclipai/plugin-sdk/ui`.
+The scaffold starts with plain React elements so the generated plugin stays minimal. For Paperclip-native controls,
+import shared host components such as `MarkdownEditor`, `FileTree`, `AssigneePicker`, and `ProjectPicker` from
+`@paperclipai/plugin-sdk/ui`.
 
 Inside this repo, the generated package uses `@paperclipai/plugin-sdk` via `workspace:*`.
 
-Outside this repo, the scaffold snapshots `@paperclipai/plugin-sdk` from your local Paperclip checkout into a `.paperclip-sdk/` tarball and points the generated package at that local file by default. You can override the SDK source explicitly:
+Outside this repo, the scaffold snapshots `@paperclipai/plugin-sdk` from your local Paperclip checkout into a
+`.paperclip-sdk/` tarball and points the generated package at that local file by default. You can override the SDK
+source explicitly:
 
 ```bash
 node packages/plugins/create-paperclip-plugin/dist/bin.js @acme/my-plugin \

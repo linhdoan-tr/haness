@@ -51,15 +51,15 @@ guards were checked before cutover. This round changes tests, one test-gate
 file selector, documentation, and scoped test ownership guidance. It changes
 zero application source lines.
 
-| Owner batch | Net test/support lines removed | Net registered cases removed |
-| --- | ---: | ---: |
-| Codex monolith retirement and test-gate selector | 3,780 | 64 |
-| Sandbox/SSH execution target fixtures | 976 | 0 |
-| Tool request/audit and heartbeat recovery consolidation | 367 | 4 |
-| Issue workspace inheritance duplicates | 175 | 2 |
-| **New round** | **5,298** | **70** |
-| Earlier rounds | 6,678 | 1,003 |
-| **Combined** | **11,976** | **1,073** |
+| Owner batch                                             | Net test/support lines removed | Net registered cases removed |
+|---------------------------------------------------------|-------------------------------:|-----------------------------:|
+| Codex monolith retirement and test-gate selector        |                          3,780 |                           64 |
+| Sandbox/SSH execution target fixtures                   |                            976 |                            0 |
+| Tool request/audit and heartbeat recovery consolidation |                            367 |                            4 |
+| Issue workspace inheritance duplicates                  |                            175 |                            2 |
+| **New round**                                           |                      **5,298** |                       **70** |
+| Earlier rounds                                          |                          6,678 |                        1,003 |
+| **Combined**                                            |                     **11,976** |                    **1,073** |
 
 These figures exclude Markdown. The Codex row contains 3,779 test lines and
 one removed prerequisite-selector line. The earlier 41 application lines
@@ -152,80 +152,81 @@ No additional full-layer retirement was justified in those boundaries.
 
 ### Codex declaration ledger
 
-Each exact case name identifies its protected contract; callback/table preservation was checked against the committed baseline. D deletes redundant old proof; C moves or consolidates it.
+Each exact case name identifies its protected contract; callback/table preservation was checked against the committed
+baseline. D deletes redundant old proof; C moves or consolidates it.
 
-| Old line / exact case | Mark | Keeper | Evidence |
-| --- | --- | --- | --- |
-| 330: refreshes authorized tools on resume without replacing the provider thread | C move | `codex-app-server-driver.recovery.test.ts:1305` | identical body/table under cwd alias |
-| 433: parses a complete Codex turn diff snapshot with bounded file statistics | D | `codex-turn-diff.test.ts:17` | identical body/table under cwd alias |
-| 466: bounds aggregate Codex diffs and rejects unsafe workspace paths | C stronger keeper | `codex-turn-diff.test.ts:50` | explicit superset/migration above |
-| 496: persists process ownership before sending provider requests | D | `codex-app-server-driver.lifecycle.test.ts:265` | identical body/table under cwd alias |
-| 533: sends direct chat as plain text and permits a follow-up turn | D | `codex-app-server-driver.lifecycle.test.ts:417` | identical body/table under cwd alias |
-| 579: forwards the persisted native model to the runner transport | D | `codex-app-server-driver.lifecycle.test.ts:463` | identical body/table under cwd alias |
-| 600: adds Paperclip developer instructions without replacing the Codex base and enables selected skills | D | `codex-app-server-driver.lifecycle.test.ts:486` | identical body/table under cwd alias |
-| 630: passes the common typed-event contract and reports one provider turn terminal | D | `codex-app-server-driver.lifecycle.test.ts:574` | identical body/table under cwd alias |
-| 845: admits a strictly bound semantic result from the durable runner | D | `codex-app-server-driver.events.test.ts:47` | identical body/table under cwd alias |
-| 879: correlates rehydrated notifications with the final canonical PRP event ids | D | `codex-app-server-driver.events.test.ts:81` | identical body/table under cwd alias |
-| 935: maps canonical workspace snapshots with monotonic revisions and one terminal diff | D | `codex-app-server-driver.events.test.ts:137` | identical body/table under cwd alias |
-| 1052: finalizes an authoritative empty workspace snapshot when a turn is interrupted | D | `codex-app-server-driver.events.test.ts:254` | identical body/table under cwd alias |
-| 1095: accepts a thread usage snapshot replayed before a resumed turn starts | D | `codex-app-server-driver.events.test.ts:319` | identical body/table under cwd alias |
-| 1129: normalizes provider message and reasoning phases onto every streamed item event | D | `codex-app-server-driver.events.test.ts:353` | identical body/table under cwd alias |
-| 1264: captures an exact skillless model/environment snapshot with credentials absent | D | `codex-app-server-driver.context-control.test.ts:82` | identical body/table under cwd alias |
-| 1356: pins approval policy %s for both thread start and resume | D | `codex-app-server-driver.context-control.test.ts:174` | identical body/table under cwd alias |
-| 1383: requires trusted continuation metadata before omitting task context (%s) | C move | `codex-app-server-driver.context-control.test.ts:692` | identical body/table under cwd alias |
-| 1402: allows eval fixtures to opt out of Codex collaboration instructions | D | `codex-app-server-driver.context-control.test.ts:201` | identical body/table under cwd alias |
-| 1423: negotiates genuine plan mode with collaboration instructions and read-only workspace access | D | `codex-app-server-driver.context-control.test.ts:222` | identical body/table under cwd alias |
-| 1466: sends the selected reasoning effort with the Codex turn | C move | `codex-app-server-driver.context-control.test.ts:711` | identical body/table under cwd alias |
-| 1478: fails closed when the installed app-server does not confirm plan mode | D | `codex-app-server-driver.context-control.test.ts:265` | identical body/table under cwd alias |
-| 1492: refuses to turn host credential roots into model-writable workspaces | C stronger keeper | `codex-app-server-driver.context-control.test.ts:279` | explicit superset/migration above |
-| 1528: uses negotiated ACP controls through the Codex transport facade | C move | `codex-app-server-driver.context-control.test.ts:723` | identical body/table under cwd alias |
-| 1549: keeps native follow-up disabled for the Codex app-server driver | C move | `codex-app-server-driver.context-control.test.ts:744` | identical body/table under cwd alias |
-| 1560: steers and interrupts an active turn without replacing the session | D | `codex-app-server-driver.context-control.test.ts:315` | identical body/table under cwd alias |
-| 1590: loads the deterministic Live console wire fixture | D | `codex-app-server-driver.context-control.test.ts:345` | identical body/table under cwd alias |
-| 1612: holds browser-resolved upstream requests and returns the exact fixture responses | D | `codex-app-server-driver.context-control.test.ts:367` | identical body/table under cwd alias |
-| 1673: acknowledges same-turn steering and rejects stale or child steering | D | `codex-app-server-driver.context-control.test.ts:428` | identical body/table under cwd alias |
-| 1792: queues an interrupt before turn identity and reports a terminal race precisely | D | `codex-app-server-driver.context-control.test.ts:547` | identical body/table under cwd alias |
-| 1827: maps all goal operations and advertises an exact unsupported state | C stronger keeper | `codex-app-server-driver.context-control.test.ts:582` | explicit superset/migration above |
-| 1907: keeps goal support advertised when the probe fails transiently | D | `codex-app-server-driver.context-control.test.ts:662` | identical body/table under cwd alias |
-| 1937: preserves an inactive goal status while editing its objective | C move | `codex-app-server-driver.context-control.test.ts:755` | identical body/table under cwd alias |
-| 1964: rolls back only a definitely rejected idle goal autostart | C move | `codex-app-server-driver.context-control.test.ts:782` | identical body/table under cwd alias |
-| 2014: preserves a provider-neutral goal action subset through the Codex transport facade | C move | `codex-app-server-driver.context-control.test.ts:832` | identical body/table under cwd alias |
-| 2059: validates runtime request resolutions against the kind of request they answer | D | `codex-app-server-driver.runtime-requests.test.ts:47` | identical body/table under cwd alias |
-| 2176: replays the DOT-185 requestUserInput shape as one canonical three-question request | D | `codex-app-server-driver.runtime-requests.test.ts:164` | identical body/table under cwd alias |
-| 2282: rejects an explicit malformed Codex form without falling back to v1 | D | `codex-app-server-driver.runtime-requests.test.ts:317` | identical body/table under cwd alias |
-| 2324: emits one canonical outcome payload for every terminal runtime request fact | D | `codex-app-server-driver.runtime-requests.test.ts:359` | identical body/table under cwd alias |
-| 2410: expires a canonical input with its full question set when the provider transport is lost | D | `codex-app-server-driver.runtime-requests.test.ts:445` | identical body/table under cwd alias |
-| 2469: hands a live canonical input off exactly once when the durable window expires | D | `codex-app-server-driver.runtime-requests.test.ts:504` | identical body/table under cwd alias |
-| 2551: exposes and dispatches only explicit chat tools across fresh and resumed direct chat | C move | `codex-app-server-driver.semantic-results.test.ts:866` | identical body/table under cwd alias |
-| 2683: lets an answer claimed before expiry win the terminal-event race | D | `codex-app-server-driver.runtime-requests.test.ts:644` | identical body/table under cwd alias |
-| 2758: redacts browser-visible request details and diagnostics from the fixture markers | D | `codex-app-server-driver.runtime-requests.test.ts:719` | identical body/table under cwd alias |
-| 2796: makes duplicate semantic completion idempotent and rejects changed payloads | D | `codex-app-server-driver.semantic-results.test.ts:151` | identical body/table under cwd alias |
-| 2873: accepts a normalized runnerd echo of a tool-committed semantic result | D | `codex-app-server-driver.semantic-results.test.ts:226` | identical body/table under cwd alias |
-| 2928: advertises and dispatches run-authorized control-plane tools | D | `codex-app-server-driver.semantic-results.test.ts:288` | identical body/table under cwd alias |
-| 2988: preserves the dynamic tool outcome boundary (%s) | C move | `codex-app-server-driver.semantic-results.test.ts:998` | identical body/table under cwd alias |
-| 3011: fails closed when an agent message changes a tool-committed result | D | `codex-app-server-driver.semantic-results.test.ts:348` | identical body/table under cwd alias |
-| 3058: rejects a tool result that changes an agent-message commitment | D | `codex-app-server-driver.semantic-results.test.ts:450` | identical body/table under cwd alias |
-| 3109: treats a canonically identical cross-channel result as a no-op | D | `codex-app-server-driver.semantic-results.test.ts:501` | identical body/table under cwd alias |
-| 3153: fails closed when a live terminal embeds a changed semantic result | D | `codex-app-server-driver.semantic-results.test.ts:545` | identical body/table under cwd alias |
-| 3205: rejects a semantic result for $label without committing it | D | `codex-app-server-driver.semantic-results.test.ts:597` | identical body/table under cwd alias |
-| 3244: rejects pre-turn, cross-thread, and post-terminal notifications | D | `codex-app-server-driver.semantic-results.test.ts:636` | identical body/table under cwd alias |
-| 3328: rejects duplicate and conflicting terminal facts | D | `codex-app-server-driver.semantic-results.test.ts:720` | identical body/table under cwd alias |
-| 3362: rejects oversized semantic results without retaining provider payloads | D | `codex-app-server-driver.semantic-results.test.ts:754` | identical body/table under cwd alias |
-| 3404: normalizes finish and block tools into one canonical result contract | D | `codex-app-server-driver.semantic-results.test.ts:796` | identical body/table under cwd alias |
-| 3475: resumes and reconciles the exact provider thread after transport loss | D | `codex-app-server-driver.recovery.test.ts:297` | identical body/table under cwd alias |
-| 3507: ignores an old terminal turn when the persisted active turn is still running | D | `codex-app-server-driver.recovery.test.ts:365` | identical body/table under cwd alias |
-| 3548: preserves proposal idempotency and rejects a changed result after transport loss | D | `codex-app-server-driver.recovery.test.ts:406` | identical body/table under cwd alias |
-| 3632: rejects changed terminal result content discovered during recovery | D | `codex-app-server-driver.recovery.test.ts:490` | identical body/table under cwd alias |
-| 3703: does not re-emit an already observed terminal after recovery | D | `codex-app-server-driver.recovery.test.ts:561` | identical body/table under cwd alias |
-| 3758: fails recovery explicitly when the persisted active turn is missing or replaced | D | `codex-app-server-driver.recovery.test.ts:1186` | identical body/table under cwd alias |
-| 3799: reconciles a turn completed during transport loss without replacing either session identity | D | `codex-app-server-driver.recovery.test.ts:1227` | identical body/table under cwd alias |
-| 3877: degrades unsupported operations with explicit redacted diagnostics | D | `codex-app-server-driver.conformance.test.ts:47` | identical body/table under cwd alias |
-| 3912: rejects proposals that do not match the exact task envelope | D | `codex-app-server-driver.conformance.test.ts:82` | identical body/table under cwd alias |
-| 3947: keeps a completed runtime successful for an accepted %s advisory proposal | D | `codex-app-server-driver.conformance.test.ts:117` | identical body/table under cwd alias |
-| 4001: records rejected and missing proposals as recovery evidence instead of review status | C stronger keeper | `codex-app-server-driver.conformance.test.ts:171` | explicit superset/migration above |
-| 4033: preserves four independent stable identities under controller ownership | D | `codex-app-server-driver.conformance.test.ts:210` | identical body/table under cwd alias |
-| 4054: validates persisted identity, uniqueness, terminals, and line bounds before replay | D | `codex-app-server-driver.conformance.test.ts:231` | identical body/table under cwd alias |
-| 4103: degrades declared unsupported capabilities without Codex-specific core branches | D | `codex-app-server-driver.conformance.test.ts:280` | identical body/table under cwd alias |
+| Old line / exact case                                                                                   | Mark              | Keeper                                                 | Evidence                             |
+|---------------------------------------------------------------------------------------------------------|-------------------|--------------------------------------------------------|--------------------------------------|
+| 330: refreshes authorized tools on resume without replacing the provider thread                         | C move            | `codex-app-server-driver.recovery.test.ts:1305`        | identical body/table under cwd alias |
+| 433: parses a complete Codex turn diff snapshot with bounded file statistics                            | D                 | `codex-turn-diff.test.ts:17`                           | identical body/table under cwd alias |
+| 466: bounds aggregate Codex diffs and rejects unsafe workspace paths                                    | C stronger keeper | `codex-turn-diff.test.ts:50`                           | explicit superset/migration above    |
+| 496: persists process ownership before sending provider requests                                        | D                 | `codex-app-server-driver.lifecycle.test.ts:265`        | identical body/table under cwd alias |
+| 533: sends direct chat as plain text and permits a follow-up turn                                       | D                 | `codex-app-server-driver.lifecycle.test.ts:417`        | identical body/table under cwd alias |
+| 579: forwards the persisted native model to the runner transport                                        | D                 | `codex-app-server-driver.lifecycle.test.ts:463`        | identical body/table under cwd alias |
+| 600: adds Paperclip developer instructions without replacing the Codex base and enables selected skills | D                 | `codex-app-server-driver.lifecycle.test.ts:486`        | identical body/table under cwd alias |
+| 630: passes the common typed-event contract and reports one provider turn terminal                      | D                 | `codex-app-server-driver.lifecycle.test.ts:574`        | identical body/table under cwd alias |
+| 845: admits a strictly bound semantic result from the durable runner                                    | D                 | `codex-app-server-driver.events.test.ts:47`            | identical body/table under cwd alias |
+| 879: correlates rehydrated notifications with the final canonical PRP event ids                         | D                 | `codex-app-server-driver.events.test.ts:81`            | identical body/table under cwd alias |
+| 935: maps canonical workspace snapshots with monotonic revisions and one terminal diff                  | D                 | `codex-app-server-driver.events.test.ts:137`           | identical body/table under cwd alias |
+| 1052: finalizes an authoritative empty workspace snapshot when a turn is interrupted                    | D                 | `codex-app-server-driver.events.test.ts:254`           | identical body/table under cwd alias |
+| 1095: accepts a thread usage snapshot replayed before a resumed turn starts                             | D                 | `codex-app-server-driver.events.test.ts:319`           | identical body/table under cwd alias |
+| 1129: normalizes provider message and reasoning phases onto every streamed item event                   | D                 | `codex-app-server-driver.events.test.ts:353`           | identical body/table under cwd alias |
+| 1264: captures an exact skillless model/environment snapshot with credentials absent                    | D                 | `codex-app-server-driver.context-control.test.ts:82`   | identical body/table under cwd alias |
+| 1356: pins approval policy %s for both thread start and resume                                          | D                 | `codex-app-server-driver.context-control.test.ts:174`  | identical body/table under cwd alias |
+| 1383: requires trusted continuation metadata before omitting task context (%s)                          | C move            | `codex-app-server-driver.context-control.test.ts:692`  | identical body/table under cwd alias |
+| 1402: allows eval fixtures to opt out of Codex collaboration instructions                               | D                 | `codex-app-server-driver.context-control.test.ts:201`  | identical body/table under cwd alias |
+| 1423: negotiates genuine plan mode with collaboration instructions and read-only workspace access       | D                 | `codex-app-server-driver.context-control.test.ts:222`  | identical body/table under cwd alias |
+| 1466: sends the selected reasoning effort with the Codex turn                                           | C move            | `codex-app-server-driver.context-control.test.ts:711`  | identical body/table under cwd alias |
+| 1478: fails closed when the installed app-server does not confirm plan mode                             | D                 | `codex-app-server-driver.context-control.test.ts:265`  | identical body/table under cwd alias |
+| 1492: refuses to turn host credential roots into model-writable workspaces                              | C stronger keeper | `codex-app-server-driver.context-control.test.ts:279`  | explicit superset/migration above    |
+| 1528: uses negotiated ACP controls through the Codex transport facade                                   | C move            | `codex-app-server-driver.context-control.test.ts:723`  | identical body/table under cwd alias |
+| 1549: keeps native follow-up disabled for the Codex app-server driver                                   | C move            | `codex-app-server-driver.context-control.test.ts:744`  | identical body/table under cwd alias |
+| 1560: steers and interrupts an active turn without replacing the session                                | D                 | `codex-app-server-driver.context-control.test.ts:315`  | identical body/table under cwd alias |
+| 1590: loads the deterministic Live console wire fixture                                                 | D                 | `codex-app-server-driver.context-control.test.ts:345`  | identical body/table under cwd alias |
+| 1612: holds browser-resolved upstream requests and returns the exact fixture responses                  | D                 | `codex-app-server-driver.context-control.test.ts:367`  | identical body/table under cwd alias |
+| 1673: acknowledges same-turn steering and rejects stale or child steering                               | D                 | `codex-app-server-driver.context-control.test.ts:428`  | identical body/table under cwd alias |
+| 1792: queues an interrupt before turn identity and reports a terminal race precisely                    | D                 | `codex-app-server-driver.context-control.test.ts:547`  | identical body/table under cwd alias |
+| 1827: maps all goal operations and advertises an exact unsupported state                                | C stronger keeper | `codex-app-server-driver.context-control.test.ts:582`  | explicit superset/migration above    |
+| 1907: keeps goal support advertised when the probe fails transiently                                    | D                 | `codex-app-server-driver.context-control.test.ts:662`  | identical body/table under cwd alias |
+| 1937: preserves an inactive goal status while editing its objective                                     | C move            | `codex-app-server-driver.context-control.test.ts:755`  | identical body/table under cwd alias |
+| 1964: rolls back only a definitely rejected idle goal autostart                                         | C move            | `codex-app-server-driver.context-control.test.ts:782`  | identical body/table under cwd alias |
+| 2014: preserves a provider-neutral goal action subset through the Codex transport facade                | C move            | `codex-app-server-driver.context-control.test.ts:832`  | identical body/table under cwd alias |
+| 2059: validates runtime request resolutions against the kind of request they answer                     | D                 | `codex-app-server-driver.runtime-requests.test.ts:47`  | identical body/table under cwd alias |
+| 2176: replays the DOT-185 requestUserInput shape as one canonical three-question request                | D                 | `codex-app-server-driver.runtime-requests.test.ts:164` | identical body/table under cwd alias |
+| 2282: rejects an explicit malformed Codex form without falling back to v1                               | D                 | `codex-app-server-driver.runtime-requests.test.ts:317` | identical body/table under cwd alias |
+| 2324: emits one canonical outcome payload for every terminal runtime request fact                       | D                 | `codex-app-server-driver.runtime-requests.test.ts:359` | identical body/table under cwd alias |
+| 2410: expires a canonical input with its full question set when the provider transport is lost          | D                 | `codex-app-server-driver.runtime-requests.test.ts:445` | identical body/table under cwd alias |
+| 2469: hands a live canonical input off exactly once when the durable window expires                     | D                 | `codex-app-server-driver.runtime-requests.test.ts:504` | identical body/table under cwd alias |
+| 2551: exposes and dispatches only explicit chat tools across fresh and resumed direct chat              | C move            | `codex-app-server-driver.semantic-results.test.ts:866` | identical body/table under cwd alias |
+| 2683: lets an answer claimed before expiry win the terminal-event race                                  | D                 | `codex-app-server-driver.runtime-requests.test.ts:644` | identical body/table under cwd alias |
+| 2758: redacts browser-visible request details and diagnostics from the fixture markers                  | D                 | `codex-app-server-driver.runtime-requests.test.ts:719` | identical body/table under cwd alias |
+| 2796: makes duplicate semantic completion idempotent and rejects changed payloads                       | D                 | `codex-app-server-driver.semantic-results.test.ts:151` | identical body/table under cwd alias |
+| 2873: accepts a normalized runnerd echo of a tool-committed semantic result                             | D                 | `codex-app-server-driver.semantic-results.test.ts:226` | identical body/table under cwd alias |
+| 2928: advertises and dispatches run-authorized control-plane tools                                      | D                 | `codex-app-server-driver.semantic-results.test.ts:288` | identical body/table under cwd alias |
+| 2988: preserves the dynamic tool outcome boundary (%s)                                                  | C move            | `codex-app-server-driver.semantic-results.test.ts:998` | identical body/table under cwd alias |
+| 3011: fails closed when an agent message changes a tool-committed result                                | D                 | `codex-app-server-driver.semantic-results.test.ts:348` | identical body/table under cwd alias |
+| 3058: rejects a tool result that changes an agent-message commitment                                    | D                 | `codex-app-server-driver.semantic-results.test.ts:450` | identical body/table under cwd alias |
+| 3109: treats a canonically identical cross-channel result as a no-op                                    | D                 | `codex-app-server-driver.semantic-results.test.ts:501` | identical body/table under cwd alias |
+| 3153: fails closed when a live terminal embeds a changed semantic result                                | D                 | `codex-app-server-driver.semantic-results.test.ts:545` | identical body/table under cwd alias |
+| 3205: rejects a semantic result for $label without committing it                                        | D                 | `codex-app-server-driver.semantic-results.test.ts:597` | identical body/table under cwd alias |
+| 3244: rejects pre-turn, cross-thread, and post-terminal notifications                                   | D                 | `codex-app-server-driver.semantic-results.test.ts:636` | identical body/table under cwd alias |
+| 3328: rejects duplicate and conflicting terminal facts                                                  | D                 | `codex-app-server-driver.semantic-results.test.ts:720` | identical body/table under cwd alias |
+| 3362: rejects oversized semantic results without retaining provider payloads                            | D                 | `codex-app-server-driver.semantic-results.test.ts:754` | identical body/table under cwd alias |
+| 3404: normalizes finish and block tools into one canonical result contract                              | D                 | `codex-app-server-driver.semantic-results.test.ts:796` | identical body/table under cwd alias |
+| 3475: resumes and reconciles the exact provider thread after transport loss                             | D                 | `codex-app-server-driver.recovery.test.ts:297`         | identical body/table under cwd alias |
+| 3507: ignores an old terminal turn when the persisted active turn is still running                      | D                 | `codex-app-server-driver.recovery.test.ts:365`         | identical body/table under cwd alias |
+| 3548: preserves proposal idempotency and rejects a changed result after transport loss                  | D                 | `codex-app-server-driver.recovery.test.ts:406`         | identical body/table under cwd alias |
+| 3632: rejects changed terminal result content discovered during recovery                                | D                 | `codex-app-server-driver.recovery.test.ts:490`         | identical body/table under cwd alias |
+| 3703: does not re-emit an already observed terminal after recovery                                      | D                 | `codex-app-server-driver.recovery.test.ts:561`         | identical body/table under cwd alias |
+| 3758: fails recovery explicitly when the persisted active turn is missing or replaced                   | D                 | `codex-app-server-driver.recovery.test.ts:1186`        | identical body/table under cwd alias |
+| 3799: reconciles a turn completed during transport loss without replacing either session identity       | D                 | `codex-app-server-driver.recovery.test.ts:1227`        | identical body/table under cwd alias |
+| 3877: degrades unsupported operations with explicit redacted diagnostics                                | D                 | `codex-app-server-driver.conformance.test.ts:47`       | identical body/table under cwd alias |
+| 3912: rejects proposals that do not match the exact task envelope                                       | D                 | `codex-app-server-driver.conformance.test.ts:82`       | identical body/table under cwd alias |
+| 3947: keeps a completed runtime successful for an accepted %s advisory proposal                         | D                 | `codex-app-server-driver.conformance.test.ts:117`      | identical body/table under cwd alias |
+| 4001: records rejected and missing proposals as recovery evidence instead of review status              | C stronger keeper | `codex-app-server-driver.conformance.test.ts:171`      | explicit superset/migration above    |
+| 4033: preserves four independent stable identities under controller ownership                           | D                 | `codex-app-server-driver.conformance.test.ts:210`      | identical body/table under cwd alias |
+| 4054: validates persisted identity, uniqueness, terminals, and line bounds before replay                | D                 | `codex-app-server-driver.conformance.test.ts:231`      | identical body/table under cwd alias |
+| 4103: degrades declared unsupported capabilities without Codex-specific core branches                   | D                 | `codex-app-server-driver.conformance.test.ts:280`      | identical body/table under cwd alias |
 
 ## Aggressive follow-up
 
@@ -235,15 +236,15 @@ auditors examined adapter lifecycle, native execution, and UI ownership.
 Proposals were prepared outside the checkout while baseline tests ran, then
 applied with original-source SHA-256 guards.
 
-| Owner batch | Net test/support lines removed | Production lines removed | Net registered cases removed |
-| --- | ---: | ---: | ---: |
-| ACPX characterization layer | 3,283 | 0 | 44 |
-| Chat database read fixtures | 1,612 | 0 | 0 |
-| Native executor, resume, and runner API | 802 | 0 | 943 |
-| UI fixture consolidation and obsolete compatibility | 698 | 41 | 7 |
-| Exact workspace/Daytona duplicate cases | 137 | 0 | 2 |
-| Initial pass | 146 | 0 | 7 |
-| **Total** | **6,678** | **41** | **1,003** |
+| Owner batch                                         | Net test/support lines removed | Production lines removed | Net registered cases removed |
+|-----------------------------------------------------|-------------------------------:|-------------------------:|-----------------------------:|
+| ACPX characterization layer                         |                          3,283 |                        0 |                           44 |
+| Chat database read fixtures                         |                          1,612 |                        0 |                            0 |
+| Native executor, resume, and runner API             |                            802 |                        0 |                          943 |
+| UI fixture consolidation and obsolete compatibility |                            698 |                       41 |                            7 |
+| Exact workspace/Daytona duplicate cases             |                            137 |                        0 |                            2 |
+| Initial pass                                        |                            146 |                        0 |                            7 |
+| **Total**                                           |                      **6,678** |                   **41** |                    **1,003** |
 
 These figures exclude documentation. Savings are measured from the Git diff,
 not formatting estimates. The case counts include migrated/table-expanded
@@ -337,14 +338,14 @@ not sufficient reasons to remove a test.
 
 ### Applied decisions
 
-| Candidate | Decision and retained proof |
-| --- | --- |
-| `server/src/__tests__/issue-interactions-read-only-contract.test.ts`: route source check | Remove the file after adding terminal-expiry and activity-write assertions to the existing real HTTP read-path test in `issue-thread-interaction-routes.test.ts`. Check both `in_review` and `done`, the JSON response, listing, and absence of recovery. |
-| Same file: two whitespace rows, three forbidden-name rows, two missing-boundary rows | Remove all seven synthetic cases. They test a local regex/assertion helper against hand-written route strings, not production behavior. Removing the helper removes their purpose. |
-| Retry cases in `ui/src/api/chatEndpoints.test.ts` and `agents.test.ts` | Consolidate under `agents.test.ts`, the production API owner. Preserve the exact company-scoped request, ordinary and durable receipts, distinct stopped-successor errors, deferred dispatch, legacy receipts, both skipped-wake forms, and single-dispatch checks. |
-| Slack manifest replay in `ui/src/pages/apps/chat/chat-ui-contract.test.ts` | Remove duplicate scope/event assertions already pinned by the shared owner snapshots. Move the unique agent-view, bot presence, and app-home assertions to the existing shared manifest test. Keep the UI's manifest integration checks. |
-| Same UI file: sanitizer implementation substrings | Remove the checks for `replaceAll` and `encodeURIComponent`. Keep the UI integration assertions and `chat-setup-error.test.ts`, which exercises raw, escaped, encoded, and malformed UTF-16 secrets. |
-| Same UI file: v8 wireframe generator/import strings | Remove the design-plan implementation checks. Keep the shipped GitHub setup assertions, wizard behavior suite, and PEM file/late-read tests. Design generator version names are not a product contract. |
+| Candidate                                                                                | Decision and retained proof                                                                                                                                                                                                                                         |
+|------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `server/src/__tests__/issue-interactions-read-only-contract.test.ts`: route source check | Remove the file after adding terminal-expiry and activity-write assertions to the existing real HTTP read-path test in `issue-thread-interaction-routes.test.ts`. Check both `in_review` and `done`, the JSON response, listing, and absence of recovery.           |
+| Same file: two whitespace rows, three forbidden-name rows, two missing-boundary rows     | Remove all seven synthetic cases. They test a local regex/assertion helper against hand-written route strings, not production behavior. Removing the helper removes their purpose.                                                                                  |
+| Retry cases in `ui/src/api/chatEndpoints.test.ts` and `agents.test.ts`                   | Consolidate under `agents.test.ts`, the production API owner. Preserve the exact company-scoped request, ordinary and durable receipts, distinct stopped-successor errors, deferred dispatch, legacy receipts, both skipped-wake forms, and single-dispatch checks. |
+| Slack manifest replay in `ui/src/pages/apps/chat/chat-ui-contract.test.ts`               | Remove duplicate scope/event assertions already pinned by the shared owner snapshots. Move the unique agent-view, bot presence, and app-home assertions to the existing shared manifest test. Keep the UI's manifest integration checks.                            |
+| Same UI file: sanitizer implementation substrings                                        | Remove the checks for `replaceAll` and `encodeURIComponent`. Keep the UI integration assertions and `chat-setup-error.test.ts`, which exercises raw, escaped, encoded, and malformed UTF-16 secrets.                                                                |
+| Same UI file: v8 wireframe generator/import strings                                      | Remove the design-plan implementation checks. Keep the shipped GitHub setup assertions, wizard behavior suite, and PEM file/late-read tests. Design generator version names are not a product contract.                                                             |
 
 The source-only route test originated in #10414; its synthetic parser cases
 arrived in #13038, alongside the real HTTP test. The UI retry coverage came from

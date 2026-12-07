@@ -189,7 +189,7 @@ was substituted. The server still reports `2026.831.0+413.git.26b6df7c1` during
 these tests. All runs below use native `codex_app_server` with `gpt-5.6-luna`.
 
 | Live journey                  | Observed outcome                                        | Native run                             | Submit to final provider acknowledgement |
-| ----------------------------- | ------------------------------------------------------- | -------------------------------------- | ---------------------------------------- |
+|-------------------------------|---------------------------------------------------------|----------------------------------------|------------------------------------------|
 | New Slack root mention        | One task/thread; visible `SLACK-LUNA-READY`             | `5483fa21-0127-4625-8fcc-58e985943b2c` | about 14 s                               |
 | Telegram DM                   | Visible `TELEGRAM-LUNA-READY`                           | `8568dad8-2653-47de-95ed-7c8290e7fe06` | about 13 s                               |
 | Existing GitHub issue #2      | Visible `GITHUB-LUNA-READY` in bot comment `5578817993` | `594094cd-cddb-4cc7-a85e-edc08bde086b` | about 20 s                               |
@@ -259,8 +259,8 @@ or reaction. An actual standby takeover still fences and stops the old listener.
 Callback-triggered teardown fences synchronously but does not await the gateway
 task that may itself be awaiting that callback; shutdown joins the tracked stop.
 
-Both targeted host-pause/takeover regressions pass after the final change
-(`discord-host-pause-regressions-03.log`). Full chat integration passes **283/283**
+Both targeted host-pause/takeover regressions pass after the final change (`discord-host-pause-regressions-03.log`).
+Full chat integration passes **283/283**
 on a fresh embedded PostgreSQL fixture (`discord-host-pause-full-03.log`). The
 first two full attempts each exposed the same adjacent Slack test-cleanup issue:
 an intentionally deferred valid receipt outlived its fixture. That test now
@@ -373,8 +373,8 @@ historical content inspection and live retry remain separate work.
 
 ### Additional native hardening under verification
 
-The explicit external-chat wait correction passes **9/9** real-PostgreSQL tests
-(`native-chat-wait-root-03.log`): same-task liveness with no scheduled extra turn,
+The explicit external-chat wait correction passes **9/9** real-PostgreSQL tests (`native-chat-wait-root-03.log`):
+same-task liveness with no scheduled extra turn,
 current-authority revocation, and a contended endpoint proof that retries without
 the issue/endpoint deadlock. Governance and ordinary non-chat behavior retain
 their existing priority. Independent review found and prompted corrections to
@@ -384,8 +384,8 @@ rows intentionally deduplicate); those attempts are not counted as passes.
 
 File-preparation results now explicitly distinguish native attachment capability
 from GitHub/Teams private-task-only delivery and never claim confirmed sending.
-Focused coverage passed **32/32**, broader prompt/tool-authority coverage
-**119/119**, and adapter-utils/server typechecks passed before later reader work.
+Focused coverage passed **32/32**, broader prompt/tool-authority coverage **119/119**, and adapter-utils/server
+typechecks passed before later reader work.
 The queued-publication change uses at most four independently owned endpoint
 lanes, preserving same-bot credential fencing and conversation order. Its
 focused queue/lease/app checks passed **8/8**, and broader receipt/FIFO/retry
@@ -395,8 +395,8 @@ an empty-page race when an excluded busy endpoint became idle during selection.
 Those cases were corrected. A real row-lock regression also reproduced expiry
 resurrection before the new lease guard sampled its clock after acquiring the
 lock; the corrected guard rejects late settlement without replaying the send.
-The frozen full integration rerun passes **288/288** in 100.13 s
-(`chat-channels-full-root-hardening-02.log`), with app lifecycle checks **8/8**.
+The frozen full integration rerun passes **288/288** in 100.13 s (`chat-channels-full-root-hardening-02.log`), with app
+lifecycle checks **8/8**.
 These changes are not yet deployed.
 
 ### Frozen native tool and continuity verification
@@ -418,8 +418,8 @@ provider catalogs, including the intermediate reader-only catalog. Independent
 review found no remaining authority/privacy defect in this narrow exposure.
 
 Combined native-runtime, prompt/file guidance and provider arbitration coverage
-passes **1,350/1,350 across 34 files** in 164.80 s
-(`native-combined-root-hardening-01.log`). The Codex driver suite passes **65/65**,
+passes **1,350/1,350 across 34 files** in 164.80 s (`native-combined-root-hardening-01.log`). The Codex driver suite
+passes **65/65**,
 including fresh and resumed direct-tool dispatch. The full server/runner build,
 shared/adapter-utils/UI typechecks and whitespace checks pass. New files are
 Prettier-formatted; whole-file Prettier reports existing mixed-style formatting
@@ -430,8 +430,8 @@ remains unchanged. Live verification of these combined changes is still pending.
 ### Live native Luna qualification on `205c0ca99` (September 8 UTC)
 
 The combined changes were built, committed and deployed at 04:43:39 UTC; health
-reports `2026.831.0+419.git.205c0ca99`. Deterministic browser coverage also passed
-**9/9** in 2.7 minutes (`chat-ui-root-hardening-01.log`). This is supporting
+reports `2026.831.0+419.git.205c0ca99`. Deterministic browser coverage also passed **9/9** in 2.7 minutes
+(`chat-ui-root-hardening-01.log`). This is supporting
 fixture coverage, separate from the signed-in provider journeys below.
 
 Maya's runtime settings visibly select **Paperclip Runner → Codex →
@@ -444,7 +444,8 @@ The actual native run/model records agree. No Terra substitution was made.
   “Answered: Cobalt.” One durable response delivery woke one continuation,
   `3d9cf547-d0fd-4a6b-9e23-eab8d3533c74`; its single final “cobalt” was published
   14.92 seconds after the answer. A later DB check found no duplicate response,
-  continuation or final. [Visible reply](https://papercliplabs.slack.com/archives/C0BUT55N9RV/p1788842861244389?thread_ts=1788838921.759279&cid=C0BUT55N9RV).
+  continuation or
+  final. [Visible reply](https://papercliplabs.slack.com/archives/C0BUT55N9RV/p1788842861244389?thread_ts=1788838921.759279&cid=C0BUT55N9RV).
 - **GitHub file-location wording/storage: passed.** Inline review run
   `e903e64c-a91d-404e-ab27-cc3483f8b95d` completed in 50.43 seconds. The result
   correctly says the file is on the private Paperclip task, not attached in
@@ -508,15 +509,15 @@ The explicit wait failure was also a tool-contract gap: the generic run-result
 schema allowed a yield, but Codex's completion tool and runnerd rejected it.
 `paperclip_finish` now accepts `yielded` only with a `response_wake` continuation;
 an immediate `same_agent` continuation remains rejected. Tool fingerprint v6
-rotates v5 catalogs. Focused runner checks passed **36/36**, resume checks
-**31/31**, exact Rust admission checks **2/2**, and Rust format/TypeScript checks
+rotates v5 catalogs. Focused runner checks passed **36/36**, resume checks **31/31**, exact Rust admission checks
+**2/2**, and Rust format/TypeScript checks
 passed. A broader Rust substring command overmatched unrelated ACPX port tests
 and failed three host-port reservations; that command is not reported as green.
 
 Preparation timings now begin at the current dispatch attempt, not the original
 run start before sleep. Original queue/comment history and total elapsed run
-time remain intact. The actual executor wiring and timing cases pass
-**154/154** (`native-timing-root-01.log`). The combined full server/runner build,
+time remain intact. The actual executor wiring and timing cases pass **154/154** (`native-timing-root-01.log`). The
+combined full server/runner build,
 including semantic contracts, generated catalogs, binary and replay golden
 checks, passed (`native-followup-root-build-01.log`). Live requalification of
 these corrections is still required.
@@ -542,10 +543,9 @@ of full production readiness should omit this remaining race.
 
 The server reported this exact clean revision after startup at 05:29:53 UTC.
 Maya's runtime settings still showed `paperclip_runner`, Codex, and
-`gpt-5.6-luna`; no fallback to Terra was made. The frozen native matrix passed
-**1,371/1,371**, 36 files, 161.29 seconds
-(`native-followup-root-tests-02.log`). Full chat integration passed
-**288/288** on isolated PostgreSQL (`frozen-chat-integration-0908-01.log`).
+`gpt-5.6-luna`; no fallback to Terra was made. The frozen native matrix passed **1,371/1,371**, 36 files, 161.29 seconds
+(`native-followup-root-tests-02.log`). Full chat integration passed **288/288** on isolated PostgreSQL
+(`frozen-chat-integration-0908-01.log`).
 The first native matrix had one restart-test timeout while a concurrent build
 replaced its runner binary; the unchanged isolated case and full restart file
 passed, followed by the successful frozen matrix. Do not rebuild runner
@@ -616,8 +616,8 @@ updates before provider I/O, including overlapping sweeps.
 
 Verification before deployment: full chat integration **292/292** on isolated
 PostgreSQL (`ownership-chat-integration-root-02.log`); native executor, ownership,
-teardown and restart cohorts **194/194**; heartbeat recovery/concurrency subset
-**17/17**; the pre-limit starvation regression **1/1**; server typecheck passed.
+teardown and restart cohorts **194/194**; heartbeat recovery/concurrency subset **17/17**; the pre-limit starvation
+regression **1/1**; server typecheck passed.
 Adopted transport tests passed **9/9**, real-process restart **8/8**. The safe
 completion-hint Rust integration/module cohorts passed **31/31** and **26/26**.
 These automated checks do not replace the pending rebuilt-server live retest.
@@ -663,8 +663,8 @@ New real messages were sent through the signed-in provider interfaces:
   It now retries the entire authorization transaction for at most one second,
   rechecking current policy on each attempt and again after reading storage,
   without holding locks during backoff or filesystem work. Permanent revocation
-  is not retried; cancellation stops the retry. Reader/reuse tests passed
-  **26/26**, including brief run-row contention, revocation while blocked and
+  is not retried; cancellation stops the retry. Reader/reuse tests passed **26/26**, including brief run-row contention,
+  revocation while blocked and
   cancellation during retry; server typecheck passed.
 
 The simple completion latency improved substantially, but these visible output
@@ -721,8 +721,7 @@ Supporting verification on the combined source snapshot:
   actionable 409 instead of silently doing nothing. Those **4/4** real PostgreSQL
   tests also prove no run, receipt, action rewrite or adapter execution occurred.
   This is not a reauthorization bypass.
-- Full server/runner build and subsequent emitted server typecheck passed
-  (`native-chat-cohesive-build-root-01.log`,
+- Full server/runner build and subsequent emitted server typecheck passed (`native-chat-cohesive-build-root-01.log`,
   `native-chat-cohesive-tsc-root-02.log`). The lockfile is unchanged.
 
 These checks do not qualify the still-failing visible photo/file and final-reply
@@ -784,8 +783,8 @@ Inspector. Canonical events and final-presentation decisions are available with
 raw capture off. The overview incorrectly labeled this state “Expired” beneath
 a successful run. It now says “Raw capture off”; the live hot-reload retest,
 UI typecheck and token gates pass. All **8/8** inspector tests pass after
-explicitly selecting Overview before asserting its label
-(`native-inspector-status-root-03.log`). No raw capture or credential exposure
+explicitly selecting Overview before asserting its label (`native-inspector-status-root-03.log`). No raw capture or
+credential exposure
 was enabled.
 
 ### Review-preserving chat presentation and receipt recovery (September 8)
@@ -820,18 +819,17 @@ direct synchronous SDK callbacks and verifies the durable queue drains.
   (`native-review-presentation-08.log`), including concurrent ownership holds,
   repeated crash replay, later same-review decisions and operator deletion.
 - Full chat integration plus reviewed binding/interaction compatibility:
-  **313/313**, including **296/296** chat integration tests
-  (`native-review-chat-compat-root-02.log`). The earlier 311/312 result exposed
+  **313/313**, including **296/296** chat integration tests (`native-review-chat-compat-root-02.log`). The earlier
+  311/312 result exposed
   the receipt-recovery defect and is not recorded as a pass.
-- Both independent code reviews passed. The full native-runtime cohort passed
-  **1,277/1,277** across 33 files in 81.62s
-  (`native-review-full-root-01.log`), and emitted server compilation passed
-  (`native-review-emitted-tsc-root-01.log`). These precede two narrow follow-ups:
+- Both independent code reviews passed. The full native-runtime cohort passed **1,277/1,277** across 33 files in 81.62s
+  (`native-review-full-root-01.log`), and emitted server compilation passed (`native-review-emitted-tsc-root-01.log`).
+  These precede two narrow follow-ups:
   skipping redundant metadata restoration for the latest already-materialized
   decision and excluding only adapter-managed `paperclipRuntimeServices` and
   `paperclipRuntimePrimaryUrl` display fields from the otherwise unchanged
-  context hash. Those final differences passed **78/78** focused tests
-  (`native-review-presentation-09.log`) and server typechecking; changed causal
+  context hash. Those final differences passed **78/78** focused tests (`native-review-presentation-09.log`) and server
+  typechecking; changed causal
   wake data still denies publication.
   Live media qualification remains pending until the new server is restarted.
 
@@ -839,8 +837,7 @@ direct synchronous SDK callbacks and verifies the durable queue drains.
 
 The clean committed/pushed revision started at 07:25:36.405 UTC and was ready at
 07:25:40.416 UTC. There were no active Maya runs at restart; all seven historical
-recovery holds remained intact. The final emitted server compile also passed
-(`native-review-emitted-tsc-root-02.log`).
+recovery holds remained intact. The final emitted server compile also passed (`native-review-emitted-tsc-root-02.log`).
 
 - Telegram run `7a26a46f-931e-4394-b6a5-3596393c39d0` completed in **31.005s**
   on actual Codex `gpt-5.6-luna`. The original JPEG was read, viewed and reused
@@ -876,8 +873,8 @@ The final Slack post-deployment smoke encountered a separate ingress delay:
 provider message `1788852525.310329` is timestamped 07:28:45, but its Paperclip
 delivery was not created until 07:30:23.026 and was processed at 07:30:23.794.
 The final reply was displayed once as `SLACK-LUNA-VERIFIED` at bot message
-`1788852624.382399`. Native run `7c2e2e0c-7522-428f-b5da-ca2e760cfb80` took
-**11.305s**, with **12ms** queue time. The event was `subscribed_message`, proving
+`1788852624.382399`. Native run `7c2e2e0c-7522-428f-b5da-ca2e760cfb80` took **11.305s**, with **12ms** queue time. The
+event was `subscribed_message`, proving
 the subscription survived restart. The approximately 98-second gap precedes
 durable admission, but that does not establish HTTP-arrival time: development
 logs omit request duration/start and Slack retry headers. The gap remains
@@ -1018,13 +1015,13 @@ restarting the idle live server; the verified webhook proxy was left running.
 - Telegram source `06225db3-09bb-4dfe-bb77-150146497b8a` created the clickable
   question in 10.072s. One Amber click settled interaction
   `600c46ba-26dc-4c7a-a495-1d6247d00e0c`. Continuation
-  `b0aa2657-2541-405d-b2bc-be1c553dc2f4` took 14.412s and visibly returned exactly
-  **Amber** at `417200359:86` (08:07:24.682). The answer keyboard disappeared.
+  `b0aa2657-2541-405d-b2bc-be1c553dc2f4` took 14.412s and visibly returned exactly **Amber** at `417200359:86` (08:07:
+  24.682). The answer keyboard disappeared.
 - Discord source `431d7909-fc69-49b6-9077-08cd033681a5` created its question in
   25.738s. One Cobalt click settled interaction
   `02a31169-ebfe-4fcb-b21f-1e2141b07f7a`. Continuation
-  `03b4aee5-a6b5-4f59-b580-6a232ba26934` took 16.460s and visibly returned exactly
-  **Cobalt** at `1546794131576197221` (08:07:57.437). The settled card had no
+  `03b4aee5-a6b5-4f59-b580-6a232ba26934` took 16.460s and visibly returned exactly **Cobalt** at `1546794131576197221`
+  (08:07:57.437). The settled card had no
   choice buttons. Publication `40787c5c-d413-46b2-ad90-d21f209c7476` encountered
   one definite pre-provider policy-lock retry, then updated the same work
   message once; it was not an ambiguous delivery or duplicate response.
@@ -1065,8 +1062,8 @@ Committed/pushed `67bdc52f4` for bounded sequential questions and `161212685`
 for completion-field descriptions. Root passed **1,322/1,322** native runtime
 tests, **299/299** chat integration tests, **89/89** runner completion/actual
 Codex transport tests, **33/33** checkpoint tests, emitted server compilation,
-and runner TypeScript build. The deterministic chat browser suite also passed
-**9/9** (all five setup flows and four Board file-batch recovery states).
+and runner TypeScript build. The deterministic chat browser suite also passed **9/9** (all five setup flows and four
+Board file-batch recovery states).
 No Rust binary, generated protocol artifact or lockfile edit was needed.
 
 Chains now support at most eight linked single-choice answers from one original
@@ -1135,8 +1132,8 @@ two-question request in the existing Discord and Telegram conversations.
   `a7a34328-1dfb-44a4-8134-a78faaa2501f` took **15.268s** and displayed a new,
   separate Apple/Pear question (`303e8bba-7d8f-4c4e-8a38-61d4e7d72531`).
   The Pear click at 08:39:42.027 led to
-  `5c5394c1-0ec1-4bf3-817c-357076b28513` (**19.009s**) and exactly
-  **Cobalt Pear**, visibly delivered once at `1546802203795390525`,
+  `5c5394c1-0ec1-4bf3-817c-357076b28513` (**19.009s**) and exactly **Cobalt Pear**, visibly delivered once at
+  `1546802203795390525`,
   08:40:04.504 (publication attempt one).
 - Telegram: source `926f9adb-1d73-407d-9da7-e8e9a65b1329` took **9.071s** and
   displayed real Amber/Cobalt buttons. The Amber click at 08:39:21.032 settled
@@ -1144,9 +1141,8 @@ two-question request in the existing Discord and Telegram conversations.
   `cb7468ef-5ccc-4203-ad7d-13aed9b1f388` took **13.344s** and displayed the
   separate Apple/Pear question (`1be9f0f0-0335-4e71-bd82-509c7bc4bc16`).
   The Apple click at 08:39:55.677 led to
-  `5742e514-7e3f-464c-80cc-0d7ed41c7c04` (**17.804s**) and exactly
-  **Amber Apple**, visibly delivered once at `417200359:96`, 08:40:16.984
-  (publication attempt one).
+  `5742e514-7e3f-464c-80cc-0d7ed41c7c04` (**17.804s**) and exactly **Amber Apple**, visibly delivered once at
+  `417200359:96`, 08:40:16.984 (publication attempt one).
 
 Both provider UIs removed the controls from each answered card. There were
 exactly two questions and three runs per conversation, with no duplicate answer
@@ -1165,8 +1161,8 @@ provider-session declarations contain the corrected real-task question and
 completion descriptions. Each channel retains its task-scoped workspace;
 the first question uses a fresh provider session and the two answer turns
 share a resumed provider session. No Terra substitution occurred.
-The final-answer click-to-publication times were **22.477s** (Discord) and
-**21.307s** (Telegram), distinct from run duration and not a general latency SLO.
+The final-answer click-to-publication times were **22.477s** (Discord) and **21.307s** (Telegram), distinct from run
+duration and not a general latency SLO.
 
 An independent source audit also confirms the native tracing boundary: rich
 run events and the Runner Inspector remain private in Paperclip. External
@@ -1249,14 +1245,14 @@ Neither in-flight change is counted as live-qualified here.
 The two new code changes after the previously integrated `d8b958053` are
 awaiting reconciliation; the explicit no-lockfile-edit constraint remains.
 
-The isolated deterministic browser suite passed **9/9** in 2.2 minutes
-(`chat-ui-native-progress-root-01.log`): all five provider setup/management
+The isolated deterministic browser suite passed **9/9** in 2.2 minutes (`chat-ui-native-progress-root-01.log`): all five
+provider setup/management
 flows and four file-batch delivery/reload recovery scenarios. It used a fresh
 throwaway instance on port 3199, not the signed-in live accounts or port 3103.
 
 The frozen safe-progress/public-GitHub implementation then passed the full
-chat integration suite **309/309** on a fresh embedded PostgreSQL fixture
-(`chat-progress-github-full-root-01.log`), plus root direct server/shared/UI
+chat integration suite **309/309** on a fresh embedded PostgreSQL fixture (`chat-progress-github-full-root-01.log`),
+plus root direct server/shared/UI
 typechecks. Safe progress passed **34/34** unit cases and **6/6** focused
 database cases, including exact 19.999s/20s boundaries and same-phase
 suppression. Independent review found no additional privacy or ordering
@@ -1296,12 +1292,12 @@ rerun and commit. `pnpm-lock.yaml` retains the SHA256 recorded above; this
 does not close the frozen-install gate.
 
 The signed-in browser then exercised real Slack, Telegram and GitHub turns
-concurrently. Their run durations were **55.651s**, **33.111s** and
-**36.815s**, respectively; queue times were **9–12ms**. Each working message
+concurrently. Their run durations were **55.651s**, **33.111s** and **36.815s**, respectively; queue times were
+**9–12ms**. Each working message
 was edited in place through safe native phases and the final answer:
 
 | Provider | Single reused working/final message | Observed phases                                 |
-| -------- | ----------------------------------- | ----------------------------------------------- |
+|----------|-------------------------------------|-------------------------------------------------|
 | Slack    | `1788859193.862669`                 | working → making progress → using tools → final |
 | Telegram | `417200359:98`                      | working → making progress → final               |
 | GitHub   | `3956321476`                        | working → making progress → final               |
@@ -1369,8 +1365,8 @@ or repository-visibility change was introduced.
 Discord source run `0536fbbe-038b-4dd5-8c13-16b7508a4f05` asked the real
 Sunrise/Moonlight question. Interaction
 `9b65e988-95c0-4cd1-85c7-10696adb2d8e` was created at 09:20:01.035Z and
-resolved by the real Moonlight button at 09:21:19.289Z, deliberately leaving
-**78.254 seconds** of human-answer time. The provider card visibly changed
+resolved by the real Moonlight button at 09:21:19.289Z, deliberately leaving **78.254 seconds** of human-answer time.
+The provider card visibly changed
 to “Answered: Moonlight,” with no remaining choice buttons, followed by one
 final answer containing exactly `Moonlight`.
 The question's provider publication at 09:20:01.906Z makes the visible-card
@@ -1391,8 +1387,8 @@ represented as a 92-second current response. The aggregate span and the
 complete persisted run wall time have different terminal boundaries and are
 reported separately here.
 
-A closed-metadata audit of the actual Codex turn contexts confirms
-**`gpt-5.6-luna` for this continuation and all three new media runs**, not
+A closed-metadata audit of the actual Codex turn contexts confirms **`gpt-5.6-luna` for this continuation and all three
+new media runs**, not
 only an agent configuration value. Native Runner remains the driver; no
 Terra substitution occurred. This test-it-for-real pass materially shaped
 the changes: genuine provider controls, visible delivery and timing from
@@ -1438,8 +1434,8 @@ Source run `a983a99b-1139-481a-bdff-64bb9ad52c2a` displayed genuine
 Maple/Cedar choice buttons at 09:42:48.723Z. Clicking Cedar once at
 09:43:06.039Z changed that card to “Answered: Cedar.” and removed its
 choices. Continuation `8535a5c5-9ae4-41d6-818b-ee0534192bf6` succeeded;
-the final message contained exactly `Cedar` at 09:43:23.991Z,
-**17.952 seconds after the click**, editing working message
+the final message contained exactly `Cedar` at 09:43:23.991Z, **17.952 seconds after the click**, editing working
+message
 `1546818157036048445`. Every publication attempted delivery once and
 CHA-25 remained open. The direct conversation is inspectable at
 [the Discord DM](https://discord.com/channels/@me/1546815225334865972).
@@ -1461,8 +1457,8 @@ does not grant file authority. Independent reviews covered both authority
 changes. The GitHub resolver's supported boundary is documented separately in
 `2026-09-08-github-private-attachment-authority.md`.
 
-Verification after the combined changes: **316/316** chat integration tests,
-**85/85** native external-wait tests, **180/180** focused GitHub SDK/egress/input
+Verification after the combined changes: **316/316** chat integration tests, **85/85** native external-wait tests,
+**180/180** focused GitHub SDK/egress/input
 tests, **9/9** deterministic browser tests, shared/server/UI typechecks, and
 token gates. The first combined runs were not clean: four legacy progress
 fixtures assumed working messages could still be sent after terminalization,
@@ -1482,8 +1478,8 @@ Original photo / Small note choice before restart. Its existing provider card
 `417200359:101` survived. Clicking Original photo at 09:50:52.325Z started
 one continuation, `533fb22b-0a68-451d-803e-cf0252e53bf6`, on the same CHA-24.
 The old card changed to “Answered: Original photo.” The new working message
-`417200359:102` displayed safe progress and became the concise final
-**Original cat photo**. A real photo then arrived as `417200359:103` at
+`417200359:102` displayed safe progress and became the concise final **Original cat photo**. A real photo then arrived
+as `417200359:103` at
 09:51:32.734Z: **40.409 seconds after the click**, including file delivery.
 Every publication attempted delivery once. Attachment
 `f638d678-2d7f-46b8-ab27-4ee0faa85282` is the exact original JPEG:
@@ -1510,13 +1506,13 @@ is **101–217ms**; answered-question preparation is **1.771–2.059s**.
 Representative spans below are internal boundaries, not provider delivery
 or end-to-end latency:
 
-| Live sample | Queue | Preparation | Agent turn | Measured run span |
-| --- | ---: | ---: | ---: | ---: |
-| Slack follow-up after Stop | 9ms | 139ms | 12.434s | 13.656s |
-| Discord DM answer | 11ms | 1.771s | 12.511s | 15.709s |
-| Telegram photo | 10ms | 137ms | 31.394s | 33.100s |
-| Telegram answered photo | 15ms | 1.850s | 30.676s | 33.871s |
-| Slack two-file response | 10ms | 102ms | 54.069s | 55.646s |
+| Live sample                | Queue | Preparation | Agent turn | Measured run span |
+|----------------------------|------:|------------:|-----------:|------------------:|
+| Slack follow-up after Stop |   9ms |       139ms |    12.434s |           13.656s |
+| Discord DM answer          |  11ms |      1.771s |    12.511s |           15.709s |
+| Telegram photo             |  10ms |       137ms |    31.394s |           33.100s |
+| Telegram answered photo    |  15ms |      1.850s |    30.676s |           33.871s |
+| Slack two-file response    |  10ms |       102ms |    54.069s |           55.646s |
 
 The earlier click/send-to-provider timestamps remain the actual user-visible
 measurements. Do not label the difference between these internal spans as
@@ -1543,8 +1539,8 @@ the same fixed-host/path/UUID/JWT checks, and original/signed candidates share
 one ambiguity count. Source-body, comment/repository/review-root, current
 principal/admission, storage, and credential-free download fences remain.
 Independent security review found no blocker. Verification: **318/318** full
-chat integration tests, **202/202** focused SDK/attachment/egress tests
-(including **96** helper/runtime tests), **11/11** targeted real PostgreSQL
+chat integration tests, **202/202** focused SDK/attachment/egress tests (including **96** helper/runtime tests),
+**11/11** targeted real PostgreSQL
 intake/restart/revocation cases, and server typecheck passed. These counts
 overlap and must not be added into a fictitious unique-test total.
 
@@ -1624,8 +1620,8 @@ that shortcut. Ten focused PostgreSQL cases passed. Full chat integration
 then exposed two fixture races: the Slack burst test observed the last
 comment before its wake, and a global sweep validly woke an earlier fixture
 company. Commit `9d893daa3` waits for the exact scoped wake sequence and scopes
-the bot-edit assertion to its assigned agent. The fresh full suite passed
-**325/325**; these were test corrections, not relaxed production ordering.
+the bot-edit assertion to its assigned agent. The fresh full suite passed **325/325**; these were test corrections, not
+relaxed production ordering.
 
 Commit `649869dab` fixes the completed-answer cancellation race. A later
 failed run can set shared `agents.status` to `error`; that is runtime health,
@@ -1635,9 +1631,8 @@ Explicit pause (including budget pause), termination, pending approval,
 current membership, endpoint/destination, review gate, and exact result/context
 checks still apply. The change does not authorize execution or new tool/file
 effects. Same-task and concurrent-other-task failures reproduced the defect;
-the concurrent lock test still requires a retry while the agent row is held.
-**91/91** external-wait tests and server typecheck passed, with a final
-**16/16** targeted run after adding revocation while the agent remains in
+the concurrent lock test still requires a retry while the agent row is held. **91/91** external-wait tests and server
+typecheck passed, with a final **16/16** targeted run after adding revocation while the agent remains in
 error. The historical cancelled live publication was not rewritten or replayed.
 
 Commit `de43b250b` hardens local runner shutdown. The live failed handoff had
@@ -1652,8 +1647,8 @@ rejects close while retaining durable evidence; it does not invite a blind
 rerun of committed tool effects.
 
 Verification includes **85/85** real-process transport tests, **154/154**
-native executor tests, runner TypeScript validation, and an independent
-**8/8** transport regression review. A 144-delta process fixture verifies
+native executor tests, runner TypeScript validation, and an independent **8/8** transport regression review. A 144-delta
+process fixture verifies
 backlog to durable suspension to the same provider conversation under fresh
 run authority. Readiness/wrong-identity and stale-completed-command cases
 fail closed. The configured grace bounds acceptance of proof, not an overall
@@ -1669,8 +1664,8 @@ sustained notifications coalesce with a dirty bit and at least 100ms between
 scan starts. Recovery polling remains, never adds dirty work to an active
 scan, and shutdown cancels deferred scans while joining active work. This
 uses a separate internal company-event observer, not the public global event
-stream, and never forwards event prose/payloads. Independent review and
-**19/19** helper/application tests passed. Shared, server, and UI typechecks
+stream, and never forwards event prose/payloads. Independent review and **19/19** helper/application tests passed.
+Shared, server, and UI typechecks
 also passed. This removes avoidable polling latency; it is not evidence that
 Luna's own model turn or FIFO waiting time has become shorter. The combined
 build still requires the following live post-deployment qualification.
@@ -1792,8 +1787,8 @@ was retained.
 The private live server now runs clean `cad8ccd07` on loopback port 3103
 with the rebuilt runner above. Health is ready; historical recovery holds
 remain unchanged. The fresh full chat integration suite passed **325/325**
-after the final bridge changes. The earlier isolated browser suite passed
-**9/9**; no claim of a passing broad workspace build/test gate is added.
+after the final bridge changes. The earlier isolated browser suite passed **9/9**; no claim of a passing broad workspace
+build/test gate is added.
 
 Discord's request at 10:43:19.563Z created native run
 `82828c7c-75dd-4c8b-9d3c-0b359d3ac265` on the existing CHA-4. Its
@@ -1808,8 +1803,8 @@ committed event through publication, not an isolated provider-network span.
 
 In parallel, Telegram's request at 10:43:28.534Z created
 `7bb24611-d4c2-43e4-a186-30711e7f476b` on the existing CHA-24. One native
-Maple/Cedar question was delivered on `417200359:109` at 38.428Z,
-**9.894s** after the request. The actual Cedar button was clicked once at
+Maple/Cedar question was delivered on `417200359:109` at 38.428Z, **9.894s** after the request. The actual Cedar button
+was clicked once at
 54.737Z; one durable answer delivery woke continuation
 `8667469d-2eef-472e-a73f-8aa4b0b4aaf0`. The question became “Answered:
 Cedar,” and working message `417200359:110` became exactly “Cedar” at
@@ -1820,8 +1815,8 @@ duplicate questions or final comments. The short question turn did not need
 a separate cadence-limited progress phase.
 
 Actual rollout contexts for all three clean-build runs confirm
-`gpt-5.6-luna` and `codex_app_server`. All four active provider endpoints
-(Slack, Discord, Telegram, GitHub) remain assigned to Maya's
+`gpt-5.6-luna` and `codex_app_server`. All four active provider endpoints (Slack, Discord, Telegram, GitHub) remain
+assigned to Maya's
 `paperclip_runner` / Luna configuration. Terra was not substituted.
 GitHub's App delivery settings still show the six-digit Confirm access gate;
 the pending private-image delivery is not declared qualified. Teams Developer
@@ -1885,8 +1880,8 @@ surface-neutral ("Answered.") without echoing private free text. Its actual
 PostgreSQL publication suite passed **12/12**. Commit `019f37a27` preserves
 bounded Teams channel/group file-reference metadata and exact-current-comment
 unavailable-file warnings through immediate, deferred, restart, and
-post-comment retry paths. It passed **9/9** focused PostgreSQL cases and
-**5/5** current-wake-comment tests. It adds no download capability, URL/token
+post-comment retry paths. It passed **9/9** focused PostgreSQL cases and **5/5** current-wake-comment tests. It adds no
+download capability, URL/token
 persistence, Graph permission, or claim of live Teams qualification.
 The subsequent fresh full chat integration suite passed **333/333** (69.18s).
 The failed Slack question is also visible on the real Paperclip task: both
@@ -1894,8 +1889,8 @@ answers are retained, followed by `setup_failed`. Its durable answer-delivery
 row remains `fallback_queued` against that failed run; no database edit,
 automatic historical answer replay, or false recovery claim was used.
 
-Commit `a6ae8703d` repairs the exact modal-answer authority path, with
-**109/109** native-wait/publication tests, **32/32** control-plane/progress
+Commit `a6ae8703d` repairs the exact modal-answer authority path, with **109/109** native-wait/publication tests,
+**32/32** control-plane/progress
 tests, root server typecheck, and an independent **25/25** security cohort.
 The live server restarted on that committed TypeScript source at 11:03:09Z;
 the health stamp was explicitly dirty because isolated runner benchmark/code

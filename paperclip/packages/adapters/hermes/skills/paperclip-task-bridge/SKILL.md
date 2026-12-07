@@ -5,7 +5,9 @@ description: Create, comment on, update, and list Paperclip tasks from Hermes us
 
 # Paperclip Task Bridge
 
-Use this skill when a Hermes-originated request needs to create or update Paperclip work directly. This is the Hermes-to-Paperclip direction, separate from Paperclip waking Hermes through the `hermes_local` or `hermes_gateway` adapter.
+Use this skill when a Hermes-originated request needs to create or update Paperclip work directly. This is the
+Hermes-to-Paperclip direction, separate from Paperclip waking Hermes through the `hermes_local` or `hermes_gateway`
+adapter.
 
 ## Required Environment
 
@@ -16,12 +18,16 @@ Configure these in Hermes env/profile secrets, not in prompt text:
 
 Optional:
 
-- `PAPERCLIP_API_KEY` - fallback env var for older profiles; it must still contain a `task_bridge` scoped key, never a full agent key.
+- `PAPERCLIP_API_KEY` - fallback env var for older profiles; it must still contain a `task_bridge` scoped key, never a
+  full agent key.
 - `PAPERCLIP_COMPANY_ID` - skips one identity lookup when set.
 - `PAPERCLIP_AGENT_ID` - skips one identity lookup when set.
-- `PAPERCLIP_RUN_ID` - sent as `X-Paperclip-Run-Id` on mutating requests when Hermes is running inside a Paperclip heartbeat.
+- `PAPERCLIP_RUN_ID` - sent as `X-Paperclip-Run-Id` on mutating requests when Hermes is running inside a Paperclip
+  heartbeat.
 
-Never print or paste API keys. The helper reads credentials from environment variables and only prints response summaries. Do not put a normal claimed agent API key in an internet-facing Hermes runtime; normal keys can use broad same-company Paperclip routes.
+Never print or paste API keys. The helper reads credentials from environment variables and only prints response
+summaries. Do not put a normal claimed agent API key in an internet-facing Hermes runtime; normal keys can use broad
+same-company Paperclip routes.
 
 ## Create a Bridge Key
 
@@ -40,7 +46,9 @@ curl -X POST "$PAPERCLIP_API_URL/api/agents/$HERMES_AGENT_ID/keys" \
   }'
 ```
 
-Use `parentIssueId` or `parentIssueIds` when Hermes should only create child tasks under approved work. Use `projectId` or `projectIds` when the approved boundary is a project. A bridge key can create tasks only inside that boundary, can comment/update only bridge-created or assigned issues, and cannot use company-wide issue list/search/read surfaces.
+Use `parentIssueId` or `parentIssueIds` when Hermes should only create child tasks under approved work. Use `projectId`
+or `projectIds` when the approved boundary is a project. A bridge key can create tasks only inside that boundary, can
+comment/update only bridge-created or assigned issues, and cannot use company-wide issue list/search/read surfaces.
 
 ## Helper
 
@@ -59,7 +67,9 @@ node ./paperclip-task.mjs comment --issue PAP-123 --body "Found the failing requ
 node ./paperclip-task.mjs update-status --issue PAP-123 --status in_review --comment "Ready for review."
 ```
 
-`create-task` defaults to assigning the task to the authenticated Hermes agent so the work is immediately actionable. Use `--unassigned` to create backlog work instead. Use `--assignee-agent-id <uuid>` only when the Paperclip API key has permission to assign work to that agent.
+`create-task` defaults to assigning the task to the authenticated Hermes agent so the work is immediately actionable.
+Use `--unassigned` to create backlog work instead. Use `--assignee-agent-id <uuid>` only when the Paperclip API key has
+permission to assign work to that agent.
 
 For multiline bodies, prefer files or stdin:
 
@@ -73,5 +83,6 @@ node ./paperclip-task.mjs comment --issue PAP-123 --body-file -
 - Keep tasks company-scoped by using the company resolved from the scoped agent key.
 - Let Paperclip activity logging come from the normal API endpoints; do not write local logs that include credentials.
 - Use comments for durable progress.
-- Use `update-status` only when the issue has a real disposition: `done`, `in_review`, `blocked`, `todo`, `in_progress`, `backlog`, or `cancelled`.
+- Use `update-status` only when the issue has a real disposition: `done`, `in_review`, `blocked`, `todo`, `in_progress`,
+  `backlog`, or `cancelled`.
 - Use `list-assigned` before creating duplicate work when the user asks about current Paperclip assignments.

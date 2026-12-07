@@ -27,18 +27,18 @@ has not been merged or deployed.
 
 ## Acceptance matrix
 
-| Journey or fault | Required result | Evidence |
-| --- | --- | --- |
-| Completed turn followed immediately by another user message | Next turn starts once with the saved history, workspace, and message | Real assembled-service regression and staging journey |
-| Healthy remote warm follow-up | Same runner and provider process, with a verified handoff to the new run | Process-start identity and call-log assertions across real turns |
-| Controller restart while a session is idle, including immediately after completion | Durable evidence suffices to resume or safely replace the runner; no process-local ownership dependency strands the task | Hard and graceful restart fault tests |
-| Restart during startup or an active turn | Adopt the exact live execution or fence it before one bounded successor; preserve accepted results and pending messages | Real process/transport boundary fault tests |
-| Remote process exits or identity cannot initially be read | Distinguish a transient probe failure, a dead execution, and a conflicting owner; reconcile automatically when evidence permits | Linux remote-process tests and persisted recovery timeline |
-| Crash during checkpoint, recovery, or workspace copy-back | Resume the persistence obligation without replaying completed provider work; retain the sole recoverable source until saved | Restart/concurrency regression with independently checked file contents |
-| Existing saved or quarantined state from the affected release | Recover eligible old state without requiring a newly created task or discarding its history | Compatibility fixture and recovery of both reported tasks |
-| Duplicate recovery workers, lost acknowledgements, and newer user messages | At most one successor and one delivery of each message; no replay of a completed external action | Durable ledger and side-effect counter assertions |
-| Wrong company/session, a genuinely live competing owner, Stop/pause, revoked access, or unknown external effect | No unsafe adoption, signalling, destruction, or speculative action replay; concrete remaining blocker | Negative controls |
-| Deployment | Running staging application and any changed runner artifact match the tested revisions; both tasks have useful results or their genuine task-level disposition | Live revision, run, file, and task inspection |
+| Journey or fault                                                                                                | Required result                                                                                                                                                | Evidence                                                                |
+|-----------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| Completed turn followed immediately by another user message                                                     | Next turn starts once with the saved history, workspace, and message                                                                                           | Real assembled-service regression and staging journey                   |
+| Healthy remote warm follow-up                                                                                   | Same runner and provider process, with a verified handoff to the new run                                                                                       | Process-start identity and call-log assertions across real turns        |
+| Controller restart while a session is idle, including immediately after completion                              | Durable evidence suffices to resume or safely replace the runner; no process-local ownership dependency strands the task                                       | Hard and graceful restart fault tests                                   |
+| Restart during startup or an active turn                                                                        | Adopt the exact live execution or fence it before one bounded successor; preserve accepted results and pending messages                                        | Real process/transport boundary fault tests                             |
+| Remote process exits or identity cannot initially be read                                                       | Distinguish a transient probe failure, a dead execution, and a conflicting owner; reconcile automatically when evidence permits                                | Linux remote-process tests and persisted recovery timeline              |
+| Crash during checkpoint, recovery, or workspace copy-back                                                       | Resume the persistence obligation without replaying completed provider work; retain the sole recoverable source until saved                                    | Restart/concurrency regression with independently checked file contents |
+| Existing saved or quarantined state from the affected release                                                   | Recover eligible old state without requiring a newly created task or discarding its history                                                                    | Compatibility fixture and recovery of both reported tasks               |
+| Duplicate recovery workers, lost acknowledgements, and newer user messages                                      | At most one successor and one delivery of each message; no replay of a completed external action                                                               | Durable ledger and side-effect counter assertions                       |
+| Wrong company/session, a genuinely live competing owner, Stop/pause, revoked access, or unknown external effect | No unsafe adoption, signalling, destruction, or speculative action replay; concrete remaining blocker                                                          | Negative controls                                                       |
+| Deployment                                                                                                      | Running staging application and any changed runner artifact match the tested revisions; both tasks have useful results or their genuine task-level disposition | Live revision, run, file, and task inspection                           |
 
 Use the existing recovery budgets (three provider attempts including the original,
 30-second failure retry interval) and control-transition contract (60-second
@@ -75,8 +75,8 @@ starting harnesses; past passing evidence does not qualify this change.
 - PR: https://github.com/paperclipai/paperclip/pull/16451 (draft, unmerged).
 - Normal warm turns retain their processes. The previous suspend-every-turn
   implementation is withdrawn. Earlier suspension tests are historical only.
-- The base includes #16432 (idle expiry serialized with admission) and #16441
-  (exact warm-owner identity independent of configuration changes).
+- The base includes #16432 (idle expiry serialized with admission) and #16441 (exact warm-owner identity independent of
+  configuration changes).
 - The revised executor can recover a completed remote session after its
   controller dies. It checks the committed prior result, frozen scope, saved
   checkpoint, exact remote identity, and current task/coordinator lease. It

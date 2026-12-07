@@ -1,11 +1,11 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { KvStore } from "./store.js";
-import { createToolDefinitions } from "./tools.js";
-import { registerSlowWithProgressTool } from "./slow-progress.js";
+import {McpServer} from "@modelcontextprotocol/sdk/server/mcp.js";
+import {KvStore} from "./store.js";
+import {createToolDefinitions} from "./tools.js";
+import {registerSlowWithProgressTool} from "./slow-progress.js";
 
 export interface CreateKvDemoMcpServerResult {
-  server: McpServer;
-  store: KvStore;
+    server: McpServer;
+    store: KvStore;
 }
 
 /**
@@ -14,36 +14,41 @@ export interface CreateKvDemoMcpServerResult {
  * mutate.
  */
 export function createKvDemoMcpServer(store: KvStore = new KvStore()): CreateKvDemoMcpServerResult {
-  const server = new McpServer({
-    name: "paperclip-kv-demo",
-    version: "0.1.0",
-  });
+    const server = new McpServer({
+        name: "paperclip-kv-demo",
+        version: "0.1.0",
+    });
 
-  for (const tool of createToolDefinitions(store)) {
-    server.registerTool(
-      tool.name,
-      {
-        description: tool.description,
-        inputSchema: tool.schema.shape,
-        annotations: tool.annotations,
-      },
-      tool.execute,
-    );
-  }
-  registerSlowWithProgressTool(server);
+    for (const tool of createToolDefinitions(store)) {
+        server.registerTool(
+            tool.name,
+            {
+                description: tool.description,
+                inputSchema: tool.schema.shape,
+                annotations: tool.annotations,
+            },
+            tool.execute,
+        );
+    }
+    registerSlowWithProgressTool(server);
 
-  return { server, store };
+    return {server, store};
 }
 
-export { KvStore } from "./store.js";
-export type { KvEntry, KvStateSnapshot } from "./store.js";
-export { createToolDefinitions } from "./tools.js";
-export { SLOW_WITH_PROGRESS_TOOL, registerSlowWithProgressTool } from "./slow-progress.js";
-export { createKvDemoHttpServer } from "./http.js";
-export type { KvDemoHttpServer, KvDemoHttpOptions } from "./http.js";
-export { readConfigFromEnv } from "./config.js";
-export type { KvDemoConfig } from "./config.js";
-export { createTasksDemoHttpServer, handleTasksDemoRpc, PROTOCOL_VERSION as TASKS_DEMO_PROTOCOL_VERSION, TASKS_EXTENSION_ID } from "./tasks/http.js";
-export type { TasksDemoHttpServer, TasksDemoHttpOptions } from "./tasks/http.js";
-export { DemoTaskStore } from "./tasks/store.js";
-export type { DemoTask, DemoTaskStatus, DemoState } from "./tasks/store.js";
+export {KvStore} from "./store.js";
+export type {KvEntry, KvStateSnapshot} from "./store.js";
+export {createToolDefinitions} from "./tools.js";
+export {SLOW_WITH_PROGRESS_TOOL, registerSlowWithProgressTool} from "./slow-progress.js";
+export {createKvDemoHttpServer} from "./http.js";
+export type {KvDemoHttpServer, KvDemoHttpOptions} from "./http.js";
+export {readConfigFromEnv} from "./config.js";
+export type {KvDemoConfig} from "./config.js";
+export {
+    createTasksDemoHttpServer,
+    handleTasksDemoRpc,
+    PROTOCOL_VERSION as TASKS_DEMO_PROTOCOL_VERSION,
+    TASKS_EXTENSION_ID
+} from "./tasks/http.js";
+export type {TasksDemoHttpServer, TasksDemoHttpOptions} from "./tasks/http.js";
+export {DemoTaskStore} from "./tasks/store.js";
+export type {DemoTask, DemoTaskStatus, DemoState} from "./tasks/store.js";

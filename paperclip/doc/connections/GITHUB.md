@@ -10,8 +10,8 @@ only in its existing encrypted secret system.
 **GitHub** connects an account for repository tools, Git, and `gh`, and opens
 Access → Connect directly. **GitHub Code Review Bot** connects one agent to a
 GitHub App for pull-request reviews and mentions, and opens Choose agent directly.
-It is available by default in Connectors and does not require turning on
-**Chat connectors** or any experimental setting. The legacy
+It is available by default in Connectors and does not require turning on **Chat connectors** or any experimental
+setting. The legacy
 `enableGitHubReviewBots` key is kept for compatibility only and is always on.
 
 Both entries reuse the existing GitHub integrations. Bot endpoints retain the
@@ -69,8 +69,8 @@ A self-hosted instance needs one Paperclip Cloud approval before its first
 managed connection. After approval, setup returns to the connect screen and continues to
 GitHub without another instance approval or a service restart.
 
-If an unapproved enrollment link expires, return to setup and select
-**Continue**. Paperclip asks the server for a valid link. The server reuses a
+If an unapproved enrollment link expires, return to setup and select **Continue**. Paperclip asks the server for a valid
+link. The server reuses a
 live pending enrollment or replaces an expired one; this does not revoke or
 repeat an existing instance approval.
 
@@ -132,8 +132,8 @@ installation-health failure, not as token expiry.
 GitHub can return `403 Resource not accessible by integration` inside an MCP tool
 error even when the connection itself is healthy. When the target repository belongs
 to an account or organization where the Paperclip GitHub App is installed (or the
-connected user's own personal account), a failed tool approval shows
-**GitHub access needed** and **Manage GitHub access**, which opens that connection's
+connected user's own personal account), a failed tool approval shows **GitHub access needed** and **Manage GitHub
+access**, which opens that connection's
 Permissions page. Check the connected account and the App's access to the intended
 account and repository there. When a managed GitHub App write targets an external
 organization or account outside the App's installations, Paperclip blocks approval
@@ -198,8 +198,8 @@ Use the account filter and search to narrow the list. The list scrolls after
 about ten rows and marks known private repositories with a lock. Configure on
 GitHub opens the app account chooser so users can add or update organization
 access. Refresh access after changing the selection. Older snapshots omit the
-private flag until refreshed. If a legacy grant lacks its app chooser URL,
-**Load GitHub configuration** refreshes access and recovers the app slug from
+private flag until refreshed. If a legacy grant lacks its app chooser URL, **Load GitHub configuration** refreshes
+access and recovers the app slug from
 GitHub installation metadata. The page does not substitute a single-installation
 settings URL for the account chooser.
 
@@ -237,7 +237,8 @@ The tool also supports rerunning and cancelling runs and deleting run logs.
 It retains GitHub's destructive classification. Read tools include
 `actions_list`, `actions_get`, and `get_job_logs`.
 
-Provider references: [MCP toolset configuration](https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md)
+Provider
+references: [MCP toolset configuration](https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md)
 and [workflow dispatch permissions](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event).
 
 GitHub response reconciliation reads run status and request identity without

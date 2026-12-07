@@ -36,16 +36,16 @@ credential writer; provider revocation is managed in 1Password.
 
 ## Actions and governance
 
-| Action | Risk | Result |
-| --- | --- | --- |
-| `onepassword_list_vaults` | Read | Vaults authorized by the service account |
-| `onepassword_list_items` | Read | Item summaries in one vault |
-| `onepassword_get_item` | Read | An item including its secret fields |
-| `onepassword_resolve_secret` | Read | The value of one `op://vault/item/field` reference |
-| `onepassword_create_item` | Write | A new Login, Password, API Credentials, or Secure Note item |
-| `onepassword_update_item` | Write | An item with specified properties updated |
-| `onepassword_archive_item` | Destructive | An archived item |
-| `onepassword_delete_item` | Destructive | A deleted item |
+| Action                       | Risk        | Result                                                      |
+|------------------------------|-------------|-------------------------------------------------------------|
+| `onepassword_list_vaults`    | Read        | Vaults authorized by the service account                    |
+| `onepassword_list_items`     | Read        | Item summaries in one vault                                 |
+| `onepassword_get_item`       | Read        | An item including its secret fields                         |
+| `onepassword_resolve_secret` | Read        | The value of one `op://vault/item/field` reference          |
+| `onepassword_create_item`    | Write       | A new Login, Password, API Credentials, or Secure Note item |
+| `onepassword_update_item`    | Write       | An item with specified properties updated                   |
+| `onepassword_archive_item`   | Destructive | An archived item                                            |
+| `onepassword_delete_item`    | Destructive | A deleted item                                              |
 
 Updates preserve the SDK's item version and omitted properties. Supplied `fields`
 and `tags` arrays replace their previous arrays. Supported editable field types

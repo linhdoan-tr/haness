@@ -1,11 +1,11 @@
-import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import type { BoardBootstrap, Company } from "@paperclipai/shared";
-import { authApi } from "./auth";
-import { companiesApi } from "./companies";
-import { ApiError } from "./client";
-import { queryKeys } from "../lib/queryKeys";
-import { useBootstrapQuery } from "./bootstrap-query";
-import { hasUnverifiedSession } from "../lib/cached-session";
+import {type QueryClient, useQuery, useQueryClient} from "@tanstack/react-query";
+import type {BoardBootstrap, Company} from "@paperclipai/shared";
+import {authApi} from "./auth";
+import {companiesApi} from "./companies";
+import {ApiError} from "./client";
+import {queryKeys} from "../lib/queryKeys";
+import {useBootstrapQuery} from "./bootstrap-query";
+import {hasUnverifiedSession} from "../lib/cached-session";
 
 export type CompanyListResult = { companies: Company[]; unauthorized: boolean };
 
@@ -19,47 +19,47 @@ export type CompanyListResult = { companies: Company[]; unauthorized: boolean };
 // list fetched for one account answer a question about another, and every
 // consumer had to defend against that individually.
 export function companyListQueryOptions(userId: string | null) {
-  return {
-    queryKey: queryKeys.companies.list(userId),
-    queryFn: async (): Promise<CompanyListResult> => {
-      // Request coalescing keys on the path alone, so it would happily answer a
-      // fetch for this account with a `/companies` request issued under the
-      // previous one — putting the wrong account's list in an account-keyed
-      // entry. Coalescing has nothing to offer here anyway: React Query already
-      // dedupes concurrent fetches within a key, and *across* keys the accounts
-      // differ by construction, which is exactly when sharing is wrong.
-      companiesApi.detachInflightList();
-      try {
-        return { companies: await companiesApi.list(), unauthorized: false };
-      } catch (err) {
-        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
-          return { companies: [], unauthorized: true };
-        }
-        throw err;
-      }
-    },
-  } as const;
+    return {
+        queryKey: queryKeys.companies.list(userId),
+        queryFn: async (): Promise<CompanyListResult> => {
+            // Request coalescing keys on the path alone, so it would happily answer a
+            // fetch for this account with a `/companies` request issued under the
+            // previous one — putting the wrong account's list in an account-keyed
+            // entry. Coalescing has nothing to offer here anyway: React Query already
+            // dedupes concurrent fetches within a key, and *across* keys the accounts
+            // differ by construction, which is exactly when sharing is wrong.
+            companiesApi.detachInflightList();
+            try {
+                return {companies: await companiesApi.list(), unauthorized: false};
+            } catch (err) {
+                if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+                    return {companies: [], unauthorized: true};
+                }
+                throw err;
+            }
+        },
+    } as const;
 }
 
 /** The administration directory has its own account-scoped cache and request. */
 export function companyDirectoryQueryOptions(userId: string | null) {
-  return {
-    queryKey: queryKeys.companies.directory(userId),
-    queryFn: async () => {
-      companiesApi.detachInflightDirectory();
-      return companiesApi.directory();
-    },
-  } as const;
+    return {
+        queryKey: queryKeys.companies.directory(userId),
+        queryFn: async () => {
+            companiesApi.detachInflightDirectory();
+            return companiesApi.directory();
+        },
+    } as const;
 }
 
 const sessionQueryOptions = {
-  queryKey: queryKeys.auth.session,
-  queryFn: () => authApi.getSession(),
+    queryKey: queryKeys.auth.session,
+    queryFn: () => authApi.getSession(),
 } as const;
 
 /** Observe the shared session read when a surface needs error and retry state. */
 export function useAccountSessionQuery() {
-  return useQuery(sessionQueryOptions);
+    return useQuery(sessionQueryOptions);
 }
 
 /**
@@ -78,29 +78,29 @@ export function useAccountSessionQuery() {
  * until the query recovers, which it does on the next refetch.
  */
 export function useAccountIdentity(): {
-  userId: string | null;
-  settled: boolean;
-  /**
-   * Settled, and still this account's answer: false while an invalidated session
-   * (for example right after an in-place sign-in) still holds the previous user.
-   * Use it before reading anything this tab saved for the account, the same rule
-   * `resolveAccountUserId` applies.
-   */
-  current: boolean;
-  failed: boolean;
-  bootstrap: BoardBootstrap | undefined;
-  updatedAt: number;
+    userId: string | null;
+    settled: boolean;
+    /**
+     * Settled, and still this account's answer: false while an invalidated session
+     * (for example right after an in-place sign-in) still holds the previous user.
+     * Use it before reading anything this tab saved for the account, the same rule
+     * `resolveAccountUserId` applies.
+     */
+    current: boolean;
+    failed: boolean;
+    bootstrap: BoardBootstrap | undefined;
+    updatedAt: number;
 } {
-  const queryClient = useQueryClient();
-  const { data: session, isSuccess, isError, isFetching, dataUpdatedAt } = useAccountSessionQuery();
-  const userId = session?.user.id ?? null;
-  // Reading `isFetching` subscribes to it, so the invalidation's refetch re-renders and `current` is recomputed.
-  const invalidated = isFetching !== undefined && Boolean(queryClient.getQueryState(queryKeys.auth.session)?.isInvalidated);
-  const current = isSuccess && !invalidated && !hasUnverifiedSession(queryClient);
-  return {
-    userId, settled: isSuccess, current, failed: isError, updatedAt: dataUpdatedAt,
-    bootstrap: isSuccess && session?.boardBootstrap?.userId === userId ? session.boardBootstrap : undefined,
-  };
+    const queryClient = useQueryClient();
+    const {data: session, isSuccess, isError, isFetching, dataUpdatedAt} = useAccountSessionQuery();
+    const userId = session?.user.id ?? null;
+    // Reading `isFetching` subscribes to it, so the invalidation's refetch re-renders and `current` is recomputed.
+    const invalidated = isFetching !== undefined && Boolean(queryClient.getQueryState(queryKeys.auth.session)?.isInvalidated);
+    const current = isSuccess && !invalidated && !hasUnverifiedSession(queryClient);
+    return {
+        userId, settled: isSuccess, current, failed: isError, updatedAt: dataUpdatedAt,
+        bootstrap: isSuccess && session?.boardBootstrap?.userId === userId ? session.boardBootstrap : undefined,
+    };
 }
 
 /**
@@ -110,31 +110,35 @@ export function useAccountIdentity(): {
  * applied on top of it either way.
  */
 export function useCompanyListQuery(
-  options: { enabled?: boolean; staleTime?: number; retry?: number | boolean } = {},
+    options: { enabled?: boolean; staleTime?: number; retry?: number | boolean } = {},
 ) {
-  const { userId, settled, bootstrap, updatedAt } = useAccountIdentity();
-  const query = useBootstrapQuery<CompanyListResult>({
-    ...companyListQueryOptions(userId),
-    ...options,
-    enabled: settled && (options.enabled ?? true),
-  }, bootstrap ? { identity: bootstrap, data: { companies: bootstrap.companies, unauthorized: false }, updatedAt } : undefined);
+    const {userId, settled, bootstrap, updatedAt} = useAccountIdentity();
+    const query = useBootstrapQuery<CompanyListResult>({
+        ...companyListQueryOptions(userId),
+        ...options,
+        enabled: settled && (options.enabled ?? true),
+    }, bootstrap ? {
+        identity: bootstrap,
+        data: {companies: bootstrap.companies, unauthorized: false},
+        updatedAt
+    } : undefined);
 
-  // While the account is unknown this query is disabled, and a disabled query
-  // reports `isLoading: false` with `data: undefined` — which consumers default
-  // to an empty list and read as "asked, and owns nothing". That is the
-  // destructive reading: `shouldClearStoredCompanySelection` would throw away
-  // the customer's stored company on every cold boot, before the session had
-  // even landed.
-  //
-  // Waiting for the account is part of getting the list, so it is reported as
-  // part of getting the list. Consumers gate on these two, and both must mean
-  // "no answer yet" for the whole window in which there is no answer.
-  const waitingForAccount = !settled && (options.enabled ?? true);
-  return {
-    ...query,
-    isLoading: query.isLoading || waitingForAccount,
-    isFetching: query.isFetching || waitingForAccount,
-  };
+    // While the account is unknown this query is disabled, and a disabled query
+    // reports `isLoading: false` with `data: undefined` — which consumers default
+    // to an empty list and read as "asked, and owns nothing". That is the
+    // destructive reading: `shouldClearStoredCompanySelection` would throw away
+    // the customer's stored company on every cold boot, before the session had
+    // even landed.
+    //
+    // Waiting for the account is part of getting the list, so it is reported as
+    // part of getting the list. Consumers gate on these two, and both must mean
+    // "no answer yet" for the whole window in which there is no answer.
+    const waitingForAccount = !settled && (options.enabled ?? true);
+    return {
+        ...query,
+        isLoading: query.isLoading || waitingForAccount,
+        isFetching: query.isFetching || waitingForAccount,
+    };
 }
 
 /**
@@ -148,29 +152,29 @@ export function useCompanyListQuery(
  * than guess.
  */
 export async function resolveAccountUserId(queryClient: QueryClient): Promise<string | null> {
-  const state = queryClient.getQueryState<Awaited<ReturnType<typeof authApi.getSession>>>(
-    queryKeys.auth.session,
-  );
-  // `isInvalidated` matters as much as `status` here. Invalidation is how the
-  // app says "this is the previous account's answer" — InviteLanding invalidates
-  // the session immediately after a sign-in and resolves an identity in the next
-  // breath. The entry is still `success`, still holding the *old* user, until a
-  // refetch lands; trusting it would key the new account's list to the old
-  // account's id, which is the misattribution this whole file exists to prevent.
-  if (state?.status === "success" && !state.isInvalidated && !hasUnverifiedSession(queryClient)) {
-    return state.data?.user.id ?? null;
-  }
-  const session = await queryClient.fetchQuery({ ...sessionQueryOptions, staleTime: 0 });
-  return session?.user.id ?? null;
+    const state = queryClient.getQueryState<Awaited<ReturnType<typeof authApi.getSession>>>(
+        queryKeys.auth.session,
+    );
+    // `isInvalidated` matters as much as `status` here. Invalidation is how the
+    // app says "this is the previous account's answer" — InviteLanding invalidates
+    // the session immediately after a sign-in and resolves an identity in the next
+    // breath. The entry is still `success`, still holding the *old* user, until a
+    // refetch lands; trusting it would key the new account's list to the old
+    // account's id, which is the misattribution this whole file exists to prevent.
+    if (state?.status === "success" && !state.isInvalidated && !hasUnverifiedSession(queryClient)) {
+        return state.data?.user.id ?? null;
+    }
+    const session = await queryClient.fetchQuery({...sessionQueryOptions, staleTime: 0});
+    return session?.user.id ?? null;
 }
 
 /** Fetch the company list for the account signed in now, ignoring what is cached. */
 export async function fetchCompanyListForCurrentAccount(
-  queryClient: QueryClient,
+    queryClient: QueryClient,
 ): Promise<CompanyListResult> {
-  const userId = await resolveAccountUserId(queryClient);
-  return queryClient.fetchQuery({
-    ...companyListQueryOptions(userId),
-    staleTime: 0,
-  });
+    const userId = await resolveAccountUserId(queryClient);
+    return queryClient.fetchQuery({
+        ...companyListQueryOptions(userId),
+        staleTime: 0,
+    });
 }

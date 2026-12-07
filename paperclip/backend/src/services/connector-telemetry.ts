@@ -1,33 +1,33 @@
-import { eq } from "drizzle-orm";
-import { toolConnections, toolInvocations, type Db } from "@paperclipai/db";
-import { isIP } from "node:net";
-import { parse as parseHostname } from "tldts";
-import { getConnectableAppDefinition, isPluginAppSlug } from "@paperclipai/shared";
-import { resolveAggregatorApp, type AppCatalogAggregator } from "@paperclipai/shared/aggregator-app-catalog";
+import {eq} from "drizzle-orm";
+import {type Db, toolConnections, toolInvocations} from "@paperclipai/db";
+import {isIP} from "node:net";
+import {parse as parseHostname} from "tldts";
+import {getConnectableAppDefinition, isPluginAppSlug} from "@paperclipai/shared";
+import {type AppCatalogAggregator, resolveAggregatorApp} from "@paperclipai/shared/aggregator-app-catalog";
 import {
-  trackConnectionCreated,
-  trackConnectionUpdated,
-  trackConnectionInvoked,
-  trackConnectionAppLinked,
-  trackConnectionAppRequested,
+    trackConnectionAppLinked,
+    trackConnectionAppRequested,
+    trackConnectionCreated,
+    trackConnectionInvoked,
+    trackConnectionUpdated,
 } from "@paperclipai/shared/telemetry";
-import { remoteEndpointValue } from "./tool-access/connection-methods.js";
-import { composioAddOutcomes } from "./composio-app-setup.js";
-import { logger } from "../middleware/logger.js";
-import { getTelemetryClient } from "../telemetry.js";
-import { withTelemetryCompany } from "../telemetry-company-scope.js";
+import {remoteEndpointValue} from "./tool-access/connection-methods.js";
+import {composioAddOutcomes} from "./composio-app-setup.js";
+import {logger} from "../middleware/logger.js";
+import {getTelemetryClient} from "../telemetry.js";
+import {withTelemetryCompany} from "../telemetry-company-scope.js";
 
 type ToolConnectionRow = typeof toolConnections.$inferSelect;
 type ToolInvocationRow = typeof toolInvocations.$inferSelect;
 
 export type ConnectorSetupFlow = "gallery" | "api" | "example";
 export type ConnectorChangeSource =
-  | "api"
-  | "gallery"
-  | "oauth_callback"
-  | "credential_refresh"
-  | "archive"
-  | "example";
+    | "api"
+    | "gallery"
+    | "oauth_callback"
+    | "credential_refresh"
+    | "archive"
+    | "example";
 
 /**
  * Terminal `tool_invocations.status` values. `pending`, `authorized`,
@@ -38,12 +38,12 @@ export type ConnectorChangeSource =
  * future writer is counted without a telemetry change.
  */
 const TERMINAL_INVOCATION_STATUSES: ReadonlySet<string> = new Set([
-  "succeeded",
-  "failed",
-  "denied",
-  "cancelled",
-  "timed_out",
-  "rate_limited",
+    "succeeded",
+    "failed",
+    "denied",
+    "cancelled",
+    "timed_out",
+    "rate_limited",
 ]);
 
 /**
@@ -54,13 +54,13 @@ const TERMINAL_INVOCATION_STATUSES: ReadonlySet<string> = new Set([
  * no user- or provider-controlled string leaves the process.
  */
 export function connectorKeyForConnection(
-  connection: Pick<ToolConnectionRow, "config">,
+    connection: Pick<ToolConnectionRow, "config">,
 ): string {
-  const raw = connection.config?.sourceTemplateKey;
-  const key = typeof raw === "string" ? raw : null;
-  // Only built-in connector keys leave the instance; a plugin's connector
-  // names its (possibly private) plugin, so it is reported as custom.
-  return key && !isPluginAppSlug(key) && getConnectableAppDefinition(key) ? key : "custom";
+    const raw = connection.config?.sourceTemplateKey;
+    const key = typeof raw === "string" ? raw : null;
+    // Only built-in connector keys leave the instance; a plugin's connector
+    // names its (possibly private) plugin, so it is reported as custom.
+    return key && !isPluginAppSlug(key) && getConnectableAppDefinition(key) ? key : "custom";
 }
 
 /** Same bound as the registered `connector_key` and `app` dimensions. */
@@ -72,7 +72,7 @@ const TELEMETRY_SLUG_PATTERN = /^[a-z0-9][a-z0-9._:-]{0,63}$/;
  * parser surprise can never emit anything shaped like a URL.
  */
 const REGISTRABLE_DOMAIN_PATTERN =
-  /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /**
  * Special-use suffixes that the public suffix list treats as ordinary ICANN
@@ -95,22 +95,22 @@ const SPECIAL_USE_SUFFIXES = ["arpa", "onion"];
  * such as `.home.arpa` or `.onion`, non-HTTP schemes, and unparsable values.
  */
 export function serverDomainForUrl(value: unknown): string {
-  if (typeof value !== "string" || !value.trim()) return "private";
-  let hostname: string;
-  try {
-    const url = new URL(value.trim());
-    if (url.protocol !== "https:" && url.protocol !== "http:") return "private";
-    hostname = url.hostname.toLowerCase().replace(/\.$/, "");
-  } catch {
-    return "private";
-  }
-  if (!hostname || hostname.startsWith("[") || isIP(hostname)) return "private";
-  const parsed = parseHostname(hostname, { allowPrivateDomains: false });
-  if (parsed.isIp || !parsed.isIcann || !parsed.domain || !parsed.publicSuffix) return "private";
-  const suffixTld = parsed.publicSuffix.split(".").pop();
-  if (suffixTld && SPECIAL_USE_SUFFIXES.includes(suffixTld)) return "private";
-  const domain = parsed.domain.toLowerCase();
-  return domain.length <= 253 && REGISTRABLE_DOMAIN_PATTERN.test(domain) ? domain : "private";
+    if (typeof value !== "string" || !value.trim()) return "private";
+    let hostname: string;
+    try {
+        const url = new URL(value.trim());
+        if (url.protocol !== "https:" && url.protocol !== "http:") return "private";
+        hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+    } catch {
+        return "private";
+    }
+    if (!hostname || hostname.startsWith("[") || isIP(hostname)) return "private";
+    const parsed = parseHostname(hostname, {allowPrivateDomains: false});
+    if (parsed.isIp || !parsed.isIcann || !parsed.domain || !parsed.publicSuffix) return "private";
+    const suffixTld = parsed.publicSuffix.split(".").pop();
+    if (suffixTld && SPECIAL_USE_SUFFIXES.includes(suffixTld)) return "private";
+    const domain = parsed.domain.toLowerCase();
+    return domain.length <= 253 && REGISTRABLE_DOMAIN_PATTERN.test(domain) ? domain : "private";
 }
 
 /**
@@ -120,23 +120,23 @@ export function serverDomainForUrl(value: unknown): string {
  * (e.g. a draft) omits it.
  */
 export function serverDomainForConnection(
-  connection: Pick<ToolConnectionRow, "config" | "transport">,
-  connectorKey: string = connectorKeyForConnection(connection),
+    connection: Pick<ToolConnectionRow, "config" | "transport">,
+    connectorKey: string = connectorKeyForConnection(connection),
 ): string | undefined {
-  if (connectorKey !== "custom") return undefined;
-  if (connection.transport === "local_stdio") return "stdio";
-  const value = remoteEndpointValue(connection.config ?? {});
-  if (value === undefined || value === null || value === "") return undefined;
-  return serverDomainForUrl(value);
+    if (connectorKey !== "custom") return undefined;
+    if (connection.transport === "local_stdio") return "stdio";
+    const value = remoteEndpointValue(connection.config ?? {});
+    if (value === undefined || value === null || value === "") return undefined;
+    return serverDomainForUrl(value);
 }
 
 function connectionIdentityDims(connection: Pick<ToolConnectionRow, "config" | "transport">) {
-  const connectorKey = connectorKeyForConnection(connection);
-  const serverDomain = serverDomainForConnection(connection, connectorKey);
-  return {
-    connector_key: connectorKey,
-    ...(serverDomain === undefined ? {} : { server_domain: serverDomain }),
-  };
+    const connectorKey = connectorKeyForConnection(connection);
+    const serverDomain = serverDomainForConnection(connection, connectorKey);
+    return {
+        connector_key: connectorKey,
+        ...(serverDomain === undefined ? {} : {server_domain: serverDomain}),
+    };
 }
 
 /**
@@ -145,22 +145,22 @@ function connectionIdentityDims(connection: Pick<ToolConnectionRow, "config" | "
  * predicate, so the split survives reloads and approval-driven completion.
  */
 export function invocationOrigin(
-  invocation: Pick<
-    ToolInvocationRow,
-    "actorType" | "runId" | "issueId" | "gatewayId" | "connectionId"
-  >,
+    invocation: Pick<
+        ToolInvocationRow,
+        "actorType" | "runId" | "issueId" | "gatewayId" | "connectionId"
+    >,
 ): string {
-  const isTestOrigin =
-    invocation.actorType === "user" &&
-    invocation.runId === null &&
-    invocation.issueId === null &&
-    invocation.gatewayId === null &&
-    invocation.connectionId !== null;
-  return isTestOrigin ? "setup_test" : invocation.actorType;
+    const isTestOrigin =
+        invocation.actorType === "user" &&
+        invocation.runId === null &&
+        invocation.issueId === null &&
+        invocation.gatewayId === null &&
+        invocation.connectionId !== null;
+    return isTestOrigin ? "setup_test" : invocation.actorType;
 }
 
 function isToolPurpose(connection: Pick<ToolConnectionRow, "connectionPurpose">): boolean {
-  return connection.connectionPurpose === "tool";
+    return connection.connectionPurpose === "tool";
 }
 
 /**
@@ -170,27 +170,27 @@ function isToolPurpose(connection: Pick<ToolConnectionRow, "connectionPurpose">)
  * a connection setup path.
  */
 export function emitConnectionCreated(
-  connection: ToolConnectionRow,
-  setupFlow: ConnectorSetupFlow,
+    connection: ToolConnectionRow,
+    setupFlow: ConnectorSetupFlow,
 ): void {
-  try {
-    const client = getTelemetryClient();
-    if (!client) return;
-    if (!isToolPurpose(connection)) return;
-    withTelemetryCompany(connection.companyId, () => trackConnectionCreated(client, {
-      ...connectionIdentityDims(connection),
-      transport: connection.transport,
-      auth_kind: connection.authKind,
-      setup_flow: setupFlow,
-      status: connection.status,
-      enabled: connection.enabled,
-    }));
-  } catch (err) {
-    logger.warn(
-      { err, connectionId: connection.id },
-      "failed to emit connection.created telemetry",
-    );
-  }
+    try {
+        const client = getTelemetryClient();
+        if (!client) return;
+        if (!isToolPurpose(connection)) return;
+        withTelemetryCompany(connection.companyId, () => trackConnectionCreated(client, {
+            ...connectionIdentityDims(connection),
+            transport: connection.transport,
+            auth_kind: connection.authKind,
+            setup_flow: setupFlow,
+            status: connection.status,
+            enabled: connection.enabled,
+        }));
+    } catch (err) {
+        logger.warn(
+            {err, connectionId: connection.id},
+            "failed to emit connection.created telemetry",
+        );
+    }
 }
 
 /**
@@ -201,36 +201,36 @@ export function emitConnectionCreated(
  * never emit. This function never throws.
  */
 export function emitConnectionUpdated(
-  connection: ToolConnectionRow,
-  previous: Pick<ToolConnectionRow, "status" | "enabled">,
-  changeSource: ConnectorChangeSource,
+    connection: ToolConnectionRow,
+    previous: Pick<ToolConnectionRow, "status" | "enabled">,
+    changeSource: ConnectorChangeSource,
 ): void {
-  try {
-    const client = getTelemetryClient();
-    if (!client) return;
-    if (!isToolPurpose(connection)) return;
-    if (
-      previous.status === connection.status &&
-      previous.enabled === connection.enabled
-    ) {
-      return;
+    try {
+        const client = getTelemetryClient();
+        if (!client) return;
+        if (!isToolPurpose(connection)) return;
+        if (
+            previous.status === connection.status &&
+            previous.enabled === connection.enabled
+        ) {
+            return;
+        }
+        withTelemetryCompany(connection.companyId, () => trackConnectionUpdated(client, {
+            ...connectionIdentityDims(connection),
+            transport: connection.transport,
+            auth_kind: connection.authKind,
+            change_source: changeSource,
+            previous_status: previous.status,
+            status: connection.status,
+            previous_enabled: previous.enabled,
+            enabled: connection.enabled,
+        }));
+    } catch (err) {
+        logger.warn(
+            {err, connectionId: connection.id},
+            "failed to emit connection.updated telemetry",
+        );
     }
-    withTelemetryCompany(connection.companyId, () => trackConnectionUpdated(client, {
-      ...connectionIdentityDims(connection),
-      transport: connection.transport,
-      auth_kind: connection.authKind,
-      change_source: changeSource,
-      previous_status: previous.status,
-      status: connection.status,
-      previous_enabled: previous.enabled,
-      enabled: connection.enabled,
-    }));
-  } catch (err) {
-    logger.warn(
-      { err, connectionId: connection.id },
-      "failed to emit connection.updated telemetry",
-    );
-  }
 }
 
 /**
@@ -263,52 +263,52 @@ export function emitConnectionUpdated(
  * is out of scope for this proposal.
  */
 export async function emitConnectionInvoked(
-  db: Db,
-  invocationId: string,
+    db: Db,
+    invocationId: string,
 ): Promise<void> {
-  try {
-    const client = getTelemetryClient();
-    if (!client) return;
-    if (!client.isRegisteredEventName("connection.invoked")) return;
+    try {
+        const client = getTelemetryClient();
+        if (!client) return;
+        if (!client.isRegisteredEventName("connection.invoked")) return;
 
-    const joined = await db
-      .select({ invocation: toolInvocations, connection: toolConnections })
-      .from(toolInvocations)
-      .innerJoin(
-        toolConnections,
-        eq(toolInvocations.connectionId, toolConnections.id),
-      )
-      .where(eq(toolInvocations.id, invocationId))
-      .then((rows) => rows[0] ?? null);
-    if (!joined) return;
-    const { invocation, connection } = joined;
-    if (!TERMINAL_INVOCATION_STATUSES.has(invocation.status)) return;
-    if (!isToolPurpose(connection)) return;
+        const joined = await db
+            .select({invocation: toolInvocations, connection: toolConnections})
+            .from(toolInvocations)
+            .innerJoin(
+                toolConnections,
+                eq(toolInvocations.connectionId, toolConnections.id),
+            )
+            .where(eq(toolInvocations.id, invocationId))
+            .then((rows) => rows[0] ?? null);
+        if (!joined) return;
+        const {invocation, connection} = joined;
+        if (!TERMINAL_INVOCATION_STATUSES.has(invocation.status)) return;
+        if (!isToolPurpose(connection)) return;
 
-    const startedAtMs = invocation.startedAt
-      ? new Date(invocation.startedAt).getTime()
-      : null;
-    const completedAtMs = invocation.completedAt
-      ? new Date(invocation.completedAt).getTime()
-      : null;
-    const durationSeconds =
-      startedAtMs !== null && completedAtMs !== null
-        ? Math.max(0, Math.round((completedAtMs - startedAtMs) / 1000))
-        : undefined;
+        const startedAtMs = invocation.startedAt
+            ? new Date(invocation.startedAt).getTime()
+            : null;
+        const completedAtMs = invocation.completedAt
+            ? new Date(invocation.completedAt).getTime()
+            : null;
+        const durationSeconds =
+            startedAtMs !== null && completedAtMs !== null
+                ? Math.max(0, Math.round((completedAtMs - startedAtMs) / 1000))
+                : undefined;
 
-    withTelemetryCompany(connection.companyId, () => trackConnectionInvoked(client, {
-      ...connectionIdentityDims(connection),
-      transport: connection.transport,
-      status: invocation.status,
-      origin: invocationOrigin(invocation),
-      ...(durationSeconds === undefined ? {} : { duration_seconds: durationSeconds }),
-    }));
-  } catch (err) {
-    logger.warn(
-      { err, invocationId },
-      "failed to emit connection.invoked telemetry",
-    );
-  }
+        withTelemetryCompany(connection.companyId, () => trackConnectionInvoked(client, {
+            ...connectionIdentityDims(connection),
+            transport: connection.transport,
+            status: invocation.status,
+            origin: invocationOrigin(invocation),
+            ...(durationSeconds === undefined ? {} : {duration_seconds: durationSeconds}),
+        }));
+    } catch (err) {
+        logger.warn(
+            {err, invocationId},
+            "failed to emit connection.invoked telemetry",
+        );
+    }
 }
 
 export type AggregatorAppRequestOrigin = "user" | "agent";
@@ -323,9 +323,9 @@ export type AggregatorAppRequestOutcome = "succeeded" | "failed" | "needs_auth";
  * the process.
  */
 export function aggregatorAppTelemetrySlug(provider: AppCatalogAggregator, toolkit: unknown): string {
-  if (typeof toolkit !== "string" || !toolkit.trim()) return "other";
-  const { slug } = resolveAggregatorApp(provider, toolkit);
-  return !slug.startsWith(`${provider}:`) && TELEMETRY_SLUG_PATTERN.test(slug) ? slug : "other";
+    if (typeof toolkit !== "string" || !toolkit.trim()) return "other";
+    const {slug} = resolveAggregatorApp(provider, toolkit);
+    return !slug.startsWith(`${provider}:`) && TELEMETRY_SLUG_PATTERN.test(slug) ? slug : "other";
 }
 
 /**
@@ -336,14 +336,14 @@ export function aggregatorAppTelemetrySlug(provider: AppCatalogAggregator, toolk
  * transition, so it never repeats `connection.app_linked`.
  */
 export function newlyLinkedToolkits(
-  previous: ReadonlyMap<string, string>,
-  next: Iterable<{ toolkit: string; status: string }>,
+    previous: ReadonlyMap<string, string>,
+    next: Iterable<{ toolkit: string; status: string }>,
 ): string[] {
-  const linked = new Set<string>();
-  for (const { toolkit, status } of next) {
-    if (status === "connected" && previous.get(toolkit) !== "connected") linked.add(toolkit);
-  }
-  return [...linked];
+    const linked = new Set<string>();
+    for (const {toolkit, status} of next) {
+        if (status === "connected" && previous.get(toolkit) !== "connected") linked.add(toolkit);
+    }
+    return [...linked];
 }
 
 /**
@@ -354,22 +354,22 @@ export function newlyLinkedToolkits(
  * an app sync.
  */
 export function emitAggregatorAppsLinked(
-  companyId: string,
-  provider: AppCatalogAggregator,
-  toolkits: Iterable<string>,
+    companyId: string,
+    provider: AppCatalogAggregator,
+    toolkits: Iterable<string>,
 ): void {
-  try {
-    const client = getTelemetryClient();
-    if (!client) return;
-    for (const toolkit of toolkits) {
-      withTelemetryCompany(companyId, () => trackConnectionAppLinked(client, {
-        provider,
-        app: aggregatorAppTelemetrySlug(provider, toolkit),
-      }));
+    try {
+        const client = getTelemetryClient();
+        if (!client) return;
+        for (const toolkit of toolkits) {
+            withTelemetryCompany(companyId, () => trackConnectionAppLinked(client, {
+                provider,
+                app: aggregatorAppTelemetrySlug(provider, toolkit),
+            }));
+        }
+    } catch (err) {
+        logger.warn({err, companyId, provider}, "failed to emit connection.app_linked telemetry");
     }
-  } catch (err) {
-    logger.warn({ err, companyId, provider }, "failed to emit connection.app_linked telemetry");
-  }
 }
 
 /**
@@ -379,39 +379,39 @@ export function emitAggregatorAppsLinked(
  * throws; a telemetry failure must never fail an app setup or a tool call.
  */
 export function emitAggregatorAppsRequested(
-  companyId: string,
-  input: {
-    provider: AppCatalogAggregator;
-    toolkits: Iterable<string>;
-    origin: AggregatorAppRequestOrigin;
-    outcome: AggregatorAppRequestOutcome;
-  },
+    companyId: string,
+    input: {
+        provider: AppCatalogAggregator;
+        toolkits: Iterable<string>;
+        origin: AggregatorAppRequestOrigin;
+        outcome: AggregatorAppRequestOutcome;
+    },
 ): void {
-  try {
-    const client = getTelemetryClient();
-    if (!client) return;
-    for (const toolkit of new Set(input.toolkits)) {
-      withTelemetryCompany(companyId, () => trackConnectionAppRequested(client, {
-        provider: input.provider,
-        app: aggregatorAppTelemetrySlug(input.provider, toolkit),
-        origin: input.origin,
-        outcome: input.outcome,
-      }));
+    try {
+        const client = getTelemetryClient();
+        if (!client) return;
+        for (const toolkit of new Set(input.toolkits)) {
+            withTelemetryCompany(companyId, () => trackConnectionAppRequested(client, {
+                provider: input.provider,
+                app: aggregatorAppTelemetrySlug(input.provider, toolkit),
+                origin: input.origin,
+                outcome: input.outcome,
+            }));
+        }
+    } catch (err) {
+        logger.warn({err, companyId, provider: input.provider}, "failed to emit connection.app_requested telemetry");
     }
-  } catch (err) {
-    logger.warn({ err, companyId, provider: input.provider }, "failed to emit connection.app_requested telemetry");
-  }
 }
 
 function addedComposioToolkits(parameters: unknown): string[] {
-  const toolkits = parameters && typeof parameters === "object" && !Array.isArray(parameters)
-    ? (parameters as Record<string, unknown>).toolkits
-    : undefined;
-  if (!Array.isArray(toolkits)) return [];
-  return toolkits.slice(0, 64).flatMap((item) => {
-    const entry = item && typeof item === "object" ? item as Record<string, unknown> : null;
-    return entry?.action === "add" && typeof entry.name === "string" ? [entry.name] : [];
-  });
+    const toolkits = parameters && typeof parameters === "object" && !Array.isArray(parameters)
+        ? (parameters as Record<string, unknown>).toolkits
+        : undefined;
+    if (!Array.isArray(toolkits)) return [];
+    return toolkits.slice(0, 64).flatMap((item) => {
+        const entry = item && typeof item === "object" ? item as Record<string, unknown> : null;
+        return entry?.action === "add" && typeof entry.name === "string" ? [entry.name] : [];
+    });
 }
 
 /**
@@ -425,38 +425,43 @@ function addedComposioToolkits(parameters: unknown): string[] {
  * providers return without emitting. Never throws.
  */
 export function emitAggregatorAppRequestsFromToolCall(input: {
-  companyId: string;
-  provider: unknown;
-  toolName: string;
-  parameters: unknown;
-  response: unknown;
-  origin: AggregatorAppRequestOrigin | null;
-  pendingAuthorization: boolean;
+    companyId: string;
+    provider: unknown;
+    toolName: string;
+    parameters: unknown;
+    response: unknown;
+    origin: AggregatorAppRequestOrigin | null;
+    pendingAuthorization: boolean;
 }): void {
-  try {
-    if (!input.origin) return;
-    if (input.provider === "composio" && input.toolName === "COMPOSIO_MANAGE_CONNECTIONS") {
-      const added = [...new Set(addedComposioToolkits(input.parameters))];
-      if (!added.length) return;
-      const outcomes = composioAddOutcomes(input.response, added);
-      for (const toolkit of added) {
-        const outcome = outcomes.get(toolkit);
-        emitAggregatorAppsRequested(input.companyId, {
-          provider: "composio",
-          toolkits: [toolkit],
-          origin: input.origin,
-          outcome: outcome === "connected" ? "succeeded" : outcome === "authorization_required" ? "needs_auth" : "failed",
-        });
-      }
-      return;
+    try {
+        if (!input.origin) return;
+        if (input.provider === "composio" && input.toolName === "COMPOSIO_MANAGE_CONNECTIONS") {
+            const added = [...new Set(addedComposioToolkits(input.parameters))];
+            if (!added.length) return;
+            const outcomes = composioAddOutcomes(input.response, added);
+            for (const toolkit of added) {
+                const outcome = outcomes.get(toolkit);
+                emitAggregatorAppsRequested(input.companyId, {
+                    provider: "composio",
+                    toolkits: [toolkit],
+                    origin: input.origin,
+                    outcome: outcome === "connected" ? "succeeded" : outcome === "authorization_required" ? "needs_auth" : "failed",
+                });
+            }
+            return;
+        }
+        if (input.provider === "arcade" && input.pendingAuthorization) {
+            const toolkit = input.toolName.split(/[._]/)[0];
+            if (toolkit) {
+                emitAggregatorAppsRequested(input.companyId, {
+                    provider: "arcade",
+                    toolkits: [toolkit],
+                    origin: input.origin,
+                    outcome: "needs_auth"
+                });
+            }
+        }
+    } catch (err) {
+        logger.warn({err, companyId: input.companyId}, "failed to emit connection.app_requested telemetry");
     }
-    if (input.provider === "arcade" && input.pendingAuthorization) {
-      const toolkit = input.toolName.split(/[._]/)[0];
-      if (toolkit) {
-        emitAggregatorAppsRequested(input.companyId, { provider: "arcade", toolkits: [toolkit], origin: input.origin, outcome: "needs_auth" });
-      }
-    }
-  } catch (err) {
-    logger.warn({ err, companyId: input.companyId }, "failed to emit connection.app_requested telemetry");
-  }
 }

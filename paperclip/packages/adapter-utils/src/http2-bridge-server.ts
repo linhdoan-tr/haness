@@ -26,18 +26,18 @@
  * every connection with no new component.
  */
 
-import { Duplex } from "node:stream";
+import {Duplex} from "node:stream";
 import http2 from "node:http2";
 
-import type { CommandManagedDuplexChannel } from "./command-managed-runtime.js";
+import type {CommandManagedDuplexChannel} from "./command-managed-runtime.js";
 import {
-  authorizeSandboxCallbackBridgeRequestWithRoutes,
-  compareBridgeTokensConstantTime,
-  sanitizeSandboxCallbackBridgeHeaders,
-  DEFAULT_SANDBOX_CALLBACK_BRIDGE_HEADER_ALLOWLIST,
-  DEFAULT_SANDBOX_CALLBACK_BRIDGE_MAX_BODY_BYTES,
-  DEFAULT_SANDBOX_CALLBACK_BRIDGE_ROUTE_ALLOWLIST,
-  type SandboxCallbackBridgeRouteRule,
+    authorizeSandboxCallbackBridgeRequestWithRoutes,
+    compareBridgeTokensConstantTime,
+    DEFAULT_SANDBOX_CALLBACK_BRIDGE_HEADER_ALLOWLIST,
+    DEFAULT_SANDBOX_CALLBACK_BRIDGE_MAX_BODY_BYTES,
+    DEFAULT_SANDBOX_CALLBACK_BRIDGE_ROUTE_ALLOWLIST,
+    type SandboxCallbackBridgeRouteRule,
+    sanitizeSandboxCallbackBridgeHeaders,
 } from "./sandbox-callback-bridge.js";
 
 // ---------------------------------------------------------------------------
@@ -106,19 +106,19 @@ export const HTTP2_BRIDGE_STREAM_RESET_BURST = 100;
  * named constant exists.
  */
 export const HTTP2_BRIDGE_SERVER_OPTIONS: http2.ServerOptions = {
-  settings: {
-    enablePush: HTTP2_BRIDGE_ENABLE_PUSH,
-    maxConcurrentStreams: HTTP2_BRIDGE_MAX_CONCURRENT_STREAMS,
-    maxHeaderListSize: HTTP2_BRIDGE_MAX_HEADER_LIST_SIZE,
-    headerTableSize: HTTP2_BRIDGE_HEADER_TABLE_SIZE,
-  },
-  maxSessionMemory: HTTP2_BRIDGE_MAX_SESSION_MEMORY,
-  maxHeaderListPairs: HTTP2_BRIDGE_MAX_HEADER_LIST_PAIRS,
-  maxDeflateDynamicTableSize: HTTP2_BRIDGE_MAX_DEFLATE_DYNAMIC_TABLE_SIZE,
-  maxSessionInvalidFrames: HTTP2_BRIDGE_MAX_SESSION_INVALID_FRAMES,
-  maxSessionRejectedStreams: HTTP2_BRIDGE_MAX_SESSION_REJECTED_STREAMS,
-  streamResetRate: HTTP2_BRIDGE_STREAM_RESET_RATE,
-  streamResetBurst: HTTP2_BRIDGE_STREAM_RESET_BURST,
+    settings: {
+        enablePush: HTTP2_BRIDGE_ENABLE_PUSH,
+        maxConcurrentStreams: HTTP2_BRIDGE_MAX_CONCURRENT_STREAMS,
+        maxHeaderListSize: HTTP2_BRIDGE_MAX_HEADER_LIST_SIZE,
+        headerTableSize: HTTP2_BRIDGE_HEADER_TABLE_SIZE,
+    },
+    maxSessionMemory: HTTP2_BRIDGE_MAX_SESSION_MEMORY,
+    maxHeaderListPairs: HTTP2_BRIDGE_MAX_HEADER_LIST_PAIRS,
+    maxDeflateDynamicTableSize: HTTP2_BRIDGE_MAX_DEFLATE_DYNAMIC_TABLE_SIZE,
+    maxSessionInvalidFrames: HTTP2_BRIDGE_MAX_SESSION_INVALID_FRAMES,
+    maxSessionRejectedStreams: HTTP2_BRIDGE_MAX_SESSION_REJECTED_STREAMS,
+    streamResetRate: HTTP2_BRIDGE_STREAM_RESET_RATE,
+    streamResetBurst: HTTP2_BRIDGE_STREAM_RESET_BURST,
 };
 
 // ---------------------------------------------------------------------------
@@ -149,7 +149,7 @@ export const HTTP2_BRIDGE_MAX_PROCESS_BODY_BYTES = 1024 * 1024 * 1024;
  * comment for the full accounting.
  */
 export const HTTP2_BRIDGE_MAX_ROUTE_BODY_BYTES =
-  HTTP2_BRIDGE_MAX_CONCURRENT_STREAMS * 4 * DEFAULT_SANDBOX_CALLBACK_BRIDGE_MAX_BODY_BYTES;
+    HTTP2_BRIDGE_MAX_CONCURRENT_STREAMS * 4 * DEFAULT_SANDBOX_CALLBACK_BRIDGE_MAX_BODY_BYTES;
 
 // The process-wide running total, in bytes, every `BridgeBodyReservation`
 // owner reserves against. Module-scope state is correct here: one host
@@ -166,38 +166,40 @@ let reservedProcessBodyBytes = 0;
  * free for other routes.
  */
 export interface BridgeRouteBodyLedger {
-  /**
-   * Reserve `byteCount` more bytes against this route's own ceiling. Returns
-   * `false`, and reserves nothing, when the new route total would pass
-   * {@link HTTP2_BRIDGE_MAX_ROUTE_BODY_BYTES}.
-   */
-  reserve(byteCount: number): boolean;
-  /** Release `byteCount` bytes this route previously reserved. */
-  release(byteCount: number): void;
-  /** The bytes this route currently holds. */
-  readonly reservedBytes: number;
+    /** The bytes this route currently holds. */
+    readonly reservedBytes: number;
+
+    /**
+     * Reserve `byteCount` more bytes against this route's own ceiling. Returns
+     * `false`, and reserves nothing, when the new route total would pass
+     * {@link HTTP2_BRIDGE_MAX_ROUTE_BODY_BYTES}.
+     */
+    reserve(byteCount: number): boolean;
+
+    /** Release `byteCount` bytes this route previously reserved. */
+    release(byteCount: number): void;
 }
 
 /** Create one fresh {@link BridgeRouteBodyLedger}, holding zero bytes. One
  * `createHttp2BridgeServer` call creates exactly one, before its first
  * stream, and every stream that route ever handles shares it. */
 export function createBridgeRouteBodyLedger(): BridgeRouteBodyLedger {
-  let reservedBytes = 0;
-  return {
-    reserve(byteCount: number): boolean {
-      if (reservedBytes + byteCount > HTTP2_BRIDGE_MAX_ROUTE_BODY_BYTES) {
-        return false;
-      }
-      reservedBytes += byteCount;
-      return true;
-    },
-    release(byteCount: number): void {
-      reservedBytes -= byteCount;
-    },
-    get reservedBytes(): number {
-      return reservedBytes;
-    },
-  };
+    let reservedBytes = 0;
+    return {
+        reserve(byteCount: number): boolean {
+            if (reservedBytes + byteCount > HTTP2_BRIDGE_MAX_ROUTE_BODY_BYTES) {
+                return false;
+            }
+            reservedBytes += byteCount;
+            return true;
+        },
+        release(byteCount: number): void {
+            reservedBytes -= byteCount;
+        },
+        get reservedBytes(): number {
+            return reservedBytes;
+        },
+    };
 }
 
 /**
@@ -208,21 +210,23 @@ export function createBridgeRouteBodyLedger(): BridgeRouteBodyLedger {
  * time when the stream ends.
  */
 export interface BridgeBodyReservation {
-  /**
-   * Reserve `byteCount` more bytes against the process-wide total, and
-   * against this owner's route ledger when it has one. Returns `false` and
-   * reserves nothing against either total when either check fails. A failed
-   * reservation allocates nothing: the caller must not copy the bytes it
-   * asked to reserve.
-   */
-  reserve(byteCount: number): boolean;
-  /**
-   * Release every byte this owner currently holds. Safe to call more than
-   * one time: a second call releases nothing.
-   */
-  release(): void;
-  /** The bytes this owner currently holds. */
-  readonly heldBytes: number;
+    /** The bytes this owner currently holds. */
+    readonly heldBytes: number;
+
+    /**
+     * Reserve `byteCount` more bytes against the process-wide total, and
+     * against this owner's route ledger when it has one. Returns `false` and
+     * reserves nothing against either total when either check fails. A failed
+     * reservation allocates nothing: the caller must not copy the bytes it
+     * asked to reserve.
+     */
+    reserve(byteCount: number): boolean;
+
+    /**
+     * Release every byte this owner currently holds. Safe to call more than
+     * one time: a second call releases nothing.
+     */
+    release(): void;
 }
 
 /**
@@ -234,32 +238,32 @@ export interface BridgeBodyReservation {
  * it, and this owner checks the process-wide ceiling alone.
  */
 export function createBridgeBodyReservation(routeLedger?: BridgeRouteBodyLedger): BridgeBodyReservation {
-  let heldBytes = 0;
-  let released = false;
-  return {
-    reserve(byteCount: number): boolean {
-      if (released) return false;
-      if (reservedProcessBodyBytes + byteCount > HTTP2_BRIDGE_MAX_PROCESS_BODY_BYTES) {
-        return false;
-      }
-      if (routeLedger && !routeLedger.reserve(byteCount)) {
-        return false;
-      }
-      reservedProcessBodyBytes += byteCount;
-      heldBytes += byteCount;
-      return true;
-    },
-    release(): void {
-      if (released) return;
-      released = true;
-      reservedProcessBodyBytes -= heldBytes;
-      routeLedger?.release(heldBytes);
-      heldBytes = 0;
-    },
-    get heldBytes(): number {
-      return heldBytes;
-    },
-  };
+    let heldBytes = 0;
+    let released = false;
+    return {
+        reserve(byteCount: number): boolean {
+            if (released) return false;
+            if (reservedProcessBodyBytes + byteCount > HTTP2_BRIDGE_MAX_PROCESS_BODY_BYTES) {
+                return false;
+            }
+            if (routeLedger && !routeLedger.reserve(byteCount)) {
+                return false;
+            }
+            reservedProcessBodyBytes += byteCount;
+            heldBytes += byteCount;
+            return true;
+        },
+        release(): void {
+            if (released) return;
+            released = true;
+            reservedProcessBodyBytes -= heldBytes;
+            routeLedger?.release(heldBytes);
+            heldBytes = 0;
+        },
+        get heldBytes(): number {
+            return heldBytes;
+        },
+    };
 }
 
 /**
@@ -269,10 +273,10 @@ export function createBridgeBodyReservation(routeLedger?: BridgeRouteBodyLedger)
  * large; a 503 tells a caller the host is busy and to retry later.
  */
 export class BridgeProcessCapacityError extends Error {
-  constructor() {
-    super("The bridge host reached its reserved process body byte ceiling. Retry later.");
-    this.name = "BridgeProcessCapacityError";
-  }
+    constructor() {
+        super("The bridge host reached its reserved process body byte ceiling. Retry later.");
+        this.name = "BridgeProcessCapacityError";
+    }
 }
 
 /**
@@ -282,12 +286,12 @@ export class BridgeProcessCapacityError extends Error {
  * for a later test.
  */
 export function resetBridgeBodyReservationsForTest(): void {
-  reservedProcessBodyBytes = 0;
+    reservedProcessBodyBytes = 0;
 }
 
 /** Test-only. Read the current process-wide reservation total. */
 export function getBridgeBodyReservedBytesForTest(): number {
-  return reservedProcessBodyBytes;
+    return reservedProcessBodyBytes;
 }
 
 // ---------------------------------------------------------------------------
@@ -354,153 +358,153 @@ export const DEFAULT_HTTP2_BRIDGE_READ_BACKPRESSURE_STALL_MS = 30_000;
  * it.
  */
 export function wrapDuplexChannelAsNodeDuplex(
-  channel: CommandManagedDuplexChannel,
-  options: { maxBufferedReadBytes?: number; readBackpressureStallMs?: number } = {},
+    channel: CommandManagedDuplexChannel,
+    options: { maxBufferedReadBytes?: number; readBackpressureStallMs?: number } = {},
 ): Duplex {
-  const maxBufferedReadBytes = options.maxBufferedReadBytes ?? DEFAULT_HTTP2_BRIDGE_MAX_BUFFERED_READ_BYTES;
-  const readBackpressureStallMs =
-    options.readBackpressureStallMs ?? DEFAULT_HTTP2_BRIDGE_READ_BACKPRESSURE_STALL_MS;
-  // Chunks `onData` already delivered that `push()` has not yet accepted,
-  // in arrival order. `read()` drains this queue before it lets Node pull
-  // any new bytes, so the delivery order the channel used stays intact.
-  const pendingReads: Buffer[] = [];
-  let pendingReadBytes = 0;
-  // True once `push()` last reported room for more, or before the first
-  // push call. `onData` pushes directly while this holds; once a `push()`
-  // call reports no room, later chunks queue in `pendingReads` instead.
-  let canPushMore = true;
-  // True once the channel exited. `endReadableIfDrained` pushes `null` only
-  // after the queue this wrapper still holds fully drains, so a chunk that
-  // arrived before the exit is never dropped.
-  let channelExited = false;
-  // Arms while the queue holds at least one chunk; clears once it fully
-  // drains. Fires `readBackpressureStallMs` after the queue's last drain (or
-  // its first chunk, if it never drained at all) with no further drain, so a
-  // consumer that stops resuming does not hold the channel open forever
-  // under the byte cap.
-  let backpressureStallTimer: ReturnType<typeof setTimeout> | undefined;
+    const maxBufferedReadBytes = options.maxBufferedReadBytes ?? DEFAULT_HTTP2_BRIDGE_MAX_BUFFERED_READ_BYTES;
+    const readBackpressureStallMs =
+        options.readBackpressureStallMs ?? DEFAULT_HTTP2_BRIDGE_READ_BACKPRESSURE_STALL_MS;
+    // Chunks `onData` already delivered that `push()` has not yet accepted,
+    // in arrival order. `read()` drains this queue before it lets Node pull
+    // any new bytes, so the delivery order the channel used stays intact.
+    const pendingReads: Buffer[] = [];
+    let pendingReadBytes = 0;
+    // True once `push()` last reported room for more, or before the first
+    // push call. `onData` pushes directly while this holds; once a `push()`
+    // call reports no room, later chunks queue in `pendingReads` instead.
+    let canPushMore = true;
+    // True once the channel exited. `endReadableIfDrained` pushes `null` only
+    // after the queue this wrapper still holds fully drains, so a chunk that
+    // arrived before the exit is never dropped.
+    let channelExited = false;
+    // Arms while the queue holds at least one chunk; clears once it fully
+    // drains. Fires `readBackpressureStallMs` after the queue's last drain (or
+    // its first chunk, if it never drained at all) with no further drain, so a
+    // consumer that stops resuming does not hold the channel open forever
+    // under the byte cap.
+    let backpressureStallTimer: ReturnType<typeof setTimeout> | undefined;
 
-  function clearBackpressureStallTimer(): void {
-    if (backpressureStallTimer === undefined) return;
-    clearTimeout(backpressureStallTimer);
-    backpressureStallTimer = undefined;
-  }
+    function clearBackpressureStallTimer(): void {
+        if (backpressureStallTimer === undefined) return;
+        clearTimeout(backpressureStallTimer);
+        backpressureStallTimer = undefined;
+    }
 
-  function armBackpressureStallTimer(): void {
-    clearBackpressureStallTimer();
-    backpressureStallTimer = setTimeout(() => {
-      failClosed(
-        "Sandbox HTTP/2 channel's read backpressure queue did not drain within the stall bound; the reader appears stuck.",
-      );
-    }, readBackpressureStallMs);
-    backpressureStallTimer.unref?.();
-  }
-
-  function failClosed(message: string): void {
-    clearBackpressureStallTimer();
-    channel.stop();
-    duplex.destroy(new Error(message));
-  }
-
-  function endReadableIfDrained(): void {
-    if (!channelExited || pendingReads.length > 0 || duplex.destroyed) return;
-    duplex.push(null);
-  }
-
-  const duplex: Duplex = new Duplex({
-    read() {
-      canPushMore = true;
-      let drainedAChunk = false;
-      while (canPushMore && pendingReads.length > 0) {
-        const next = pendingReads.shift();
-        if (next === undefined) break;
-        pendingReadBytes -= next.byteLength;
-        drainedAChunk = true;
-        canPushMore = duplex.push(next);
-      }
-      if (pendingReads.length === 0) {
+    function armBackpressureStallTimer(): void {
         clearBackpressureStallTimer();
-      } else if (drainedAChunk) {
-        // The queue still holds chunks, but at least one drained just now:
-        // real progress, so the stall bound renews instead of expiring under
-        // a consumer that is still reading, only slowly.
-        armBackpressureStallTimer();
-      }
-      endReadableIfDrained();
-    },
-    write(chunk: unknown, _encoding, callback) {
-      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as ArrayBufferLike);
-      let settleResult: unknown;
-      try {
-        settleResult = channel.write(bytes);
-      } catch (error) {
-        callback(error instanceof Error ? error : new Error(String(error)));
-        return;
-      }
-      if (
-        settleResult != null &&
-        typeof (settleResult as Promise<void>).then === "function"
-      ) {
-        (settleResult as Promise<void>).then(
-          () => callback(),
-          (error) => callback(error instanceof Error ? error : new Error(String(error))),
-        );
-      } else {
-        callback();
-      }
-    },
-    final(callback) {
-      channel
-        .close()
-        .then(() => callback(), (error) => callback(error instanceof Error ? error : new Error(String(error))));
-    },
-  });
-  channel.onData((chunk) => {
-    if (duplex.destroyed) return;
-    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    // Check one chunk's own size against the cap before either path below
-    // runs. `push()` never refuses a call on its size, so a single chunk
-    // larger than the whole cap would otherwise reach Node's internal
-    // buffer unbounded on the direct-push path, before the queue this
-    // wrapper owns ever holds anything to compare a later chunk against.
-    if (bytes.byteLength > maxBufferedReadBytes) {
-      failClosed(
-        "Sandbox HTTP/2 channel delivered one chunk larger than the bounded read backpressure buffer.",
-      );
-      return;
+        backpressureStallTimer = setTimeout(() => {
+            failClosed(
+                "Sandbox HTTP/2 channel's read backpressure queue did not drain within the stall bound; the reader appears stuck.",
+            );
+        }, readBackpressureStallMs);
+        backpressureStallTimer.unref?.();
     }
-    if (canPushMore && pendingReads.length === 0) {
-      canPushMore = duplex.push(bytes);
-      return;
+
+    function failClosed(message: string): void {
+        clearBackpressureStallTimer();
+        channel.stop();
+        duplex.destroy(new Error(message));
     }
-    // The readable side already reported it is full, and the channel has no
-    // pause to slow the sandbox side down: queue this chunk instead of
-    // pushing past that signal. Bound the queue, so a producer that keeps
-    // outpacing its reader cannot grow it without limit.
-    if (pendingReads.length === 0) {
-      // The queue was empty until this chunk: arm the stall bound, so a
-      // consumer that never resumes reading still ends the channel, even
-      // though this chunk alone stays under the byte cap.
-      armBackpressureStallTimer();
+
+    function endReadableIfDrained(): void {
+        if (!channelExited || pendingReads.length > 0 || duplex.destroyed) return;
+        duplex.push(null);
     }
-    pendingReadBytes += bytes.byteLength;
-    if (pendingReadBytes > maxBufferedReadBytes) {
-      failClosed(
-        "Sandbox HTTP/2 channel exceeded the bounded read backpressure buffer; the reader could not keep up.",
-      );
-      return;
-    }
-    pendingReads.push(bytes);
-  });
-  channel.onExit(() => {
-    channelExited = true;
-    endReadableIfDrained();
-  });
-  // The channel exited, or `read()`/`onData` above failed the `Duplex`
-  // closed: either way, no further chunk will ever drain, so the stall
-  // timer serves no purpose and only holds a stray handle open.
-  duplex.once("close", clearBackpressureStallTimer);
-  return duplex;
+
+    const duplex: Duplex = new Duplex({
+        read() {
+            canPushMore = true;
+            let drainedAChunk = false;
+            while (canPushMore && pendingReads.length > 0) {
+                const next = pendingReads.shift();
+                if (next === undefined) break;
+                pendingReadBytes -= next.byteLength;
+                drainedAChunk = true;
+                canPushMore = duplex.push(next);
+            }
+            if (pendingReads.length === 0) {
+                clearBackpressureStallTimer();
+            } else if (drainedAChunk) {
+                // The queue still holds chunks, but at least one drained just now:
+                // real progress, so the stall bound renews instead of expiring under
+                // a consumer that is still reading, only slowly.
+                armBackpressureStallTimer();
+            }
+            endReadableIfDrained();
+        },
+        write(chunk: unknown, _encoding, callback) {
+            const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as ArrayBufferLike);
+            let settleResult: unknown;
+            try {
+                settleResult = channel.write(bytes);
+            } catch (error) {
+                callback(error instanceof Error ? error : new Error(String(error)));
+                return;
+            }
+            if (
+                settleResult != null &&
+                typeof (settleResult as Promise<void>).then === "function"
+            ) {
+                (settleResult as Promise<void>).then(
+                    () => callback(),
+                    (error) => callback(error instanceof Error ? error : new Error(String(error))),
+                );
+            } else {
+                callback();
+            }
+        },
+        final(callback) {
+            channel
+                .close()
+                .then(() => callback(), (error) => callback(error instanceof Error ? error : new Error(String(error))));
+        },
+    });
+    channel.onData((chunk) => {
+        if (duplex.destroyed) return;
+        const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        // Check one chunk's own size against the cap before either path below
+        // runs. `push()` never refuses a call on its size, so a single chunk
+        // larger than the whole cap would otherwise reach Node's internal
+        // buffer unbounded on the direct-push path, before the queue this
+        // wrapper owns ever holds anything to compare a later chunk against.
+        if (bytes.byteLength > maxBufferedReadBytes) {
+            failClosed(
+                "Sandbox HTTP/2 channel delivered one chunk larger than the bounded read backpressure buffer.",
+            );
+            return;
+        }
+        if (canPushMore && pendingReads.length === 0) {
+            canPushMore = duplex.push(bytes);
+            return;
+        }
+        // The readable side already reported it is full, and the channel has no
+        // pause to slow the sandbox side down: queue this chunk instead of
+        // pushing past that signal. Bound the queue, so a producer that keeps
+        // outpacing its reader cannot grow it without limit.
+        if (pendingReads.length === 0) {
+            // The queue was empty until this chunk: arm the stall bound, so a
+            // consumer that never resumes reading still ends the channel, even
+            // though this chunk alone stays under the byte cap.
+            armBackpressureStallTimer();
+        }
+        pendingReadBytes += bytes.byteLength;
+        if (pendingReadBytes > maxBufferedReadBytes) {
+            failClosed(
+                "Sandbox HTTP/2 channel exceeded the bounded read backpressure buffer; the reader could not keep up.",
+            );
+            return;
+        }
+        pendingReads.push(bytes);
+    });
+    channel.onExit(() => {
+        channelExited = true;
+        endReadableIfDrained();
+    });
+    // The channel exited, or `read()`/`onData` above failed the `Duplex`
+    // closed: either way, no further chunk will ever drain, so the stall
+    // timer serves no purpose and only holds a stray handle open.
+    duplex.once("close", clearBackpressureStallTimer);
+    return duplex;
 }
 
 // ---------------------------------------------------------------------------
@@ -509,25 +513,25 @@ export function wrapDuplexChannelAsNodeDuplex(
 
 /** The reason {@link parseCanonicalBridgeRequestPath} rejected one request. */
 export type CanonicalBridgeRequestPathRejection =
-  | "missing_path"
-  | "duplicate_pseudo_header"
-  | "non_origin_form"
-  | "encoded_slash"
-  | "backslash"
-  | "nul_byte"
-  | "dot_segment";
+    | "missing_path"
+    | "duplicate_pseudo_header"
+    | "non_origin_form"
+    | "encoded_slash"
+    | "backslash"
+    | "nul_byte"
+    | "dot_segment";
 
 /** The one parsed pathname and query. Both the route allowlist and the forward
  * URL builder read this same value; the host never parses `:path` twice. */
 export interface CanonicalBridgeRequestPath {
-  pathname: string;
-  /** The query string, in `URL.search` form: empty, or a leading `?`. */
-  query: string;
+    pathname: string;
+    /** The query string, in `URL.search` form: empty, or a leading `?`. */
+    query: string;
 }
 
 export type CanonicalBridgeRequestPathResult =
-  | { ok: true; value: CanonicalBridgeRequestPath }
-  | { ok: false; reason: CanonicalBridgeRequestPathRejection };
+    | { ok: true; value: CanonicalBridgeRequestPath }
+    | { ok: false; reason: CanonicalBridgeRequestPathRejection };
 
 /** The request pseudo-headers HTTP/2 allows exactly one of, per request. */
 const REQUEST_PSEUDO_HEADER_NAMES = [":method", ":scheme", ":authority", ":path"] as const;
@@ -544,54 +548,54 @@ const REQUEST_PSEUDO_HEADER_NAMES = [":method", ":scheme", ":authority", ":path"
  * encoded dot segment cannot slip through).
  */
 export function parseCanonicalBridgeRequestPath(
-  headers: http2.IncomingHttpHeaders,
+    headers: http2.IncomingHttpHeaders,
 ): CanonicalBridgeRequestPathResult {
-  for (const name of REQUEST_PSEUDO_HEADER_NAMES) {
-    if (Array.isArray((headers as Record<string, unknown>)[name])) {
-      return { ok: false, reason: "duplicate_pseudo_header" };
+    for (const name of REQUEST_PSEUDO_HEADER_NAMES) {
+        if (Array.isArray((headers as Record<string, unknown>)[name])) {
+            return {ok: false, reason: "duplicate_pseudo_header"};
+        }
     }
-  }
-  const rawPath = headers[":path"];
-  if (typeof rawPath !== "string" || rawPath.length === 0) {
-    return { ok: false, reason: "missing_path" };
-  }
-  // Origin-form only: a single leading "/", never "//" (network-path form) and
-  // never an absolute-form URI ("scheme://...").
-  if (!rawPath.startsWith("/") || rawPath.startsWith("//") || rawPath.includes("://")) {
-    return { ok: false, reason: "non_origin_form" };
-  }
-  if (/%2f/i.test(rawPath)) {
-    return { ok: false, reason: "encoded_slash" };
-  }
-  if (rawPath.includes("\\")) {
-    return { ok: false, reason: "backslash" };
-  }
-  if (rawPath.includes("\0") || /%00/i.test(rawPath)) {
-    return { ok: false, reason: "nul_byte" };
-  }
-  const queryIndex = rawPath.indexOf("?");
-  const rawPathname = queryIndex === -1 ? rawPath : rawPath.slice(0, queryIndex);
-  for (const segment of rawPathname.split("/")) {
-    let decoded: string;
+    const rawPath = headers[":path"];
+    if (typeof rawPath !== "string" || rawPath.length === 0) {
+        return {ok: false, reason: "missing_path"};
+    }
+    // Origin-form only: a single leading "/", never "//" (network-path form) and
+    // never an absolute-form URI ("scheme://...").
+    if (!rawPath.startsWith("/") || rawPath.startsWith("//") || rawPath.includes("://")) {
+        return {ok: false, reason: "non_origin_form"};
+    }
+    if (/%2f/i.test(rawPath)) {
+        return {ok: false, reason: "encoded_slash"};
+    }
+    if (rawPath.includes("\\")) {
+        return {ok: false, reason: "backslash"};
+    }
+    if (rawPath.includes("\0") || /%00/i.test(rawPath)) {
+        return {ok: false, reason: "nul_byte"};
+    }
+    const queryIndex = rawPath.indexOf("?");
+    const rawPathname = queryIndex === -1 ? rawPath : rawPath.slice(0, queryIndex);
+    for (const segment of rawPathname.split("/")) {
+        let decoded: string;
+        try {
+            decoded = decodeURIComponent(segment);
+        } catch {
+            return {ok: false, reason: "non_origin_form"};
+        }
+        if (decoded === "." || decoded === "..") {
+            return {ok: false, reason: "dot_segment"};
+        }
+    }
+    // Every raw-string check above passed, and the path carries no dot segment,
+    // so `URL` normalization here changes nothing but percent-encoding; it stays
+    // safe to build the canonical pathname and query from it.
+    let url: URL;
     try {
-      decoded = decodeURIComponent(segment);
+        url = new URL(rawPath, "http://bridge.internal");
     } catch {
-      return { ok: false, reason: "non_origin_form" };
+        return {ok: false, reason: "non_origin_form"};
     }
-    if (decoded === "." || decoded === "..") {
-      return { ok: false, reason: "dot_segment" };
-    }
-  }
-  // Every raw-string check above passed, and the path carries no dot segment,
-  // so `URL` normalization here changes nothing but percent-encoding; it stays
-  // safe to build the canonical pathname and query from it.
-  let url: URL;
-  try {
-    url = new URL(rawPath, "http://bridge.internal");
-  } catch {
-    return { ok: false, reason: "non_origin_form" };
-  }
-  return { ok: true, value: { pathname: url.pathname, query: url.search } };
+    return {ok: true, value: {pathname: url.pathname, query: url.search}};
 }
 
 /**
@@ -601,13 +605,13 @@ export function parseCanonicalBridgeRequestPath(
  * that same forward path and can consolidate the two into one export.
  */
 export function buildHttp2BridgeForwardUrl(
-  baseUrl: string,
-  request: CanonicalBridgeRequestPath,
+    baseUrl: string,
+    request: CanonicalBridgeRequestPath,
 ): URL {
-  const url = new URL(request.pathname, baseUrl);
-  const query = request.query.trim();
-  url.search = query.startsWith("?") ? query.slice(1) : query;
-  return url;
+    const url = new URL(request.pathname, baseUrl);
+    const query = request.query.trim();
+    url.search = query.startsWith("?") ? query.slice(1) : query;
+    return url;
 }
 
 // ---------------------------------------------------------------------------
@@ -661,48 +665,48 @@ export const DEFAULT_HTTP2_BRIDGE_CAPACITY_DENIAL_SETTLE_DEADLINE_MS = 5_000;
 export const DEFAULT_HTTP2_BRIDGE_RESPONSE_WRITE_SETTLE_DEADLINE_MS = 30_000;
 
 function startHttp2BridgePingWatchdog(
-  session: http2.ServerHttp2Session,
-  input: { intervalMs: number; stallMs: number; onStall: (error: Error) => void },
+    session: http2.ServerHttp2Session,
+    input: { intervalMs: number; stallMs: number; onStall: (error: Error) => void },
 ): () => void {
-  let stopped = false;
-  let pingTimer: ReturnType<typeof setTimeout> | undefined;
-  let stallTimer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    let pingTimer: ReturnType<typeof setTimeout> | undefined;
+    let stallTimer: ReturnType<typeof setTimeout> | undefined;
 
-  function sendOnePing(): void {
-    if (stopped) return;
-    stallTimer = setTimeout(() => {
-      if (stopped) return;
-      stopped = true;
-      input.onStall(new Error("HTTP/2 bridge session stalled: no PING ack within the stall bound."));
-    }, input.stallMs);
-    stallTimer.unref?.();
-    try {
-      session.ping((error) => {
+    function sendOnePing(): void {
         if (stopped) return;
-        if (stallTimer) clearTimeout(stallTimer);
-        if (error) {
-          stopped = true;
-          input.onStall(error instanceof Error ? error : new Error(String(error)));
-          return;
+        stallTimer = setTimeout(() => {
+            if (stopped) return;
+            stopped = true;
+            input.onStall(new Error("HTTP/2 bridge session stalled: no PING ack within the stall bound."));
+        }, input.stallMs);
+        stallTimer.unref?.();
+        try {
+            session.ping((error) => {
+                if (stopped) return;
+                if (stallTimer) clearTimeout(stallTimer);
+                if (error) {
+                    stopped = true;
+                    input.onStall(error instanceof Error ? error : new Error(String(error)));
+                    return;
+                }
+                pingTimer = setTimeout(sendOnePing, input.intervalMs);
+                pingTimer.unref?.();
+            });
+        } catch (error) {
+            if (stallTimer) clearTimeout(stallTimer);
+            stopped = true;
+            input.onStall(error instanceof Error ? error : new Error(String(error)));
         }
-        pingTimer = setTimeout(sendOnePing, input.intervalMs);
-        pingTimer.unref?.();
-      });
-    } catch (error) {
-      if (stallTimer) clearTimeout(stallTimer);
-      stopped = true;
-      input.onStall(error instanceof Error ? error : new Error(String(error)));
     }
-  }
 
-  pingTimer = setTimeout(sendOnePing, input.intervalMs);
-  pingTimer.unref?.();
+    pingTimer = setTimeout(sendOnePing, input.intervalMs);
+    pingTimer.unref?.();
 
-  return () => {
-    stopped = true;
-    if (pingTimer) clearTimeout(pingTimer);
-    if (stallTimer) clearTimeout(stallTimer);
-  };
+    return () => {
+        stopped = true;
+        if (pingTimer) clearTimeout(pingTimer);
+        if (stallTimer) clearTimeout(stallTimer);
+    };
 }
 
 // ---------------------------------------------------------------------------
@@ -711,9 +715,9 @@ function startHttp2BridgePingWatchdog(
 
 /** The result of one forward call. The server turns it into one stream response. */
 export interface Http2BridgeForwardResult {
-  status: number;
-  headers?: Record<string, string>;
-  body?: Buffer;
+    status: number;
+    headers?: Record<string, string>;
+    body?: Buffer;
 }
 
 /**
@@ -721,153 +725,155 @@ export interface Http2BridgeForwardResult {
  * server hands to the forward handler.
  */
 export interface Http2BridgeForwardRequest {
-  method: string;
-  pathname: string;
-  query: string;
-  headers: Record<string, string>;
-  body: Buffer;
-  /**
-   * The abort signal for this one HTTP/2 stream. `handleStream` aborts it
-   * when the stream closes, aborts, or errors, so a caller that passes it
-   * through to its own outbound call (a `fetch`, for example) ends that call
-   * at once instead of leaving it to run until its own timeout. The signal
-   * never fires for any other stream or for the session.
-   */
-  signal: AbortSignal;
-  /**
-   * This stream's one {@link BridgeBodyReservation} owner. A forward handler
-   * that itself retains a full response body buffer — `execution-target.ts`
-   * does, through `forwardBridgeRequest`'s optional `reservation` option —
-   * reserves against this same owner, so the request body and the response
-   * body of one stream share one ceiling. `handleStream` releases this owner
-   * exactly one time, after the forward call settles; the forward handler
-   * must never release it.
-   */
-  reservation: BridgeBodyReservation;
+    method: string;
+    pathname: string;
+    query: string;
+    headers: Record<string, string>;
+    body: Buffer;
+    /**
+     * The abort signal for this one HTTP/2 stream. `handleStream` aborts it
+     * when the stream closes, aborts, or errors, so a caller that passes it
+     * through to its own outbound call (a `fetch`, for example) ends that call
+     * at once instead of leaving it to run until its own timeout. The signal
+     * never fires for any other stream or for the session.
+     */
+    signal: AbortSignal;
+    /**
+     * This stream's one {@link BridgeBodyReservation} owner. A forward handler
+     * that itself retains a full response body buffer — `execution-target.ts`
+     * does, through `forwardBridgeRequest`'s optional `reservation` option —
+     * reserves against this same owner, so the request body and the response
+     * body of one stream share one ceiling. `handleStream` releases this owner
+     * exactly one time, after the forward call settles; the forward handler
+     * must never release it.
+     */
+    reservation: BridgeBodyReservation;
 }
 
 export type Http2BridgeForwardHandler = (
-  request: Http2BridgeForwardRequest,
+    request: Http2BridgeForwardRequest,
 ) => Promise<Http2BridgeForwardResult>;
 
 /** The GOAWAY the server observed, naming the last stream ID the peer processed. */
 export interface Http2BridgeGoawayRecord {
-  lastStreamId: number;
-  errorCode: number;
+    lastStreamId: number;
+    errorCode: number;
 }
 
 /** Classify one stream ID against an observed GOAWAY's last processed stream ID. */
 export function classifyStreamAgainstGoaway(
-  streamId: number,
-  lastStreamId: number,
+    streamId: number,
+    lastStreamId: number,
 ): "accepted" | "not_accepted" {
-  return streamId <= lastStreamId ? "accepted" : "not_accepted";
+    return streamId <= lastStreamId ? "accepted" : "not_accepted";
 }
 
 export interface CreateHttp2BridgeServerOptions {
-  /** The per-run bridge token. The server compares it, constant-time, against
-   * the token on every stream before route or header processing. */
-  bridgeToken: string;
-  /** The forward handler the server calls for each authorized request. */
-  forwardRequest: Http2BridgeForwardHandler;
-  /** The route allowlist. The default is {@link DEFAULT_SANDBOX_CALLBACK_BRIDGE_ROUTE_ALLOWLIST}. */
-  routes?: readonly SandboxCallbackBridgeRouteRule[];
-  /** The header allowlist. The default is {@link DEFAULT_SANDBOX_CALLBACK_BRIDGE_HEADER_ALLOWLIST}. */
-  headerAllowlist?: readonly string[];
-  /** The maximum request body size, in bytes. The default is {@link DEFAULT_SANDBOX_CALLBACK_BRIDGE_MAX_BODY_BYTES}. */
-  maxBodyBytes?: number;
-  /** The interval between two liveness PING frames, in milliseconds. */
-  pingIntervalMs?: number;
-  /** The bound a sent PING waits for its ack before the server closes the session. */
-  pingStallMs?: number;
-  /** The idle bound on a request body read: the maximum gap between two
-   * received chunks. The default is
-   * {@link DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_TIMEOUT_MS}. */
-  requestBodyTimeoutMs?: number;
-  /** The hard ceiling on a request body read's total lifetime, armed once
-   * and never renewed by progress. See
-   * {@link DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_LIFETIME_CEILING_MS} for the
-   * default and the reasoning behind it. */
-  requestBodyLifetimeCeilingMs?: number;
-  /** The bound {@link Http2BridgeServerHandle.close} waits for an active
-   * session to close on its own before it force-destroys the session. The
-   * default is {@link DEFAULT_HTTP2_BRIDGE_CLOSE_GRACE_MS}. */
-  closeGraceMs?: number;
-  /** The bound the capacity-denial (503) response path waits for its queued
-   * write to settle before it force-destroys the stream. The default is
-   * {@link DEFAULT_HTTP2_BRIDGE_CAPACITY_DENIAL_SETTLE_DEADLINE_MS}. */
-  capacityDenialSettleDeadlineMs?: number;
-  /** The bound the completed-response (normal) write path waits for its
-   * queued write to settle before it force-destroys the stalled stream. The
-   * default is {@link DEFAULT_HTTP2_BRIDGE_RESPONSE_WRITE_SETTLE_DEADLINE_MS}. */
-  responseWriteSettleDeadlineMs?: number;
-  /** The cap, in bytes, on data this server holds once a bound `Duplex`
-   * reports its readable side is full (`push()` returns `false`). Past this
-   * cap the server treats the channel as stuck, not merely slow: see
-   * {@link wrapDuplexChannelAsNodeDuplex}. The default is
-   * {@link DEFAULT_HTTP2_BRIDGE_MAX_BUFFERED_READ_BYTES}. */
-  maxBufferedReadBytes?: number;
-  /** The bound, in milliseconds, on how long the read backpressure queue
-   * {@link wrapDuplexChannelAsNodeDuplex} holds can stay non-empty with no
-   * chunk draining from it. The default is
-   * {@link DEFAULT_HTTP2_BRIDGE_READ_BACKPRESSURE_STALL_MS}. */
-  readBackpressureStallMs?: number;
-  /** The sink for a GOAWAY the server observed on a session (one the sandbox
-   * side sent to the host). */
-  onGoaway?: (record: Http2BridgeGoawayRecord) => void;
-  /** The sink for a session-level fault (a stall, a protocol fault). */
-  onSessionError?: (error: Error) => void;
-  /**
-   * Fires once for each new session. A caller uses the live
-   * `ServerHttp2Session` to send its own GOAWAY (accepted security fix's
-   * GOAWAY-classification behavior is meaningful only from the side that
-   * names the last stream it processed — the host, since every stream
-   * originates from the sandbox). A test uses this hook to drive the
-   * GOAWAY test deterministically.
-   */
-  onSession?: (session: http2.ServerHttp2Session) => void;
+    /** The per-run bridge token. The server compares it, constant-time, against
+     * the token on every stream before route or header processing. */
+    bridgeToken: string;
+    /** The forward handler the server calls for each authorized request. */
+    forwardRequest: Http2BridgeForwardHandler;
+    /** The route allowlist. The default is {@link DEFAULT_SANDBOX_CALLBACK_BRIDGE_ROUTE_ALLOWLIST}. */
+    routes?: readonly SandboxCallbackBridgeRouteRule[];
+    /** The header allowlist. The default is {@link DEFAULT_SANDBOX_CALLBACK_BRIDGE_HEADER_ALLOWLIST}. */
+    headerAllowlist?: readonly string[];
+    /** The maximum request body size, in bytes. The default is {@link DEFAULT_SANDBOX_CALLBACK_BRIDGE_MAX_BODY_BYTES}. */
+    maxBodyBytes?: number;
+    /** The interval between two liveness PING frames, in milliseconds. */
+    pingIntervalMs?: number;
+    /** The bound a sent PING waits for its ack before the server closes the session. */
+    pingStallMs?: number;
+    /** The idle bound on a request body read: the maximum gap between two
+     * received chunks. The default is
+     * {@link DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_TIMEOUT_MS}. */
+    requestBodyTimeoutMs?: number;
+    /** The hard ceiling on a request body read's total lifetime, armed once
+     * and never renewed by progress. See
+     * {@link DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_LIFETIME_CEILING_MS} for the
+     * default and the reasoning behind it. */
+    requestBodyLifetimeCeilingMs?: number;
+    /** The bound {@link Http2BridgeServerHandle.close} waits for an active
+     * session to close on its own before it force-destroys the session. The
+     * default is {@link DEFAULT_HTTP2_BRIDGE_CLOSE_GRACE_MS}. */
+    closeGraceMs?: number;
+    /** The bound the capacity-denial (503) response path waits for its queued
+     * write to settle before it force-destroys the stream. The default is
+     * {@link DEFAULT_HTTP2_BRIDGE_CAPACITY_DENIAL_SETTLE_DEADLINE_MS}. */
+    capacityDenialSettleDeadlineMs?: number;
+    /** The bound the completed-response (normal) write path waits for its
+     * queued write to settle before it force-destroys the stalled stream. The
+     * default is {@link DEFAULT_HTTP2_BRIDGE_RESPONSE_WRITE_SETTLE_DEADLINE_MS}. */
+    responseWriteSettleDeadlineMs?: number;
+    /** The cap, in bytes, on data this server holds once a bound `Duplex`
+     * reports its readable side is full (`push()` returns `false`). Past this
+     * cap the server treats the channel as stuck, not merely slow: see
+     * {@link wrapDuplexChannelAsNodeDuplex}. The default is
+     * {@link DEFAULT_HTTP2_BRIDGE_MAX_BUFFERED_READ_BYTES}. */
+    maxBufferedReadBytes?: number;
+    /** The bound, in milliseconds, on how long the read backpressure queue
+     * {@link wrapDuplexChannelAsNodeDuplex} holds can stay non-empty with no
+     * chunk draining from it. The default is
+     * {@link DEFAULT_HTTP2_BRIDGE_READ_BACKPRESSURE_STALL_MS}. */
+    readBackpressureStallMs?: number;
+    /** The sink for a GOAWAY the server observed on a session (one the sandbox
+     * side sent to the host). */
+    onGoaway?: (record: Http2BridgeGoawayRecord) => void;
+    /** The sink for a session-level fault (a stall, a protocol fault). */
+    onSessionError?: (error: Error) => void;
+    /**
+     * Fires once for each new session. A caller uses the live
+     * `ServerHttp2Session` to send its own GOAWAY (accepted security fix's
+     * GOAWAY-classification behavior is meaningful only from the side that
+     * names the last stream it processed — the host, since every stream
+     * originates from the sandbox). A test uses this hook to drive the
+     * GOAWAY test deterministically.
+     */
+    onSession?: (session: http2.ServerHttp2Session) => void;
 }
 
 /** The handle {@link createHttp2BridgeServer} returns. */
 export interface Http2BridgeServerHandle {
-  /** The underlying `Http2Server`. It is never `listen()`-ed; every session
-   * binds through {@link Http2BridgeServerHandle.bindChannel}. */
-  readonly server: http2.Http2Server;
-  /** Wrap the channel as a `Duplex` and run one HTTP/2 session on it. Returns
-   * the wrapped `Duplex`, so a caller can also drive it directly (a test uses
-   * this to bind one side of a paired in-memory `Duplex`). */
-  bindChannel(channel: CommandManagedDuplexChannel): Duplex;
-  /** Close every active session. Safe to call more than one time. */
-  close(): Promise<void>;
+    /** The underlying `Http2Server`. It is never `listen()`-ed; every session
+     * binds through {@link Http2BridgeServerHandle.bindChannel}. */
+    readonly server: http2.Http2Server;
+
+    /** Wrap the channel as a `Duplex` and run one HTTP/2 session on it. Returns
+     * the wrapped `Duplex`, so a caller can also drive it directly (a test uses
+     * this to bind one side of a paired in-memory `Duplex`). */
+    bindChannel(channel: CommandManagedDuplexChannel): Duplex;
+
+    /** Close every active session. Safe to call more than one time. */
+    close(): Promise<void>;
 }
 
 function normalizeStreamMethod(value: string | string[] | undefined): string {
-  return typeof value === "string" && value.trim().length > 0 ? value.trim().toUpperCase() : "GET";
+    return typeof value === "string" && value.trim().length > 0 ? value.trim().toUpperCase() : "GET";
 }
 
 function readBridgeTokenHeader(headers: http2.IncomingHttpHeaders): string | undefined {
-  const raw = headers.authorization;
-  if (typeof raw !== "string" || !raw.startsWith("Bearer ")) return undefined;
-  return raw.slice("Bearer ".length);
+    const raw = headers.authorization;
+    if (typeof raw !== "string" || !raw.startsWith("Bearer ")) return undefined;
+    return raw.slice("Bearer ".length);
 }
 
 function toOutboundHeaderRecord(headers: http2.IncomingHttpHeaders): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(headers)) {
-    if (key.startsWith(":") || value == null) continue;
-    out[key.toLowerCase()] = Array.isArray(value) ? value.join(", ") : String(value);
-  }
-  return out;
+    const out: Record<string, string> = {};
+    for (const [key, value] of Object.entries(headers)) {
+        if (key.startsWith(":") || value == null) continue;
+        out[key.toLowerCase()] = Array.isArray(value) ? value.join(", ") : String(value);
+    }
+    return out;
 }
 
 /** The size and time bounds a request body read enforces. */
 export interface Http2BridgeBodyBounds {
-  /** The maximum request body size, in bytes. */
-  maxBodyBytes: number;
-  /** The idle bound: see {@link DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_TIMEOUT_MS}. */
-  idleTimeoutMs: number;
-  /** The lifetime ceiling: see {@link DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_LIFETIME_CEILING_MS}. */
-  lifetimeCeilingMs: number;
+    /** The maximum request body size, in bytes. */
+    maxBodyBytes: number;
+    /** The idle bound: see {@link DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_TIMEOUT_MS}. */
+    idleTimeoutMs: number;
+    /** The lifetime ceiling: see {@link DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_LIFETIME_CEILING_MS}. */
+    lifetimeCeilingMs: number;
 }
 
 /**
@@ -890,81 +896,81 @@ export interface Http2BridgeBodyBounds {
  * same way a size, idle, or lifetime fault does.
  */
 function readOrDrainHttp2StreamBody<T>(
-  stream: http2.ServerHttp2Stream,
-  bounds: Http2BridgeBodyBounds,
-  onChunk: (chunk: Buffer, totalBytes: number) => void,
-  onEnd: () => T,
+    stream: http2.ServerHttp2Stream,
+    bounds: Http2BridgeBodyBounds,
+    onChunk: (chunk: Buffer, totalBytes: number) => void,
+    onEnd: () => T,
 ): Promise<T> {
-  return new Promise((resolve, reject) => {
-    let totalBytes = 0;
-    let settled = false;
-    let idleTimer: ReturnType<typeof setTimeout>;
-    let lifetimeCeilingTimer: ReturnType<typeof setTimeout>;
-    const settle = (run: () => void) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(idleTimer);
-      clearTimeout(lifetimeCeilingTimer);
-      run();
-    };
-    const armIdleTimer = () => {
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        settle(() => reject(new Error("Bridge request body stalled before it completed.")));
-        stream.destroy();
-      }, bounds.idleTimeoutMs);
-      idleTimer.unref?.();
-    };
-    // Arms one time, when the read starts, and never rearms on a chunk: see
-    // DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_LIFETIME_CEILING_MS for why the
-    // ceiling must stay independent of progress.
-    lifetimeCeilingTimer = setTimeout(() => {
-      settle(() => reject(new Error("Bridge request body passed the total lifetime ceiling.")));
-      stream.destroy();
-    }, bounds.lifetimeCeilingMs);
-    lifetimeCeilingTimer.unref?.();
-    armIdleTimer();
-    stream.on("data", (chunk: Buffer) => {
-      totalBytes += chunk.byteLength;
-      if (totalBytes > bounds.maxBodyBytes) {
-        settle(() => reject(new Error("Bridge request body exceeded the configured size limit.")));
-        stream.destroy();
-        return;
-      }
-      try {
-        onChunk(chunk, totalBytes);
-      } catch (error) {
-        settle(() => reject(error instanceof Error ? error : new Error(String(error))));
-        // A denied reservation answers 503 through the caller's own
-        // `respondJson` call, after this promise rejects — destroying the
-        // stream here, before that call runs, would make it a no-op (a
-        // destroyed stream refuses `.respond()`). The caller destroys the
-        // stream itself, once its response is actually on the wire. Every
-        // other body-read fault has no such response to protect, so it
-        // destroys the stream immediately, exactly as before.
-        if (!(error instanceof BridgeProcessCapacityError)) {
-          stream.destroy();
-        }
-        return;
-      }
-      // The chunk is real progress, so the peer is not stalled: reset the
-      // idle bound. The lifetime ceiling timer above does not reset here.
-      armIdleTimer();
+    return new Promise((resolve, reject) => {
+        let totalBytes = 0;
+        let settled = false;
+        let idleTimer: ReturnType<typeof setTimeout>;
+        let lifetimeCeilingTimer: ReturnType<typeof setTimeout>;
+        const settle = (run: () => void) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(idleTimer);
+            clearTimeout(lifetimeCeilingTimer);
+            run();
+        };
+        const armIdleTimer = () => {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                settle(() => reject(new Error("Bridge request body stalled before it completed.")));
+                stream.destroy();
+            }, bounds.idleTimeoutMs);
+            idleTimer.unref?.();
+        };
+        // Arms one time, when the read starts, and never rearms on a chunk: see
+        // DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_LIFETIME_CEILING_MS for why the
+        // ceiling must stay independent of progress.
+        lifetimeCeilingTimer = setTimeout(() => {
+            settle(() => reject(new Error("Bridge request body passed the total lifetime ceiling.")));
+            stream.destroy();
+        }, bounds.lifetimeCeilingMs);
+        lifetimeCeilingTimer.unref?.();
+        armIdleTimer();
+        stream.on("data", (chunk: Buffer) => {
+            totalBytes += chunk.byteLength;
+            if (totalBytes > bounds.maxBodyBytes) {
+                settle(() => reject(new Error("Bridge request body exceeded the configured size limit.")));
+                stream.destroy();
+                return;
+            }
+            try {
+                onChunk(chunk, totalBytes);
+            } catch (error) {
+                settle(() => reject(error instanceof Error ? error : new Error(String(error))));
+                // A denied reservation answers 503 through the caller's own
+                // `respondJson` call, after this promise rejects — destroying the
+                // stream here, before that call runs, would make it a no-op (a
+                // destroyed stream refuses `.respond()`). The caller destroys the
+                // stream itself, once its response is actually on the wire. Every
+                // other body-read fault has no such response to protect, so it
+                // destroys the stream immediately, exactly as before.
+                if (!(error instanceof BridgeProcessCapacityError)) {
+                    stream.destroy();
+                }
+                return;
+            }
+            // The chunk is real progress, so the peer is not stalled: reset the
+            // idle bound. The lifetime ceiling timer above does not reset here.
+            armIdleTimer();
+        });
+        stream.once("end", () => {
+            let result: T;
+            try {
+                result = onEnd();
+            } catch (error) {
+                settle(() => reject(error instanceof Error ? error : new Error(String(error))));
+                return;
+            }
+            settle(() => resolve(result));
+        });
+        stream.once("error", (error) => settle(() => reject(error instanceof Error ? error : new Error(String(error)))));
+        stream.once("aborted", () => settle(() => reject(new Error("Bridge request stream aborted."))));
+        stream.once("close", () => settle(() => reject(new Error("Bridge request stream closed before it completed."))));
     });
-    stream.once("end", () => {
-      let result: T;
-      try {
-        result = onEnd();
-      } catch (error) {
-        settle(() => reject(error instanceof Error ? error : new Error(String(error))));
-        return;
-      }
-      settle(() => resolve(result));
-    });
-    stream.once("error", (error) => settle(() => reject(error instanceof Error ? error : new Error(String(error)))));
-    stream.once("aborted", () => settle(() => reject(new Error("Bridge request stream aborted."))));
-    stream.once("close", () => settle(() => reject(new Error("Bridge request stream closed before it completed."))));
-  });
 }
 
 /**
@@ -977,29 +983,29 @@ function readOrDrainHttp2StreamBody<T>(
  * destroys the stream, retaining no further chunk.
  */
 function readHttp2StreamBody(
-  stream: http2.ServerHttp2Stream,
-  bounds: Http2BridgeBodyBounds,
-  reservation?: BridgeBodyReservation,
+    stream: http2.ServerHttp2Stream,
+    bounds: Http2BridgeBodyBounds,
+    reservation?: BridgeBodyReservation,
 ): Promise<Buffer> {
-  const chunks: Buffer[] = [];
-  let retainedBytes = 0;
-  return readOrDrainHttp2StreamBody(
-    stream,
-    bounds,
-    (chunk, totalBytes) => {
-      if (reservation && !reservation.reserve(chunk.byteLength)) {
-        throw new BridgeProcessCapacityError();
-      }
-      chunks.push(chunk);
-      retainedBytes = totalBytes;
-    },
-    () => {
-      if (reservation && !reservation.reserve(retainedBytes)) {
-        throw new BridgeProcessCapacityError();
-      }
-      return Buffer.concat(chunks);
-    },
-  );
+    const chunks: Buffer[] = [];
+    let retainedBytes = 0;
+    return readOrDrainHttp2StreamBody(
+        stream,
+        bounds,
+        (chunk, totalBytes) => {
+            if (reservation && !reservation.reserve(chunk.byteLength)) {
+                throw new BridgeProcessCapacityError();
+            }
+            chunks.push(chunk);
+            retainedBytes = totalBytes;
+        },
+        () => {
+            if (reservation && !reservation.reserve(retainedBytes)) {
+                throw new BridgeProcessCapacityError();
+            }
+            return Buffer.concat(chunks);
+        },
+    );
 }
 
 /**
@@ -1010,16 +1016,16 @@ function readHttp2StreamBody(
  * token cannot retain a full body buffer merely by sending one.
  */
 function drainHttp2StreamBody(stream: http2.ServerHttp2Stream, bounds: Http2BridgeBodyBounds): Promise<void> {
-  return readOrDrainHttp2StreamBody(
-    stream,
-    bounds,
-    () => {
-      // No `chunks.push`: a denied stream's body content never reaches the
-      // forward handler, so this reader retains no chunk and reserves
-      // nothing against the process ceiling.
-    },
-    () => undefined,
-  );
+    return readOrDrainHttp2StreamBody(
+        stream,
+        bounds,
+        () => {
+            // No `chunks.push`: a denied stream's body content never reaches the
+            // forward handler, so this reader retains no chunk and reserves
+            // nothing against the process ceiling.
+        },
+        () => undefined,
+    );
 }
 
 /**
@@ -1054,40 +1060,40 @@ function drainHttp2StreamBody(stream: http2.ServerHttp2Stream, bounds: Http2Brid
  * stream unconditionally.
  */
 function waitForHttp2StreamWriteToSettle(
-  stream: http2.ServerHttp2Stream,
-  deadlineMs?: number,
+    stream: http2.ServerHttp2Stream,
+    deadlineMs?: number,
 ): Promise<{ settled: boolean }> {
-  if (stream.writableFinished || stream.destroyed || stream.closed) return Promise.resolve({ settled: true });
-  return new Promise((resolve) => {
-    let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
-    const onSettle = (settled: boolean): void => {
-      stream.removeListener("finish", onFinish);
-      stream.removeListener("close", onFinish);
-      stream.removeListener("error", onFinish);
-      if (deadlineTimer) clearTimeout(deadlineTimer);
-      resolve({ settled });
-    };
-    const onFinish = (): void => onSettle(true);
-    stream.once("finish", onFinish);
-    stream.once("close", onFinish);
-    stream.once("error", onFinish);
-    if (deadlineMs !== undefined) {
-      deadlineTimer = setTimeout(() => onSettle(false), deadlineMs);
-      deadlineTimer.unref?.();
-    }
-  });
+    if (stream.writableFinished || stream.destroyed || stream.closed) return Promise.resolve({settled: true});
+    return new Promise((resolve) => {
+        let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
+        const onSettle = (settled: boolean): void => {
+            stream.removeListener("finish", onFinish);
+            stream.removeListener("close", onFinish);
+            stream.removeListener("error", onFinish);
+            if (deadlineTimer) clearTimeout(deadlineTimer);
+            resolve({settled});
+        };
+        const onFinish = (): void => onSettle(true);
+        stream.once("finish", onFinish);
+        stream.once("close", onFinish);
+        stream.once("error", onFinish);
+        if (deadlineMs !== undefined) {
+            deadlineTimer = setTimeout(() => onSettle(false), deadlineMs);
+            deadlineTimer.unref?.();
+        }
+    });
 }
 
 function respondJson(stream: http2.ServerHttp2Stream, status: number, body: unknown): void {
-  if (stream.destroyed || stream.closed) return;
-  try {
-    stream.respond({ ":status": status, "content-type": "application/json" });
-    stream.end(JSON.stringify(body));
-  } catch {
-    // The peer reset the stream (RST_STREAM) before the server could answer.
-    // That fault stays local to this one stream; every other stream and the
-    // session itself stay unaffected.
-  }
+    if (stream.destroyed || stream.closed) return;
+    try {
+        stream.respond({":status": status, "content-type": "application/json"});
+        stream.end(JSON.stringify(body));
+    } catch {
+        // The peer reset the stream (RST_STREAM) before the server could answer.
+        // That fault stays local to this one stream; every other stream and the
+        // session itself stay unaffected.
+    }
 }
 
 /**
@@ -1104,18 +1110,18 @@ function respondJson(stream: http2.ServerHttp2Stream, status: number, body: unkn
  * merely by sending one.
  */
 function denyRequest(
-  stream: http2.ServerHttp2Stream,
-  status: number,
-  body: unknown,
-  bounds: Http2BridgeBodyBounds,
+    stream: http2.ServerHttp2Stream,
+    status: number,
+    body: unknown,
+    bounds: Http2BridgeBodyBounds,
 ): void {
-  respondJson(stream, status, body);
-  if (stream.destroyed || stream.closed) return;
-  drainHttp2StreamBody(stream, bounds).catch(() => {
-    // The idle or lifetime bound above already destroyed the stream, or the
-    // peer reset it first. Either way the slot is free; the discarded body
-    // content is irrelevant to a denial.
-  });
+    respondJson(stream, status, body);
+    if (stream.destroyed || stream.closed) return;
+    drainHttp2StreamBody(stream, bounds).catch(() => {
+        // The idle or lifetime bound above already destroyed the stream, or the
+        // peer reset it first. Either way the slot is free; the discarded body
+        // content is irrelevant to a denial.
+    });
 }
 
 /**
@@ -1124,265 +1130,265 @@ function denyRequest(
  * per sandbox session.
  */
 export function createHttp2BridgeServer(options: CreateHttp2BridgeServerOptions): Http2BridgeServerHandle {
-  const routes = options.routes ?? DEFAULT_SANDBOX_CALLBACK_BRIDGE_ROUTE_ALLOWLIST;
-  const headerAllowlist = options.headerAllowlist ?? DEFAULT_SANDBOX_CALLBACK_BRIDGE_HEADER_ALLOWLIST;
-  const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_SANDBOX_CALLBACK_BRIDGE_MAX_BODY_BYTES;
-  const pingIntervalMs = options.pingIntervalMs ?? DEFAULT_HTTP2_BRIDGE_PING_INTERVAL_MS;
-  const pingStallMs = options.pingStallMs ?? DEFAULT_HTTP2_BRIDGE_PING_STALL_MS;
-  const requestBodyTimeoutMs = options.requestBodyTimeoutMs ?? DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_TIMEOUT_MS;
-  const requestBodyLifetimeCeilingMs =
-    options.requestBodyLifetimeCeilingMs ?? DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_LIFETIME_CEILING_MS;
-  const closeGraceMs = options.closeGraceMs ?? DEFAULT_HTTP2_BRIDGE_CLOSE_GRACE_MS;
-  const capacityDenialSettleDeadlineMs =
-    options.capacityDenialSettleDeadlineMs ?? DEFAULT_HTTP2_BRIDGE_CAPACITY_DENIAL_SETTLE_DEADLINE_MS;
-  const responseWriteSettleDeadlineMs =
-    options.responseWriteSettleDeadlineMs ?? DEFAULT_HTTP2_BRIDGE_RESPONSE_WRITE_SETTLE_DEADLINE_MS;
-  const maxBufferedReadBytes = options.maxBufferedReadBytes ?? DEFAULT_HTTP2_BRIDGE_MAX_BUFFERED_READ_BYTES;
-  const readBackpressureStallMs =
-    options.readBackpressureStallMs ?? DEFAULT_HTTP2_BRIDGE_READ_BACKPRESSURE_STALL_MS;
-  // Built one time and passed to every readHttp2StreamBody() and
-  // denyRequest() call below, so every stream on this server enforces the
-  // same bounds.
-  const bodyBounds: Http2BridgeBodyBounds = {
-    maxBodyBytes,
-    idleTimeoutMs: requestBodyTimeoutMs,
-    lifetimeCeilingMs: requestBodyLifetimeCeilingMs,
-  };
-
-  const server = http2.createServer(HTTP2_BRIDGE_SERVER_OPTIONS);
-  const activeSessions = new Set<http2.ServerHttp2Session>();
-  // One route ledger for this one `createHttp2BridgeServer` call. Every
-  // stream this route ever handles reserves against it, so this route's own
-  // activity can never pass its own share of the process-wide ceiling and
-  // deny a sibling route admission.
-  const routeLedger = createBridgeRouteBodyLedger();
-
-  async function handleStream(
-    stream: http2.ServerHttp2Stream,
-    headers: http2.IncomingHttpHeaders,
-  ): Promise<void> {
-    // One `AbortController` for this one stream. `forwardRequest` below
-    // receives its signal, so a stream that closes, aborts, or errors ends
-    // its own forward at once instead of leaving the forward to run until its
-    // own timeout. The abort stays local to this one stream: it never
-    // touches the session or any other stream's controller.
-    const controller = new AbortController();
-    const abortForThisStream = (): void => {
-      if (!controller.signal.aborted) controller.abort();
+    const routes = options.routes ?? DEFAULT_SANDBOX_CALLBACK_BRIDGE_ROUTE_ALLOWLIST;
+    const headerAllowlist = options.headerAllowlist ?? DEFAULT_SANDBOX_CALLBACK_BRIDGE_HEADER_ALLOWLIST;
+    const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_SANDBOX_CALLBACK_BRIDGE_MAX_BODY_BYTES;
+    const pingIntervalMs = options.pingIntervalMs ?? DEFAULT_HTTP2_BRIDGE_PING_INTERVAL_MS;
+    const pingStallMs = options.pingStallMs ?? DEFAULT_HTTP2_BRIDGE_PING_STALL_MS;
+    const requestBodyTimeoutMs = options.requestBodyTimeoutMs ?? DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_TIMEOUT_MS;
+    const requestBodyLifetimeCeilingMs =
+        options.requestBodyLifetimeCeilingMs ?? DEFAULT_HTTP2_BRIDGE_REQUEST_BODY_LIFETIME_CEILING_MS;
+    const closeGraceMs = options.closeGraceMs ?? DEFAULT_HTTP2_BRIDGE_CLOSE_GRACE_MS;
+    const capacityDenialSettleDeadlineMs =
+        options.capacityDenialSettleDeadlineMs ?? DEFAULT_HTTP2_BRIDGE_CAPACITY_DENIAL_SETTLE_DEADLINE_MS;
+    const responseWriteSettleDeadlineMs =
+        options.responseWriteSettleDeadlineMs ?? DEFAULT_HTTP2_BRIDGE_RESPONSE_WRITE_SETTLE_DEADLINE_MS;
+    const maxBufferedReadBytes = options.maxBufferedReadBytes ?? DEFAULT_HTTP2_BRIDGE_MAX_BUFFERED_READ_BYTES;
+    const readBackpressureStallMs =
+        options.readBackpressureStallMs ?? DEFAULT_HTTP2_BRIDGE_READ_BACKPRESSURE_STALL_MS;
+    // Built one time and passed to every readHttp2StreamBody() and
+    // denyRequest() call below, so every stream on this server enforces the
+    // same bounds.
+    const bodyBounds: Http2BridgeBodyBounds = {
+        maxBodyBytes,
+        idleTimeoutMs: requestBodyTimeoutMs,
+        lifetimeCeilingMs: requestBodyLifetimeCeilingMs,
     };
-    stream.once("close", abortForThisStream);
-    stream.once("aborted", abortForThisStream);
-    stream.once("error", abortForThisStream);
-    // One reservation owner for this one stream's entire life. Every live
-    // request or response body buffer this stream produces reserves against
-    // this same owner; the `finally` block below releases it exactly one
-    // time, on every exit path (a deny, a body-read fault, a forward fault,
-    // or a completed response), including a peer reset or a timeout, both of
-    // which route through the abort listeners above into the forward call's
-    // combined signal, so the owner keeps its bytes reserved until that
-    // forward call actually settles. It reserves against this route's own
-    // ledger too, so it can never spend more than this route's own share of
-    // the process-wide ceiling.
-    const reservation = createBridgeBodyReservation(routeLedger);
-    try {
-      // Accepted security fix 4: the constant-time bridge-token compare runs
-      // before route processing and before header processing. This host check
-      // is independent of the gateway's own token check on the sandbox side.
-      if (!compareBridgeTokensConstantTime(options.bridgeToken, readBridgeTokenHeader(headers))) {
-        denyRequest(stream, 401, { error: "Invalid bridge token." }, bodyBounds);
-        return;
-      }
 
-      // Accepted security fix 3: parse `:path` exactly one time; both the route
-      // allowlist and the forward request below read this one result.
-      const parsedPath = parseCanonicalBridgeRequestPath(headers);
-      if (!parsedPath.ok) {
-        denyRequest(stream, 400, { error: `Invalid request path: ${parsedPath.reason}` }, bodyBounds);
-        return;
-      }
-      const method = normalizeStreamMethod(headers[":method"]);
+    const server = http2.createServer(HTTP2_BRIDGE_SERVER_OPTIONS);
+    const activeSessions = new Set<http2.ServerHttp2Session>();
+    // One route ledger for this one `createHttp2BridgeServer` call. Every
+    // stream this route ever handles reserves against it, so this route's own
+    // activity can never pass its own share of the process-wide ceiling and
+    // deny a sibling route admission.
+    const routeLedger = createBridgeRouteBodyLedger();
 
-      const denialReason = authorizeSandboxCallbackBridgeRequestWithRoutes(
-        { method, path: parsedPath.value.pathname },
-        routes,
-      );
-      if (denialReason) {
-        denyRequest(stream, 403, { error: denialReason }, bodyBounds);
-        return;
-      }
-
-      const sanitizedHeaders = sanitizeSandboxCallbackBridgeHeaders(
-        toOutboundHeaderRecord(headers),
-        headerAllowlist,
-      );
-
-      let body: Buffer;
-      try {
-        body = await readHttp2StreamBody(stream, bodyBounds, reservation);
-      } catch (error) {
-        if (error instanceof BridgeProcessCapacityError) {
-          // The reader above left this stream open (undestroyed) exactly so
-          // this response could reach the wire. `respondJson` only queues
-          // the 503 write; destroying the stream right after queues a
-          // RST_STREAM before a backpressured peer drains it, so the client
-          // can see a reset instead of the 503. Wait for the write to
-          // settle first, then destroy to free this stream's
-          // concurrent-stream slot. The wait carries its own deadline: a
-          // stalled peer that grants no flow-control credit would otherwise
-          // never settle the write, holding this stream's reservation and
-          // slot open forever.
-          respondJson(stream, 503, { error: error.message });
-          await waitForHttp2StreamWriteToSettle(stream, capacityDenialSettleDeadlineMs);
-          if (!stream.destroyed) stream.destroy();
-          return;
-        }
-        respondJson(stream, 413, { error: error instanceof Error ? error.message : String(error) });
-        return;
-      }
-
-      let result: Http2BridgeForwardResult;
-      try {
-        result = await options.forwardRequest({
-          method,
-          pathname: parsedPath.value.pathname,
-          query: parsedPath.value.query,
-          headers: sanitizedHeaders,
-          body,
-          signal: controller.signal,
-          reservation,
-        });
-      } catch (error) {
-        if (error instanceof BridgeProcessCapacityError) {
-          // The forward handler's own response reader denies its reservation
-          // and cancels there, but leaves this stream open exactly so this
-          // 503 can reach the wire — the same contract the request-body
-          // capacity denial above keeps. `respondJson` only queues the
-          // write, so wait for it to settle first (bounded, so a stalled
-          // peer that grants no flow-control credit cannot hold this
-          // stream's reservation and slot open forever), then destroy to
-          // free the slot.
-          respondJson(stream, 503, { error: error.message });
-          await waitForHttp2StreamWriteToSettle(stream, capacityDenialSettleDeadlineMs);
-          if (!stream.destroyed) stream.destroy();
-          return;
-        }
-        respondJson(stream, 502, { error: error instanceof Error ? error.message : String(error) });
-        return;
-      }
-
-      if (stream.destroyed || stream.closed) return;
-      const responseHeaders: http2.OutgoingHttpHeaders = { ":status": result.status };
-      for (const [key, value] of Object.entries(result.headers ?? {})) {
-        if (key.toLowerCase() === "content-length") continue;
-        responseHeaders[key] = value;
-      }
-      try {
-        stream.respond(responseHeaders);
-        stream.end(result.body);
-        // `end()` only queues `result.body`; a slow or backpressured peer
-        // can hold those bytes in process memory well after this call
-        // returns. Wait for the write to actually settle before the
-        // `finally` block below releases the reservation those bytes hold.
-        // The wait carries its own deadline: a peer that grants no
-        // flow-control credit and never resets or errors the stream would
-        // otherwise hold this stream's reservation and
-        // HTTP2_BRIDGE_MAX_CONCURRENT_STREAMS slot open forever, the same
-        // failure mode the capacity-denial path above already guards
-        // against. A genuinely stalled stream gets force-destroyed once the
-        // deadline passes; a stream that settled on its own (`finish`,
-        // `close`, or `error`) is left alone, since it is already ending or
-        // ended.
-        const { settled } = await waitForHttp2StreamWriteToSettle(stream, responseWriteSettleDeadlineMs);
-        if (!settled && !stream.destroyed) stream.destroy();
-      } catch {
-        // The peer reset the stream (RST_STREAM) between dispatch and response.
-        // One stream's write fault stays local to that stream.
-      }
-    } finally {
-      // Every path above reaches this exactly once: a deny, a body-read
-      // fault, a forward fault, or a completed response. A completed stream
-      // must leak no listener; the session, not this one stream, outlives
-      // the handler. The reservation release is idempotent, but this is
-      // still the one place this stream's owner ever releases: releasing
-      // here, after the response write above has actually settled, keeps
-      // the owner's bytes reserved for the whole time Node still holds a
-      // live copy of them, not merely until the write call returns.
-      reservation.release();
-      stream.removeListener("close", abortForThisStream);
-      stream.removeListener("aborted", abortForThisStream);
-      stream.removeListener("error", abortForThisStream);
-    }
-  }
-
-  server.on("session", (session) => {
-    activeSessions.add(session);
-    options.onSession?.(session);
-    const stopWatchdog = startHttp2BridgePingWatchdog(session, {
-      intervalMs: pingIntervalMs,
-      stallMs: pingStallMs,
-      // Destroying the session with an error routes back through this same
-      // session's own `error` listener below, which reports it exactly once.
-      onStall: (error) => {
-        if (!session.destroyed) session.destroy(error);
-      },
-    });
-    session.on("goaway", (errorCode: number, lastStreamId: number) => {
-      options.onGoaway?.({ lastStreamId, errorCode });
-    });
-    session.on("close", () => {
-      stopWatchdog();
-      activeSessions.delete(session);
-    });
-    session.on("error", (error) => {
-      stopWatchdog();
-      options.onSessionError?.(error instanceof Error ? error : new Error(String(error)));
-    });
-  });
-
-  server.on("stream", (stream, headers) => {
-    void handleStream(stream, headers).catch((error) => {
-      // A fault inside `handleStream` itself (not a forward-handler or
-      // stream-body rejection, both already caught above) is a defensive
-      // last resort. Destroy only this stream; the session stays open.
-      if (!stream.destroyed) {
-        stream.destroy(error instanceof Error ? error : new Error(String(error)));
-      }
-    });
-  });
-
-  return {
-    server,
-    bindChannel(channel: CommandManagedDuplexChannel): Duplex {
-      const duplex = wrapDuplexChannelAsNodeDuplex(channel, { maxBufferedReadBytes, readBackpressureStallMs });
-      server.emit("connection", duplex);
-      return duplex;
-    },
-    async close(): Promise<void> {
-      // `session.close()` sends GOAWAY and waits for every open stream to end
-      // on its own; a stalled stream (its body never completes, and its own
-      // timeout has not yet fired) would hold this wait open forever. The
-      // grace timer bounds it: past `closeGraceMs`, the server force-destroys
-      // the session, which ends its streams at once and settles their body
-      // reads through the `close` backstop in `readHttp2StreamBody`.
-      await Promise.all(
-        [...activeSessions].map(
-          (session) =>
-            new Promise<void>((resolve) => {
-              if (session.closed || session.destroyed) {
-                resolve();
+    async function handleStream(
+        stream: http2.ServerHttp2Stream,
+        headers: http2.IncomingHttpHeaders,
+    ): Promise<void> {
+        // One `AbortController` for this one stream. `forwardRequest` below
+        // receives its signal, so a stream that closes, aborts, or errors ends
+        // its own forward at once instead of leaving the forward to run until its
+        // own timeout. The abort stays local to this one stream: it never
+        // touches the session or any other stream's controller.
+        const controller = new AbortController();
+        const abortForThisStream = (): void => {
+            if (!controller.signal.aborted) controller.abort();
+        };
+        stream.once("close", abortForThisStream);
+        stream.once("aborted", abortForThisStream);
+        stream.once("error", abortForThisStream);
+        // One reservation owner for this one stream's entire life. Every live
+        // request or response body buffer this stream produces reserves against
+        // this same owner; the `finally` block below releases it exactly one
+        // time, on every exit path (a deny, a body-read fault, a forward fault,
+        // or a completed response), including a peer reset or a timeout, both of
+        // which route through the abort listeners above into the forward call's
+        // combined signal, so the owner keeps its bytes reserved until that
+        // forward call actually settles. It reserves against this route's own
+        // ledger too, so it can never spend more than this route's own share of
+        // the process-wide ceiling.
+        const reservation = createBridgeBodyReservation(routeLedger);
+        try {
+            // Accepted security fix 4: the constant-time bridge-token compare runs
+            // before route processing and before header processing. This host check
+            // is independent of the gateway's own token check on the sandbox side.
+            if (!compareBridgeTokensConstantTime(options.bridgeToken, readBridgeTokenHeader(headers))) {
+                denyRequest(stream, 401, {error: "Invalid bridge token."}, bodyBounds);
                 return;
-              }
-              const forceDestroyTimer = setTimeout(() => {
-                if (!session.destroyed) session.destroy();
-              }, closeGraceMs);
-              forceDestroyTimer.unref?.();
-              session.close(() => {
-                clearTimeout(forceDestroyTimer);
-                resolve();
-              });
-            }),
-        ),
-      );
-    },
-  };
+            }
+
+            // Accepted security fix 3: parse `:path` exactly one time; both the route
+            // allowlist and the forward request below read this one result.
+            const parsedPath = parseCanonicalBridgeRequestPath(headers);
+            if (!parsedPath.ok) {
+                denyRequest(stream, 400, {error: `Invalid request path: ${parsedPath.reason}`}, bodyBounds);
+                return;
+            }
+            const method = normalizeStreamMethod(headers[":method"]);
+
+            const denialReason = authorizeSandboxCallbackBridgeRequestWithRoutes(
+                {method, path: parsedPath.value.pathname},
+                routes,
+            );
+            if (denialReason) {
+                denyRequest(stream, 403, {error: denialReason}, bodyBounds);
+                return;
+            }
+
+            const sanitizedHeaders = sanitizeSandboxCallbackBridgeHeaders(
+                toOutboundHeaderRecord(headers),
+                headerAllowlist,
+            );
+
+            let body: Buffer;
+            try {
+                body = await readHttp2StreamBody(stream, bodyBounds, reservation);
+            } catch (error) {
+                if (error instanceof BridgeProcessCapacityError) {
+                    // The reader above left this stream open (undestroyed) exactly so
+                    // this response could reach the wire. `respondJson` only queues
+                    // the 503 write; destroying the stream right after queues a
+                    // RST_STREAM before a backpressured peer drains it, so the client
+                    // can see a reset instead of the 503. Wait for the write to
+                    // settle first, then destroy to free this stream's
+                    // concurrent-stream slot. The wait carries its own deadline: a
+                    // stalled peer that grants no flow-control credit would otherwise
+                    // never settle the write, holding this stream's reservation and
+                    // slot open forever.
+                    respondJson(stream, 503, {error: error.message});
+                    await waitForHttp2StreamWriteToSettle(stream, capacityDenialSettleDeadlineMs);
+                    if (!stream.destroyed) stream.destroy();
+                    return;
+                }
+                respondJson(stream, 413, {error: error instanceof Error ? error.message : String(error)});
+                return;
+            }
+
+            let result: Http2BridgeForwardResult;
+            try {
+                result = await options.forwardRequest({
+                    method,
+                    pathname: parsedPath.value.pathname,
+                    query: parsedPath.value.query,
+                    headers: sanitizedHeaders,
+                    body,
+                    signal: controller.signal,
+                    reservation,
+                });
+            } catch (error) {
+                if (error instanceof BridgeProcessCapacityError) {
+                    // The forward handler's own response reader denies its reservation
+                    // and cancels there, but leaves this stream open exactly so this
+                    // 503 can reach the wire — the same contract the request-body
+                    // capacity denial above keeps. `respondJson` only queues the
+                    // write, so wait for it to settle first (bounded, so a stalled
+                    // peer that grants no flow-control credit cannot hold this
+                    // stream's reservation and slot open forever), then destroy to
+                    // free the slot.
+                    respondJson(stream, 503, {error: error.message});
+                    await waitForHttp2StreamWriteToSettle(stream, capacityDenialSettleDeadlineMs);
+                    if (!stream.destroyed) stream.destroy();
+                    return;
+                }
+                respondJson(stream, 502, {error: error instanceof Error ? error.message : String(error)});
+                return;
+            }
+
+            if (stream.destroyed || stream.closed) return;
+            const responseHeaders: http2.OutgoingHttpHeaders = {":status": result.status};
+            for (const [key, value] of Object.entries(result.headers ?? {})) {
+                if (key.toLowerCase() === "content-length") continue;
+                responseHeaders[key] = value;
+            }
+            try {
+                stream.respond(responseHeaders);
+                stream.end(result.body);
+                // `end()` only queues `result.body`; a slow or backpressured peer
+                // can hold those bytes in process memory well after this call
+                // returns. Wait for the write to actually settle before the
+                // `finally` block below releases the reservation those bytes hold.
+                // The wait carries its own deadline: a peer that grants no
+                // flow-control credit and never resets or errors the stream would
+                // otherwise hold this stream's reservation and
+                // HTTP2_BRIDGE_MAX_CONCURRENT_STREAMS slot open forever, the same
+                // failure mode the capacity-denial path above already guards
+                // against. A genuinely stalled stream gets force-destroyed once the
+                // deadline passes; a stream that settled on its own (`finish`,
+                // `close`, or `error`) is left alone, since it is already ending or
+                // ended.
+                const {settled} = await waitForHttp2StreamWriteToSettle(stream, responseWriteSettleDeadlineMs);
+                if (!settled && !stream.destroyed) stream.destroy();
+            } catch {
+                // The peer reset the stream (RST_STREAM) between dispatch and response.
+                // One stream's write fault stays local to that stream.
+            }
+        } finally {
+            // Every path above reaches this exactly once: a deny, a body-read
+            // fault, a forward fault, or a completed response. A completed stream
+            // must leak no listener; the session, not this one stream, outlives
+            // the handler. The reservation release is idempotent, but this is
+            // still the one place this stream's owner ever releases: releasing
+            // here, after the response write above has actually settled, keeps
+            // the owner's bytes reserved for the whole time Node still holds a
+            // live copy of them, not merely until the write call returns.
+            reservation.release();
+            stream.removeListener("close", abortForThisStream);
+            stream.removeListener("aborted", abortForThisStream);
+            stream.removeListener("error", abortForThisStream);
+        }
+    }
+
+    server.on("session", (session) => {
+        activeSessions.add(session);
+        options.onSession?.(session);
+        const stopWatchdog = startHttp2BridgePingWatchdog(session, {
+            intervalMs: pingIntervalMs,
+            stallMs: pingStallMs,
+            // Destroying the session with an error routes back through this same
+            // session's own `error` listener below, which reports it exactly once.
+            onStall: (error) => {
+                if (!session.destroyed) session.destroy(error);
+            },
+        });
+        session.on("goaway", (errorCode: number, lastStreamId: number) => {
+            options.onGoaway?.({lastStreamId, errorCode});
+        });
+        session.on("close", () => {
+            stopWatchdog();
+            activeSessions.delete(session);
+        });
+        session.on("error", (error) => {
+            stopWatchdog();
+            options.onSessionError?.(error instanceof Error ? error : new Error(String(error)));
+        });
+    });
+
+    server.on("stream", (stream, headers) => {
+        void handleStream(stream, headers).catch((error) => {
+            // A fault inside `handleStream` itself (not a forward-handler or
+            // stream-body rejection, both already caught above) is a defensive
+            // last resort. Destroy only this stream; the session stays open.
+            if (!stream.destroyed) {
+                stream.destroy(error instanceof Error ? error : new Error(String(error)));
+            }
+        });
+    });
+
+    return {
+        server,
+        bindChannel(channel: CommandManagedDuplexChannel): Duplex {
+            const duplex = wrapDuplexChannelAsNodeDuplex(channel, {maxBufferedReadBytes, readBackpressureStallMs});
+            server.emit("connection", duplex);
+            return duplex;
+        },
+        async close(): Promise<void> {
+            // `session.close()` sends GOAWAY and waits for every open stream to end
+            // on its own; a stalled stream (its body never completes, and its own
+            // timeout has not yet fired) would hold this wait open forever. The
+            // grace timer bounds it: past `closeGraceMs`, the server force-destroys
+            // the session, which ends its streams at once and settles their body
+            // reads through the `close` backstop in `readHttp2StreamBody`.
+            await Promise.all(
+                [...activeSessions].map(
+                    (session) =>
+                        new Promise<void>((resolve) => {
+                            if (session.closed || session.destroyed) {
+                                resolve();
+                                return;
+                            }
+                            const forceDestroyTimer = setTimeout(() => {
+                                if (!session.destroyed) session.destroy();
+                            }, closeGraceMs);
+                            forceDestroyTimer.unref?.();
+                            session.close(() => {
+                                clearTimeout(forceDestroyTimer);
+                                resolve();
+                            });
+                        }),
+                ),
+            );
+        },
+    };
 }

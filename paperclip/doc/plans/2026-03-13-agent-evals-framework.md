@@ -29,9 +29,11 @@ This plan is based on:
 - `doc/plans/2026-03-13-TOKEN-OPTIMIZATION-PLAN.md`
 - Discussion #449: <https://github.com/paperclipai/paperclip/discussions/449>
 - OpenAI eval best practices: <https://developers.openai.com/api/docs/guides/evaluation-best-practices>
-- Promptfoo docs: <https://www.promptfoo.dev/docs/configuration/test-cases/> and <https://www.promptfoo.dev/docs/providers/custom-api/>
+- Promptfoo docs: <https://www.promptfoo.dev/docs/configuration/test-cases/>
+  and <https://www.promptfoo.dev/docs/providers/custom-api/>
 - LangSmith complex agent eval docs: <https://docs.langchain.com/langsmith/evaluate-complex-agent>
-- Braintrust dataset/scorer docs: <https://www.braintrust.dev/docs/annotate/datasets> and <https://www.braintrust.dev/docs/evaluate/write-scorers>
+- Braintrust dataset/scorer docs: <https://www.braintrust.dev/docs/annotate/datasets>
+  and <https://www.braintrust.dev/docs/evaluate/write-scorers>
 
 ## Recommendation
 
@@ -50,19 +52,20 @@ More specifically:
 
 1. The canonical eval definitions should live in this repo under a top-level `evals/` directory.
 2. `v0` should use Promptfoo to run focused test cases across models and providers.
-3. The longer-term harness should run **real Paperclip scenarios** against seeded companies/issues/agents, not just raw prompt completions.
+3. The longer-term harness should run **real Paperclip scenarios** against seeded companies/issues/agents, not just raw
+   prompt completions.
 4. The scoring model should combine:
-   - deterministic checks
-   - structured rubric scoring
-   - pairwise candidate-vs-baseline judging
-   - efficiency metrics from normalized usage/cost telemetry
+    - deterministic checks
+    - structured rubric scoring
+    - pairwise candidate-vs-baseline judging
+    - efficiency metrics from normalized usage/cost telemetry
 5. The framework should compare **bundles**, not just models.
 
 A bundle is:
 
 - adapter type
 - model id
-- prompt template(s)
+- prompt template (s)
 - bootstrap prompt template
 - skill allowlist / skill content version
 - relevant runtime flags
@@ -94,7 +97,8 @@ The existing monorepo already uses:
 - `vitest`
 - TypeScript across server, UI, shared contracts, and adapters
 
-A TypeScript-first harness will fit the repo and CI better than introducing a Python-first test subsystem as the default path.
+A TypeScript-first harness will fit the repo and CI better than introducing a Python-first test subsystem as the default
+path.
 
 Python can stay optional later for specialty scorers or research experiments.
 
@@ -107,7 +111,8 @@ OpenAI’s guidance is directionally right:
 - log everything
 - prefer pairwise/comparison-style judging over open-ended scoring
 
-But OpenAI’s Evals API is not the right control plane for Paperclip as the primary system because our target is explicitly multi-model and multi-provider.
+But OpenAI’s Evals API is not the right control plane for Paperclip as the primary system because our target is
+explicitly multi-model and multi-provider.
 
 ### 4. Hosted eval products are useful, and Promptfoo is the right bootstrap tool
 
@@ -127,7 +132,8 @@ The community suggestion is directionally right:
 
 That makes it the best `v0` tool for “did this prompt/skill/model change obviously regress?”
 
-But Paperclip should still avoid making a hosted platform or a third-party config format the core abstraction before we have our own stable eval model.
+But Paperclip should still avoid making a hosted platform or a third-party config format the core abstraction before we
+have our own stable eval model.
 
 The right move is:
 
@@ -207,7 +213,7 @@ This layer is especially important for token optimization work.
 Each eval case should define:
 
 - scenario setup
-- target bundle(s)
+- target bundle (s)
 - execution mode
 - expected invariants
 - scoring rubric
@@ -255,7 +261,8 @@ type EvalBundle = {
 
 Every comparison run should say which bundle was tested.
 
-This avoids the common mistake of saying “model X is better” when the real change was model + prompt + skills + runtime behavior.
+This avoids the common mistake of saying “model X is better” when the real change was model + prompt + skills + runtime
+behavior.
 
 ## 3. Canonical output: `EvalTrace`
 
@@ -610,10 +617,10 @@ Build:
 - 5 to 10 focused cases for one skill or one agent workflow
 - model matrix using the providers we care about most
 - mostly deterministic assertions:
-  - contains
-  - not-contains
-  - regex
-  - custom JS assertions
+    - contains
+    - not-contains
+    - regex
+    - custom JS assertions
 
 Target scope:
 
@@ -757,7 +764,8 @@ Our eval model should survive changes in:
 
 ## Final Recommendation
 
-Start with Promptfoo for immediate, narrow model-and-prompt comparisons, then grow into a first-party `evals/` framework in TypeScript that evaluates **Paperclip scenarios and bundles**, not just prompts.
+Start with Promptfoo for immediate, narrow model-and-prompt comparisons, then grow into a first-party `evals/` framework
+in TypeScript that evaluates **Paperclip scenarios and bundles**, not just prompts.
 
 Use this structure:
 

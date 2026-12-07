@@ -1,7 +1,7 @@
-import type { QueryClient } from "@tanstack/react-query";
+import type {QueryClient} from "@tanstack/react-query";
 
 export function taskBrowsersQueryKey(issueId: string | undefined) {
-  return ["task-browsers", issueId] as const;
+    return ["task-browsers", issueId] as const;
 }
 
 // One queued follow-up per cached browser list, shared by every caller.
@@ -18,7 +18,7 @@ const queuedFollowUps = new WeakMap<object, Set<string>>();
  * that opens the task again reads it.
  */
 export function refreshTaskBrowsers(queryClient: QueryClient, issueId: string): void {
-  refreshTaskBrowserList(queryClient, taskBrowsersQueryKey(issueId));
+    refreshTaskBrowserList(queryClient, taskBrowsersQueryKey(issueId));
 }
 
 /**
@@ -28,28 +28,28 @@ export function refreshTaskBrowsers(queryClient: QueryClient, issueId: string): 
  * missed activity. Lists without a read in flight are left to that reconcile.
  */
 export function refreshPendingTaskBrowserReads(queryClient: QueryClient): void {
-  for (const query of queryClient.getQueryCache().findAll({ queryKey: ["task-browsers"] })) {
-    if (query.state.fetchStatus === "fetching") refreshTaskBrowserList(queryClient, query.queryKey);
-  }
+    for (const query of queryClient.getQueryCache().findAll({queryKey: ["task-browsers"]})) {
+        if (query.state.fetchStatus === "fetching") refreshTaskBrowserList(queryClient, query.queryKey);
+    }
 }
 
 function refreshTaskBrowserList(queryClient: QueryClient, queryKey: readonly unknown[]): void {
-  const cache = queryClient.getQueryCache();
-  const query = cache.find({ queryKey, exact: true });
-  if (!query) return;
-  const invalidate = () => queryClient.invalidateQueries({ queryKey, exact: true });
-  const pending = query.state.fetchStatus === "fetching" ? query.promise : undefined;
-  if (!pending) {
-    void invalidate();
-    return;
-  }
-  const queued = queuedFollowUps.get(cache) ?? new Set<string>();
-  queuedFollowUps.set(cache, queued);
-  const id = JSON.stringify(queryKey);
-  if (queued.has(id)) return;
-  queued.add(id);
-  void pending.catch(() => undefined).then(() => {
-    queued.delete(id);
-    return invalidate();
-  });
+    const cache = queryClient.getQueryCache();
+    const query = cache.find({queryKey, exact: true});
+    if (!query) return;
+    const invalidate = () => queryClient.invalidateQueries({queryKey, exact: true});
+    const pending = query.state.fetchStatus === "fetching" ? query.promise : undefined;
+    if (!pending) {
+        void invalidate();
+        return;
+    }
+    const queued = queuedFollowUps.get(cache) ?? new Set<string>();
+    queuedFollowUps.set(cache, queued);
+    const id = JSON.stringify(queryKey);
+    if (queued.has(id)) return;
+    queued.add(id);
+    void pending.catch(() => undefined).then(() => {
+        queued.delete(id);
+        return invalidate();
+    });
 }

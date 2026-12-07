@@ -14,6 +14,6 @@ import path from "node:path";
  * Returns undefined for files where the middleware's default TTL applies.
  */
 export function staticUiCacheControl(filePath: string): "no-cache" | undefined {
-  const basename = path.basename(filePath);
-  return basename === "index.html" || basename === "sw.js" ? "no-cache" : undefined;
+    const basename = path.basename(filePath);
+    return basename === "index.html" || basename === "sw.js" ? "no-cache" : undefined;
 }

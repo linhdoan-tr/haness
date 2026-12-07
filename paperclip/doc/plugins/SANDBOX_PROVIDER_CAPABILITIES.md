@@ -159,14 +159,14 @@ failure narrows the capability to off (see [Failure behavior](#failure-behavior)
 
 ## The capabilities and their worker-method prerequisites
 
-| Capability | Required worker methods | Meaning |
-| --- | --- | --- |
-| `reusableLeases` | `environmentResumeLease`, `environmentReleaseLease`, **and** `environmentDestroyLease` | The host retains a provider lease and resumes it across runs. |
-| `nativeSyncIn` | `environmentSyncIn` | The host transfers files into the sandbox through the native inbound hook. |
-| `nativeSyncOut` | `environmentSyncOut` | The host transfers files out of the sandbox through the native outbound hook. |
-| `persistentProcessSessions` | `environmentExecute` | The provider keeps a persistent process session open across commands. |
-| `independentControlCommands` | `environmentExecute` | The provider runs a one-shot control command beside a long-lived command. |
-| `incrementalSessionOutput` | `environmentExecute` | The provider streams incremental stdout and stderr from a live session. Opt-in: an omitted key resolves `false`. |
+| Capability                   | Required worker methods                                                                | Meaning                                                                                                          |
+|------------------------------|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| `reusableLeases`             | `environmentResumeLease`, `environmentReleaseLease`, **and** `environmentDestroyLease` | The host retains a provider lease and resumes it across runs.                                                    |
+| `nativeSyncIn`               | `environmentSyncIn`                                                                    | The host transfers files into the sandbox through the native inbound hook.                                       |
+| `nativeSyncOut`              | `environmentSyncOut`                                                                   | The host transfers files out of the sandbox through the native outbound hook.                                    |
+| `persistentProcessSessions`  | `environmentExecute`                                                                   | The provider keeps a persistent process session open across commands.                                            |
+| `independentControlCommands` | `environmentExecute`                                                                   | The provider runs a one-shot control command beside a long-lived command.                                        |
+| `incrementalSessionOutput`   | `environmentExecute`                                                                   | The provider streams incremental stdout and stderr from a live session. Opt-in: an omitted key resolves `false`. |
 
 Reusable leases need all three lifecycle methods. The host resumes a lease with
 `environmentResumeLease`, ends it with `environmentReleaseLease`, and tears down a
@@ -218,8 +218,17 @@ reintroduce a concurrency capability when a runtime path enforces it.
 
 ### Preserving an unexported workspace
 
-Native export recovery requires the separately discovered `environmentStopLease` RPC (`onEnvironmentStopLease`). It stops the exact allocation and preserves files regardless of its normal release policy. A failed or unconfirmed stop must throw and must never fall back to deletion. The host uses the recorded plugin ID and defers when that worker does not advertise the hook; a generic release method is insufficient evidence of stop-only support. Normal successful ephemeral release remains destructive after verified copyback.
+Native export recovery requires the separately discovered `environmentStopLease` RPC (`onEnvironmentStopLease`). It
+stops the exact allocation and preserves files regardless of its normal release policy. A failed or unconfirmed stop
+must throw and must never fall back to deletion. The host uses the recorded plugin ID and defers when that worker does
+not advertise the hook; a generic release method is insufficient evidence of stop-only support. Normal successful
+ephemeral release remains destructive after verified copyback.
 
-Daytona stop-only preservation disables provider auto-delete and refreshes the provider record to confirm the disabled policy before stopping. An unavailable or unconfirmed policy leaves cleanup pending; it never falls back to stop or delete. The original ephemeral destroy policy applies only after exact accepted-result copyback and commitment.
+Daytona stop-only preservation disables provider auto-delete and refreshes the provider record to confirm the disabled
+policy before stopping. An unavailable or unconfirmed policy leaves cleanup pending; it never falls back to stop or
+delete. The original ephemeral destroy policy applies only after exact accepted-result copyback and commitment.
 
-A provider can refuse Stop while the allocation is in a provider error state. A stop-only hook may run one bounded provider recovery and then stop. When it cannot stop the allocation, it throws `PluginEnvironmentStopError` with a closed reason. The host treats `resource_unrecoverable` and `recovery_failed` as terminal: it escalates the pending cleanup at once and retries at its slowest interval. Deletion is never a fallback.
+A provider can refuse Stop while the allocation is in a provider error state. A stop-only hook may run one bounded
+provider recovery and then stop. When it cannot stop the allocation, it throws `PluginEnvironmentStopError` with a
+closed reason. The host treats `resource_unrecoverable` and `recovery_failed` as terminal: it escalates the pending
+cleanup at once and retries at its slowest interval. Deletion is never a fallback.

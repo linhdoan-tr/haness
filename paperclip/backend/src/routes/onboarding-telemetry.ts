@@ -1,12 +1,12 @@
-import { Router } from "express";
+import {Router} from "express";
 import {
-  onboardingTelemetryEventSchema,
-  onboardingTelemetryEventToPostHogProperties,
-  type OnboardingTelemetryEventInput,
+    type OnboardingTelemetryEventInput,
+    onboardingTelemetryEventSchema,
+    onboardingTelemetryEventToPostHogProperties,
 } from "@paperclipai/shared";
-import { validate } from "../middleware/validate.js";
-import { isPostHogDirectTelemetryActive, trackCloudPostHogEvent } from "../telemetry.js";
-import { assertBoard, assertCompanyAccess, getActorInfo } from "./authz.js";
+import {validate} from "../middleware/validate.js";
+import {isPostHogDirectTelemetryActive, trackCloudPostHogEvent} from "../telemetry.js";
+import {assertBoard, assertCompanyAccess, getActorInfo} from "./authz.js";
 
 const DEFAULT_RATE_LIMIT_WINDOW_MS = 60_000;
 const DEFAULT_MAX_EVENTS_PER_WINDOW = 120;
@@ -15,9 +15,9 @@ const MAX_TRACKED_ACTORS = 2_000;
 export const TELEMETRY_DELIVERED_HEADER = "X-Paperclip-Telemetry-Delivered";
 
 export interface OnboardingTelemetryRouteOptions {
-  windowMs?: number;
-  maxEventsPerWindow?: number;
-  now?: () => number;
+    windowMs?: number;
+    maxEventsPerWindow?: number;
+    now?: () => number;
 }
 
 /**
@@ -36,59 +36,59 @@ export interface OnboardingTelemetryRouteOptions {
  * guaranteeing single-sender delivery with no silent loss in hybrid configs.
  */
 export function onboardingTelemetryRoutes(options: OnboardingTelemetryRouteOptions = {}) {
-  const router = Router();
-  const windowMs = options.windowMs ?? DEFAULT_RATE_LIMIT_WINDOW_MS;
-  const maxEventsPerWindow = options.maxEventsPerWindow ?? DEFAULT_MAX_EVENTS_PER_WINDOW;
-  const now = options.now ?? Date.now;
-  const actorBuckets = new Map<string, { windowStart: number; count: number }>();
+    const router = Router();
+    const windowMs = options.windowMs ?? DEFAULT_RATE_LIMIT_WINDOW_MS;
+    const maxEventsPerWindow = options.maxEventsPerWindow ?? DEFAULT_MAX_EVENTS_PER_WINDOW;
+    const now = options.now ?? Date.now;
+    const actorBuckets = new Map<string, { windowStart: number; count: number }>();
 
-  function allowActor(actorKey: string): boolean {
-    const current = now();
-    const bucket = actorBuckets.get(actorKey);
-    if (!bucket || current - bucket.windowStart >= windowMs) {
-      if (actorBuckets.size >= MAX_TRACKED_ACTORS) {
-        for (const [key, entry] of actorBuckets) {
-          if (current - entry.windowStart >= windowMs) actorBuckets.delete(key);
+    function allowActor(actorKey: string): boolean {
+        const current = now();
+        const bucket = actorBuckets.get(actorKey);
+        if (!bucket || current - bucket.windowStart >= windowMs) {
+            if (actorBuckets.size >= MAX_TRACKED_ACTORS) {
+                for (const [key, entry] of actorBuckets) {
+                    if (current - entry.windowStart >= windowMs) actorBuckets.delete(key);
+                }
+                if (actorBuckets.size >= MAX_TRACKED_ACTORS) {
+                    const oldestKey = actorBuckets.keys().next().value;
+                    if (oldestKey !== undefined) actorBuckets.delete(oldestKey);
+                }
+            }
+            actorBuckets.set(actorKey, {windowStart: current, count: 1});
+            return true;
         }
-        if (actorBuckets.size >= MAX_TRACKED_ACTORS) {
-          const oldestKey = actorBuckets.keys().next().value;
-          if (oldestKey !== undefined) actorBuckets.delete(oldestKey);
-        }
-      }
-      actorBuckets.set(actorKey, { windowStart: current, count: 1 });
-      return true;
+        if (bucket.count >= maxEventsPerWindow) return false;
+        bucket.count += 1;
+        return true;
     }
-    if (bucket.count >= maxEventsPerWindow) return false;
-    bucket.count += 1;
-    return true;
-  }
 
-  router.post(
-    "/onboarding/telemetry",
-    validate(onboardingTelemetryEventSchema),
-    (req, res) => {
-      assertBoard(req);
-      const body = req.body as OnboardingTelemetryEventInput;
-      if (body.companyId) {
-        assertCompanyAccess(req, body.companyId);
-      }
-      const actor = getActorInfo(req);
-      if (!allowActor(actor.actorId)) {
-        res.status(429).json({ error: "Too many onboarding telemetry events" });
-        return;
-      }
-      const delivered = isPostHogDirectTelemetryActive();
-      if (delivered) {
-        const properties = onboardingTelemetryEventToPostHogProperties(body);
-        trackCloudPostHogEvent(body.event, properties, {
-          userId: actor.actorId,
-          companyId: body.companyId ?? null,
-        });
-      }
-      res.setHeader(TELEMETRY_DELIVERED_HEADER, delivered ? "1" : "0");
-      res.status(204).end();
-    },
-  );
+    router.post(
+        "/onboarding/telemetry",
+        validate(onboardingTelemetryEventSchema),
+        (req, res) => {
+            assertBoard(req);
+            const body = req.body as OnboardingTelemetryEventInput;
+            if (body.companyId) {
+                assertCompanyAccess(req, body.companyId);
+            }
+            const actor = getActorInfo(req);
+            if (!allowActor(actor.actorId)) {
+                res.status(429).json({error: "Too many onboarding telemetry events"});
+                return;
+            }
+            const delivered = isPostHogDirectTelemetryActive();
+            if (delivered) {
+                const properties = onboardingTelemetryEventToPostHogProperties(body);
+                trackCloudPostHogEvent(body.event, properties, {
+                    userId: actor.actorId,
+                    companyId: body.companyId ?? null,
+                });
+            }
+            res.setHeader(TELEMETRY_DELIVERED_HEADER, delivered ? "1" : "0");
+            res.status(204).end();
+        },
+    );
 
-  return router;
+    return router;
 }

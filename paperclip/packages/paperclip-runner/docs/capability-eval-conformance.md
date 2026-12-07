@@ -2,8 +2,8 @@
 
 Capability turns the Paperclip Evals corpus into an executable, offline
 conformance suite. The suite derives its cases from the checked-in Capability
-traceability derivative (`spec/capability/eval-traceability.yaml`) — it does
-**not** clone or read an external eval repository, and it starts only the
+traceability derivative (`spec/capability/eval-traceability.yaml`) — it does **not** clone or read an external eval
+repository, and it starts only the
 in-process mock control plane. It hard-fails unless the derivative declares
 schema version 2, exactly 106 rows, exactly 16 groups, and unique case IDs.
 
@@ -77,6 +77,7 @@ in-process mock control plane:
 ```sh
 pnpm --filter @paperclipai/paperclip-runner report:capability-live-evals
 ```
+
 Each failure carries its case ID, assertion class, semantic operation,
 authorization decision, and final state diff. The report is generated on demand
 and is not committed; delete it before running `docs:validate` (it carries no

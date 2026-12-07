@@ -11,8 +11,8 @@ capability set does not support.
 
 ## 0. Shell and information architecture
 
-Extend the existing devtools browser app (`devtools/browser/`) with a new
-**Live console** mode next to the existing Replay–3 modes. Do not build a
+Extend the existing devtools browser app (`devtools/browser/`) with a new **Live console** mode next to the existing
+Replay–3 modes. Do not build a
 second app shell. Reuse the existing token layer in `src/styles.css` and the
 existing `ui-*` primitives.
 
@@ -53,8 +53,8 @@ Transcript rules:
    shows a streaming affordance (pulsing cursor block, `--motion-fast`
    respecting `prefers-reduced-motion`). Text appends without layout jumps.
 4. Auto-follow: transcript sticks to bottom while the user is at bottom. Any
-   upward scroll disengages following and shows a **"Jump to latest"** pill
-   (fixed above the composer) with unseen-item count. Clicking or pressing
+   upward scroll disengages following and shows a **"Jump to latest"** pill (fixed above the composer) with unseen-item
+   count. Clicking or pressing
    `End` re-engages. Never yank scroll position while disengaged.
 5. Failed items (`item.failed`) render in place with a danger surface and the
    exact diagnostic string — no toast-only errors; failures are part of the
@@ -64,14 +64,14 @@ Transcript rules:
 
 Composer states (one state machine, one visible primary action):
 
-| State | Trigger | Primary action | Notes |
-|---|---|---|---|
-| `idle` | no active turn | **Send** (`turn.submitted`) | textarea enabled |
-| `submitting` | send clicked, no `turn.accepted` yet | disabled, spinner in button | keep text visible |
-| `active-turn` | `turn.started` for my turn | **Steer** (see §2) + **Stop** icon-button | composer relabels; input stays enabled for steering |
-| `interrupting` | stop clicked | both disabled, "Stopping…" | see §3 |
-| `disconnected` | transport lost | disabled + reconnect banner | see §7 |
-| `terminal` | `session.closed`/`session.failed` | disabled + replay affordance | see §7 |
+| State          | Trigger                              | Primary action                            | Notes                                               |
+|----------------|--------------------------------------|-------------------------------------------|-----------------------------------------------------|
+| `idle`         | no active turn                       | **Send** (`turn.submitted`)               | textarea enabled                                    |
+| `submitting`   | send clicked, no `turn.accepted` yet | disabled, spinner in button               | keep text visible                                   |
+| `active-turn`  | `turn.started` for my turn           | **Steer** (see §2) + **Stop** icon-button | composer relabels; input stays enabled for steering |
+| `interrupting` | stop clicked                         | both disabled, "Stopping…"                | see §3                                              |
+| `disconnected` | transport lost                       | disabled + reconnect banner               | see §7                                              |
+| `terminal`     | `session.closed`/`session.failed`    | disabled + replay affordance              | see §7                                              |
 
 Composer behavior: `Enter` submits, `Shift+Enter` inserts newline. Textarea
 auto-grows to 8 lines, then scrolls. The active state is announced via a
@@ -90,8 +90,8 @@ While a turn is active the composer's primary action is **Steer** and sends
 2. **Stale-turn rejection is a first-class outcome, not an error toast.** If
    the turn completed/failed/was interrupted between typing and send, the
    driver rejects on `expectedTurnId` mismatch. The chip flips to `rejected —
-   turn already ended`, with the composed text preserved in an inline
-   **"Send as new message"** action (Forgiveness: one keystroke recovers the
+   turn already ended`, with the composed text preserved in an inline **"Send as new message"** action (Forgiveness: one
+   keystroke recovers the
    intent; never discard typed input).
 3. The pending chip must resolve to exactly one of `acknowledged`, `rejected
    (stale turn)`, or `failed (diagnostic)` — no indefinite pending. If the
@@ -107,20 +107,20 @@ misclick (Fitts: minimum 2.75rem target, `--space-3` gap).
 
 Race matrix (all three must be visually distinguishable — spec test contract):
 
-| Race | UI before | UI after |
-|---|---|---|
-| interrupt **before start** (`turn.submitted`, no `turn.started`) | composer `submitting` | pending turn card resolves to `turn.cancelled` state: "Cancelled before start" |
-| interrupt **during generation** | streaming assistant item | stream stops in place; item keeps partial text with an "interrupted" divider; `turn.interrupted` badge on the turn group |
-| interrupt **during tool** | tool item running | tool item resolves to interrupted state with its last known status; no fabricated tool result |
+| Race                                                             | UI before                | UI after                                                                                                                 |
+|------------------------------------------------------------------|--------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| interrupt **before start** (`turn.submitted`, no `turn.started`) | composer `submitting`    | pending turn card resolves to `turn.cancelled` state: "Cancelled before start"                                           |
+| interrupt **during generation**                                  | streaming assistant item | stream stops in place; item keeps partial text with an "interrupted" divider; `turn.interrupted` badge on the turn group |
+| interrupt **during tool**                                        | tool item running        | tool item resolves to interrupted state with its last known status; no fabricated tool result                            |
 
 Rules:
 
 1. Stop → `interrupting` state ("Stopping…", both actions disabled) until the
    terminal turn event arrives. If the driver reports interrupt unsupported,
-   show the exact diagnostic and re-enable — never kill or replace the session
-   (spec: "without silently replacing the session").
-2. Partial output is preserved and labeled; never blank an interrupted item
-   (the partial record is the point of a tracer).
+   show the exact diagnostic and re-enable — never kill or replace the session (spec: "without silently replacing the
+   session").
+2. Partial output is preserved and labeled; never blank an interrupted item (the partial record is the point of a
+   tracer).
 3. After `turn.interrupted`, composer returns to `idle` — resume is just a new
    send. The turn group shows its terminal badge permanently.
 
@@ -144,9 +144,8 @@ Card anatomy (one component, five kinds):
   `Input`) + requestId (mono, truncated, full value in tooltip/inspector).
 - Prompt/body: exact upstream prompt text. Command and file-change payloads
   render in a mono block (command line, file diff summary) — never paraphrase.
-- Action row, in this order when offered: **Approve** (primary),
-  **Approve for session** (secondary, only when upstream offers it),
-  **Reject** (quiet danger), **Cancel** (ghost, only when upstream allows
+- Action row, in this order when offered: **Approve** (primary), **Approve for session** (secondary, only when upstream
+  offers it), **Reject** (quiet danger), **Cancel** (ghost, only when upstream allows
   requester-side cancel). User-input kind renders a text field + **Submit**
   instead of approve/reject.
 - Resolution states: `pending` (accent left-border), `resolved — <outcome>`
@@ -188,8 +187,7 @@ Surfaces:
 Capability gating (spec-critical):
 
 1. If the installed app-server does not advertise goal support, the whole menu
-   renders disabled with the **exact diagnostic** from capability negotiation
-   (e.g. `Goal operations unsupported: app-server 0.132.0 does not advertise
+   renders disabled with the **exact diagnostic** from capability negotiation (e.g. `Goal operations unsupported: app-server 0.132.0 does not advertise
    goals capability`) — copied verbatim into tooltip and inspector. Never hide
    the control silently (discoverability of the gap is a deliverable) and
    never fabricate a client-side goal.
@@ -208,8 +206,8 @@ inference.
   name/id (mono, truncated) + live state dot (`starting`, `running`,
   `terminal-ok`, `terminal-failed`) + last-activity relative time. The row for
   the currently viewed thread is marked with `aria-current="true"`.
-- Selecting a child switches the center transcript to that child's timeline
-  (read-only if the driver does not support steering children). Breadcrumb at
+- Selecting a child switches the center transcript to that child's timeline (read-only if the driver does not support
+  steering children). Breadcrumb at
   the transcript top: `root ▸ child-a` for orientation (Jakob: matches file
   tree/thread conventions).
 - **Unsupported child steering renders as an explicit disabled composer** with
@@ -255,10 +253,9 @@ Right-rail panel with four tabs:
 
 - **Events:** virtualized list, one row per canonical event — `seq`,
   `eventType`, turn/item id (mono). Row expands to the full canonical payload
-  and, when present, the raw upstream method/notification that produced it
-  (`debug` channel). Filter box (plain substring) + eventType facet chips.
-  Clicking a transcript item highlights its events and vice versa
-  (Uniform Connectedness across panels).
+  and, when present, the raw upstream method/notification that produced it (`debug` channel). Filter box (plain
+  substring) + eventType facet chips.
+  Clicking a transcript item highlights its events and vice versa (Uniform Connectedness across panels).
 - **Requests:** pending + resolved runtime requests with full lifecycle
   timestamps; row links to the transcript card.
 - **Capabilities:** negotiated capability/version table (steer, interrupt,
@@ -269,16 +266,16 @@ Right-rail panel with four tabs:
   sourceInstanceId), sequence/cursor state, gap detection status, usage
   counters, connection history.
 
-Rules: monospace for identifiers and payloads; copy-to-clipboard per row;
-**redaction is upstream's job but the inspector must render redaction markers
+Rules: monospace for identifiers and payloads; copy-to-clipboard per row; **redaction is upstream's job but the
+inspector must render redaction markers
 verbatim and never attempt client-side un-redaction or pretty-printing that
 could reconstruct secrets**. No credential ever reaches the browser (spec
 security rule), so the inspector renders only what the demo server sends.
 
 ## 9. Demo-chat manifests
 
-**Source of truth:** deterministic manifest files shipped with the package
-(one per spec scenario: completion, steering, interruption/resume, approvals,
+**Source of truth:** deterministic manifest files shipped with the package (one per spec scenario: completion, steering,
+interruption/resume, approvals,
 user input, subagents, goals, reconnect, replay).
 
 - Manifest list in the left rail: name, one-line purpose, scenario badges,
@@ -333,8 +330,7 @@ each with keyboard-only and screen-reader passes.
   transitions only (avoid SR flooding).
 - A2. Turn/steer/interrupt/connection/goal state changes each produce exactly
   one polite announcement with the same copy as the visible state.
-- A3. A pending blocking request announces assertively once
-  (`aria-live="assertive"` on the banner), then stays quiet.
+- A3. A pending blocking request announces assertively once (`aria-live="assertive"` on the banner), then stays quiet.
 - A4. Every state conveyed by color (status dots, card borders, badges) has a
   text or icon equivalent (WCAG 1.4.1 color-independence).
 - A5. Disabled capability controls expose the exact diagnostic via

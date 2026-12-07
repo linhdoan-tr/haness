@@ -1,8 +1,8 @@
-import { open, rename, rm } from "node:fs/promises";
+import {open, rename, rm} from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
-import { withDirectoryMergeLock } from "@paperclipai/adapter-utils/workspace-restore-merge";
-import { USE_SOURCE_EXIT, decideCodexAuthMerge } from "./codex-auth-merge-decision.js";
+import {randomUUID} from "node:crypto";
+import {withDirectoryMergeLock} from "@paperclipai/adapter-utils/workspace-restore-merge";
+import {decideCodexAuthMerge, USE_SOURCE_EXIT} from "./codex-auth-merge-decision.js";
 
 // The one atomic credential writer. It stages the source bytes into a private
 // (0600) temp next to the destination, runs the shared decision predicate, and
@@ -17,24 +17,24 @@ import { USE_SOURCE_EXIT, decideCodexAuthMerge } from "./codex-auth-merge-decisi
 export type WriteCredentialSeedOrNewerOutcome = "written" | "kept";
 
 export interface WriteCredentialSeedOrNewerInput {
-  /** The source credential bytes to (maybe) install. */
-  sourceBytes: Buffer;
-  /** The absolute destination path to (maybe) overwrite. */
-  destinationPath: string;
-  /** Fill an absent destination from a usable subscription source. */
-  seedIfDestAbsent: boolean;
-  /** A non-leaking progress sink. It receives only the two fixed status lines. */
-  log: (line: string) => void | Promise<void>;
-  /** The fixed status line for a use-source write. It carries no secret data. */
-  writtenLine: string;
-  /** The fixed status line for a keep-destination decision. */
-  keptLine: string;
-  /** A safe, non-secret prefix for the staged temp file name. */
-  tempPrefix: string;
-  /** The caller name that prefixes a predicate error. */
-  errorLabel: string;
-  /** Environment for the merge lock root. Defaults to `process.env`. */
-  env?: NodeJS.ProcessEnv;
+    /** The source credential bytes to (maybe) install. */
+    sourceBytes: Buffer;
+    /** The absolute destination path to (maybe) overwrite. */
+    destinationPath: string;
+    /** Fill an absent destination from a usable subscription source. */
+    seedIfDestAbsent: boolean;
+    /** A non-leaking progress sink. It receives only the two fixed status lines. */
+    log: (line: string) => void | Promise<void>;
+    /** The fixed status line for a use-source write. It carries no secret data. */
+    writtenLine: string;
+    /** The fixed status line for a keep-destination decision. */
+    keptLine: string;
+    /** A safe, non-secret prefix for the staged temp file name. */
+    tempPrefix: string;
+    /** The caller name that prefixes a predicate error. */
+    errorLabel: string;
+    /** Environment for the merge lock root. Defaults to `process.env`. */
+    env?: NodeJS.ProcessEnv;
 }
 
 /**
@@ -45,38 +45,38 @@ export interface WriteCredentialSeedOrNewerInput {
  * partial file.
  */
 export async function writeCredentialSeedOrNewer(
-  input: WriteCredentialSeedOrNewerInput,
+    input: WriteCredentialSeedOrNewerInput,
 ): Promise<WriteCredentialSeedOrNewerOutcome> {
-  const destinationDir = path.dirname(input.destinationPath);
-  return withDirectoryMergeLock(
-    destinationDir,
-    async () => {
-      const stagedTempPath = path.join(
+    const destinationDir = path.dirname(input.destinationPath);
+    return withDirectoryMergeLock(
         destinationDir,
-        `.${input.tempPrefix}-${process.pid}-${randomUUID()}.tmp`,
-      );
-      // `wx` + explicit mode create the temp private (0600) and fail if it already
-      // exists, so the writer never writes through a pre-existing symlink.
-      const handle = await open(stagedTempPath, "wx", 0o600);
-      try {
-        await handle.writeFile(input.sourceBytes);
-        await handle.close();
-        const decision = await decideCodexAuthMerge(stagedTempPath, input.destinationPath, {
-          seedIfDestAbsent: input.seedIfDestAbsent,
-          errorLabel: input.errorLabel,
-        });
-        if (decision === USE_SOURCE_EXIT) {
-          await rename(stagedTempPath, input.destinationPath);
-          await input.log(input.writtenLine);
-          return "written";
-        }
-        await input.log(input.keptLine);
-        return "kept";
-      } finally {
-        await handle.close().catch(() => undefined);
-        await rm(stagedTempPath, { force: true }).catch(() => undefined);
-      }
-    },
-    input.env,
-  );
+        async () => {
+            const stagedTempPath = path.join(
+                destinationDir,
+                `.${input.tempPrefix}-${process.pid}-${randomUUID()}.tmp`,
+            );
+            // `wx` + explicit mode create the temp private (0600) and fail if it already
+            // exists, so the writer never writes through a pre-existing symlink.
+            const handle = await open(stagedTempPath, "wx", 0o600);
+            try {
+                await handle.writeFile(input.sourceBytes);
+                await handle.close();
+                const decision = await decideCodexAuthMerge(stagedTempPath, input.destinationPath, {
+                    seedIfDestAbsent: input.seedIfDestAbsent,
+                    errorLabel: input.errorLabel,
+                });
+                if (decision === USE_SOURCE_EXIT) {
+                    await rename(stagedTempPath, input.destinationPath);
+                    await input.log(input.writtenLine);
+                    return "written";
+                }
+                await input.log(input.keptLine);
+                return "kept";
+            } finally {
+                await handle.close().catch(() => undefined);
+                await rm(stagedTempPath, {force: true}).catch(() => undefined);
+            }
+        },
+        input.env,
+    );
 }

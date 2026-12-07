@@ -11,19 +11,22 @@ Enable a CEO agent to create new agents directly, with lightweight but explicit 
 - Company-level toggle: new hires require board approval (default ON).
 - Agent-level permission: `can_create_agents` (default ON for CEO, OFF for everyone else).
 - Clear hire workflow with draft/limbo state until approval.
-- Config reflection so hiring agents can inspect available adapter configuration and compare existing agent configs (including self).
+- Config reflection so hiring agents can inspect available adapter configuration and compare existing agent configs
+  (including self).
 - Approval collaboration flow with comments, revision requests, and audit trail.
 
 ## 2. Current State (Repo Reality)
 
 - Agent creation is board-only at `POST /api/companies/:companyId/agents` (`server/src/routes/agents.ts`).
-- Approvals support `pending/approved/rejected/cancelled` and `hire_agent` + `approve_ceo_strategy` (`packages/shared/src/constants.ts`, `server/src/services/approvals.ts`).
+- Approvals support `pending/approved/rejected/cancelled` and `hire_agent` + `approve_ceo_strategy`
+  (`packages/shared/src/constants.ts`, `server/src/services/approvals.ts`).
 - `hire_agent` approval currently creates the agent only on approval; there is no pre-created limbo agent.
 - There is no agent permissions system today.
 - There is no company setting for "new hires require board approval".
 - Approvals have no comment thread or revision-request state.
 - Inbox and Approvals UIs support approve/reject only; no approval detail route exists in app routes.
-- Agent adapter configuration is free-form JSON; no runtime reflection endpoint exists for machine-readable or text discovery.
+- Agent adapter configuration is free-form JSON; no runtime reflection endpoint exists for machine-readable or text
+  discovery.
 
 ## 3. Product Decisions
 
@@ -100,9 +103,9 @@ Keep approval as central governance record; extend workflow support:
 
 - add status `revision_requested`
 - ensure payload for hire approvals contains:
-  - `agentId`
-  - `requestedByAgentId`
-  - `requestedConfigurationSnapshot`
+    - `agentId`
+    - `requestedByAgentId`
+    - `requestedConfigurationSnapshot`
 
 ## 4.4 New `approval_comments` table
 
@@ -143,12 +146,12 @@ Behavior:
 - Requires `can_create_agents` (or board).
 - Creates agent row first.
 - If company setting requires approval:
-  - create agent with `status=pending_approval`
-  - create `approvals(type=hire_agent,status=pending,payload.agentId=...)`
-  - return both agent + approval
+    - create agent with `status=pending_approval`
+    - create `approvals(type=hire_agent,status=pending,payload.agentId=...)`
+    - return both agent + approval
 - If setting disabled:
-  - create agent as `idle`
-  - no approval record required
+    - create agent as `idle`
+    - no approval record required
 
 Board may continue using direct create route, but this route becomes canonical for CEO/agent-led hiring.
 
@@ -308,13 +311,13 @@ Also update `skills/paperclip/SKILL.md` to reference this skill for hiring workf
 New/updated invariants:
 
 - `pending_approval` agents cannot:
-  - be invoked/woken
-  - be assigned issues
-  - create or use API keys
-  - transition to active lifecycle states except through hire approval
+    - be invoked/woken
+    - be assigned issues
+    - create or use API keys
+    - transition to active lifecycle states except through hire approval
 - approval transitions:
-  - `pending -> revision_requested | approved | rejected | cancelled`
-  - `revision_requested -> pending | rejected | cancelled`
+    - `pending -> revision_requested | approved | rejected | cancelled`
+    - `revision_requested -> pending | rejected | cancelled`
 - every mutation writes `activity_log` records.
 
 ## 10. Implementation Phases
@@ -371,19 +374,19 @@ Repo verification before merge:
 ## 12. Risks and Mitigations
 
 - Risk: leaking secrets through agent config reads.
-  - Mitigation: strict redaction pass + allowlist/denylist tests.
+    - Mitigation: strict redaction pass + allowlist/denylist tests.
 - Risk: status explosion complexity.
-  - Mitigation: single added status (`pending_approval`) with explicit transition guards.
+    - Mitigation: single added status (`pending_approval`) with explicit transition guards.
 - Risk: approval flow regressions.
-  - Mitigation: centralize transition logic in approval service and back it with tests.
+    - Mitigation: centralize transition logic in approval service and back it with tests.
 
 ## 13. Open Decisions (Default Recommendation)
 
 1. Should board direct-create bypass approval setting?
-Recommendation: yes, board is explicit governance override.
+   Recommendation: yes, board is explicit governance override.
 
 2. Should non-authorized agents still see basic agent metadata?
-Recommendation: yes (name/role/status), but configuration fields stay restricted.
+   Recommendation: yes (name/role/status), but configuration fields stay restricted.
 
 3. On rejection, should limbo agent remain `pending_approval` or move to `terminated`?
-Recommendation: move to `terminated` on final reject; keep optional hard delete action for cleanup.
+   Recommendation: move to `terminated` on final reject; keep optional hard delete action for cleanup.

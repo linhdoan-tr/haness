@@ -16,7 +16,7 @@ on:
       - packages/paperclip-runner/test/fixtures/**
       - tests/runner-e2e/fixtures/**
   push:
-    branches: [master]
+    branches: [ master ]
     paths:
       - .github/workflows/runner-windows.yml
       - packages/paperclip-runner/rust-toolchain.toml
@@ -29,7 +29,7 @@ on:
       - tests/runner-e2e/fixtures/**
   workflow_dispatch:
 
-permissions: {}
+permissions: { }
 
 concurrency:
   group: runner-windows-${{ github.event.pull_request.number || github.ref }}

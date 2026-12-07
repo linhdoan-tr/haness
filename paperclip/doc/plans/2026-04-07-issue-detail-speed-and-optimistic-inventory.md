@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-04-07
 Audience: Product and engineering
 Related:
+
 - `ui/src/pages/IssueDetail.tsx`
 - `ui/src/components/IssueProperties.tsx`
 - `ui/src/api/issues.ts`
@@ -39,14 +40,16 @@ The issue detail page is not obviously blocked by one pathological endpoint. The
 - common mutations invalidate almost every issue-related query, which creates avoidable refetch storms
 - the page has only a minimal top-level `Loading...` fallback and very little staged or sectional loading UX
 
-Measured against the current assigned issue (`PAP-1191`) on local dev, the slowest single request was the full company issues list:
+Measured against the current assigned issue (`PAP-1191`) on local dev, the slowest single request was the full company
+issues list:
 
 - `GET /api/issues/:id` about `18ms`
 - `GET /api/issues/:id/comments|activity|approvals|attachments` about `6-8ms`
 - `GET /api/companies/:companyId/agents|projects` about `9-11ms`
 - `GET /api/companies/:companyId/issues` about `76ms`
 
-That strongly suggests the current pain is aggregate client fan-out plus over-broad invalidation, not one obviously broken endpoint.
+That strongly suggests the current pain is aggregate client fan-out plus over-broad invalidation, not one obviously
+broken endpoint.
 
 ## 3. Similar Issue Inventory
 
@@ -60,7 +63,8 @@ That strongly suggests the current pain is aggregate client fan-out plus over-br
 - [PAP-254](/PAP/issues/PAP-254): long issue threads become sluggish when adding comments
 - [PAP-189](/PAP/issues/PAP-189): comment semantics while an issue has a live run
 
-Pattern: the issue page already has a history of needing both optimistic behavior and bounded thread/loading behavior. `PAP-1192` is the same family, not a new category.
+Pattern: the issue page already has a history of needing both optimistic behavior and bounded thread/loading behavior.
+`PAP-1192` is the same family, not a new category.
 
 ## 3.2 Inbox and list-view siblings
 
@@ -70,7 +74,8 @@ Pattern: the issue page already has a history of needing both optimistic behavio
 - [PAP-138](/PAP/issues/PAP-138): inbox loading feels stuck
 - [PAP-470](/PAP/issues/PAP-470): create-issue save state felt slow and awkward
 
-Pattern: Paperclip already has several places where the right fix was "show intent immediately, then reconcile," not "wait for refetch."
+Pattern: Paperclip already has several places where the right fix was "show intent immediately, then reconcile," not
+"wait for refetch."
 
 ## 3.3 Broader app-loading siblings
 
@@ -79,7 +84,8 @@ Pattern: Paperclip already has several places where the right fix was "show inte
 - [PAP-799](/PAP/issues/PAP-799): embed company data at build time to eliminate loading states
 - [PAP-703](/PAP/issues/PAP-703): faster chat and better visual feedback
 
-Pattern: the product has recurring pressure to reduce blank/loading states across the app, so the issue-detail work should fit that broader direction.
+Pattern: the product has recurring pressure to reduce blank/loading states across the app, so the issue-detail work
+should fit that broader direction.
 
 ## 4. Current Issue Detail Findings
 
@@ -130,9 +136,11 @@ So the client is missing an already-supported narrow query path.
 - `order`
 - `limit`
 
-But `IssueDetail` still calls `issuesApi.listComments(issueId)` with no cursor or limit and then re-invalidates the full thread after common comment actions.
+But `IssueDetail` still calls `issuesApi.listComments(issueId)` with no cursor or limit and then re-invalidates the full
+thread after common comment actions.
 
-That means we already have the server-side building blocks for incremental comment loading, but the page is not using them.
+That means we already have the server-side building blocks for incremental comment loading, but the page is not using
+them.
 
 ## 4.4 Cache invalidation is broader than necessary
 
@@ -150,7 +158,8 @@ That means we already have the server-side building blocks for incremental comme
 - multiple issue collections
 - sidebar badges
 
-That is acceptable for correctness, but it is expensive for perceived speed and makes optimistic work feel less stable because the page keeps re-painting from fresh network results.
+That is acceptable for correctness, but it is expensive for perceived speed and makes optimistic work feel less stable
+because the page keeps re-painting from fresh network results.
 
 ## 4.5 Live run state is fetched twice
 
@@ -179,7 +188,8 @@ The page and panel are each doing their own list work instead of sharing a narro
 
 - plain `Loading...` while the main issue query is pending
 
-After that, many sub-sections can appear empty or incomplete until their own queries resolve. That makes the page feel slower than the raw request times suggest.
+After that, many sub-sections can appear empty or incomplete until their own queries resolve. That makes the page feel
+slower than the raw request times suggest.
 
 ## 5. Recommended Plan
 

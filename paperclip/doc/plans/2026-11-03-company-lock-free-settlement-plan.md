@@ -36,13 +36,13 @@ also do not identify which of the five callers owned a slow transaction.
 All five call `withAccountingTransaction`, which awaits
 `SELECT companies.id ... FOR NO KEY UPDATE` before running the callback.
 
-| Path | Owning service and entry point | Existing local accounting identity |
-| --- | --- | --- |
-| Agent run | [run-cost-accounting.ts](../../server/src/services/run-cost-accounting.ts), `accountRunCost` | Run row; `heartbeat:<run>:final` / existing model-part keys |
-| Decision model | [decision-models.ts](../../server/src/services/decision-models.ts), `settle` | Invocation row; `decision:<id>` |
-| Fast response | [fast-responses.ts](../../server/src/services/fast-responses.ts), `settle` | Request row; `fast-response:<id>` |
-| Prompt classifier | [prompt-injection-prevention.ts](../../server/src/services/prompt-injection-prevention.ts), `settle` | Invocation row; `prompt-injection:<id>` |
-| Browser | [browser-use.ts](../../server/src/services/browser-use.ts), `account` | Browser-run row; provider run identity and cumulative exact total |
+| Path              | Owning service and entry point                                                                       | Existing local accounting identity                                |
+|-------------------|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| Agent run         | [run-cost-accounting.ts](../../server/src/services/run-cost-accounting.ts), `accountRunCost`         | Run row; `heartbeat:<run>:final` / existing model-part keys       |
+| Decision model    | [decision-models.ts](../../server/src/services/decision-models.ts), `settle`                         | Invocation row; `decision:<id>`                                   |
+| Fast response     | [fast-responses.ts](../../server/src/services/fast-responses.ts), `settle`                           | Request row; `fast-response:<id>`                                 |
+| Prompt classifier | [prompt-injection-prevention.ts](../../server/src/services/prompt-injection-prevention.ts), `settle` | Invocation row; `prompt-injection:<id>`                           |
+| Browser           | [browser-use.ts](../../server/src/services/browser-use.ts), `account`                                | Browser-run row; provider run identity and cumulative exact total |
 
 The common cost helper also updates `companies.spentMonthlyCents` and
 `agents.spentMonthlyCents`, sometimes `agentRuntimeState` totals, then evaluates

@@ -9,18 +9,18 @@
 // server filtered) keeps it masked, and a new connection or chat channel masks
 // it again until the check reruns.
 
-import { useLayoutEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { connectionSourceSlug, isAppAggregator, type ToolConnection } from "@paperclipai/shared";
-import { authApi } from "@/api/auth";
-import { chatEndpointsApi, type ChatEndpoint } from "@/api/chatEndpoints";
-import { toolsApi } from "@/api/tools";
-import { useCompany } from "@/context/CompanyContext";
-import { extractCompanyPrefixFromPath } from "@/lib/company-routes";
-import { queryKeys } from "@/lib/queryKeys";
-import { useLocation } from "@/lib/router";
-import { REPLAY_WORK_CONTENT_ATTRIBUTE } from "./privacy";
-import { refreshSessionReplay } from "./product-analytics";
+import {useLayoutEffect, useRef} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {connectionSourceSlug, isAppAggregator, type ToolConnection} from "@paperclipai/shared";
+import {authApi} from "@/api/auth";
+import {type ChatEndpoint, chatEndpointsApi} from "@/api/chatEndpoints";
+import {toolsApi} from "@/api/tools";
+import {useCompany} from "@/context/CompanyContext";
+import {extractCompanyPrefixFromPath} from "@/lib/company-routes";
+import {queryKeys} from "@/lib/queryKeys";
+import {useLocation} from "@/lib/router";
+import {REPLAY_WORK_CONTENT_ATTRIBUTE} from "./privacy";
+import {refreshSessionReplay} from "./product-analytics";
 
 /** Google (Gmail, Drive, Calendar, Docs, ...) and Slack, by slug, name or server URL. */
 const CONNECTED_ACCOUNT_PATTERN = /google|gmail|slack/i;
@@ -38,25 +38,25 @@ const ROUTER_SOURCE_SLUGS = new Set(["zapier", "make", "gsc-wizard", "windsor-ai
  * added that way is found by its host.
  */
 const GATEWAY_SOURCE_HOSTS = [
-  "composio.dev", "arcade.dev", "executor.sh",
-  "zapier.com", "make.com", "gscwizard.com", "windsor.ai",
+    "composio.dev", "arcade.dev", "executor.sh",
+    "zapier.com", "make.com", "gscwizard.com", "windsor.ai",
 ];
 
 /** The same services by the name a person is likely to give the connection. */
 const GATEWAY_SOURCE_NAME = /\b(?:composio|arcade|executor|zapier|make|windsor(?:\.ai)?|gsc wizard)\b/i;
 
 function isGatewaySourceUrl(value: string): boolean {
-  let host: string;
-  try {
-    host = new URL(value).hostname.toLowerCase();
-  } catch {
-    return false;
-  }
-  return GATEWAY_SOURCE_HOSTS.some((gatewayHost) => host === gatewayHost || host.endsWith(`.${gatewayHost}`));
+    let host: string;
+    try {
+        host = new URL(value).hostname.toLowerCase();
+    } catch {
+        return false;
+    }
+    return GATEWAY_SOURCE_HOSTS.some((gatewayHost) => host === gatewayHost || host.endsWith(`.${gatewayHost}`));
 }
 
 function stringValue(value: unknown): string {
-  return typeof value === "string" ? value : "";
+    return typeof value === "string" ? value : "";
 }
 
 /**
@@ -67,25 +67,27 @@ function stringValue(value: unknown): string {
  * route Google or Slack.
  */
 export function connectionCarriesConnectedAccountData(
-  connection: Pick<ToolConnection, "name" | "config" | "transportConfig"> & { metadata?: Record<string, unknown> | null },
+    connection: Pick<ToolConnection, "name" | "config" | "transportConfig"> & {
+        metadata?: Record<string, unknown> | null
+    },
 ): boolean {
-  const slug = connectionSourceSlug(connection);
-  if (slug && (isAppAggregator(slug) || ROUTER_SOURCE_SLUGS.has(slug))) return true;
-  const transport = connection.transportConfig ?? {};
-  if (isGatewaySourceUrl(stringValue(transport.url)) || isGatewaySourceUrl(stringValue(transport.serverUrl))) return true;
-  if (GATEWAY_SOURCE_NAME.test(connection.name)) return true;
-  const haystack = [
-    slug ?? "",
-    connection.name,
-    stringValue(transport.url),
-    stringValue(transport.serverUrl),
-    stringValue(transport.sourceTemplateKey),
-    stringValue(connection.config?.sourceTemplateKey),
-    // Chat channel connections (Slack and others) store their provider here,
-    // with no template key or URL, and keep a custom name.
-    stringValue(connection.config?.provider),
-  ].join(" ");
-  return CONNECTED_ACCOUNT_PATTERN.test(haystack);
+    const slug = connectionSourceSlug(connection);
+    if (slug && (isAppAggregator(slug) || ROUTER_SOURCE_SLUGS.has(slug))) return true;
+    const transport = connection.transportConfig ?? {};
+    if (isGatewaySourceUrl(stringValue(transport.url)) || isGatewaySourceUrl(stringValue(transport.serverUrl))) return true;
+    if (GATEWAY_SOURCE_NAME.test(connection.name)) return true;
+    const haystack = [
+        slug ?? "",
+        connection.name,
+        stringValue(transport.url),
+        stringValue(transport.serverUrl),
+        stringValue(transport.sourceTemplateKey),
+        stringValue(connection.config?.sourceTemplateKey),
+        // Chat channel connections (Slack and others) store their provider here,
+        // with no template key or URL, and keep a custom name.
+        stringValue(connection.config?.provider),
+    ].join(" ");
+    return CONNECTED_ACCOUNT_PATTERN.test(haystack);
 }
 
 /**
@@ -100,17 +102,17 @@ export function connectionCarriesConnectedAccountData(
  * `hiddenCount: 0` counts. An older server sends no count, which also masks.
  */
 export function companyAllowsReplayWorkContent(
-  connectionList: {
-    connections: ReadonlyArray<Parameters<typeof connectionCarriesConnectedAccountData>[0]>;
-    hiddenCount?: number;
-  } | undefined,
-  chatEndpoints: ReadonlyArray<Pick<ChatEndpoint, "provider">> | undefined,
+    connectionList: {
+        connections: ReadonlyArray<Parameters<typeof connectionCarriesConnectedAccountData>[0]>;
+        hiddenCount?: number;
+    } | undefined,
+    chatEndpoints: ReadonlyArray<Pick<ChatEndpoint, "provider">> | undefined,
 ): boolean {
-  if (!connectionList || !chatEndpoints) return false;
-  if (connectionList.hiddenCount !== 0) return false;
-  if (connectionList.connections.some(connectionCarriesConnectedAccountData)) return false;
-  if (chatEndpoints.some((endpoint) => endpoint.provider === "slack")) return false;
-  return true;
+    if (!connectionList || !chatEndpoints) return false;
+    if (connectionList.hiddenCount !== 0) return false;
+    if (connectionList.connections.some(connectionCarriesConnectedAccountData)) return false;
+    if (chatEndpoints.some((endpoint) => endpoint.provider === "slack")) return false;
+    return true;
 }
 
 /**
@@ -122,15 +124,15 @@ export function companyAllowsReplayWorkContent(
  * page counts only when its prefix is the selected company's.
  */
 export function routeShowsCompany(pathname: string, issuePrefix: string | null | undefined): boolean {
-  const routePrefix = extractCompanyPrefixFromPath(pathname);
-  if (!routePrefix) return true;
-  return !!issuePrefix && routePrefix.toUpperCase() === issuePrefix.toUpperCase();
+    const routePrefix = extractCompanyPrefixFromPath(pathname);
+    if (!routePrefix) return true;
+    return !!issuePrefix && routePrefix.toUpperCase() === issuePrefix.toUpperCase();
 }
 
 function setReplayWorkContent(visible: boolean) {
-  const root = document.documentElement;
-  if (visible) root.setAttribute(REPLAY_WORK_CONTENT_ATTRIBUTE, "visible");
-  else root.removeAttribute(REPLAY_WORK_CONTENT_ATTRIBUTE);
+    const root = document.documentElement;
+    if (visible) root.setAttribute(REPLAY_WORK_CONTENT_ATTRIBUTE, "visible");
+    else root.removeAttribute(REPLAY_WORK_CONTENT_ATTRIBUTE);
 }
 
 /**
@@ -138,9 +140,9 @@ function setReplayWorkContent(visible: boolean) {
  * masks replays without touching other screens.
  */
 export const replayWorkContentQueryKeys = {
-  all: ["replay-work-content"] as const,
-  connections: (companyId: string) => ["replay-work-content", companyId, "connections"] as const,
-  chatEndpoints: (companyId: string) => ["replay-work-content", companyId, "chat-endpoints"] as const,
+    all: ["replay-work-content"] as const,
+    connections: (companyId: string) => ["replay-work-content", companyId, "connections"] as const,
+    chatEndpoints: (companyId: string) => ["replay-work-content", companyId, "chat-endpoints"] as const,
 };
 
 /**
@@ -155,15 +157,15 @@ export const replayWorkContentQueryKeys = {
  * check on these, so work content stays masked until the source lists load.
  */
 const SOURCE_CHANGE_FAMILIES = [
-  "tool_connection.",
-  "tool_app.",
-  "tool_example.",
-  "tool_application.",
-  "connection_installs.",
-  "ai_connection.",
-  "chat_endpoint.",
-  "chat_github.",
-  "email_endpoint.",
+    "tool_connection.",
+    "tool_app.",
+    "tool_example.",
+    "tool_application.",
+    "connection_installs.",
+    "ai_connection.",
+    "chat_endpoint.",
+    "chat_github.",
+    "email_endpoint.",
 ];
 
 const SOURCE_CHANGE_ACTIONS = new Set(["company.imported"]);
@@ -174,17 +176,17 @@ const SOURCE_CHANGE_ACTIONS = new Set(["company.imported"]);
  * re-check on each of them would mask work content over and over.
  */
 const NOT_A_SOURCE_CHANGE = new Set([
-  "tool_connection.health_check",
-  "tool_connection.catalog_refresh",
-  "tool_connection.credential_resolution",
-  "tool_connection.webhook_processed",
-  "ai_connection.credential_refreshed",
-  "chat_endpoint.webhook_verified",
+    "tool_connection.health_check",
+    "tool_connection.catalog_refresh",
+    "tool_connection.credential_resolution",
+    "tool_connection.webhook_processed",
+    "ai_connection.credential_refreshed",
+    "chat_endpoint.webhook_verified",
 ]);
 
 export function isReplayWorkContentSourceChange(action: string | null | undefined): boolean {
-  if (!action || NOT_A_SOURCE_CHANGE.has(action)) return false;
-  return SOURCE_CHANGE_ACTIONS.has(action) || SOURCE_CHANGE_FAMILIES.some((family) => action.startsWith(family));
+    if (!action || NOT_A_SOURCE_CHANGE.has(action)) return false;
+    return SOURCE_CHANGE_ACTIONS.has(action) || SOURCE_CHANGE_FAMILIES.some((family) => action.startsWith(family));
 }
 
 /** Backstop refresh, in case a live update is missed (a dropped socket). */
@@ -198,9 +200,9 @@ const RECHECK_INTERVAL_MS = 5 * 60 * 1000;
  * starts from unknown instead of an old answer.
  */
 const SOURCE_LIST_OPTIONS = {
-  refetchInterval: RECHECK_INTERVAL_MS,
-  staleTime: Infinity,
-  gcTime: 0,
+    refetchInterval: RECHECK_INTERVAL_MS,
+    staleTime: Infinity,
+    gcTime: 0,
 } as const;
 
 /**
@@ -212,7 +214,7 @@ const SOURCE_LIST_OPTIONS = {
  * Slack" answer may have missed a new source, so it does not count.
  */
 function isCurrentAnswer(query: { status: string; isStale: boolean }): boolean {
-  return query.status === "success" && !query.isStale;
+    return query.status === "success" && !query.isStale;
 }
 
 /**
@@ -222,56 +224,56 @@ function isCurrentAnswer(query: { status: string; isStale: boolean }): boolean {
  * extra requests.
  */
 export function ReplayWorkContentVisibility() {
-  const { selectedCompanyId, selectedCompany } = useCompany();
-  const { pathname } = useLocation();
-  const { data: session } = useQuery({
-    queryKey: queryKeys.auth.session,
-    queryFn: () => authApi.getSession(),
-  });
-  const workContentEnabled = session?.browserAnalytics?.replayEnabled === true
-    && session.browserAnalytics.replayWorkContentEnabled === true;
-  const companyId = workContentEnabled ? selectedCompanyId : null;
-  const connections = useQuery({
-    ...SOURCE_LIST_OPTIONS,
-    queryKey: replayWorkContentQueryKeys.connections(companyId ?? ""),
-    queryFn: () => toolsApi.listConnections(companyId!),
-    enabled: !!companyId,
-  });
-  const chatEndpoints = useQuery({
-    ...SOURCE_LIST_OPTIONS,
-    queryKey: replayWorkContentQueryKeys.chatEndpoints(companyId ?? ""),
-    queryFn: () => chatEndpointsApi.list(companyId!),
-    enabled: !!companyId,
-  });
-  // Only a confirmed answer counts: while loading, after a reset, while a
-  // refresh is pending, when the latest fetch failed (even with older data
-  // cached) and while the page shows another company, work content stays
-  // masked.
-  const visible = !!companyId
-    && routeShowsCompany(pathname, selectedCompany?.issuePrefix)
-    && isCurrentAnswer(connections)
-    && isCurrentAnswer(chatEndpoints)
-    && companyAllowsReplayWorkContent(connections.data, chatEndpoints.data);
+    const {selectedCompanyId, selectedCompany} = useCompany();
+    const {pathname} = useLocation();
+    const {data: session} = useQuery({
+        queryKey: queryKeys.auth.session,
+        queryFn: () => authApi.getSession(),
+    });
+    const workContentEnabled = session?.browserAnalytics?.replayEnabled === true
+        && session.browserAnalytics.replayWorkContentEnabled === true;
+    const companyId = workContentEnabled ? selectedCompanyId : null;
+    const connections = useQuery({
+        ...SOURCE_LIST_OPTIONS,
+        queryKey: replayWorkContentQueryKeys.connections(companyId ?? ""),
+        queryFn: () => toolsApi.listConnections(companyId!),
+        enabled: !!companyId,
+    });
+    const chatEndpoints = useQuery({
+        ...SOURCE_LIST_OPTIONS,
+        queryKey: replayWorkContentQueryKeys.chatEndpoints(companyId ?? ""),
+        queryFn: () => chatEndpointsApi.list(companyId!),
+        enabled: !!companyId,
+    });
+    // Only a confirmed answer counts: while loading, after a reset, while a
+    // refresh is pending, when the latest fetch failed (even with older data
+    // cached) and while the page shows another company, work content stays
+    // masked.
+    const visible = !!companyId
+        && routeShowsCompany(pathname, selectedCompany?.issuePrefix)
+        && isCurrentAnswer(connections)
+        && isCurrentAnswer(chatEndpoints)
+        && companyAllowsReplayWorkContent(connections.data, chatEndpoints.data);
 
-  // The company whose work content this recording already shows.
-  const snapshotCompanyId = useRef<string | null>(null);
-  // Layout effect: it runs before rrweb's mutation observer reads a company
-  // switch, so the next company's content is never recorded with the last
-  // company's setting.
-  useLayoutEffect(() => {
-    setReplayWorkContent(visible);
-    if (!visible) {
-      if (snapshotCompanyId.current !== companyId) snapshotCompanyId.current = null;
-      return;
-    }
-    // Text recorded before the first answer for this company is masked, so
-    // record the page again once. A later re-check masks only what renders
-    // while it runs, which is not worth another full snapshot.
-    if (snapshotCompanyId.current !== companyId) {
-      snapshotCompanyId.current = companyId;
-      refreshSessionReplay();
-    }
-  }, [visible, companyId]);
-  useLayoutEffect(() => () => setReplayWorkContent(false), []);
-  return null;
+    // The company whose work content this recording already shows.
+    const snapshotCompanyId = useRef<string | null>(null);
+    // Layout effect: it runs before rrweb's mutation observer reads a company
+    // switch, so the next company's content is never recorded with the last
+    // company's setting.
+    useLayoutEffect(() => {
+        setReplayWorkContent(visible);
+        if (!visible) {
+            if (snapshotCompanyId.current !== companyId) snapshotCompanyId.current = null;
+            return;
+        }
+        // Text recorded before the first answer for this company is masked, so
+        // record the page again once. A later re-check masks only what renders
+        // while it runs, which is not worth another full snapshot.
+        if (snapshotCompanyId.current !== companyId) {
+            snapshotCompanyId.current = companyId;
+            refreshSessionReplay();
+        }
+    }, [visible, companyId]);
+    useLayoutEffect(() => () => setReplayWorkContent(false), []);
+    return null;
 }

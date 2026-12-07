@@ -15,7 +15,8 @@ This is not only a component-library decision. In Paperclip today:
 - Agent sessions already persist by `taskKey`, and today `taskKey` falls back to `issueId`.
 - The OpenClaw gateway adapter already supports an issue-scoped session key strategy.
 
-That means the cheapest useful path is not "add a second messaging product inside Paperclip." It is "add a better conversational UI on top of issue and run primitives we already have."
+That means the cheapest useful path is not "add a second messaging product inside Paperclip." It is "add a better
+conversational UI on top of issue and run primitives we already have."
 
 ## Current Constraints From the Codebase
 
@@ -33,9 +34,11 @@ Session continuity is already task-shaped.
 
 - `heartbeat.ts` derives `taskKey` from `taskKey`, then `taskId`, then `issueId`.
 - `agent_task_sessions` stores session state per company + agent + adapter + task key.
-- OpenClaw gateway supports `sessionKeyStrategy=issue|fixed|run`, and `issue` already matches the Paperclip mental model well.
+- OpenClaw gateway supports `sessionKeyStrategy=issue|fixed|run`, and `issue` already matches the Paperclip mental model
+  well.
 
-That means "chat with the CEO about this issue" naturally maps to one durable session per issue today without inventing a second session system.
+That means "chat with the CEO about this issue" naturally maps to one durable session per issue today without inventing
+a second session system.
 
 ### Billing behavior
 
@@ -56,14 +59,19 @@ Why it fits Paperclip:
 
 - It is a real chat UI kit, not just a hook.
 - It is composable and aligned with shadcn-style primitives, which matches the current UI stack well.
-- It explicitly supports custom backends, which matters because Paperclip talks to agents through issue comments, heartbeats, and run streams rather than direct provider calls.
-- It gives us polished chat affordances quickly: message list, composer, streaming text, attachments, thread affordances, and markdown-oriented rendering.
+- It explicitly supports custom backends, which matters because Paperclip talks to agents through issue comments,
+  heartbeats, and run streams rather than direct provider calls.
+- It gives us polished chat affordances quickly: message list, composer, streaming text, attachments, thread
+  affordances, and markdown-oriented rendering.
 
 Why not make "the Vercel one" the primary choice:
 
-- Vercel AI SDK is stronger today than the older "just `useChat` over `/api/chat`" framing. Its transport layer is flexible and can support custom protocols.
-- But AI SDK is still better understood here as a transport/runtime protocol layer than as the best end-user chat surface for Paperclip.
-- Paperclip does not need Vercel to own message state, persistence, or the backend contract. Paperclip already has its own issue, run, and session model.
+- Vercel AI SDK is stronger today than the older "just `useChat` over `/api/chat`" framing. Its transport layer is
+  flexible and can support custom protocols.
+- But AI SDK is still better understood here as a transport/runtime protocol layer than as the best end-user chat
+  surface for Paperclip.
+- Paperclip does not need Vercel to own message state, persistence, or the backend contract. Paperclip already has its
+  own issue, run, and session model.
 
 So the clean split is:
 
@@ -111,7 +119,8 @@ Verdict: best V1 foundation.
 
 ### Option C: Hybrid with hidden conversation issues
 
-Back every conversation with an issue, but allow a conversation-flavored issue mode that is hidden from default execution boards unless promoted.
+Back every conversation with an issue, but allow a conversation-flavored issue mode that is hidden from default
+execution boards unless promoted.
 
 Pros:
 
@@ -175,7 +184,8 @@ That already matches current behavior:
 - `taskKey` already falls back to `issueId`
 - OpenClaw already supports an issue-scoped session key
 
-This means "resume the CEO conversation later" works by reopening the same issue and waking the same agent on the same issue.
+This means "resume the CEO conversation later" works by reopening the same issue and waking the same agent on the same
+issue.
 
 ### What not to add yet
 
@@ -198,7 +208,8 @@ All chat cost should continue to roll up through the issue:
 - project and goal rollups through existing relationships
 - issue `billingCode` when present
 
-If a conversation is important enough to exist, it is important enough to have a durable issue-backed audit and cost trail.
+If a conversation is important enough to exist, it is important enough to have a durable issue-backed audit and cost
+trail.
 
 This is another reason ephemeral freeform chat should not be the default.
 
@@ -209,9 +220,9 @@ This is another reason ephemeral freeform chat should not be the default.
 1. Keep Paperclip as the source of truth for message history and run state.
 2. Add `assistant-ui` as the rendering/composer layer.
 3. Build a Paperclip runtime adapter that maps:
-   - issue comments -> user/assistant messages
-   - live run deltas -> streaming assistant messages
-   - issue attachments -> chat attachments
+    - issue comments -> user/assistant messages
+    - live run deltas -> streaming assistant messages
+    - issue attachments -> chat attachments
 4. Keep current markdown rendering and code-block support where possible.
 
 ### Interaction flow
@@ -219,8 +230,8 @@ This is another reason ephemeral freeform chat should not be the default.
 1. Board opens issue detail in "Chat" mode.
 2. Existing comment history is mapped into chat messages.
 3. When the board sends a message:
-   - `POST /api/issues/{id}/comments`
-   - optionally interrupt the active run if the UX wants "send and replace current response"
+    - `POST /api/issues/{id}/comments`
+    - optionally interrupt the active run if the UX wants "send and replace current response"
 4. Existing issue comment wakeup logic wakes the assignee.
 5. Existing `/issues/{id}/live-runs` and `/issues/{id}/active-run` data feeds drive streaming.
 6. When the run completes, durable state remains in comments/runs/activity as it does now.
@@ -274,7 +285,8 @@ This is the highest-leverage step because it tests whether the UX is actually us
 - support creation of CEO conversation issues from onboarding and workflow entry points
 - optionally hide these from normal backlog/board views by default
 
-The smallest implementation could be a label or issue metadata flag. If it becomes important enough, then promote it to a first-class issue subtype later.
+The smallest implementation could be a label or issue metadata flag. If it becomes important enough, then promote it to
+a first-class issue subtype later.
 
 ### Phase 3: Promotion and thread splitting only if needed
 
@@ -321,8 +333,10 @@ The most defensible first build is:
 ## References
 
 - V1 communication model: `doc/SPEC-implementation.md`
-- Current issue/comment/run UI: `ui/src/pages/IssueDetail.tsx`, `ui/src/components/CommentThread.tsx`, `ui/src/components/LiveRunWidget.tsx`
-- Session persistence and task key derivation: `server/src/services/heartbeat.ts`, `packages/db/src/schema/agent_task_sessions.ts`
+- Current issue/comment/run UI: `ui/src/pages/IssueDetail.tsx`, `ui/src/components/CommentThread.tsx`,
+  `ui/src/components/LiveRunWidget.tsx`
+- Session persistence and task key derivation: `server/src/services/heartbeat.ts`,
+  `packages/db/src/schema/agent_task_sessions.ts`
 - OpenClaw session routing: `packages/adapters/openclaw-gateway/README.md`
 - assistant-ui docs: <https://www.assistant-ui.com/docs>
 - assistant-ui repo: <https://github.com/assistant-ui/assistant-ui>

@@ -8,21 +8,21 @@ tests read these fixtures. The tests never read a live secret.
 ## Source
 
 - Capture date (UTC): `2026-08-08`.
-- Daytona image: `cr.app.daytona.io/sbox/daytona-6a8d60e245981dd72d0e647e6afae46e0fd7b8bdfdb29b08120747509a39dc33:daytona`.
+- Daytona image:
+  `cr.app.daytona.io/sbox/daytona-6a8d60e245981dd72d0e647e6afae46e0fd7b8bdfdb29b08120747509a39dc33:daytona`.
 - Sandbox id: `3bd22e18-2103-4227-b918-6c375fd30b49` (region `us`).
 - Codex home: a new throwaway directory for each independent run.
 
 ## Files
 
-| File | Row | Condition | Expected parse result |
-|---|---|---|---|
-| `device-login-sample.txt` | A — normal prompt | `timeout 60 codex login --device-auth` | a URL and a code |
-| `device-login-edge.txt` | D — error / retry | offline run with an unreachable local proxy | `null` |
+| File                      | Row               | Condition                                   | Expected parse result |
+|---------------------------|-------------------|---------------------------------------------|-----------------------|
+| `device-login-sample.txt` | A — normal prompt | `timeout 60 codex login --device-auth`      | a URL and a code      |
+| `device-login-edge.txt`   | D — error / retry | offline run with an unreachable local proxy | `null`                |
 
 Two more rows from the capture are not committed as fixtures. Row B (timeout
 tail) printed no extra Codex line; the external `timeout` process ended the
-command with exit status `124`. Row C (`codex login --help`) and Row E
-(`codex --version`) are not device-login prompts.
+command with exit status `124`. Row C (`codex login --help`) and Row E (`codex --version`) are not device-login prompts.
 
 ## Redaction
 

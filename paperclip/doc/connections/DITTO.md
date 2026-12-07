@@ -39,17 +39,17 @@ use the same path.
 
 ## Endpoints
 
-| Purpose | URL |
-| --- | --- |
-| MCP resource | `https://api.dittowords.com/v2/mcp` |
-| Protected-resource metadata | `https://api.dittowords.com/.well-known/oauth-protected-resource` |
+| Purpose                       | URL                                                                   |
+|-------------------------------|-----------------------------------------------------------------------|
+| MCP resource                  | `https://api.dittowords.com/v2/mcp`                                   |
+| Protected-resource metadata   | `https://api.dittowords.com/.well-known/oauth-protected-resource`     |
 | Authorization-server metadata | `https://login.dittowords.com/.well-known/oauth-authorization-server` |
-| Authorize | `https://login.dittowords.com/authorize` |
-| Token | `https://login.dittowords.com/oauth/token` |
-| Dynamic client registration | `https://login.dittowords.com/oidc/register` |
-| Paperclip connect (wizard) | `POST /api/companies/:companyId/tools/apps/connect` |
-| Paperclip OAuth start | `POST /api/tools/oauth/:connectionId/start` |
-| Paperclip callback | `GET /api/tools/oauth/callback` |
+| Authorize                     | `https://login.dittowords.com/authorize`                              |
+| Token                         | `https://login.dittowords.com/oauth/token`                            |
+| Dynamic client registration   | `https://login.dittowords.com/oidc/register`                          |
+| Paperclip connect (wizard)    | `POST /api/companies/:companyId/tools/apps/connect`                   |
+| Paperclip OAuth start         | `POST /api/tools/oauth/:connectionId/start`                           |
+| Paperclip callback            | `GET /api/tools/oauth/callback`                                       |
 
 Redirect constraints: `https-or-loopback-http`. Dynamic client registration
 needs no administrator setup: each Paperclip instance registers its own
@@ -111,18 +111,17 @@ is recorded as an explicit review in
 
 Browser sign-in:
 
-1. In Paperclip, open **Apps → Browse → Ditto** and click
-   **Continue to sign in**.
+1. In Paperclip, open **Apps → Browse → Ditto** and click **Continue to sign in**.
 2. Sign in to Ditto and approve access.
 
 API key:
 
 1. In Ditto, open **Developers** (`https://app.dittowords.com/developers`).
-   Enable developer integrations if the page asks. Under **API keys**, click
-   **+ Create API key** and copy the key. It is shown only once. Use a separate
+   Enable developer integrations if the page asks. Under **API keys**, click **+ Create API key** and copy the key. It
+   is shown only once. Use a separate
    key for Paperclip so it can be removed independently.
-2. In Paperclip, open **Apps → Browse → Ditto**, open **Advanced**, choose
-   **Use an API key**, paste the key, and click **Connect**.
+2. In Paperclip, open **Apps → Browse → Ditto**, open **Advanced**, choose **Use an API key**, paste the key, and click
+   **Connect**.
 
 After either method, set delete and link actions to **Ask first** or **Off**
 on the connection's **Permissions** screen if agents run unattended.
@@ -178,15 +177,15 @@ Narrow with per-action policies.
 
 ## Manifest
 
-| Field | Value |
-| --- | --- |
-| Slug | `ditto` |
-| Category | `content` |
-| Methods | `mcp-oauth` (`dcr`, S4); `mcp-api-key` (`customer`, S4) |
-| Server URL | `https://api.dittowords.com/v2/mcp` |
-| Credential | `authorization`, password, required |
-| Key placement | header `Authorization`, prefix `token ` |
-| Console links | keys `https://app.dittowords.com/developers`, docs `https://developer.dittowords.com/guides/connect-the-mcp` |
+| Field              | Value                                                                                                                   |
+|--------------------|-------------------------------------------------------------------------------------------------------------------------|
+| Slug               | `ditto`                                                                                                                 |
+| Category           | `content`                                                                                                               |
+| Methods            | `mcp-oauth` (`dcr`, S4); `mcp-api-key` (`customer`, S4)                                                                 |
+| Server URL         | `https://api.dittowords.com/v2/mcp`                                                                                     |
+| Credential         | `authorization`, password, required                                                                                     |
+| Key placement      | header `Authorization`, prefix `token `                                                                                 |
+| Console links      | keys `https://app.dittowords.com/developers`, docs `https://developer.dittowords.com/guides/connect-the-mcp`            |
 | Capability profile | `write` (shared by both methods, so no picker; its description, with the delete and link warning, shows before sign-in) |
 
 The definition is generated from the `ditto` row in
@@ -218,8 +217,8 @@ of Ditto's official GitHub organization (`dittowords`, whose profile links
 `https://dittowords.com`), published as a 460×460 opaque PNG. That file is
 used unchanged in both themes.
 
-| File | Source | SHA-256 |
-| --- | --- | --- |
+| File                                        | Source                                                       | SHA-256                                                            |
+|---------------------------------------------|--------------------------------------------------------------|--------------------------------------------------------------------|
 | `ui/public/brands/apps/ditto.png` (460×460) | `https://avatars.githubusercontent.com/u/68580354?v=4&s=512` | `dccbb9d5bd4130d48d8a7b16bdddf46745aa0efa58c3855c7994629db922e50c` |
 
 ## Validation hook

@@ -147,7 +147,7 @@ Tailscale-operator service account distinct from the Paperclip app account.
    Environment variables (defaults in `src/config.ts`):
 
    | Var | Required | Default | Meaning |
-   |-----|----------|---------|---------|
+      |-----|----------|---------|---------|
    | `BROKER_NODE_IDENTITY` | yes | — | hostname + boot id; a change forces quarantine + operator reconciliation |
    | `BROKER_SERVICE_UID` | yes | — | UID of the Paperclip **app** account allowed to connect |
    | `BROKER_SERVICE_GID` | yes | — | GID of the dedicated socket group (caller's primary GID) |
@@ -160,8 +160,8 @@ Tailscale-operator service account distinct from the Paperclip app account.
 
    ### `BROKER_PROTECTED_PORTS` — operator-declared preservation (PAP-17285)
 
-   The long-standing "unknown/manual entries are never modified" invariant is
-   *provenance-blind*: it protects only entries the broker has no lease for. It
+   The long-standing "unknown/manual entries are never modified" invariant is *provenance-blind*: it protects only
+   entries the broker has no lease for. It
    therefore could not protect the `42000/52000` mappings, because the broker had
    itself created them for a canary lane that was later retired — so its registry
    still called them owned, while operators had reclassified them as
@@ -173,8 +173,8 @@ Tailscale-operator service account distinct from the Paperclip app account.
    ownership record**. Enforcement is fail-closed and layered: refused during argv
    construction, denied in `reserve`/`expose`/`remove` with `protected_port`,
    excluded from the allocatable allowlist so no lane can acquire one, and
-   asserted byte-unchanged across every before/after snapshot
-   (`protected_entry_violation`). A malformed list makes the broker refuse to
+   asserted byte-unchanged across every before/after snapshot (`protected_entry_violation`). A malformed list makes the
+   broker refuse to
    start rather than silently protect nothing; `443` is rejected because the
    primary route already has a stronger, non-optional invariant.
 
@@ -235,8 +235,8 @@ If a mutation fails partway, the broker removes only the exact listeners it
 applied; if exact cleanup cannot be proven it quarantines the affected ports and
 reports `cleanup_pending` (partial app+HMR exposure is never reported healthy).
 Quarantined ports are not reused until an operator clears them. The append-only
-audit log at `BROKER_AUDIT_PATH` records every allow/deny and mutation outcome
-(peer UID/GID/PID, operation, runtime UUID, ports, decision reason, before/after
+audit log at `BROKER_AUDIT_PATH` records every allow/deny and mutation outcome (peer UID/GID/PID, operation, runtime
+UUID, ports, decision reason, before/after
 state digests, quarantine/recovery) with lease handles and raw CLI output
 redacted.
 

@@ -7,17 +7,17 @@
  * `toolInputVariantError` instead.
  */
 const ROOT_COMBINATORS = [
-  "oneOf", "anyOf", "allOf", "not", "if", "then", "else",
-  "dependentRequired", "dependentSchemas", "$ref", "$dynamicRef",
+    "oneOf", "anyOf", "allOf", "not", "if", "then", "else",
+    "dependentRequired", "dependentSchemas", "$ref", "$dynamicRef",
 ] as const;
 
 export function providerToolSchemaShapeIssues(schema: unknown): string[] {
-  if (typeof schema !== "object" || schema === null || Array.isArray(schema)) return ["input schema is not an object"];
-  const root = schema as Record<string, unknown>;
-  const issues: string[] = [];
-  if (root.type !== "object") issues.push("root type is not \"object\"");
-  const properties = root.properties;
-  if (typeof properties !== "object" || properties === null || Array.isArray(properties)) issues.push("root has no properties object");
-  for (const keyword of ROOT_COMBINATORS) if (Object.hasOwn(root, keyword)) issues.push(`root uses ${keyword}`);
-  return issues;
+    if (typeof schema !== "object" || schema === null || Array.isArray(schema)) return ["input schema is not an object"];
+    const root = schema as Record<string, unknown>;
+    const issues: string[] = [];
+    if (root.type !== "object") issues.push("root type is not \"object\"");
+    const properties = root.properties;
+    if (typeof properties !== "object" || properties === null || Array.isArray(properties)) issues.push("root has no properties object");
+    for (const keyword of ROOT_COMBINATORS) if (Object.hasOwn(root, keyword)) issues.push(`root uses ${keyword}`);
+    return issues;
 }

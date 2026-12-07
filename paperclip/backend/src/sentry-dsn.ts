@@ -10,23 +10,23 @@
 // `normalize` the same way `frontend` and `backend` resolve here.
 
 export interface SentryDsns {
-  frontend: string | null;
-  backend: string | null;
-  legacyFallbackUsed: boolean;
+    frontend: string | null;
+    backend: string | null;
+    legacyFallbackUsed: boolean;
 }
 
 function normalize(value: string | undefined): string | null {
-  return value ? value : null;
+    return value ? value : null;
 }
 
 export function resolveSentryDsns(env: NodeJS.ProcessEnv = process.env): SentryDsns {
-  const legacy = normalize(env.SENTRY_DSN);
-  const specificFrontend = normalize(env.SENTRY_DSN_FRONTEND);
-  const specificBackend = normalize(env.SENTRY_DSN_BACKEND);
+    const legacy = normalize(env.SENTRY_DSN);
+    const specificFrontend = normalize(env.SENTRY_DSN_FRONTEND);
+    const specificBackend = normalize(env.SENTRY_DSN_BACKEND);
 
-  const frontend = specificFrontend ?? legacy;
-  const backend = specificBackend ?? legacy;
-  const legacyFallbackUsed = (specificFrontend === null || specificBackend === null) && legacy !== null;
+    const frontend = specificFrontend ?? legacy;
+    const backend = specificBackend ?? legacy;
+    const legacyFallbackUsed = (specificFrontend === null || specificBackend === null) && legacy !== null;
 
-  return { frontend, backend, legacyFallbackUsed };
+    return {frontend, backend, legacyFallbackUsed};
 }

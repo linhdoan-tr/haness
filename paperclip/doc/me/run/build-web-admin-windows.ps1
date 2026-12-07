@@ -98,11 +98,17 @@ param(
     [string]$RunnerBinary = 'C:\pv\paperclip-runnerd.placeholder.exe',
 
     # RAG / Knowledge "Second Brain": where the rag-service runs and the shared
-    # secret paperclip uses to mint per-company tokens for it. Must match the
-    # rag-service's own RAG_SERVICE_SECRET. The default 'change-me' is dev-only.
-    [string]$RagServiceUrl = 'http://127.0.0.1:8900',
+    # secret paperclip uses to mint per-company tokens for it.
+    # Precedence (handled in Set-PaperclipEnv): explicit -RagServiceUrl /
+    # -RagServiceSecret  >  an existing RAG_SERVICE_URL/RAG_SERVICE_SECRET already
+    # in the environment  >  the project's .env file  >  the backend's built-in
+    # localhost default. The script leaves these UNSET when you don't pass them,
+    # so the .env file is the source of truth and is never overridden by a baked-in
+    # default. Only when there is no .env does the backend fall back to
+    # http://127.0.0.1:8900.
+    [string]$RagServiceUrl = $(if ($env:RAG_SERVICE_URL) { $env:RAG_SERVICE_URL } else { '' }),
 
-    [string]$RagServiceSecret = 'change-me',
+    [string]$RagServiceSecret = $(if ($env:RAG_SERVICE_SECRET) { $env:RAG_SERVICE_SECRET } else { '' }),
 
     [switch]$NoFrozenLockfile,
 
@@ -117,6 +123,27 @@ Set-StrictMode -Version Latest
 # (paperclip/) is three directory levels up from $PSScriptRoot.
 $RepoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
 Set-Location $RepoRoot
+
+# Read a single KEY=value from a .env file (the backend's server process runs with
+# cwd=backend/, so it never loads the project-root paperclip/.env itself; the
+# launcher bridges the RAG keys from it). Returns $null when the file or key is
+# absent, so "no .env" cleanly leaves the setting unset and the backend defaults.
+function Get-DotEnvValue([string]$EnvPath, [string]$Key) {
+    if (-not (Test-Path -LiteralPath $EnvPath)) { return $null }
+    foreach ($line in Get-Content -LiteralPath $EnvPath) {
+        $trimmed = $line.Trim()
+        if ($trimmed -eq '' -or $trimmed.StartsWith('#')) { continue }
+        $eq = $trimmed.IndexOf('=')
+        if ($eq -lt 1) { continue }
+        if ($trimmed.Substring(0, $eq).Trim() -ne $Key) { continue }
+        $value = $trimmed.Substring($eq + 1).Trim()
+        if ($value.Length -ge 2 -and (($value.StartsWith('"') -and $value.EndsWith('"')) -or ($value.StartsWith("'") -and $value.EndsWith("'")))) {
+            $value = $value.Substring(1, $value.Length - 2)
+        }
+        return $value
+    }
+    return $null
+}
 
 # Nested pnpm invocations in the repo's scripts run through the Git Bash
 # script-shell (.npmrc) and call bare `pnpm`; that child shell only finds pnpm if
@@ -253,13 +280,28 @@ function Set-PaperclipEnv {
     $env:PAPERCLIP_RUNNER_BINARY = $RunnerBinary
     $env:DATABASE_URL = $DatabaseUrl
     $env:PORT = "$Port"
-    $env:RAG_SERVICE_URL = $RagServiceUrl
-    $env:RAG_SERVICE_SECRET = $RagServiceSecret
+    # RAG config precedence: explicit -RagServiceUrl/-RagServiceSecret (or a value
+    # already in the environment) > the project's .env (paperclip/.env) > unset.
+    # The backend server runs with cwd=backend/ and so never loads the repo-root
+    # .env on its own, so the launcher bridges those two keys from it. When there is
+    # no .env (and nothing explicit), the keys stay unset and the backend falls back
+    # to http://127.0.0.1:8900.
+    $envFile = Join-Path $RepoRoot '.env'
+    $ragUrl = if ($RagServiceUrl) { $RagServiceUrl } else { Get-DotEnvValue $envFile 'RAG_SERVICE_URL' }
+    $ragSecret = if ($RagServiceSecret) { $RagServiceSecret } else { Get-DotEnvValue $envFile 'RAG_SERVICE_SECRET' }
+    $ragUrlSource = if ($RagServiceUrl) { 'explicit' } elseif ($ragUrl) { '.env' } else { 'unset -> backend default http://127.0.0.1:8900' }
+    $ragSecretSource = if ($RagServiceSecret) { 'explicit' } elseif ($ragSecret) { '.env' } else { 'unset -> backend dev default' }
+    if ($ragUrl) { $env:RAG_SERVICE_URL = $ragUrl } else { Remove-Item Env:RAG_SERVICE_URL -ErrorAction SilentlyContinue }
+    if ($ragSecret) { $env:RAG_SERVICE_SECRET = $ragSecret } else { Remove-Item Env:RAG_SERVICE_SECRET -ErrorAction SilentlyContinue }
     Write-Ok "PAPERCLIP_RUNNER_BINARY = $env:PAPERCLIP_RUNNER_BINARY"
     Write-Ok "DATABASE_URL           = $env:DATABASE_URL"
     Write-Ok "PORT                   = $env:PORT"
-    Write-Ok "RAG_SERVICE_URL        = $env:RAG_SERVICE_URL"
-    Write-Ok "RAG_SERVICE_SECRET     = (set; dev default unless overridden)"
+    if ($env:RAG_SERVICE_URL) {
+        Write-Ok "RAG_SERVICE_URL        = $env:RAG_SERVICE_URL ($ragUrlSource)"
+    } else {
+        Write-Ok "RAG_SERVICE_URL        = ($ragUrlSource)"
+    }
+    Write-Ok "RAG_SERVICE_SECRET     = ($ragSecretSource)"
 }
 
 # ----- stages ---------------------------------------------------------------

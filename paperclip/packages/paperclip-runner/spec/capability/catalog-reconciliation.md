@@ -2,8 +2,11 @@
 
 **Document status:** Canonical reconciliation ledger (TASK-17025 gate + TASK-17039 collapse)<br>
 **Date:** 2026-08-11<br>
-**Source of truth:** `src/catalog/canonical-operations.ts` (`CAPABILITY_CANONICAL_OPERATIONS`) — the single hand-authored 41-operation list. Both catalog modules derive their operation set, placement, required claims, and task-mode policy from it.<br>
-**Drift authority:** `src/catalog/reconciliation.ts` (machine-readable ledger), drift-checked by `src/catalog/reconciliation.test.ts` and `src/catalog/catalog-docs.test.ts`.<br>
+**Source of truth:** `src/catalog/canonical-operations.ts` (`CAPABILITY_CANONICAL_OPERATIONS`) — the single
+hand-authored 41-operation list. Both catalog modules derive their operation set, placement, required claims, and
+task-mode policy from it.<br>
+**Drift authority:** `src/catalog/reconciliation.ts` (machine-readable ledger), drift-checked by
+`src/catalog/reconciliation.test.ts` and `src/catalog/catalog-docs.test.ts`.<br>
 **Parent plan:** Runner foundation review plan (TASK-17016), deliverable D and execution step 1.
 
 ## Purpose
@@ -21,15 +24,17 @@ catalog's presentation set drifts from the canonical surface.
 
 ## The two catalogs
 
-| Catalog | Module | Count | Descriptor | Consumers |
-| --- | --- | --- | --- | --- |
-| Scenario / eval | `src/tools/` | 37 (14 always + 23 optional) | Rich: placement (`disposition`), `sideEffectClass`, `idempotency`, `redaction`, `mockCommandMapping` | `src/scenarios/*`, `src/conformance/*`; package-root default export |
-| Live runtime | `src/semantic-tools/` | 28 (13 always + 15 optional) | Live: `exposure`, `allowedModes`, `disabledByDefault`, provider input/output schemas; runtime dispatcher + policy + redaction | `src/live/*` (live Codex), `src/issue-thread/*`, generated `semantic-tool-contracts.json`; package-root `acceptedCapabilitySemanticTools` |
+| Catalog         | Module                | Count                        | Descriptor                                                                                                                    | Consumers                                                                                                                                 |
+|-----------------|-----------------------|------------------------------|-------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| Scenario / eval | `src/tools/`          | 37 (14 always + 23 optional) | Rich: placement (`disposition`), `sideEffectClass`, `idempotency`, `redaction`, `mockCommandMapping`                          | `src/scenarios/*`, `src/conformance/*`; package-root default export                                                                       |
+| Live runtime    | `src/semantic-tools/` | 28 (13 always + 15 optional) | Live: `exposure`, `allowedModes`, `disabledByDefault`, provider input/output schemas; runtime dispatcher + policy + redaction | `src/live/*` (live Codex), `src/issue-thread/*`, generated `semantic-tool-contracts.json`; package-root `acceptedCapabilitySemanticTools` |
 
 Reconciled op-set relationship (pinned by the drift test):
 
 - **24 shared** operation ids.
-- **13 scenario-only:** `administer_company`, `export_company`, `inspect_operation_result`, `list_cases`, `list_company_skills`, `list_goals`, `list_projects`, `list_routines`, `list_secret_metadata`, `manage_routine`, `read_secret_value`, `sync_company_skills`, `upsert_case`.
+- **13 scenario-only:** `administer_company`, `export_company`, `inspect_operation_result`, `list_cases`,
+  `list_company_skills`, `list_goals`, `list_projects`, `list_routines`, `list_secret_metadata`, `manage_routine`,
+  `read_secret_value`, `sync_company_skills`, `upsert_case`.
 - **4 live-only:** `get_agent`, `get_approval`, `get_approval_context`, `schedule_wake`.
 - **Union = 41 operations.**
 
@@ -60,8 +65,8 @@ current executability is classified as:
   plus the 4 live-only ops.
 - **`scenario_mock` (13):** defined only in the scenario/eval catalog and driven
   through the scenario runtime / mock extensions; no live dispatcher binding.
-- **`test_only` (1):** `generic_api_request` — the escape hatch, which by rule
-  **cannot count as product capability coverage**.
+- **`test_only` (1):** `generic_api_request` — the escape hatch, which by rule **cannot count as product capability
+  coverage**.
 
 ## Divergence ledger (after the TASK-17039 collapse)
 

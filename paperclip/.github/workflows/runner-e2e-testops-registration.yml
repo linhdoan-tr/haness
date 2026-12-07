@@ -10,12 +10,12 @@ on:
       plan:
         description: "Sibling TestOps plan to register"
         type: choice
-        options: [reliability]
+        options: [ reliability ]
         default: reliability
       operation:
         description: "inspect reads TestOps only; register creates any missing case, the plan and its job assignment"
         type: choice
-        options: [inspect, register]
+        options: [ inspect, register ]
         default: inspect
 
 permissions:

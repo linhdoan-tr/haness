@@ -1,17 +1,21 @@
-import { isAbsolute } from "node:path";
+import {isAbsolute} from "node:path";
 
 /** Standalone source for local, SSH, and sandbox runtimes. No secrets in files. */
-export function githubLauncherSource(options: { brokerFile?: boolean; interpreterPath?: string; anonymous?: boolean } = {}): string {
-  if (options.interpreterPath !== undefined && (typeof options.interpreterPath !== "string"
-    || !isAbsolute(options.interpreterPath) || /[\s\0]/u.test(options.interpreterPath))) {
-    throw new Error("GitHub launcher interpreter must be an absolute path without whitespace");
-  }
-  // A controller restart stops a task's broker while its provider keeps running,
-  // then publishes a replacement to broker.json. Only that file can change, so
-  // only broker-file launchers wait for it; an inherited URL never recovers.
-  const brokerRecoveryMs = options.brokerFile ? 60_000 : 0;
-  const anonymousLauncher = options.anonymous === true;
-  return String.raw`#!${options.interpreterPath ?? "/usr/bin/env node"}
+export function githubLauncherSource(options: {
+    brokerFile?: boolean;
+    interpreterPath?: string;
+    anonymous?: boolean
+} = {}): string {
+    if (options.interpreterPath !== undefined && (typeof options.interpreterPath !== "string"
+        || !isAbsolute(options.interpreterPath) || /[\s\0]/u.test(options.interpreterPath))) {
+        throw new Error("GitHub launcher interpreter must be an absolute path without whitespace");
+    }
+    // A controller restart stops a task's broker while its provider keeps running,
+    // then publishes a replacement to broker.json. Only that file can change, so
+    // only broker-file launchers wait for it; an inherited URL never recovers.
+    const brokerRecoveryMs = options.brokerFile ? 60_000 : 0;
+    const anonymousLauncher = options.anonymous === true;
+    return String.raw`#!${options.interpreterPath ?? "/usr/bin/env node"}
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -306,22 +310,25 @@ main().catch(() => { process.stderr.write('Paperclip: GitHub launcher_setup_fail
 }
 
 /** Override inherited credentials even when adapters merge the host environment later. */
-export function githubBrokerEnvironment(input: Record<string, unknown>, broker: { url: string; token: string }): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const [key, value] of Object.entries(input)) if (typeof value === "string") env[key] = value;
-  for (const key of ["GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "PAPERCLIP_GIT_TOKEN", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL", "GIT_CONFIG_COUNT", "PAPERCLIP_GITHUB_OPERATION_ACTIVE"]) env[key] = "";
-  for (const key of Object.keys(env)) {
-    if (/^GIT_CONFIG_(KEY|VALUE)_\d+$/.test(key)) env[key] = "";
-  }
-  env.GIT_CONFIG_GLOBAL = "/dev/null";
-  env.GIT_CONFIG_SYSTEM = "/dev/null";
-  env.GIT_CONFIG_NOSYSTEM = "1";
-  env.GIT_TERMINAL_PROMPT = "0";
-  env.GIT_ASKPASS = "";
-  env.SSH_ASKPASS = "";
-  env.GIT_SSH_COMMAND = "ssh -F /dev/null -o IdentityAgent=none -o IdentitiesOnly=yes -o IdentityFile=none -o BatchMode=yes";
-  env.SSH_AUTH_SOCK = "";
-  env.PAPERCLIP_GITHUB_BROKER_URL = broker.url;
-  env.PAPERCLIP_GITHUB_BROKER_TOKEN = broker.token;
-  return env;
+export function githubBrokerEnvironment(input: Record<string, unknown>, broker: {
+    url: string;
+    token: string
+}): Record<string, string> {
+    const env: Record<string, string> = {};
+    for (const [key, value] of Object.entries(input)) if (typeof value === "string") env[key] = value;
+    for (const key of ["GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "PAPERCLIP_GIT_TOKEN", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL", "GIT_CONFIG_COUNT", "PAPERCLIP_GITHUB_OPERATION_ACTIVE"]) env[key] = "";
+    for (const key of Object.keys(env)) {
+        if (/^GIT_CONFIG_(KEY|VALUE)_\d+$/.test(key)) env[key] = "";
+    }
+    env.GIT_CONFIG_GLOBAL = "/dev/null";
+    env.GIT_CONFIG_SYSTEM = "/dev/null";
+    env.GIT_CONFIG_NOSYSTEM = "1";
+    env.GIT_TERMINAL_PROMPT = "0";
+    env.GIT_ASKPASS = "";
+    env.SSH_ASKPASS = "";
+    env.GIT_SSH_COMMAND = "ssh -F /dev/null -o IdentityAgent=none -o IdentitiesOnly=yes -o IdentityFile=none -o BatchMode=yes";
+    env.SSH_AUTH_SOCK = "";
+    env.PAPERCLIP_GITHUB_BROKER_URL = broker.url;
+    env.PAPERCLIP_GITHUB_BROKER_TOKEN = broker.token;
+    return env;
 }

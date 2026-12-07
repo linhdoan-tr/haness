@@ -6,11 +6,13 @@ Conformance is the smallest standalone runner path. It uses a mock control plane
 
 ## What this phase proves
 
-This phase proves that the package has an independent Rust boundary. It also proves that Rust and TypeScript accept the same fixture.
+This phase proves that the package has an independent Rust boundary. It also proves that Rust and TypeScript accept the
+same fixture.
 
 You will install the package tools. You will compile the Rust and TypeScript code. You will run the tests and checks.
 
-You will start the Rust mock core. The tracer validates one fixture and prints a deterministic result. The process then stops.
+You will start the Rust mock core. The tracer validates one fixture and prints a deterministic result. The process then
+stops.
 
 ## Prerequisites
 

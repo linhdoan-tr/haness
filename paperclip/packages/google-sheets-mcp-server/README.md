@@ -14,10 +14,10 @@ Required:
 - `GOOGLE_SHEETS_ALLOWED_SPREADSHEET_IDS`: comma or newline separated spreadsheet
   IDs the server may access.
 - One of:
-  - `GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON`: inline service-account JSON, or a path
-    to a service-account JSON file.
-  - `GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON_PATH`: path to a service-account JSON
-    file.
+    - `GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON`: inline service-account JSON, or a path
+      to a service-account JSON file.
+    - `GOOGLE_SHEETS_SERVICE_ACCOUNT_JSON_PATH`: path to a service-account JSON
+      file.
 
 Equivalent CLI flags are available for local stdio templates:
 

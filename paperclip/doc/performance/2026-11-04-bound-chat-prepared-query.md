@@ -3,8 +3,8 @@
 `authorizeChatConversationForBoundRun` reads four joined tables to establish the
 current endpoint, conversation, delivery and comment binding. It runs in shared
 external-review wait and attention-retention paths. In the November 3 staging
-sample, this SQL shape accounted for 16.2% of sampled SQL serialization CPU
-(32 builds, mean 478.5 microseconds). That share describes SQL serialization,
+sample, this SQL shape accounted for 16.2% of sampled SQL serialization CPU (32 builds, mean 478.5 microseconds). That
+share describes SQL serialization,
 not total server CPU or request latency.
 
 The service now retains its Drizzle compiled query in a `WeakMap` keyed by the
@@ -42,9 +42,9 @@ Treatment: `8386eb78d118faaf6c2fd7f7471b38c0f4b2ef54`.
 Node 24.22.2, macOS arm64, source execution through tsx.
 
 | Metric per 500 calls | Baseline median (range), ms | Treatment median (range), ms | Median change |
-| --- | --- | --- | --- |
-| Node process CPU | 379.033 (286.092–424.702) | 277.048 (247.341–332.123) | -26.91% |
-| Wall time | 742.109 (557.337–901.323) | 648.005 (560.198–662.265) | -12.68% |
+|----------------------|-----------------------------|------------------------------|---------------|
+| Node process CPU     | 379.033 (286.092–424.702)   | 277.048 (247.341–332.123)    | -26.91%       |
+| Wall time            | 742.109 (557.337–901.323)   | 648.005 (560.198–662.265)    | -12.68%       |
 
 CPU improved in all seven matched pairs, by 13.54–33.52%. One wall-time pair
 increased by 0.51%. Warm-call SQL compilations fell from five to four: the

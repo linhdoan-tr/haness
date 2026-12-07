@@ -22,29 +22,29 @@ Location: `ui/src/components/ui/`
 
 These are shadcn/ui base components. Do not modify directly — extend via composition.
 
-| Component | File | Key Props | Notes |
-|-----------|------|-----------|-------|
-| Button | `button.tsx` | `variant` (default, secondary, outline, ghost, destructive, link), `size` (xs, sm, default, lg, icon, icon-xs, icon-sm, icon-lg) | Primary interactive element. Uses CVA. |
-| Card | `card.tsx` | CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter | Compound component. `py-6` default padding. |
-| Input | `input.tsx` | `disabled` | Standard text input. |
-| Badge | `badge.tsx` | `variant` (default, secondary, outline, destructive, ghost) | Generic label/tag. For status, use StatusBadge instead. |
-| Label | `label.tsx` | — | Form label, wraps Radix Label. |
-| Select | `select.tsx` | Trigger, Content, Item, etc. | Radix-based dropdown select. |
-| Separator | `separator.tsx` | `orientation` (horizontal, vertical) | Divider line. |
-| Checkbox | `checkbox.tsx` | `checked`, `onCheckedChange` | Radix checkbox with indicator. |
-| Textarea | `textarea.tsx` | Standard textarea props | Multi-line input. |
-| Avatar | `avatar.tsx` | `size` (sm, default, lg). Includes AvatarGroup, AvatarGroupCount | Image or fallback initials. |
-| Breadcrumb | `breadcrumb.tsx` | BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage | Navigation breadcrumbs. |
-| Command | `command.tsx` | CommandInput, CommandList, CommandGroup, CommandItem | Command palette / search. Based on cmdk. |
-| Dialog | `dialog.tsx` | DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter | Modal overlay. |
-| DropdownMenu | `dropdown-menu.tsx` | Trigger, Content, Item, Separator, etc. | Context/action menus. |
-| Popover | `popover.tsx` | PopoverTrigger, PopoverContent | Floating content panel. |
-| Tabs | `tabs.tsx` | `variant` (pill, line). TabsList, TabsTrigger, TabsContent | Tabbed navigation. Pill = default, line = underline style. |
-| Tooltip | `tooltip.tsx` | TooltipTrigger, TooltipContent | Hover tooltips. App is wrapped in TooltipProvider. |
-| ScrollArea | `scroll-area.tsx` | — | Custom scrollable container. |
-| Collapsible | `collapsible.tsx` | CollapsibleTrigger, CollapsibleContent | Expand/collapse sections. |
-| Skeleton | `skeleton.tsx` | className for sizing | Loading placeholder with shimmer. |
-| Sheet | `sheet.tsx` | SheetTrigger, SheetContent, SheetHeader, etc. | Side panel overlay. |
+| Component    | File                | Key Props                                                                                                                        | Notes                                                      |
+|--------------|---------------------|----------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------|
+| Button       | `button.tsx`        | `variant` (default, secondary, outline, ghost, destructive, link), `size` (xs, sm, default, lg, icon, icon-xs, icon-sm, icon-lg) | Primary interactive element. Uses CVA.                     |
+| Card         | `card.tsx`          | CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter                                                      | Compound component. `py-6` default padding.                |
+| Input        | `input.tsx`         | `disabled`                                                                                                                       | Standard text input.                                       |
+| Badge        | `badge.tsx`         | `variant` (default, secondary, outline, destructive, ghost)                                                                      | Generic label/tag. For status, use StatusBadge instead.    |
+| Label        | `label.tsx`         | —                                                                                                                                | Form label, wraps Radix Label.                             |
+| Select       | `select.tsx`        | Trigger, Content, Item, etc.                                                                                                     | Radix-based dropdown select.                               |
+| Separator    | `separator.tsx`     | `orientation` (horizontal, vertical)                                                                                             | Divider line.                                              |
+| Checkbox     | `checkbox.tsx`      | `checked`, `onCheckedChange`                                                                                                     | Radix checkbox with indicator.                             |
+| Textarea     | `textarea.tsx`      | Standard textarea props                                                                                                          | Multi-line input.                                          |
+| Avatar       | `avatar.tsx`        | `size` (sm, default, lg). Includes AvatarGroup, AvatarGroupCount                                                                 | Image or fallback initials.                                |
+| Breadcrumb   | `breadcrumb.tsx`    | BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage                                              | Navigation breadcrumbs.                                    |
+| Command      | `command.tsx`       | CommandInput, CommandList, CommandGroup, CommandItem                                                                             | Command palette / search. Based on cmdk.                   |
+| Dialog       | `dialog.tsx`        | DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter                                         | Modal overlay.                                             |
+| DropdownMenu | `dropdown-menu.tsx` | Trigger, Content, Item, Separator, etc.                                                                                          | Context/action menus.                                      |
+| Popover      | `popover.tsx`       | PopoverTrigger, PopoverContent                                                                                                   | Floating content panel.                                    |
+| Tabs         | `tabs.tsx`          | `variant` (pill, line). TabsList, TabsTrigger, TabsContent                                                                       | Tabbed navigation. Pill = default, line = underline style. |
+| Tooltip      | `tooltip.tsx`       | TooltipTrigger, TooltipContent                                                                                                   | Hover tooltips. App is wrapped in TooltipProvider.         |
+| ScrollArea   | `scroll-area.tsx`   | —                                                                                                                                | Custom scrollable container.                               |
+| Collapsible  | `collapsible.tsx`   | CollapsibleTrigger, CollapsibleContent                                                                                           | Expand/collapse sections.                                  |
+| Skeleton     | `skeleton.tsx`      | className for sizing                                                                                                             | Loading placeholder with shimmer.                          |
+| Sheet        | `sheet.tsx`         | SheetTrigger, SheetContent, SheetHeader, etc.                                                                                    | Side panel overlay.                                        |
 
 ---
 
@@ -62,7 +62,8 @@ Location: `ui/src/components/`
 <StatusBadge status="in_progress" />
 ```
 
-Use for displaying status in properties panels, entity rows, and list views. Never hardcode status colors — always use this component.
+Use for displaying status in properties panels, entity rows, and list views. Never hardcode status colors — always use
+this component.
 
 ### StatusIcon
 
@@ -74,7 +75,8 @@ Use for displaying status in properties panels, entity rows, and list views. Nev
 <StatusIcon status="todo" onChange={setStatus} />
 ```
 
-Supports: backlog, todo, in_progress, in_review, done, cancelled, blocked. Use in entity row leading slots and grouped list headers.
+Supports: backlog, todo, in_progress, in_review, done, cancelled, blocked. Use in entity row leading slots and grouped
+list headers.
 
 ### PriorityIcon
 
@@ -143,7 +145,8 @@ Always use in a responsive grid: `grid md:grid-cols-2 xl:grid-cols-4 gap-4`.
 
 **File:** `Identity.tsx`
 **Props:** `name: string`, `avatarUrl?: string`, `initials?: string`, `size?: "sm" | "default" | "lg"`
-**Usage:** Avatar + name display for users and agents. Derives initials from name automatically. Three sizes matching Avatar sizes.
+**Usage:** Avatar + name display for users and agents. Derives initials from name automatically. Three sizes matching
+Avatar sizes.
 
 ```tsx
 <Identity name="Agent Alpha" size="sm" />
@@ -200,7 +203,8 @@ Use in property rows, comment headers, assignee displays, and anywhere a user/ag
 ### Sidebar
 
 **File:** `Sidebar.tsx`
-**Usage:** Left navigation sidebar (`w-60`). Contains CompanySwitcher, search button, new issue button, and SidebarSections.
+**Usage:** Left navigation sidebar (`w-60`). Contains CompanySwitcher, search button, new issue button, and
+SidebarSections.
 
 ### SidebarSection
 
@@ -210,8 +214,7 @@ Use in property rows, comment headers, assignee displays, and anywhere a user/ag
 ### SidebarNavItem
 
 **File:** `SidebarNavItem.tsx`
-**Props:** Icon, label, optional badge count
-**Usage:** Individual nav item within a SidebarSection.
+**Props:** Icon, label, optional badge count **Usage:** Individual nav item within a SidebarSection.
 
 ### BreadcrumbBar
 
@@ -258,12 +261,12 @@ Use in property rows, comment headers, assignee displays, and anywhere a user/ag
 
 These render inside the PropertiesPanel for different entity types:
 
-| Component | File | Entity |
-|-----------|------|--------|
-| IssueProperties | `IssueProperties.tsx` | Issues |
-| AgentProperties | `AgentProperties.tsx` | Agents |
+| Component         | File                    | Entity   |
+|-------------------|-------------------------|----------|
+| IssueProperties   | `IssueProperties.tsx`   | Issues   |
+| AgentProperties   | `AgentProperties.tsx`   | Agents   |
 | ProjectProperties | `ProjectProperties.tsx` | Projects |
-| GoalProperties | `GoalProperties.tsx` | Goals |
+| GoalProperties    | `GoalProperties.tsx`    | Goals    |
 
 All follow the property row pattern: `text-xs text-muted-foreground` label on left, value on right, `py-1.5` spacing.
 
@@ -274,8 +277,8 @@ All follow the property row pattern: `text-xs text-muted-foreground` label on le
 ### agent-config-primitives
 
 **File:** `agent-config-primitives.tsx`
-**Exports:** Field, ToggleField, ToggleWithNumber, CollapsibleSection, AutoExpandTextarea, DraftInput
-**Usage:** Reusable form field primitives for agent configuration forms.
+**Exports:** Field, ToggleField, ToggleWithNumber, CollapsibleSection, AutoExpandTextarea, DraftInput **Usage:**
+Reusable form field primitives for agent configuration forms.
 
 ### AgentConfigForm
 
@@ -286,7 +289,7 @@ All follow the property row pattern: `text-xs text-muted-foreground` label on le
 
 ## Utilities & Hooks
 
-### cn() — Class Name Merger
+### cn () — Class Name Merger
 
 **File:** `ui/src/lib/utils.ts`
 **Usage:** Merges class names with clsx + tailwind-merge. Use in every component.
@@ -300,12 +303,12 @@ import { cn } from "@/lib/utils";
 
 **File:** `ui/src/lib/utils.ts`
 
-| Function | Usage |
-|----------|-------|
-| `formatCents(cents)` | Money display: `$12.34` |
-| `formatDate(date)` | Date display: `Jan 15, 2025` |
-| `relativeTime(date)` | Relative time: `2m ago`, `Jan 15` |
-| `formatTokens(count)` | Token counts: `1.2M`, `500k` |
+| Function              | Usage                             |
+|-----------------------|-----------------------------------|
+| `formatCents(cents)`  | Money display: `$12.34`           |
+| `formatDate(date)`    | Date display: `Jan 15, 2025`      |
+| `relativeTime(date)`  | Relative time: `2m ago`, `Jan 15` |
+| `formatTokens(count)` | Token counts: `1.2M`, `500k`      |
 
 ### useKeyboardShortcuts
 

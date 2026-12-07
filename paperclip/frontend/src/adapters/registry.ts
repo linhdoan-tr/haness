@@ -56,6 +56,13 @@ function registerBuiltInUIAdapters() {
   for (const adapter of [
     claudeLocalUIAdapter,
     codexLocalUIAdapter,
+    {
+      type: "deepseek_harness",
+      label: "DeepSeek Harness",
+      parseStdoutLine: processUIAdapter.parseStdoutLine,
+      ConfigFields: SchemaConfigFields,
+      buildAdapterConfig: buildSchemaAdapterConfig,
+    },
     paperclipRunnerUIAdapter,
     cursorCloudUIAdapter,
     geminiLocalUIAdapter,

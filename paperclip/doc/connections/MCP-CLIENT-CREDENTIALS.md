@@ -22,12 +22,12 @@ connections sign in as the person.
    Otherwise enter the sign-in service's address, or its token URL when the
    provider publishes no metadata.
 2. **How Paperclip proves who it is.**
-   - **Paperclip key (recommended).** Press **Create key**. Paperclip creates a
-     signing key, keeps the private half in the company vault, and shows the
-     public key as PEM and as JSON. Register it with the provider for the
-     Paperclip client. The public key isn't secret.
-   - **Client secret.** For providers that only issue secrets. The secret goes
-     straight into the vault and is never shown again.
+    - **Paperclip key (recommended).** Press **Create key**. Paperclip creates a
+      signing key, keeps the private half in the company vault, and shows the
+      public key as PEM and as JSON. Register it with the provider for the
+      Paperclip client. The public key isn't secret.
+    - **Client secret.** For providers that only issue secrets. The secret goes
+      straight into the vault and is never shown again.
 3. **Client ID and scopes.** Enter the client ID the provider shows for the
    Paperclip client, and any scopes its docs list (space separated).
 4. **Test connection.** Paperclip asks the sign-in service for a token, then
@@ -95,8 +95,8 @@ API: `POST /api/tool-connections/{id}/machine-sign-in/rotate` with
 
 ## Security
 
-- Private keys and client secrets exist only in the company vault
-  (`oauth.client_private_key`, `oauth.client_private_key_next`,
+- Private keys and client secrets exist only in the company vault (`oauth.client_private_key`,
+  `oauth.client_private_key_next`,
   `oauth.client_secret`). Config, API responses, activity and logs carry only
   the public key, key ID, issuer, method and scope count.
 - Company scoped. Only connection managers can set it up, and only for
@@ -108,13 +108,13 @@ API: `POST /api/tool-connections/{id}/machine-sign-in/rotate` with
 
 ## API
 
-| Route | Use |
-| --- | --- |
-| `POST /api/companies/{companyId}/tools/machine-sign-in` | Create the draft (finds and pins the sign-in service, creates the key or stores the secret). |
-| `GET /api/tool-connections/{id}/machine-sign-in` | Settings and public keys. |
-| `POST /api/tool-connections/{id}/machine-sign-in/test` | Test with an optional client ID, scopes or secret; turns the connection on. |
-| `POST /api/tool-connections/{id}/machine-sign-in/rotate` | Rotate the secret, or stage a new key. |
-| `POST /api/tool-connections/{id}/machine-sign-in/rotate/complete` | Switch to the staged key. |
+| Route                                                             | Use                                                                                          |
+|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| `POST /api/companies/{companyId}/tools/machine-sign-in`           | Create the draft (finds and pins the sign-in service, creates the key or stores the secret). |
+| `GET /api/tool-connections/{id}/machine-sign-in`                  | Settings and public keys.                                                                    |
+| `POST /api/tool-connections/{id}/machine-sign-in/test`            | Test with an optional client ID, scopes or secret; turns the connection on.                  |
+| `POST /api/tool-connections/{id}/machine-sign-in/rotate`          | Rotate the secret, or stage a new key.                                                       |
+| `POST /api/tool-connections/{id}/machine-sign-in/rotate/complete` | Switch to the staged key.                                                                    |
 
 Code: `server/src/services/tool-access/oauth/client-credentials.ts` (keys and
 assertions), `client-credentials-service.ts` (setup, pinning, token requests),

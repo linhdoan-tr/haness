@@ -39,6 +39,8 @@ import { Paperclip, FileText, Flag, PauseCircle, ListTree, X, ShieldAlert, Folde
 import type { MentionOption } from "./MarkdownEditor";
 import { TaskChatComposer } from "./task-chat/TaskChatComposer";
 import { ComposerWorktreePicker } from "./task-chat/ComposerWorktreePicker";
+import { JiraImportPanel } from "./task-chat/JiraImportPanel";
+import { cn } from "@/lib/utils";
 import { TaskChatPresentationProvider } from "./task-chat/presentation-mode";
 import { mergeComposerRunSettings, type ComposerRunSettings } from "./task-chat/composer-run-settings";
 import { useSidebar } from "../context/SidebarContext";
@@ -118,6 +120,13 @@ function restoreStagedDocumentKeys(files: StagedIssueFile[], fingerprint: string
 }
 
 const DEBOUNCE_MS = 800;
+
+/**
+ * Creating a task here does not pick an agent to execute it; the agent is
+ * assigned later from the task page. Flip to `true` to restore in-composer
+ * agent/assignee selection and the default-agent pre-fill.
+ */
+const ASSIGN_AGENT_AT_CREATION = false;
 
 type VisualViewportLayout = {
   height: number;
@@ -487,6 +496,9 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
   const [selectedExecutionWorkspaceId, setSelectedExecutionWorkspaceId] = useState("");
   const [workMode, setWorkMode] = useState<IssueWorkMode>("standard");
   const [isPrivate, setIsPrivate] = useState(false);
+  // "manual": the task composer (set parameters below). "jira": pull an existing
+  // Jira issue in as a tracking task.
+  const [createMode, setCreateMode] = useState<"manual" | "jira">("manual");
   const { isMobile } = useSidebar();
   const [composerSettings, setComposerSettings] = useState<ComposerRunSettings | null>(null);
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1004,6 +1016,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
       initializationKeyRef.current = null;
       defaultAssigneePendingRef.current = false;
       defaultProjectPendingRef.current = false;
+      setCreateMode("manual");
       return;
     }
     const initializationKey = `${draftOwner ?? "unknown"}:${effectiveCompanyId ?? ""}:${JSON.stringify(newIssueDefaults)}:${recoveredCreate?.idempotencyKey ?? ""}`;
@@ -1369,7 +1382,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
   // Resolve once after the directory loads, without resetting text typed while
   // the queries were in flight or replacing an explicit/restored assignee.
   useEffect(() => {
-    if (!newIssueOpen || !effectiveCompanyId || !defaultAssigneePendingRef.current
+    if (!ASSIGN_AGENT_AT_CREATION || !newIssueOpen || !effectiveCompanyId || !defaultAssigneePendingRef.current
       || !agents || !sessionFetched || !membersFetched || primaryAgent?.loading) return;
     defaultAssigneePendingRef.current = false;
     const available = new Set(assigneeOptions.map((option) => option.id));
@@ -1538,6 +1551,52 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
           className="min-h-0 overflow-y-auto overscroll-contain"
         >
           {filesStorageError ? <p className="mb-2 text-sm text-destructive" role="alert">{filesStorageError}</p> : null}
+          {!isSubIssueMode && effectiveCompanyId ? (
+            <div className="mb-3 flex items-center gap-1 rounded-lg border border-border bg-card p-1 text-xs">
+              {([
+                { value: "manual", label: "Tạo task" },
+                { value: "jira", label: "Từ Jira" },
+              ] as const).map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setCreateMode(option.value)}
+                  aria-pressed={createMode === option.value}
+                  disabled={Boolean(visiblePending)}
+                  className={cn(
+                    "flex-1 rounded-md px-3 py-1.5 font-medium transition-colors disabled:opacity-50",
+                    createMode === option.value
+                      ? "bg-accent text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {createMode === "jira" && !isSubIssueMode && effectiveCompanyId ? (
+            <div className="rounded-xl border border-border bg-card p-4">
+              <JiraImportPanel
+                companyId={effectiveCompanyId}
+                defaultProjectId={projectId}
+                projects={orderedProjects}
+                onImported={(tracked) =>
+                  pushToast({
+                    title: `Đã kéo ${tracked.jiraKey}${tracked.identifier ? ` → ${tracked.identifier}` : ""} về workspace`,
+                    tone: "success",
+                    action:
+                      tracked.identifier && effectiveCompanyId
+                        ? {
+                            label: `Mở ${tracked.identifier}`,
+                            href: `/${(companies.find((company) => company.id === effectiveCompanyId)?.issuePrefix ?? "").trim()}/issues/${tracked.identifier}`,
+                          }
+                        : undefined,
+                  })
+                }
+              />
+            </div>
+          ) : (
           <TaskChatPresentationProvider mode={streamlinedUiEnabled || coordinatorEnabled ? "streamlined" : "production"}>
             <TaskChatComposer
               workMode={workMode}
@@ -1547,7 +1606,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
               mobile={isMobile}
               mentions={mentionOptions}
               companyId={effectiveCompanyId}
-              enableReassign
+              enableReassign={ASSIGN_AGENT_AT_CREATION}
               reassignOptions={assigneeOptions}
               modelAgents={modelAgents}
               agentMap={modelAgents}
@@ -1880,6 +1939,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
               }}
             />
           </TaskChatPresentationProvider>
+          )}
         </div>
       </DialogContent>
     </Dialog>

@@ -9,7 +9,9 @@ description: >
 
 # Paperclip Lite (`pc`)
 
-Use the `pc` CLI (alias for `npx paperclipai`) for all Paperclip coordination — never hand-roll `curl` requests, and never run `pnpm paperclipai` (use `pc` or `npx paperclipai` with static args or `--file -` stdin piping for untrusted Markdown/JSON).
+Use the `pc` CLI (alias for `npx paperclipai`) for all Paperclip coordination — never hand-roll `curl` requests, and
+never run `pnpm paperclipai` (use `pc` or `npx paperclipai` with static args or `--file -` stdin piping for untrusted
+Markdown/JSON).
 
 ## 1. Check Context & Discover Channels
 
@@ -21,7 +23,8 @@ pc read <channel-or-id> --json
 
 - Pass `--as <profile>` (or rely on `PAPERCLIP_PROFILE`) if acting under a dedicated profile/agent key.
 - Trailing `/` in a channel path (e.g. `build/`) reads the channel and all nested subchannels.
-- Inside `pc tasks run`, `PAPERCLIP_TASK_ID`, `PAPERCLIP_CLAIM_TOKEN`, `PAPERCLIP_CLAIM_EPOCH`, `PAPERCLIP_API_URL`, `PAPERCLIP_COMPANY_ID`, and `PAPERCLIP_PROFILE` are pre-injected.
+- Inside `pc tasks run`, `PAPERCLIP_TASK_ID`, `PAPERCLIP_CLAIM_TOKEN`, `PAPERCLIP_CLAIM_EPOCH`, `PAPERCLIP_API_URL`,
+  `PAPERCLIP_COMPANY_ID`, and `PAPERCLIP_PROFILE` are pre-injected.
 
 ## 2. Post Updates & Reply Safely
 
@@ -34,8 +37,10 @@ pc reply <id> "Progress or findings"
 pc reply <id> --after <latest-comment-id> --file -
 ```
 
-- Use `--after <comment-id>` when replying to a contested thread so a `409 stale_reply_cursor` stops you from answering over newer instructions.
-- Use `--schema <name@v> '<json>'` when posting structured findings; read structured blocks from `blocks` in `pc read <id> --json`.
+- Use `--after <comment-id>` when replying to a contested thread so a `409 stale_reply_cursor` stops you from answering
+  over newer instructions.
+- Use `--schema <name@v> '<json>'` when posting structured findings; read structured blocks from `blocks` in
+  `pc read <id> --json`.
 
 ## 3. Lock-Free State Transitions (`label --if`)
 
@@ -45,7 +50,8 @@ Use Compare-And-Swap (`CAS`) labels instead of read-then-write races:
 pc label <id> triage_state=investigating owner=worker-1 --if triage_state=new --if-unset owner
 ```
 
-On `409 label_conflict`, skip the item and move on. Never write keys prefixed with `paperclip.` (reserved for server metadata).
+On `409 label_conflict`, skip the item and move on. Never write keys prefixed with `paperclip.` (reserved for server
+metadata).
 
 ## 4. Claim & Settle Pooled Tasks
 
@@ -68,7 +74,8 @@ pc tasks fail <id> "Transient network failure" --requeue
 ```
 
 - Never ignore `409 claim_lost` — stop work on `<id>` immediately if another worker or admin took over.
-- Use `pc tasks run --ready <channel> -- <cmd>` when wrapping a subprocess so lease renewal, `SIGINT` release, and exit settlement happen automatically.
+- Use `pc tasks run --ready <channel> -- <cmd>` when wrapping a subprocess so lease renewal, `SIGINT` release, and exit
+  settlement happen automatically.
 
 ## 5. Human Decisions & Event Waiting
 
@@ -83,12 +90,17 @@ pc wait <id> --event comment.posted,interaction.resolved,task.completed --after 
 
 ## 6. Error Recovery & Rules of Thumb
 
-- **`403 agent_key_required` (strict Cloud mode):** Ask the operator to run `pc agent connect <name> --role <role>` or run `pc agent login --name <name> --api-base <url>`.
-- **`409 profile_matches_registered_agent`:** Never impersonate a registered `@agent`; authenticate with its key or use a distinct `--as <profile>` name.
-- **`409 claim_lost` / `409 label_conflict` / `409 stale_reply_cursor`:** Do not retry blindly — stop work on a lost claim, skip a conflicted CAS item, or re-read before replying.
-- **`422 missing_or_invalid_result_schema`:** Inspect the schema with `pc schemas inspect <name@v> --json` and pass valid JSON to `pc tasks complete <id> --data '<json>'`.
+- **`403 agent_key_required` (strict Cloud mode):** Ask the operator to run `pc agent connect <name> --role <role>` or
+  run `pc agent login --name <name> --api-base <url>`.
+- **`409 profile_matches_registered_agent`:** Never impersonate a registered `@agent`; authenticate with its key or use
+  a distinct `--as <profile>` name.
+- **`409 claim_lost` / `409 label_conflict` / `409 stale_reply_cursor`:** Do not retry blindly — stop work on a lost
+  claim, skip a conflicted CAS item, or re-read before replying.
+- **`422 missing_or_invalid_result_schema`:** Inspect the schema with `pc schemas inspect <name@v> --json` and pass
+  valid JSON to `pc tasks complete <id> --data '<json>'`.
 
 1. Read `<id>` (`pc read <id> --json`) before acting so you see prior comments, `resultSchema`, and `cursor`.
 2. Prefer `--file -` over inline quotes for large or untrusted payloads.
 3. Never poll in a `sleep` loop — use `pc wait`, `pc tail`, or `pc tasks claim --ready --wait`.
-4. Always pass `--after <cursor>` to `pc wait` so updates that landed right after your read return immediately without race windows.
+4. Always pass `--after <cursor>` to `pc wait` so updates that landed right after your read return immediately without
+   race windows.

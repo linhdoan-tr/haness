@@ -20,8 +20,8 @@ barrel `src/tools/index.ts`.
 
 ## Two dispositions, plus a separate control-plane list
 
-A tool descriptor's `disposition` is either **`always_agent_tool`** or
-**`optional_agent_tool`**. Control-plane-owned operations are a separate frozen
+A tool descriptor's `disposition` is either **`always_agent_tool`** or **`optional_agent_tool`**. Control-plane-owned
+operations are a separate frozen
 list, not a disposition — they are never exposed as tools. See
 [capability disposition](capability-disposition.md) and
 [authorization and exposure](capability-authorization-and-exposure.md).
@@ -51,18 +51,18 @@ task permissions still apply to every retry.
 
 ### Optional tools (26), by group
 
-| Group | Tools |
-| --- | --- |
-| discovery | `search_tasks`, `list_agents`, `list_projects`, `list_goals` |
-| delegation_dependencies | `create_task`, `reassign_task`, `set_dependencies` |
-| governance | `list_approvals`, `request_approval`, `decide_approval`, `comment_on_approval` |
-| cases | `list_cases`, `upsert_case` |
-| workspace_runtime | `get_workspace_runtime`, `control_workspace_service` |
-| routines | `list_routines`, `manage_routine` |
-| company_skills | `create_skill`, `update_skill`, `list_company_skills`, `sync_company_skills` |
-| secrets | `list_secret_metadata`, `read_secret_value` |
-| portability_admin | `export_company`, `administer_company` |
-| test_escape_hatch | `generic_api_request` |
+| Group                   | Tools                                                                          |
+|-------------------------|--------------------------------------------------------------------------------|
+| discovery               | `search_tasks`, `list_agents`, `list_projects`, `list_goals`                   |
+| delegation_dependencies | `create_task`, `reassign_task`, `set_dependencies`                             |
+| governance              | `list_approvals`, `request_approval`, `decide_approval`, `comment_on_approval` |
+| cases                   | `list_cases`, `upsert_case`                                                    |
+| workspace_runtime       | `get_workspace_runtime`, `control_workspace_service`                           |
+| routines                | `list_routines`, `manage_routine`                                              |
+| company_skills          | `create_skill`, `update_skill`, `list_company_skills`, `sync_company_skills`   |
+| secrets                 | `list_secret_metadata`, `read_secret_value`                                    |
+| portability_admin       | `export_company`, `administer_company`                                         |
+| test_escape_hatch       | `generic_api_request`                                                          |
 
 ## Descriptor shape
 

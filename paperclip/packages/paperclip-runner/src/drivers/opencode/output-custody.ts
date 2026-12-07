@@ -1,7 +1,7 @@
-import { createHash, randomBytes } from "node:crypto";
-import { accessSync, constants, statSync } from "node:fs";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { basename, delimiter, isAbsolute, join } from "node:path";
+import {createHash, randomBytes} from "node:crypto";
+import {accessSync, constants, statSync} from "node:fs";
+import {mkdir, readFile, rename, writeFile} from "node:fs/promises";
+import {basename, delimiter, isAbsolute, join} from "node:path";
 
 /**
  * Output custody keeps the exact values of configured secrets out of what
@@ -33,38 +33,39 @@ export const OUTPUT_CUSTODY_NONCE_ENV = "PAPERCLIP_OUTPUT_CUSTODY_NONCE";
 export const OUTPUT_CUSTODY_DIRECTORY_ENV = "PAPERCLIP_OUTPUT_CUSTODY_DIR";
 
 export class OutputCustodyUnavailableError extends Error {
-  readonly code = "opencode_output_custody_unavailable" as const;
-  constructor(message: string) {
-    super(message);
-    this.name = "OutputCustodyUnavailableError";
-  }
+    readonly code = "opencode_output_custody_unavailable" as const;
+
+    constructor(message: string) {
+        super(message);
+        this.name = "OutputCustodyUnavailableError";
+    }
 }
 
 export interface OpenCodeOutputCustody {
-  /** OpenCode configuration entries. */
-  config: { shell: string; plugin: string[] };
-  /** Environment for the OpenCode process. Names and a per-launch nonce only. */
-  environment: Record<string, string>;
-  /** Exact strings removed from output, longest first. */
-  values: string[];
+    /** OpenCode configuration entries. */
+    config: { shell: string; plugin: string[] };
+    /** Environment for the OpenCode process. Names and a per-launch nonce only. */
+    environment: Record<string, string>;
+    /** Exact strings removed from output, longest first. */
+    values: string[];
 }
 
 /** The exact strings to remove for each secret value: the value and each line of a multi-line value. */
 export function outputCustodyValues(values: readonly string[]): string[] {
-  const result = new Set<string>();
-  for (const value of values) {
-    for (const candidate of [value, ...value.split("\n").map(line => line.replace(/\r$/, ""))]) {
-      if (candidate.length >= OUTPUT_CUSTODY_MIN_VALUE_LENGTH) result.add(candidate);
+    const result = new Set<string>();
+    for (const value of values) {
+        for (const candidate of [value, ...value.split("\n").map(line => line.replace(/\r$/, ""))]) {
+            if (candidate.length >= OUTPUT_CUSTODY_MIN_VALUE_LENGTH) result.add(candidate);
+        }
     }
-  }
-  return [...result].sort((left, right) => right.length - left.length || (left < right ? -1 : 1));
+    return [...result].sort((left, right) => right.length - left.length || (left < right ? -1 : 1));
 }
 
 /** Replace every exact secret value in text. */
 export function redactOutputCustodyText(text: string, values: readonly string[]): string {
-  let result = text;
-  for (const value of values) if (result.includes(value)) result = result.split(value).join(OUTPUT_CUSTODY_REDACTION);
-  return result;
+    let result = text;
+    for (const value of values) if (result.includes(value)) result = result.split(value).join(OUTPUT_CUSTODY_REDACTION);
+    return result;
 }
 
 /**
@@ -74,14 +75,14 @@ export function redactOutputCustodyText(text: string, values: readonly string[])
  * output and is refused rather than left unprotected.
  */
 export function assertOutputCustodyProtects(values: readonly string[]): void {
-  for (const value of values) {
-    const lines = value.split("\n").map(line => line.replace(/\r$/, ""));
-    if (value.length > 0 && !lines.some(line => line.length >= OUTPUT_CUSTODY_MIN_VALUE_LENGTH)) {
-      throw new OutputCustodyUnavailableError(
-        `A configured secret is too short to keep out of agent output; use a value of at least ${OUTPUT_CUSTODY_MIN_VALUE_LENGTH} characters.`,
-      );
+    for (const value of values) {
+        const lines = value.split("\n").map(line => line.replace(/\r$/, ""));
+        if (value.length > 0 && !lines.some(line => line.length >= OUTPUT_CUSTODY_MIN_VALUE_LENGTH)) {
+            throw new OutputCustodyUnavailableError(
+                `A configured secret is too short to keep out of agent output; use a value of at least ${OUTPUT_CUSTODY_MIN_VALUE_LENGTH} characters.`,
+            );
+        }
     }
-  }
 }
 
 /**
@@ -92,44 +93,44 @@ export function assertOutputCustodyProtects(values: readonly string[]): void {
  * keeps the common path to the original bytes.
  */
 export function redactOpenCodeModelRequest(body: Buffer, values: readonly string[], payload?: unknown) {
-  if (!values.some(value => body.includes(value) || body.includes(JSON.stringify(value).slice(1, -1)))) return null;
-  const parsed = payload ?? JSON.parse(body.toString("utf8"));
-  let changed = false;
-  const visit = (node: unknown, depth: number): unknown => {
-    if (typeof node === "string") {
-      const redacted = redactOutputCustodyText(node, values);
-      if (redacted !== node) changed = true;
-      return redacted;
-    }
-    if (!node || typeof node !== "object" || depth > 256) return node;
-    if (Array.isArray(node)) {
-      for (let index = 0; index < node.length; index++) node[index] = visit(node[index], depth + 1);
-    } else {
-      for (const key of Object.keys(node)) (node as Record<string, unknown>)[key] = visit((node as Record<string, unknown>)[key], depth + 1);
-    }
-    return node;
-  };
-  const result = visit(parsed, 0);
-  return changed ? Buffer.from(JSON.stringify(result), "utf8") : null;
+    if (!values.some(value => body.includes(value) || body.includes(JSON.stringify(value).slice(1, -1)))) return null;
+    const parsed = payload ?? JSON.parse(body.toString("utf8"));
+    let changed = false;
+    const visit = (node: unknown, depth: number): unknown => {
+        if (typeof node === "string") {
+            const redacted = redactOutputCustodyText(node, values);
+            if (redacted !== node) changed = true;
+            return redacted;
+        }
+        if (!node || typeof node !== "object" || depth > 256) return node;
+        if (Array.isArray(node)) {
+            for (let index = 0; index < node.length; index++) node[index] = visit(node[index], depth + 1);
+        } else {
+            for (const key of Object.keys(node)) (node as Record<string, unknown>)[key] = visit((node as Record<string, unknown>)[key], depth + 1);
+        }
+        return node;
+    };
+    const result = visit(parsed, 0);
+    return changed ? Buffer.from(JSON.stringify(result), "utf8") : null;
 }
 
 function executable(path: string): boolean {
-  try {
-    if (!statSync(path).isFile()) return false;
-    accessSync(path, constants.X_OK);
-    return true;
-  } catch {
-    return false;
-  }
+    try {
+        if (!statSync(path).isFile()) return false;
+        accessSync(path, constants.X_OK);
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 function findExecutable(name: string, environment: NodeJS.ProcessEnv, fallbacks: readonly string[] = []): string | null {
-  for (const directory of (environment.PATH ?? "").split(delimiter)) {
-    if (!directory || !isAbsolute(directory)) continue;
-    const candidate = join(directory, name);
-    if (executable(candidate)) return candidate;
-  }
-  return fallbacks.find(executable) ?? null;
+    for (const directory of (environment.PATH ?? "").split(delimiter)) {
+        if (!directory || !isAbsolute(directory)) continue;
+        const candidate = join(directory, name);
+        if (executable(candidate)) return candidate;
+    }
+    return fallbacks.find(executable) ?? null;
 }
 
 /**
@@ -137,8 +138,8 @@ function findExecutable(name: string, environment: NodeJS.ProcessEnv, fallbacks:
  * SHELL): zsh on macOS, otherwise the first bash on PATH, otherwise sh.
  */
 export function openCodeDefaultShell(environment: NodeJS.ProcessEnv, platform: NodeJS.Platform = process.platform): string {
-  if (platform === "darwin" && executable("/bin/zsh")) return "/bin/zsh";
-  return findExecutable("bash", environment) ?? "/bin/sh";
+    if (platform === "darwin" && executable("/bin/zsh")) return "/bin/zsh";
+    return findExecutable("bash", environment) ?? "/bin/sh";
 }
 
 const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
@@ -192,8 +193,14 @@ function redact(line,   i, s, out, k) {
  * (macOS assesses each newly written executable on its first run, which costs
  * over 100 ms).
  */
-export function outputCustodyWrapper(input: { realShell: string; awk: string; mkfifo: string; remove: string; filter: string }): string {
-  return `#!/bin/sh
+export function outputCustodyWrapper(input: {
+    realShell: string;
+    awk: string;
+    mkfifo: string;
+    remove: string;
+    filter: string
+}): string {
+    return `#!/bin/sh
 dir=\${${OUTPUT_CUSTODY_DIRECTORY_ENV}:-}
 expected=
 [ -n "$dir" ] && [ -f "$dir/ready" ] && IFS= read -r expected < "$dir/ready"
@@ -253,14 +260,14 @@ export const PaperclipOutputCustody = async () => {
 
 /** Write a file once; concurrent launches converge on the same bytes through an atomic rename. */
 async function writeStable(path: string, content: string, mode: number): Promise<void> {
-  try {
-    if ((await readFile(path, "utf8")) === content) return;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-  }
-  const temporary = `${path}.${process.pid}.${randomBytes(6).toString("hex")}`;
-  await writeFile(temporary, content, { mode });
-  await rename(temporary, path);
+    try {
+        if ((await readFile(path, "utf8")) === content) return;
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    const temporary = `${path}.${process.pid}.${randomBytes(6).toString("hex")}`;
+    await writeFile(temporary, content, {mode});
+    await rename(temporary, path);
 }
 
 /**
@@ -272,53 +279,55 @@ async function writeStable(path: string, content: string, mode: number): Promise
  * already installed to keep that install off the first tool call.
  */
 export async function prepareOpenCodeOutputCustody(input: {
-  directory: string;
-  binDirectory: string;
-  configDirectory: string;
-  environment: NodeJS.ProcessEnv;
-  secrets: ReadonlyArray<{ name: string; value: string }>;
-  platform?: NodeJS.Platform;
+    directory: string;
+    binDirectory: string;
+    configDirectory: string;
+    environment: NodeJS.ProcessEnv;
+    secrets: ReadonlyArray<{ name: string; value: string }>;
+    platform?: NodeJS.Platform;
 }): Promise<OpenCodeOutputCustody | null> {
-  const secrets = input.secrets.filter(secret => input.environment[secret.name] === secret.value);
-  assertOutputCustodyProtects(secrets.map(secret => secret.value));
-  const values = outputCustodyValues(secrets.map(secret => secret.value));
-  if (values.length === 0) return null;
-  const awk = findExecutable("awk", input.environment, ["/usr/bin/awk", "/bin/awk"]);
-  const mkfifo = findExecutable("mkfifo", input.environment, ["/usr/bin/mkfifo", "/bin/mkfifo"]);
-  const remove = findExecutable("rm", input.environment, ["/bin/rm", "/usr/bin/rm"]);
-  if (!awk || !mkfifo || !remove) {
-    throw new OutputCustodyUnavailableError("Secret output protection needs awk, mkfifo and rm on this computer.");
-  }
-  const realShell = openCodeDefaultShell(input.environment, input.platform);
-  const wrapperFor = (filter: string) => outputCustodyWrapper({ realShell, awk, mkfifo, remove, filter });
-  const identity = createHash("sha256").update(OUTPUT_CUSTODY_AWK).update("\0").update(wrapperFor("")).digest("hex").slice(0, 24);
-  const bin = join(input.binDirectory, identity);
-  const filter = join(bin, "redact.awk");
-  // Named like the real shell so OpenCode applies the same shell semantics.
-  const shell = join(bin, basename(realShell));
-  const plugin = join(input.directory, "paperclip-output-custody.js");
-  await Promise.all([
-    mkdir(bin, { recursive: true, mode: 0o700 }),
-    mkdir(input.directory, { recursive: true, mode: 0o700 }),
-    mkdir(join(input.configDirectory, "node_modules"), { recursive: true, mode: 0o700 }),
-  ]);
-  await Promise.all([
-    writeStable(filter, OUTPUT_CUSTODY_AWK, 0o600),
-    writeStable(shell, wrapperFor(filter), 0o700),
-    writeFile(plugin, OUTPUT_CUSTODY_PLUGIN, { mode: 0o600 }),
-    writeFile(
-      join(input.configDirectory, "package-lock.json"),
-      `${JSON.stringify({ lockfileVersion: 3, packages: { "": { dependencies: { "@opencode-ai/plugin": "*" } } } })}\n`,
-      { mode: 0o600, flag: "wx" },
-    ).catch((error: NodeJS.ErrnoException) => { if (error.code !== "EEXIST") throw error; }),
-  ]);
-  return {
-    config: { shell, plugin: [`file://${plugin}`] },
-    environment: {
-      [OUTPUT_CUSTODY_KEYS_ENV]: secrets.map(secret => secret.name).join(" "),
-      [OUTPUT_CUSTODY_NONCE_ENV]: randomBytes(16).toString("hex"),
-      [OUTPUT_CUSTODY_DIRECTORY_ENV]: input.directory,
-    },
-    values,
-  };
+    const secrets = input.secrets.filter(secret => input.environment[secret.name] === secret.value);
+    assertOutputCustodyProtects(secrets.map(secret => secret.value));
+    const values = outputCustodyValues(secrets.map(secret => secret.value));
+    if (values.length === 0) return null;
+    const awk = findExecutable("awk", input.environment, ["/usr/bin/awk", "/bin/awk"]);
+    const mkfifo = findExecutable("mkfifo", input.environment, ["/usr/bin/mkfifo", "/bin/mkfifo"]);
+    const remove = findExecutable("rm", input.environment, ["/bin/rm", "/usr/bin/rm"]);
+    if (!awk || !mkfifo || !remove) {
+        throw new OutputCustodyUnavailableError("Secret output protection needs awk, mkfifo and rm on this computer.");
+    }
+    const realShell = openCodeDefaultShell(input.environment, input.platform);
+    const wrapperFor = (filter: string) => outputCustodyWrapper({realShell, awk, mkfifo, remove, filter});
+    const identity = createHash("sha256").update(OUTPUT_CUSTODY_AWK).update("\0").update(wrapperFor("")).digest("hex").slice(0, 24);
+    const bin = join(input.binDirectory, identity);
+    const filter = join(bin, "redact.awk");
+    // Named like the real shell so OpenCode applies the same shell semantics.
+    const shell = join(bin, basename(realShell));
+    const plugin = join(input.directory, "paperclip-output-custody.js");
+    await Promise.all([
+        mkdir(bin, {recursive: true, mode: 0o700}),
+        mkdir(input.directory, {recursive: true, mode: 0o700}),
+        mkdir(join(input.configDirectory, "node_modules"), {recursive: true, mode: 0o700}),
+    ]);
+    await Promise.all([
+        writeStable(filter, OUTPUT_CUSTODY_AWK, 0o600),
+        writeStable(shell, wrapperFor(filter), 0o700),
+        writeFile(plugin, OUTPUT_CUSTODY_PLUGIN, {mode: 0o600}),
+        writeFile(
+            join(input.configDirectory, "package-lock.json"),
+            `${JSON.stringify({lockfileVersion: 3, packages: {"": {dependencies: {"@opencode-ai/plugin": "*"}}}})}\n`,
+            {mode: 0o600, flag: "wx"},
+        ).catch((error: NodeJS.ErrnoException) => {
+            if (error.code !== "EEXIST") throw error;
+        }),
+    ]);
+    return {
+        config: {shell, plugin: [`file://${plugin}`]},
+        environment: {
+            [OUTPUT_CUSTODY_KEYS_ENV]: secrets.map(secret => secret.name).join(" "),
+            [OUTPUT_CUSTODY_NONCE_ENV]: randomBytes(16).toString("hex"),
+            [OUTPUT_CUSTODY_DIRECTORY_ENV]: input.directory,
+        },
+        values,
+    };
 }

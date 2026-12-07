@@ -1,4 +1,4 @@
-import { AGENT_ROLE_LABELS, type AgentRole } from "@paperclipai/shared";
+import {AGENT_ROLE_LABELS, type AgentRole} from "@paperclipai/shared";
 
 /**
  * The name the wizard offers before the customer picks a role. It is a job
@@ -28,8 +28,8 @@ export const DEFAULT_AGENT_NAME = "Chief of staff";
  * invisible: the field still has *a* plausible name in it afterwards.
  */
 const WIZARD_SUPPLIED_NAMES: ReadonlySet<string> = new Set([
-  DEFAULT_AGENT_NAME,
-  ...Object.values(AGENT_ROLE_LABELS),
+    DEFAULT_AGENT_NAME,
+    ...Object.values(AGENT_ROLE_LABELS),
 ]);
 
 /**
@@ -37,12 +37,12 @@ const WIZARD_SUPPLIED_NAMES: ReadonlySet<string> = new Set([
  * still holds something the wizard supplied, otherwise the customer's own text.
  */
 export function nextAgentNameForRole(params: {
-  currentName: string;
-  nextRole: AgentRole;
+    currentName: string;
+    nextRole: AgentRole;
 }): string {
-  const current = params.currentName.trim();
-  if (current === "" || WIZARD_SUPPLIED_NAMES.has(current)) {
-    return AGENT_ROLE_LABELS[params.nextRole];
-  }
-  return params.currentName;
+    const current = params.currentName.trim();
+    if (current === "" || WIZARD_SUPPLIED_NAMES.has(current)) {
+        return AGENT_ROLE_LABELS[params.nextRole];
+    }
+    return params.currentName;
 }

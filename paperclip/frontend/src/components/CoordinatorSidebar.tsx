@@ -1,19 +1,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Inbox, Boxes, CircleCheck, Compass, Folder, History, LayoutDashboard, MessageCircle, MoreHorizontal, Network, Plus, Repeat, Search, Settings, SquarePen, Unplug, type LucideIcon } from "lucide-react";
-import type { Agent, IssueSummary, Project } from "@paperclipai/shared";
+import { Inbox, BookOpen, Boxes, Compass, Folder, History, LayoutDashboard, ListChecks, MessageCircle, Network, PanelLeftClose, PanelLeftOpen, Repeat, Search, Settings, Unplug, Workflow, type LucideIcon } from "lucide-react";
+import type { Agent, DeploymentMode, IssueSummary, Project } from "@paperclipai/shared";
 import { useCoordinatorAttentionCount } from "@/hooks/useCoordinatorAttentionCount";
 import { instanceSettingsApi } from "@/api/instanceSettings";
 import { useAgentChatNavigation } from "@/hooks/useAgentChatNavigation";
 import { useResponsibilitiesEnabled } from "@/hooks/useResponsibilitiesEnabled";
+import { useSidebar } from "@/context/SidebarContext";
 import { useRecentTasks } from "@/hooks/useRecentTasks";
 import { useRecentTaskOpenWarmup } from "@/hooks/useRecentTaskOpenWarmup";
 import { projectPinKey, usePinnedNavigation } from "@/hooks/usePinnedNavigation";
-import { useDialogActions } from "@/context/DialogContext";
-import { useSidebar } from "@/context/SidebarContext";
 import { queryKeys } from "@/lib/queryKeys";
 import type { RecentTaskEntry } from "@/lib/recent-tasks";
-import { Link, useLocation } from "@/lib/router";
+import { useLocation } from "@/lib/router";
 import { agentRouteRef, projectRouteRef } from "@/lib/utils";
 import { SidebarCompanyMenu } from "./SidebarCompanyMenu";
 import { SidebarNavItem } from "./SidebarNavItem";
@@ -21,7 +20,7 @@ import { RecentTaskNavItem, recentTaskPathRef } from "./RecentTaskNavItem";
 import { SidebarSection } from "./SidebarSection";
 import { TruncatedTextMarqueeProvider } from "./TruncatedText";
 import { useScrollbarWhileScrolling } from "./side-panel/use-scrollbar-while-scrolling";
-import { Flyout, FlyoutContent, FlyoutTrigger, FlyoutAppearanceProvider } from "./ui/flyout";
+import { FlyoutAppearanceProvider } from "./ui/flyout";
 import { Button } from "./ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { StatusIcon } from "./StatusIcon";
@@ -32,23 +31,72 @@ import { PinnedNavigationList, type PinnedNavigationItem } from "./PinnedNavigat
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { NavigationPinButton, type PinControls } from "./NavigationPinButton";
 import { SidebarProjectTasks } from "./SidebarProjectTasks";
+import { SidebarAccountMenu } from "./SidebarAccountMenu";
 
 const NO_RECENT_TASKS: never[] = [];
 const TASK_PIN_ID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const taskPinKey = (companyId: string, id: string) => `task:${companyId}:${id}`;
 
-const moreDestinations = [
-  { label: "Search", to: "/search", icon: Search },
-  { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+const workspaceDestinations = [
+  // Agent Tasks is the single task concept (the legacy /issues board is retired from nav).
+  { label: "Tasks", to: "/agent-tasks", icon: ListChecks },
   { label: "Projects", to: "/projects", icon: Folder },
   { label: "Routines", to: "/routines", icon: Repeat },
+  { label: "Workflows", to: "/workflows", icon: Workflow },
   { label: "Artifacts", to: "/artifacts", icon: Boxes },
+  { label: "Knowledge", to: "/knowledge", icon: BookOpen },
   { label: "Agents", to: "/agents/all", icon: Network },
   { label: "Skills", to: "/skills", icon: Boxes },
   { label: "Plugins", to: "/apps", icon: Unplug },
   { label: "Audit", to: "/activity", icon: History },
   { label: "Settings", to: "/settings", icon: Settings },
 ] as const;
+
+/** Persistent desktop destinations when the full sidebar is collapsed. */
+export function SidebarIconRail({ deploymentMode }: { deploymentMode?: DeploymentMode }) {
+  const { toggleSidebar } = useSidebar();
+  const { companyId, chats } = useAgentChatNavigation();
+  const { enabled: responsibilitiesHome } = useResponsibilitiesEnabled();
+  const attentionCount = useCoordinatorAttentionCount(companyId);
+  const unreadChats = chats.data?.filter(chat => chat.isUnreadForMe).length ?? 0;
+  const location = useLocation();
+  const { data: experimental } = useQuery({
+    queryKey: queryKeys.instance.experimentalSettings,
+    queryFn: () => instanceSettingsApi.getExperimental(),
+  });
+  const groups = [
+    [
+      { label: "Dashboard", to: responsibilitiesHome ? "/responsibilities" : "/dashboard", icon: responsibilitiesHome ? Compass : LayoutDashboard, count: 0 },
+      { label: "Inbox", to: "/decisions", icon: Inbox, count: attentionCount },
+      { label: "Chat", to: "/chats", icon: MessageCircle, count: unreadChats },
+      { label: "Search", to: "/search", icon: Search, count: 0 },
+    ],
+    [
+      ...workspaceDestinations.filter(item => ["/agent-tasks", "/projects", "/routines", "/workflows", "/artifacts", "/knowledge"].includes(item.to)),
+      ...(experimental?.enableCases ? [{ label: "Cases", to: "/cases", icon: Boxes }] : []),
+    ],
+    workspaceDestinations.filter(item => ["/agents/all", "/skills", "/apps"].includes(item.to)),
+    workspaceDestinations.filter(item => ["/activity", "/settings"].includes(item.to)),
+  ];
+  return <aside className="flex h-full w-full flex-col border-r border-border bg-sidebar" aria-label="Collapsed sidebar">
+    <div className="flex h-(--design-page-header-height) shrink-0 items-center justify-center">
+      <Tooltip><TooltipTrigger asChild><Button autoFocus variant="ghost" size="icon" onClick={toggleSidebar} aria-label="Expand sidebar" aria-expanded={false}><PanelLeftOpen aria-hidden /></Button></TooltipTrigger><TooltipContent side="right">Expand sidebar</TooltipContent></Tooltip>
+    </div>
+    <nav aria-label="Workspace navigation" className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-2">
+      {groups.map((items, index) => <div key={index} className="flex w-full shrink-0 flex-col items-center gap-0.5">
+        {index > 0 && <div role="separator" className="my-1 w-6 border-t border-border" />}
+        {items.map(item => {
+          const count = "count" in item ? item.count : 0;
+          const label = count > 0 ? `${item.label} · ${count} ${item.to === "/decisions" ? "decisions" : "unread chats"}` : item.label;
+          return <Tooltip key={item.to}><TooltipTrigger asChild>
+            <div><SidebarNavItem to={item.to} label={label} icon={item.icon} alert={count > 0} labelClassName="sr-only" className="mx-0 size-10 shrink-0 justify-center p-0" active={item.to === "/agents/all" ? /\/agents(?:\/|$)/.test(location.pathname) : undefined} /></div>
+          </TooltipTrigger><TooltipContent side="right">{label}</TooltipContent></Tooltip>;
+        })}
+      </div>)}
+    </nav>
+    <SidebarAccountMenu compact deploymentMode={deploymentMode} />
+  </aside>;
+}
 
 export function buildPinnedNavigationItems(
   pins: readonly string[],
@@ -112,7 +160,7 @@ function RecentNavigationList({ children }: { children: ReactNode }) {
     if (contentRef.current) observer?.observe(contentRef.current);
     return () => { viewport.removeEventListener("scroll", measure); observer?.disconnect(); };
   }, []);
-  return <div ref={scrollRef} className="design-sidebar-recent-list scrollbar-while-scrolling" onScroll={handleScroll} role="region" aria-label="Recents" tabIndex={0}>
+  return <div ref={scrollRef} className="design-sidebar-recent-list max-h-64 scrollbar-while-scrolling" onScroll={handleScroll} role="region" aria-label="Recents" tabIndex={0}>
     <div ref={contentRef} className="design-sidebar-recent-content">{children}</div>
   </div>;
 }
@@ -120,6 +168,7 @@ function RecentNavigationList({ children }: { children: ReactNode }) {
 /** The navigation is a view of the existing records; it never creates a chat
  * or task just because someone visits or switches agents. */
 export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
+  const { sidebarOpen, toggleSidebar } = useSidebar();
   const { companyId, userId, agents, chats, session } = useAgentChatNavigation();
   const unreadChatCount = chats.data?.filter(chat => chat.isUnreadForMe).length ?? 0;
   const pinnedNavigation = usePinnedNavigation(userId);
@@ -136,28 +185,19 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
     queryKey: queryKeys.instance.experimentalSettings,
     queryFn: () => instanceSettingsApi.getExperimental(),
   });
-  // Responsibilities (experimental) is home, named Dashboard, and leads Chat,
-  // Tasks and Inbox. The classic dashboard leaves More: one Dashboard at a time.
+  // The home flag selects one Dashboard destination; all pages stay visible.
   const { enabled: responsibilitiesHome } = useResponsibilitiesEnabled();
-  const destinations = useMemo(() => {
-    const base = responsibilitiesHome
-      ? moreDestinations.filter((item) => item.to !== "/dashboard")
-      : moreDestinations;
-    return experimental?.enableCases ? [...base, { label: "Cases", to: "/cases", icon: Boxes }] : base;
-  }, [experimental?.enableCases, responsibilitiesHome]);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [recentsOpen, setRecentsOpen] = useState(true);
-  const moreContentRef = useRef<HTMLDivElement>(null);
   const { entries: recentTasks, pinnedTasks } = useRecentTasks({ companyId, userId, pinnedTaskIds });
-  const { isMobile, setSidebarOpen } = useSidebar();
   // Warm opens only while the Recents list is on screen.
   const location = useLocation();
   useRecentTaskOpenWarmup({ companyId, userId, tasks: session.isSuccess ? recentTasks : NO_RECENT_TASKS, navigationKey: location.pathname });
-  const { openNewIssue } = useDialogActions();
   const attentionCount = useCoordinatorAttentionCount(companyId);
   const { data: projects } = useQuery({ ...companyProjectsQuery(companyId!), enabled: !!companyId });
-  const orderedPins = useMemo(() => buildPinnedNavigationItems(pinnedNavigation.pins, agents.data ?? [], destinations,
-    pinnedTasks, session.isSuccess ? projects : undefined), [pinnedNavigation.pins, agents.data, destinations, pinnedTasks, projects, session.isSuccess]);
+  // Fixed destinations already appear in the sidebar. Keep saved route pins
+  // intact, but show only record shortcuts here so navigation never repeats.
+  const orderedPins = useMemo(() => buildPinnedNavigationItems(pinnedNavigation.pins, agents.data ?? [], [],
+    pinnedTasks, session.isSuccess ? projects : undefined), [pinnedNavigation.pins, agents.data, pinnedTasks, projects, session.isSuccess]);
   // Only project IDs and visit times are kept in memory. Labels and task lists
   // always come from the authorized API, scoped to the current person/company.
   const scope = `${companyId}:${userId}`;
@@ -179,46 +219,38 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
       ? [{ kind: "project" as const, id: project.id, time: projectVisits.entries[project.id]!, project }] : []);
     return [...taskRows, ...chatRows, ...projectRows].sort((a, b) => b.time - a.time);
   }, [agents.data, chats.data, recentTasks, projects, projectVisits, scope]);
-  const newTaskButton = <Button type="button" variant="ghost" className="design-sidebar-new-task rounded-lg" aria-label="New task" onClick={() => openNewIssue()}>
-    <SquarePen aria-hidden />
-    <span className="truncate">New task</span>
-  </Button>;
   return <FlyoutAppearanceProvider><TruncatedTextMarqueeProvider><aside className="coordinator-sidebar design-sidebar w-full">
     <div className="design-sidebar-brand">
-      <SidebarCompanyMenu showChevron={false} />
-      <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-sm" className="design-sidebar-search" aria-label="Global search" onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true, cancelable: true }))}><Search aria-hidden /></Button></TooltipTrigger><TooltipContent side="right">Search tasks, agents, projects</TooltipContent></Tooltip>
+      <SidebarCompanyMenu compact />
+      <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-sm" className="design-sidebar-search" aria-label="Collapse sidebar" aria-expanded={sidebarOpen} onClick={toggleSidebar}><PanelLeftClose aria-hidden /></Button></TooltipTrigger><TooltipContent side="right">Collapse sidebar</TooltipContent></Tooltip>
     </div>
     <nav className="design-sidebar-navigation" aria-label="Workspace navigation">
       <div className="design-sidebar-primary">
-        {newTaskButton}
-        <div className="design-sidebar-primary my-2">
-          {responsibilitiesHome && <SidebarNavItem className="design-sidebar-item" to="/responsibilities" label="Dashboard" icon={Compass} />}
-          <SidebarNavItem className="design-sidebar-item" to="/chats" label="Chat" icon={MessageCircle} badge={unreadChatCount} badgeLabel="unread chats" />
-          <div className="group/coordinator-new relative">
-            <SidebarNavItem to="/issues" label="Tasks" icon={CircleCheck} className="design-sidebar-item pr-9" />
-            <button type="button" aria-label="New task" title="New task" onClick={() => openNewIssue()}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity group-hover/coordinator-new:opacity-100 group-focus-within/coordinator-new:opacity-100 pointer-coarse:opacity-100 hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"><Plus className="size-4" /></button>
-          </div>
+        <div className="design-sidebar-primary">
+          <SidebarNavItem className="design-sidebar-item" to={responsibilitiesHome ? "/responsibilities" : "/dashboard"} label="Dashboard" icon={responsibilitiesHome ? Compass : LayoutDashboard} />
           <SidebarNavItem className="design-sidebar-item" to="/decisions" label="Inbox" icon={Inbox} badge={attentionCount} badgeLabel="decisions" />
-          {orderedPins.length > 0 && <PinnedNavigationList key={`${companyId}:${userId}`} items={orderedPins} userId={userId} onReorder={pinnedNavigation.reorder} onUnpin={pinnedNavigation.toggle} />}
+          <SidebarNavItem className="design-sidebar-item" to="/chats" label="Chat" icon={MessageCircle} badge={unreadChatCount} badgeLabel="unread chats" />
+          <SidebarNavItem className="design-sidebar-item" to="/search" label="Search" icon={Search} trailing={<kbd className="ml-auto rounded border border-border px-1.5 font-sans text-xs text-muted-foreground" title="Search current page or quick search">/</kbd>} />
         </div>
-        <Flyout open={moreOpen} onOpenChange={setMoreOpen}>
-          <FlyoutTrigger asChild><button type="button" aria-label="More workspace pages" className="design-sidebar-item flex w-auto items-center gap-2.5 rounded-lg py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring"><MoreHorizontal className="size-4 shrink-0" /><span>More</span></button></FlyoutTrigger>
-          <FlyoutContent ref={moreContentRef} tabIndex={-1} onOpenAutoFocus={(event) => { event.preventDefault(); moreContentRef.current?.focus(); }} side={isMobile ? "bottom" : "right"} align="start" className="w-56 p-1" aria-label="More workspace pages">
-            {destinations.map(({ label, to, icon: Icon }, index) => <div key={to}>
-                {index === 6 || index === 10 ? <div role="separator" className="my-1 border-t border-border" /> : null}
-                <div className="group/navigation-pin relative flex items-center rounded-sm transition-colors hover:bg-accent">
-                  <Link to={to} onClick={() => { setMoreOpen(false); if (isMobile) setSidebarOpen(false); }} className="flex min-w-0 flex-1 items-center gap-2 rounded-sm px-2 py-1.5 pr-10 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <Icon className="size-4 shrink-0 text-muted-foreground" />{label}
-                  </Link>
-                  <NavigationPinButton pinKey={to} label={label} pins={pinnedNavigation} className="absolute right-0.5 top-1/2 size-8 -translate-y-1/2 rounded-sm opacity-0 transition-opacity group-hover/navigation-pin:opacity-100 group-focus-within/navigation-pin:opacity-100 pointer-coarse:opacity-100" />
-                </div>
-              </div>)}
-          </FlyoutContent>
-        </Flyout>
       </div>
+      <SidebarSection label="Workspace">
+        {workspaceDestinations.filter(item => ["/agent-tasks", "/projects", "/routines", "/workflows", "/artifacts", "/knowledge"].includes(item.to)).map(item =>
+          <SidebarNavItem key={item.to} className="design-sidebar-item" {...item} />)}
+        {experimental?.enableCases && <SidebarNavItem className="design-sidebar-item" to="/cases" label="Cases" icon={Boxes} />}
+      </SidebarSection>
+      <SidebarSection label="Organization">
+        {workspaceDestinations.filter(item => ["/agents/all", "/skills", "/apps"].includes(item.to)).map(item =>
+          <SidebarNavItem key={item.to} className="design-sidebar-item" {...item} active={item.to === "/agents/all" ? /\/agents(?:\/|$)/.test(location.pathname) : undefined} />)}
+      </SidebarSection>
+      <SidebarSection label="Administration">
+        {workspaceDestinations.filter(item => ["/activity", "/settings"].includes(item.to)).map(item =>
+          <SidebarNavItem key={item.to} className="design-sidebar-item" {...item} />)}
+      </SidebarSection>
+      {orderedPins.length > 0 && <SidebarSection label="Pinned">
+        <PinnedNavigationList key={`${companyId}:${userId}`} items={orderedPins} userId={userId} onReorder={pinnedNavigation.reorder} onUnpin={pinnedNavigation.toggle} />
+      </SidebarSection>}
       {pinnedNavigation.error && <p role="alert" className="px-4 py-2 text-xs text-destructive">{pinnedNavigation.error}</p>}
-      {session.isSuccess && recents.length > 0 && <div className="design-sidebar-recents"><SidebarSection label="Recents" collapsible={{ open: recentsOpen, onOpenChange: setRecentsOpen }}>
+      {session.isSuccess && recents.length > 0 && <div className="shrink-0"><SidebarSection label="Recents" collapsible={{ open: recentsOpen, onOpenChange: setRecentsOpen }}>
         <RecentNavigationList>
         {recents.map(item => item.kind === "task"
           ? <RecentTaskPinRow key={`${scope}:${item.id}`} task={item.task} pins={pinnedNavigation} />
@@ -237,3 +269,4 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
     </nav>
   </aside></TruncatedTextMarqueeProvider></FlyoutAppearanceProvider>;
 }
+

@@ -76,13 +76,13 @@ Implemented:
 
 Additional producer coverage:
 
-| State that changes eligibility | Existing owner paths now signalling before their writes |
-| --- | --- |
-| Task status, assignment, or stale ownership | Task update, terminal checkout/execution release, admin force release, task-tree restoration, archived-member reassignment, chat conversation settlement, queued-comment release, status-decision effects, queue dependency blocking, stale-lock recovery |
+| State that changes eligibility                                   | Existing owner paths now signalling before their writes                                                                                                                                                                                                                          |
+|------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Task status, assignment, or stale ownership                      | Task update, terminal checkout/execution release, admin force release, task-tree restoration, archived-member reassignment, chat conversation settlement, queued-comment release, status-decision effects, queue dependency blocking, stale-lock recovery                        |
 | Competing queued/running run becomes terminal or leaves that set | Lifecycle status writes, queue cancellation, dispatch suppression/stale-run cancellation, retry deferral, active-run watchdog, execution-control recovery, orphan recovery, legacy settlement, native finalizer, finalization reconciler, restart recovery, and session executor |
-| Recovery action status or lineage | Recovery-action service, issue repair routes, execution/legacy recovery resolution, workspace reconstruction, safe replacement, explicit continuation |
-| Historical unsafe failure first appears | Finalizer failure, interaction bridge finalization error, coordinator-store retry marking |
-| Deletion removes a competing run | Agent and company deletion signal the company before deleting runs |
+| Recovery action status or lineage                                | Recovery-action service, issue repair routes, execution/legacy recovery resolution, workspace reconstruction, safe replacement, explicit continuation                                                                                                                            |
+| Historical unsafe failure first appears                          | Finalizer failure, interaction bridge finalization error, coordinator-store retry marking                                                                                                                                                                                        |
+| Deletion removes a competing run                                 | Agent and company deletion signal the company before deleting runs                                                                                                                                                                                                               |
 
 Signals carry only company and optional issue IDs. Run writers use their already
 loaded native issue and legacy context issue; both distinct references are sent.
@@ -153,8 +153,7 @@ and recovery-action producers then replaced the direct-hint fixture; all 71
 export cases passed. A combined command also ran one non-database recovery test
 but skipped 88 PostgreSQL cases because their separate environment variable was
 unset (`/tmp/sleep46-owner-v3.log`). Those skips are not acceptance evidence.
-With its dedicated database explicitly set, all 89 recovery-action tests passed
-(`/tmp/sleep46-recovery-v1.log`).
+With its dedicated database explicitly set, all 89 recovery-action tests passed (`/tmp/sleep46-recovery-v1.log`).
 
 Server typechecks passed after the worker, producer, and no-op notification
 changes. The final combined run passed all 161 tests with no skips: 72 export-owner
@@ -212,7 +211,6 @@ export fixture setup because the reused database retained its fixed company
 prefix; the complete export suite subsequently passed on a fresh dedicated
 database. Final integrated typecheck, build, and remote checks remain required.
 
-
 ## Current migration410 integration and complete acceptance
 
 Only this slice's unlanded 0402 migration artifacts were deferred before a
@@ -234,32 +232,32 @@ seconds. The selection covers real export and recovery-action producers,
 workspace reconstruction, explicit continuation, interaction routing, Stop,
 queue admission, Slack and all 968 native-session cases. Per-file counts:
 
-| Complete file | Passing cases |
-| --- | ---: |
-| src/__tests__/issue-recovery-actions.test.ts | 89 |
-| src/__tests__/native-finalization-recovery.test.ts | 32 |
-| src/__tests__/native-interaction-bridge.test.ts | 7 |
-| src/__tests__/native-workspace-sync.test.ts | 10 |
-| src/__tests__/recovery-stale-issue-lock-sweep.test.ts | 40 |
-| src/__tests__/server-startup-feedback-export.test.ts | 65 |
-| src/__tests__/slack-conversation-lifecycle.test.ts | 41 |
-| src/modules/run-dispatch/adapters/postgres.test.ts | 69 |
-| src/modules/wake-queue/adapters/postgres.test.ts | 93 |
-| src/modules/wake-queue/adapters/queued-comment-postgres.test.ts | 5 |
-| src/services/execution-control-reconciliation.test.ts | 10 |
-| src/services/explicit-native-continuation.test.ts | 335 |
-| src/services/heartbeat/queue.test.ts | 32 |
-| src/services/heartbeat/recovery.test.ts | 45 |
-| src/services/heartbeat/run-control.test.ts | 51 |
-| src/services/heartbeat/run-lifecycle.test.ts | 31 |
-| src/services/heartbeat/upgrade-readiness.test.ts | 7 |
-| src/services/legacy-execution-recovery.test.ts | 15 |
-| src/services/native-runtime/native-restart-recovery.test.ts | 25 |
-| src/services/native-runtime/native-run-finalizer-telemetry.test.ts | 29 |
-| src/services/native-runtime/native-safe-replacement.test.ts | 59 |
-| src/services/native-runtime/native-session-executor.test.ts | 968 |
-| src/services/native-runtime/native-workspace-export-retry.test.ts | 80 |
-| src/services/native-runtime/native-workspace-reconstruction.test.ts | 50 |
+| Complete file                                                       | Passing cases |
+|---------------------------------------------------------------------|--------------:|
+| src/__tests__/issue-recovery-actions.test.ts                        |            89 |
+| src/__tests__/native-finalization-recovery.test.ts                  |            32 |
+| src/__tests__/native-interaction-bridge.test.ts                     |             7 |
+| src/__tests__/native-workspace-sync.test.ts                         |            10 |
+| src/__tests__/recovery-stale-issue-lock-sweep.test.ts               |            40 |
+| src/__tests__/server-startup-feedback-export.test.ts                |            65 |
+| src/__tests__/slack-conversation-lifecycle.test.ts                  |            41 |
+| src/modules/run-dispatch/adapters/postgres.test.ts                  |            69 |
+| src/modules/wake-queue/adapters/postgres.test.ts                    |            93 |
+| src/modules/wake-queue/adapters/queued-comment-postgres.test.ts     |             5 |
+| src/services/execution-control-reconciliation.test.ts               |            10 |
+| src/services/explicit-native-continuation.test.ts                   |           335 |
+| src/services/heartbeat/queue.test.ts                                |            32 |
+| src/services/heartbeat/recovery.test.ts                             |            45 |
+| src/services/heartbeat/run-control.test.ts                          |            51 |
+| src/services/heartbeat/run-lifecycle.test.ts                        |            31 |
+| src/services/heartbeat/upgrade-readiness.test.ts                    |             7 |
+| src/services/legacy-execution-recovery.test.ts                      |            15 |
+| src/services/native-runtime/native-restart-recovery.test.ts         |            25 |
+| src/services/native-runtime/native-run-finalizer-telemetry.test.ts  |            29 |
+| src/services/native-runtime/native-safe-replacement.test.ts         |            59 |
+| src/services/native-runtime/native-session-executor.test.ts         |           968 |
+| src/services/native-runtime/native-workspace-export-retry.test.ts   |            80 |
+| src/services/native-runtime/native-workspace-reconstruction.test.ts |            50 |
 
 Twenty separate fresh PostgreSQL 17 databases migrate through 0410 before
 setup. Destructive fixtures do not share databases. Four embedded-only test
@@ -281,7 +279,6 @@ the actual prerequisite merges and its ancestry is reconciled. Fresh
 current-head CI and reviews remain required. These tests do not establish
 deployed host/database suspension, external wake delivery or fleet savings.
 
-
 ## Prepared parent carrying published cleanup ancestry
 
 Normal merge `57ddb838cc93d5d8d0e7f8a0c2d1a2beed8b4394` adopts prepared parent
@@ -290,7 +287,6 @@ only parent documentation and ancestry change. Complete server, package, UI
 and test trees remain identical to the accepted 2188-case source, including
 the whole 0410 database tree. Publication remains held for the actual
 automatic-review merge and fresh published-head CI and reviews.
-
 
 ## Inherited corpus repeatability fix and source-preserving acceptance
 
@@ -316,7 +312,6 @@ The actual automatic-review prerequisite still must merge before publication.
 Fresh published-head CI and review are required, with existing sleep and
 external-wake limitations unchanged.
 
-
 ## Published automatic-review parent
 
 Normal merge `6771a6c648c6ac1e9f0f73a91710d61bf5608aaf` adopts published parent
@@ -326,7 +321,6 @@ scope, the additional 72-case corpus with its same-database repeat, and the
 complete 0410 database tree. Only parent documentation and ancestry change.
 Publication stays held until the actual automatic-review squash and its
 ancestry reconciliation. Fresh current-head CI and reviews remain required.
-
 
 ## Inherited CI observation correction and independent master assertion
 
@@ -347,7 +341,6 @@ use supported external URLs with no source adaptation. The other 1779 cases
 in the large chat file are outside the focused selection and are not claimed.
 This does not claim the parent's full 274-case workflow was rerun on this slice.
 Publication remains held for the actual prerequisite merge and fresh CI/reviews.
-
 
 ## Actual automatic-review squash ancestry
 

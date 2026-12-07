@@ -110,7 +110,6 @@ policy rather than choose new disablement behavior in the scheduler. The search
 also found #14638 for AI health exclusions. Inspect exact diffs before changing
 those paths; titles alone do not establish duplication or compatibility.
 
-
 ## Continuation after parent review repairs
 
 The health branch now includes approval backoff/shared matching at `0d3100665d`
@@ -163,7 +162,6 @@ the intended regression and passes. Producer/chat consumers, query-plan evidence
 build, and remote gates remain pending. Master was refreshed to `8415f4a679`;
 this uncommitted health branch remains based on the open migration stack, so
 final stack reconciliation with master is still required. No merge is authorized.
-
 
 ## Security follow-up: individual refreshes
 

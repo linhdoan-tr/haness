@@ -15,7 +15,7 @@
 const ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 function isVersionSelector(value: unknown): value is number | "latest" {
-  return typeof value === "number" || value === "latest";
+    return typeof value === "number" || value === "latest";
 }
 
 /**
@@ -24,41 +24,41 @@ function isVersionSelector(value: unknown): value is number | "latest" {
  * invalid variable name or an unknown binding shape.
  */
 export function parseEnvBindings(bindings: unknown): Record<string, unknown> {
-  if (typeof bindings !== "object" || bindings === null || Array.isArray(bindings)) return {};
-  const env: Record<string, unknown> = {};
-  for (const [key, raw] of Object.entries(bindings)) {
-    if (!ENV_KEY_RE.test(key)) continue;
-    if (typeof raw === "string") {
-      env[key] = { type: "plain", value: raw };
-      continue;
+    if (typeof bindings !== "object" || bindings === null || Array.isArray(bindings)) return {};
+    const env: Record<string, unknown> = {};
+    for (const [key, raw] of Object.entries(bindings)) {
+        if (!ENV_KEY_RE.test(key)) continue;
+        if (typeof raw === "string") {
+            env[key] = {type: "plain", value: raw};
+            continue;
+        }
+        if (typeof raw !== "object" || raw === null || Array.isArray(raw)) continue;
+        const rec = raw as Record<string, unknown>;
+        if (rec.type === "plain" && typeof rec.value === "string") {
+            env[key] = {type: "plain", value: rec.value};
+            continue;
+        }
+        if (rec.type === "secret_ref" && typeof rec.secretId === "string") {
+            env[key] = {
+                type: "secret_ref",
+                secretId: rec.secretId,
+                ...(isVersionSelector(rec.version) ? {version: rec.version} : {}),
+            };
+            continue;
+        }
+        if (rec.type === "user_secret_ref" && typeof rec.key === "string") {
+            env[key] = {
+                type: "user_secret_ref",
+                key: rec.key,
+                ...(isVersionSelector(rec.version) ? {version: rec.version} : {}),
+                ...(typeof rec.required === "boolean" ? {required: rec.required} : {}),
+                ...(typeof rec.allowMissingOverride === "boolean"
+                    ? {allowMissingOverride: rec.allowMissingOverride}
+                    : {}),
+            };
+        }
     }
-    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) continue;
-    const rec = raw as Record<string, unknown>;
-    if (rec.type === "plain" && typeof rec.value === "string") {
-      env[key] = { type: "plain", value: rec.value };
-      continue;
-    }
-    if (rec.type === "secret_ref" && typeof rec.secretId === "string") {
-      env[key] = {
-        type: "secret_ref",
-        secretId: rec.secretId,
-        ...(isVersionSelector(rec.version) ? { version: rec.version } : {}),
-      };
-      continue;
-    }
-    if (rec.type === "user_secret_ref" && typeof rec.key === "string") {
-      env[key] = {
-        type: "user_secret_ref",
-        key: rec.key,
-        ...(isVersionSelector(rec.version) ? { version: rec.version } : {}),
-        ...(typeof rec.required === "boolean" ? { required: rec.required } : {}),
-        ...(typeof rec.allowMissingOverride === "boolean"
-          ? { allowMissingOverride: rec.allowMissingOverride }
-          : {}),
-      };
-    }
-  }
-  return env;
+    return env;
 }
 
 /**
@@ -66,18 +66,18 @@ export function parseEnvBindings(bindings: unknown): Record<string, unknown> {
  * lines, and lines with an invalid variable name.
  */
 export function parseEnvVars(text: string): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const line of text.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eq = trimmed.indexOf("=");
-    if (eq <= 0) continue;
-    const key = trimmed.slice(0, eq).trim();
-    const value = trimmed.slice(eq + 1);
-    if (!ENV_KEY_RE.test(key)) continue;
-    env[key] = value;
-  }
-  return env;
+    const env: Record<string, string> = {};
+    for (const line of text.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) continue;
+        const eq = trimmed.indexOf("=");
+        if (eq <= 0) continue;
+        const key = trimmed.slice(0, eq).trim();
+        const value = trimmed.slice(eq + 1);
+        if (!ENV_KEY_RE.test(key)) continue;
+        env[key] = value;
+    }
+    return env;
 }
 
 /**
@@ -85,15 +85,15 @@ export function parseEnvVars(text: string): Record<string, string> {
  * over a legacy plain-text entry with the same key.
  */
 export function buildAdapterEnvConfig(
-  envBindings: unknown,
-  envVars: string | undefined | null,
+    envBindings: unknown,
+    envVars: string | undefined | null,
 ): Record<string, unknown> {
-  const env = parseEnvBindings(envBindings);
-  const legacy = parseEnvVars(envVars ?? "");
-  for (const [key, value] of Object.entries(legacy)) {
-    if (!Object.prototype.hasOwnProperty.call(env, key)) {
-      env[key] = { type: "plain", value };
+    const env = parseEnvBindings(envBindings);
+    const legacy = parseEnvVars(envVars ?? "");
+    for (const [key, value] of Object.entries(legacy)) {
+        if (!Object.prototype.hasOwnProperty.call(env, key)) {
+            env[key] = {type: "plain", value};
+        }
     }
-  }
-  return env;
+    return env;
 }

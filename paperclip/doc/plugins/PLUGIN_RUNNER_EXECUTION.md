@@ -40,7 +40,9 @@ bounded `read_file` operation for attachments and deliverables.
 
 Core supports per-turn workspace sessions with Codex, OpenCode, and ACPX.
 OpenCode and ACPX require the existing qualified provider profiles.
-Workspace-free providers are not supported here. Drivers opt into warm retention through `warmTaskVersion: 1`. Core prefers warm execution for new task runs on capable drivers, including ACPX; existing provider admission still determines which harnesses the driver supports.
+Workspace-free providers are not supported here. Drivers opt into warm retention through `warmTaskVersion: 1`. Core
+prefers warm execution for new task runs on capable drivers, including ACPX; existing provider admission still
+determines which harnesses the driver supports.
 The plugin owns project workspace preparation. Core does not prepare or reuse
 a Core Git worktree for a task-only environment.
 Selecting a plain task directory does not add redundant default configuration.
@@ -159,9 +161,8 @@ in the existing backends. Missing or incompatible retained state fails closed.
 
 A driver can refuse a `submit` with `admission_rejected`. Core records the
 reason on the lease and fails the run. When the run supplied `resumeFrom`, the
-saved session cannot be resumed: the account changed after it started
-(`account_binding_mismatch`), or its saved state is unavailable
-(`session_state_unavailable`). Core then schedules one continuation in a fresh
+saved session cannot be resumed: the account changed after it started (`account_binding_mismatch`), or its saved state
+is unavailable (`session_state_unavailable`). Core then schedules one continuation in a fresh
 provider session in the same workspace, and tells the agent which reason
 applied. That run supplies no `resumeFrom`. If the driver refuses it too, or
 refuses a run that did not supply `resumeFrom`, the run fails and automatic
@@ -368,21 +369,21 @@ invocation to call host services after the reply.
 Core separates a failed `workspaceOperation` call by what it knows about the
 outcome:
 
-| Failure | Run error | Core behavior |
-| --- | --- | --- |
-| The worker was not running, so no request was sent | `Workspace storage provider is not running; retry the same workspace` | A run that has not started provider work is retried as `plugin_worker_unavailable`. |
+| Failure                                                        | Run error                                                                         | Core behavior                                                                             |
+|----------------------------------------------------------------|-----------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| The worker was not running, so no request was sent             | `Workspace storage provider is not running; retry the same workspace`             | A run that has not started provider work is retried as `plugin_worker_unavailable`.       |
 | The call timed out, or the worker exited with the call pending | A fixed timeout or stopped-provider message that says to retry the same workspace | The operation may have run, so the same workspace and operation identity must be retried. |
-| The provider threw an error with a known reason | The fixed message Core keeps for that reason | Only transient reasons tell the user to retry. |
-| The provider threw any other error | `Workspace storage provider reported a failure; retry the same workspace` | Unchanged setup failure. |
+| The provider threw an error with a known reason                | The fixed message Core keeps for that reason                                      | Only transient reasons tell the user to retry.                                            |
+| The provider threw any other error                             | `Workspace storage provider reported a failure; retry the same workspace`         | Unchanged setup failure.                                                                  |
 
 To report a reason, throw `PluginWorkspaceOperationError` from
 `onWorkspaceOperation` or `onWorkspacePrepare`, or any error with an own `workspaceFailureReason`
 property. The reason must come from `WORKSPACE_OPERATION_FAILURE_REASONS`:
 
-| Reason | Retrying the same workspace can help |
-| --- | --- |
-| `unsupported_operation`, `configuration_unavailable`, `credential_unavailable`, `storage_grant_unavailable`, `binding_mismatch`, `runtime_connection_invalid` | No |
-| `storage_pending`, `runtime_unavailable`, `remote_incomplete`, `context_changed`, `deadline_exceeded` | Yes |
+| Reason                                                                                                                                                        | Retrying the same workspace can help |
+|---------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------|
+| `unsupported_operation`, `configuration_unavailable`, `credential_unavailable`, `storage_grant_unavailable`, `binding_mismatch`, `runtime_connection_invalid` | No                                   |
+| `storage_pending`, `runtime_unavailable`, `remote_incomplete`, `context_changed`, `deadline_exceeded`                                                         | Yes                                  |
 
 ```ts
 import { PluginWorkspaceOperationError } from "@paperclipai/plugin-sdk";
@@ -579,7 +580,6 @@ another executable or capturing credentials. A PATH shim that calls a helper's
 absolute path fails with `launcher_recursion_rejected` (exit 126), preventing
 recursive process growth. Offline Git fixtures must resolve the native binary
 outside managed helper paths and exclude runtime shell startup hooks.
-
 
 The pure launch factory exports `RUNNER_GITHUB_LAUNCHER_VERSION = 1` for this
 contract. A provider must check it as well as the host broker schema and its

@@ -30,52 +30,53 @@
 // carries no credentials.
 
 import type {
-  AcquiredRunResources,
-  ResourceDisposition,
-  ResourceId,
-  RunResourcePayloads,
-  RunSiteKind,
-  SettledResourceEntry,
-  SettlementCause,
+    AcquiredRunResources,
+    ResourceDisposition,
+    ResourceId,
+    RunResourcePayloads,
+    RunSiteKind,
+    SettledResourceEntry,
+    SettlementCause,
 } from "./run-contracts.js";
 
 /** The save-versus-discard decision the settlement makes before any close. */
 export type ReuseDecision =
-  | { readonly kind: "save"; readonly savedId: ResourceId }
-  | { readonly kind: "discard"; readonly reason: string };
+    | { readonly kind: "save"; readonly savedId: ResourceId }
+    | { readonly kind: "discard"; readonly reason: string };
 
 /**
  * The inputs the reuse decision reads. The site derives the candidate from the
  * settled slots. A null candidate means the run holds nothing to save.
  */
 export interface ReuseCandidateInput {
-  /** The site kind. "host" saves the runtime; "sandbox" saves the staged files. */
-  readonly kind: RunSiteKind;
-  /** True when the settlement cause permits a save (a clean persistent turn). */
-  readonly causePermitsSave: boolean;
-  /**
-   * Amendment B: the run-scoped credentials the candidate would still carry into
-   * the store. A save is eligible only when this list is empty — no run-scoped
-   * credential issued to the runtime remains valid.
-   */
-  readonly liveRunScopedCredentials: readonly string[];
+    /** The site kind. "host" saves the runtime; "sandbox" saves the staged files. */
+    readonly kind: RunSiteKind;
+    /** True when the settlement cause permits a save (a clean persistent turn). */
+    readonly causePermitsSave: boolean;
+    /**
+     * Amendment B: the run-scoped credentials the candidate would still carry into
+     * the store. A save is eligible only when this list is empty — no run-scoped
+     * credential issued to the runtime remains valid.
+     */
+    readonly liveRunScopedCredentials: readonly string[];
 }
 
 /** One resource's final disposition, as the settlement records it. */
 export interface ResourceDispositionRecord {
-  readonly id: ResourceId;
-  readonly disposition: ResourceDisposition;
+    readonly id: ResourceId;
+    readonly disposition: ResourceDisposition;
 }
 
 /** The per-resource disposition report the settlement produces at the end. */
 export interface SettlementDispositionReport {
-  readonly records: readonly ResourceDispositionRecord[];
+    readonly records: readonly ResourceDispositionRecord[];
 }
 
 /** The settled slots view a step reads. `get` returns undefined for an empty slot. */
 export interface SettlementSlots {
-  get<Id extends ResourceId>(id: Id): RunResourcePayloads[Id] | undefined;
-  has(id: ResourceId): boolean;
+    get<Id extends ResourceId>(id: Id): RunResourcePayloads[Id] | undefined;
+
+    has(id: ResourceId): boolean;
 }
 
 /**
@@ -85,23 +86,29 @@ export interface SettlementSlots {
  * recorded under the Phase 3 error policy.
  */
 export interface SettlementSteps {
-  /**
-   * Derive the reuse candidate from the settled slots and the cause, or null
-   * when the run holds nothing to save.
-   */
-  reuseCandidate(slots: SettlementSlots, cause: SettlementCause | null): ReuseCandidateInput | null;
-  /** Close every runtime the decision did not transfer; drop the warm entry on close. */
-  endSession(slots: SettlementSlots, decision: ReuseDecision): Promise<void> | void;
-  /** Perform the decision: a save transfers to the site store; everything else discards. */
-  settleReuse(slots: SettlementSlots, decision: ReuseDecision): Promise<void> | void;
-  /** Stop both bridges in one `allSettled`. */
-  stopTransport(slots: SettlementSlots): Promise<void> | void;
-  /** The site sync-back. */
-  syncBack(slots: SettlementSlots): Promise<void> | void;
-  /** Release the staging lease. Runs in a `finally`. */
-  releaseStagingLease(slots: SettlementSlots): void;
-  /** Record a per-step error under the Phase 3 error policy. */
-  recordError(step: string, error: unknown): Promise<void> | void;
+    /**
+     * Derive the reuse candidate from the settled slots and the cause, or null
+     * when the run holds nothing to save.
+     */
+    reuseCandidate(slots: SettlementSlots, cause: SettlementCause | null): ReuseCandidateInput | null;
+
+    /** Close every runtime the decision did not transfer; drop the warm entry on close. */
+    endSession(slots: SettlementSlots, decision: ReuseDecision): Promise<void> | void;
+
+    /** Perform the decision: a save transfers to the site store; everything else discards. */
+    settleReuse(slots: SettlementSlots, decision: ReuseDecision): Promise<void> | void;
+
+    /** Stop both bridges in one `allSettled`. */
+    stopTransport(slots: SettlementSlots): Promise<void> | void;
+
+    /** The site sync-back. */
+    syncBack(slots: SettlementSlots): Promise<void> | void;
+
+    /** Release the staging lease. Runs in a `finally`. */
+    releaseStagingLease(slots: SettlementSlots): void;
+
+    /** Record a per-step error under the Phase 3 error policy. */
+    recordError(step: string, error: unknown): Promise<void> | void;
 }
 
 /**
@@ -110,18 +117,18 @@ export interface SettlementSteps {
  * to the candidate remains valid. Everything else discards, with a reason.
  */
 export function decideReuse(candidate: ReuseCandidateInput | null): ReuseDecision {
-  if (!candidate) {
-    return { kind: "discard", reason: "no reuse candidate" };
-  }
-  if (!candidate.causePermitsSave) {
-    return { kind: "discard", reason: "settlement cause forbids save" };
-  }
-  if (candidate.liveRunScopedCredentials.length > 0) {
-    // Amendment B credential gate: a live run-scoped credential blocks the save.
-    return { kind: "discard", reason: "run-scoped credential still valid" };
-  }
-  const savedId: ResourceId = candidate.kind === "host" ? "acp_runtime" : "staged_runtime";
-  return { kind: "save", savedId };
+    if (!candidate) {
+        return {kind: "discard", reason: "no reuse candidate"};
+    }
+    if (!candidate.causePermitsSave) {
+        return {kind: "discard", reason: "settlement cause forbids save"};
+    }
+    if (candidate.liveRunScopedCredentials.length > 0) {
+        // Amendment B credential gate: a live run-scoped credential blocks the save.
+        return {kind: "discard", reason: "run-scoped credential still valid"};
+    }
+    const savedId: ResourceId = candidate.kind === "host" ? "acp_runtime" : "staged_runtime";
+    return {kind: "save", savedId};
 }
 
 /**
@@ -130,58 +137,58 @@ export function decideReuse(candidate: ReuseCandidateInput | null): ReuseDecisio
  * lease in a `finally`, and returns the final per-resource disposition report.
  */
 export async function settleAcpRun(
-  ledger: AcquiredRunResources,
-  cause: SettlementCause | null,
-  steps: SettlementSteps,
+    ledger: AcquiredRunResources,
+    cause: SettlementCause | null,
+    steps: SettlementSteps,
 ): Promise<SettlementDispositionReport> {
-  // Claim the ledger once. Every later step reads the claimed slots.
-  const consumed = ledger.takeForSettlement();
-  const entries = consumed.entries();
-  const slots = makeSlots(entries);
+    // Claim the ledger once. Every later step reads the claimed slots.
+    const consumed = ledger.takeForSettlement();
+    const entries = consumed.entries();
+    const slots = makeSlots(entries);
 
-  // The reuse decision is pure and runs before any close.
-  const candidate = steps.reuseCandidate(slots, cause);
-  const decision = decideReuse(candidate);
+    // The reuse decision is pure and runs before any close.
+    const candidate = steps.reuseCandidate(slots, cause);
+    const decision = decideReuse(candidate);
 
-  const runStep = async (name: string, run: () => Promise<void> | void): Promise<void> => {
+    const runStep = async (name: string, run: () => Promise<void> | void): Promise<void> => {
+        try {
+            await run();
+        } catch (error) {
+            // The Phase 3 error policy: record the step error and let later steps run.
+            await steps.recordError(name, error);
+        }
+    };
+
     try {
-      await run();
-    } catch (error) {
-      // The Phase 3 error policy: record the step error and let later steps run.
-      await steps.recordError(name, error);
+        await runStep("end_session", () => steps.endSession(slots, decision));
+        await runStep("settle_reuse", () => steps.settleReuse(slots, decision));
+        await runStep("stop_transport", () => steps.stopTransport(slots));
+        await runStep("sync_back", () => steps.syncBack(slots));
+    } finally {
+        // The staging lease release runs in a `finally`, so an earlier step fault
+        // never strands the lease.
+        try {
+            steps.releaseStagingLease(slots);
+        } catch (error) {
+            await steps.recordError("release_staging_lease", error);
+        }
     }
-  };
 
-  try {
-    await runStep("end_session", () => steps.endSession(slots, decision));
-    await runStep("settle_reuse", () => steps.settleReuse(slots, decision));
-    await runStep("stop_transport", () => steps.stopTransport(slots));
-    await runStep("sync_back", () => steps.syncBack(slots));
-  } finally {
-    // The staging lease release runs in a `finally`, so an earlier step fault
-    // never strands the lease.
-    try {
-      steps.releaseStagingLease(slots);
-    } catch (error) {
-      await steps.recordError("release_staging_lease", error);
-    }
-  }
-
-  return buildReport(entries, decision);
+    return buildReport(entries, decision);
 }
 
 /** Build the settled slots view from the claimed entries. */
 function makeSlots(entries: readonly SettledResourceEntry[]): SettlementSlots {
-  const byId = new Map<ResourceId, SettledResourceEntry>();
-  for (const entry of entries) byId.set(entry.id, entry);
-  return {
-    get<Id extends ResourceId>(id: Id): RunResourcePayloads[Id] | undefined {
-      return byId.get(id)?.payload as RunResourcePayloads[Id] | undefined;
-    },
-    has(id: ResourceId): boolean {
-      return byId.has(id);
-    },
-  };
+    const byId = new Map<ResourceId, SettledResourceEntry>();
+    for (const entry of entries) byId.set(entry.id, entry);
+    return {
+        get<Id extends ResourceId>(id: Id): RunResourcePayloads[Id] | undefined {
+            return byId.get(id)?.payload as RunResourcePayloads[Id] | undefined;
+        },
+        has(id: ResourceId): boolean {
+            return byId.has(id);
+        },
+    };
 }
 
 /**
@@ -191,14 +198,14 @@ function makeSlots(entries: readonly SettledResourceEntry[]): SettlementSlots {
  * `finalized`.
  */
 function buildReport(
-  entries: readonly SettledResourceEntry[],
-  decision: ReuseDecision,
+    entries: readonly SettledResourceEntry[],
+    decision: ReuseDecision,
 ): SettlementDispositionReport {
-  const savedId = decision.kind === "save" ? decision.savedId : null;
-  return {
-    records: entries.map((entry) => ({
-      id: entry.id,
-      disposition: entry.id === savedId ? ("transferred" as const) : ("finalized" as const),
-    })),
-  };
+    const savedId = decision.kind === "save" ? decision.savedId : null;
+    return {
+        records: entries.map((entry) => ({
+            id: entry.id,
+            disposition: entry.id === savedId ? ("transferred" as const) : ("finalized" as const),
+        })),
+    };
 }

@@ -13,8 +13,7 @@ plane**. Nothing needs to run on our side:
    instance with no stored keys, or a dedicated access key. Nothing is shared
    across the instance.
 2. At call time, the control plane uses that connection's identity to get a
-   one-hour AWS bearer token, and calls AWS's hosted
-   **AWS MCP Server** through the existing remote MCP gateway.
+   one-hour AWS bearer token, and calls AWS's hosted **AWS MCP Server** through the existing remote MCP gateway.
 3. IAM decides what is allowed, CloudTrail records it, and Paperclip's
    gateway applies agent policy and logs every call.
 
@@ -36,8 +35,8 @@ need, but AWS no longer requires it. It is moved to its own plan (see
   endpoints (for example `/mcp/native-runs/:runId`).
 - The control plane's tool gateway executes connector calls
   ([tool-gateway.ts:9653](../../server/src/services/tool-gateway.ts)).
-- Credentials are resolved inside the gateway at call time
-  ([`resolveCredentialHeaders`, tool-gateway.ts:4392](../../server/src/services/tool-gateway.ts)).
+- Credentials are resolved inside the gateway at call time ([
+  `resolveCredentialHeaders`, tool-gateway.ts:4392](../../server/src/services/tool-gateway.ts)).
   Vercel Connect already uses this seam to resolve short-lived tokens at
   invocation time (tool-gateway.ts:4460).
 
@@ -46,12 +45,12 @@ plane. The agent's sandbox never sees AWS credentials.
 
 ## AWS options compared (checked 2026-11-17)
 
-| Option | Owner | Status | Runs on our side | Verdict |
-|---|---|---|---|---|
-| **A. Hosted AWS MCP Server + bearer token from IAM** (`signin:CreateOAuth2TokenWithIAM`, client-credentials grant) | AWS | AWS-recommended server. Token flow documented for "AI agents running automated workflows". Official JS SDK: `@aws-sdk/client-signin`, `CreateOAuth2TokenWithIAMCommand`. | Nothing: two AWS API calls, then our existing remote MCP path | **Recommended** |
-| B. Hosted AWS MCP Server via `mcp-proxy-for-aws` (SigV4 proxy) | AWS (`github.com/aws/mcp-proxy-for-aws`, Apache-2.0, v1.8.0 on 2026-11-03) | Official, maintained. AWS positions it for terminal and IDE clients. | A Python process per run on the control plane | Works, but adds a runtime and processes for no gain over A |
-| C. `awslabs.aws-api-mcp-server` (local `call_aws`) | AWS Labs | **Superseded** by the hosted server (notice in its README and a migration guide) | Python process | Don't build on it |
-| D. Role credentials in the agent's sandbox + `aws` CLI | AWS CLI | Stable | Nothing (sandbox) | Later, opt-in, for Terraform/CDK-style work. Ungoverned per call. |
+| Option                                                                                                             | Owner                                                                      | Status                                                                                                                                                                   | Runs on our side                                              | Verdict                                                           |
+|--------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|-------------------------------------------------------------------|
+| **A. Hosted AWS MCP Server + bearer token from IAM** (`signin:CreateOAuth2TokenWithIAM`, client-credentials grant) | AWS                                                                        | AWS-recommended server. Token flow documented for "AI agents running automated workflows". Official JS SDK: `@aws-sdk/client-signin`, `CreateOAuth2TokenWithIAMCommand`. | Nothing: two AWS API calls, then our existing remote MCP path | **Recommended**                                                   |
+| B. Hosted AWS MCP Server via `mcp-proxy-for-aws` (SigV4 proxy)                                                     | AWS (`github.com/aws/mcp-proxy-for-aws`, Apache-2.0, v1.8.0 on 2026-11-03) | Official, maintained. AWS positions it for terminal and IDE clients.                                                                                                     | A Python process per run on the control plane                 | Works, but adds a runtime and processes for no gain over A        |
+| C. `awslabs.aws-api-mcp-server` (local `call_aws`)                                                                 | AWS Labs                                                                   | **Superseded** by the hosted server (notice in its README and a migration guide)                                                                                         | Python process                                                | Don't build on it                                                 |
+| D. Role credentials in the agent's sandbox + `aws` CLI                                                             | AWS CLI                                                                    | Stable                                                                                                                                                                   | Nothing (sandbox)                                             | Later, opt-in, for Terraform/CDK-style work. Ungoverned per call. |
 
 What option A gives up compared with the proxy, and how we cover it:
 
@@ -119,27 +118,27 @@ AWS.
   master key. It is separate from sign-in keys and is used only for these
   tokens.
 - *Once per connection (customer, via CloudFormation):*
-  - Register the company's issuer URL as an IAM OIDC identity provider.
-    This is skipped if the account already has it.
-  - Create a role whose trust policy allows
-    `sts:AssumeRoleWithWebIdentity` only when the token's `sub` equals this
-    connection (for example `connection:<id>`) and `aud` equals
-    `sts.amazonaws.com`.
+    - Register the company's issuer URL as an IAM OIDC identity provider.
+      This is skipped if the account already has it.
+    - Create a role whose trust policy allows
+      `sts:AssumeRoleWithWebIdentity` only when the token's `sub` equals this
+      connection (for example `connection:<id>`) and `aud` equals
+      `sts.amazonaws.com`.
 - *At call time:*
-  1. Paperclip signs a 5-minute JWT: issuer is the company's issuer URL,
-     `sub` is the connection, `aud` is `sts.amazonaws.com`.
-  2. Paperclip calls `AssumeRoleWithWebIdentity`. That call needs no AWS
-     credentials at all; the signed JWT is the proof.
-  3. AWS checks the signature against the public keys at the company's
-     issuer, then returns one-hour role credentials.
+    1. Paperclip signs a 5-minute JWT: issuer is the company's issuer URL,
+       `sub` is the connection, `aud` is `sts.amazonaws.com`.
+    2. Paperclip calls `AssumeRoleWithWebIdentity`. That call needs no AWS
+       credentials at all; the signed JWT is the proof.
+    3. AWS checks the signature against the public keys at the company's
+       issuer, then returns one-hour role credentials.
 - *Requirements:*
-  - The instance does not have to run on AWS. It only has to serve those two
-    URLs over HTTPS with a publicly trusted certificate, reachable from the
-    internet.
-  - Paperclip Cloud instances qualify. Local, private-network or Tailscale-only
-    instances don't, and use method 2.
-  - The issuer URL must stay stable. Changing an instance's domain breaks
-    existing trusts until the customer updates the identity provider.
+    - The instance does not have to run on AWS. It only has to serve those two
+      URLs over HTTPS with a publicly trusted certificate, reachable from the
+      internet.
+    - Paperclip Cloud instances qualify. Local, private-network or Tailscale-only
+      instances don't, and use method 2.
+    - The issuer URL must stay stable. Changing an instance's domain breaks
+      existing trusts until the customer updates the identity provider.
 - *What a compromise means:* an attacker holding a company's signing key
   could act as any of that company's connections, but only toward roles that
   already trust that company's issuer and that connection. Keys rotate by publishing
@@ -156,28 +155,28 @@ instance.
 Minting then works as follows:
 
 1. Get role credentials:
-   - Method 1 calls `AssumeRoleWithWebIdentity` with the signed JWT.
-   - Method 2 with a role ARN calls `AssumeRole` with the stored key.
+    - Method 1 calls `AssumeRoleWithWebIdentity` with the signed JWT.
+    - Method 2 with a role ARN calls `AssumeRole` with the stored key.
 
    Either call sets:
-   - Session name: `paperclip-<connection name>`, so CloudTrail shows which
-     connection acted.
-   - Duration: one hour.
-   - Read-scope tokens add two AWS managed policies as session policies
-     (`PolicyArns`): `ReadOnlyAccess` and `AWSMCPSignInOAuthAccessPolicy`.
-     The session can then do at most what the role allows and what those
-     allow. The spike showed that the second one is required: with
-     `ReadOnlyAccess` alone, the token exchange in step 2 is refused.
-   - With no role ARN, the dedicated IAM user's key is used directly.
-     Read-scope tokens call `GetFederationToken` with the same two session
-     policies: `ReadOnlyAccess` and `AWSMCPSignInOAuthAccessPolicy`. The IAM
-     user's own policy must allow `sts:GetFederationToken` and the sign-in
-     action. The setup template attaches `AWSMCPSignInOAuthAccessPolicy`.
+    - Session name: `paperclip-<connection name>`, so CloudTrail shows which
+      connection acted.
+    - Duration: one hour.
+    - Read-scope tokens add two AWS managed policies as session policies (`PolicyArns`): `ReadOnlyAccess` and
+      `AWSMCPSignInOAuthAccessPolicy`.
+      The session can then do at most what the role allows and what those
+      allow. The spike showed that the second one is required: with
+      `ReadOnlyAccess` alone, the token exchange in step 2 is refused.
+    - With no role ARN, the dedicated IAM user's key is used directly.
+      Read-scope tokens call `GetFederationToken` with the same two session
+      policies: `ReadOnlyAccess` and `AWSMCPSignInOAuthAccessPolicy`. The IAM
+      user's own policy must allow `sts:GetFederationToken` and the sign-in
+      action. The setup template attaches `AWSMCPSignInOAuthAccessPolicy`.
 2. Sign-in `CreateOAuth2TokenWithIAM`:
-   - Grant type is `client_credentials`.
-   - Resource is `aws-mcp.amazonaws.com`.
-   - The region is the endpoint region chosen at setup.
-   - It returns a bearer token valid for about one hour, with no refresh token.
+    - Grant type is `client_credentials`.
+    - Resource is `aws-mcp.amazonaws.com`.
+    - The region is the endpoint region chosen at setup.
+    - It returns a bearer token valid for about one hour, with no refresh token.
 3. The token is used as `Authorization: Bearer …` to
    `https://aws-mcp.<region>.api.aws/mcp`.
 
@@ -201,8 +200,8 @@ connected to:
    agent.
 
 So the AWS CLI isn't installed on the instance or in any sandbox. All the
-control plane needs is the two token calls from the AWS JavaScript SDK
-(`@aws-sdk/client-sts`, `@aws-sdk/client-signin`). The only path that would
+control plane needs is the two token calls from the AWS JavaScript SDK (`@aws-sdk/client-sts`,
+`@aws-sdk/client-signin`). The only path that would
 need the CLI is option D, which is a later opt-in.
 
 ### 3. Governance
@@ -210,9 +209,9 @@ need the CLI is option D, which is a later opt-in.
 - Tools are discovered with a minted token and published to the catalog as
   for any remote MCP connector.
 - Reviewed risk:
-  - `aws___run_script` is a write. It is the only tool that calls AWS APIs.
-  - Documentation, skill, region and task tools are reads.
-  - `aws___get_presigned_url` is a write, because it can grant upload access.
+    - `aws___run_script` is a write. It is the only tool that calls AWS APIs.
+    - Documentation, skill, region and task tools are reads.
+    - `aws___get_presigned_url` is a write, because it can grant upload access.
 - **Read-only agents keep `aws___run_script`, called with a read-scope token.**
   AWS then refuses anything that isn't read-only, which beats hiding the
   main tool. Writes need an agent granted write scope, plus the normal approval
@@ -225,15 +224,15 @@ need the CLI is option D, which is a later opt-in.
 
 1. **Connect AWS** asks for one choice: **Role** (recommended, offered only
    when AWS can reach the instance over public HTTPS) or **Access key**.
-   - The **Role** choice opens a one-click CloudFormation link, filled in
-     with this company's issuer URL and this connection. It creates the identity
-     provider (if missing) and a role trusted only by this connection, with
-     `AWSMCPSignInOAuthAccessPolicy` (which allows the token exchange) and
-     the permissions the customer picks (read-only to start, or their own
-     policy).
-   - The **Access key** choice's template creates a dedicated IAM user with
-     the same policies, plus an inline policy that allows
-     `sts:GetFederationToken`, so the user can mint read-scope tokens.
+    - The **Role** choice opens a one-click CloudFormation link, filled in
+      with this company's issuer URL and this connection. It creates the identity
+      provider (if missing) and a role trusted only by this connection, with
+      `AWSMCPSignInOAuthAccessPolicy` (which allows the token exchange) and
+      the permissions the customer picks (read-only to start, or their own
+      policy).
+    - The **Access key** choice's template creates a dedicated IAM user with
+      the same policies, plus an inline policy that allows
+      `sts:GetFederationToken`, so the user can mint read-scope tokens.
 2. The customer pastes the role ARN (or the key pair) and picks an endpoint
    region from the 8
    AWS publishes (us-east-1, us-west-2, eu-west-1, eu-west-2, eu-central-1,
@@ -251,14 +250,14 @@ test it. Verify it when the personal-grant method is built.
 
 ## Phases (one PR each)
 
-| # | Deliverable | Proof |
-|---|---|---|
-| 0 | **Done 2026-11-18. Results are in "Spike findings".** Verified: AWS accepts a JWT from a tunnelled Paperclip issuer; connection isolation; the token exchange; tool listing; reads and writes through `aws___run_script`; read-only session policies through `AssumeRoleWithWebIdentity` and `GetFederationToken`; the region is passed per call; timings. Resolved: the server offers no `aws___call_aws`. **Not tested, deferred:** DCR OAuth sign-in as a person, and `AssumeRole` from an access key. | Findings recorded in this doc |
-| 1 | **Built.** Methods can declare `credentialMinter`. The gateway and health checks mint the `Authorization` header at call time and share one in-memory cache per connection and grant. A 401 mints again without replaying the call. AWS errors map to plain health reasons. See `doc/connections/AWS.md`. | Red/green unit and integration tests; a real-AWS run of the integrated path |
-| 1b | **Built** (paperclipai/paperclip#22083). Per-company workload-identity issuer (`/oidc/companies/<companyId>`): signing key stored in the database, encrypted with the vault master key; discovery and JWKS routes, key rotation, JWT signing for a connection. | Red/green tests; AWS accepted its tokens in the spike and in the integrated run |
-| 2 | **Built.** The AWS minter (role and access key), the app definition behind `enableAwsConnector`, reviewed tools, artwork, and `doc/connections/AWS.md` (paperclipai/paperclip#22195). A guided setup screen: save a draft, show the issuer, subject and trust policy, offer a per-connection CloudFormation template (validated by AWS), then test the same draft. | Real-AWS run: both methods listed 8 tools; a read succeeded and AWS refused a write. Browser check of the setup screen |
-| 3 | Paperclip Cloud staging verification. | An AWS task completed on a staging stack |
-| Later | Option D (sandbox credentials for Terraform/CDK). Further minters as connectors need them, such as GCP service-account impersonation or Azure client credentials. Each needs its own check of what the provider supports. | Separate plans |
+| #     | Deliverable                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Proof                                                                                                                  |
+|-------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| 0     | **Done 2026-11-18. Results are in "Spike findings".** Verified: AWS accepts a JWT from a tunnelled Paperclip issuer; connection isolation; the token exchange; tool listing; reads and writes through `aws___run_script`; read-only session policies through `AssumeRoleWithWebIdentity` and `GetFederationToken`; the region is passed per call; timings. Resolved: the server offers no `aws___call_aws`. **Not tested, deferred:** DCR OAuth sign-in as a person, and `AssumeRole` from an access key. | Findings recorded in this doc                                                                                          |
+| 1     | **Built.** Methods can declare `credentialMinter`. The gateway and health checks mint the `Authorization` header at call time and share one in-memory cache per connection and grant. A 401 mints again without replaying the call. AWS errors map to plain health reasons. See `doc/connections/AWS.md`.                                                                                                                                                                                                 | Red/green unit and integration tests; a real-AWS run of the integrated path                                            |
+| 1b    | **Built** (paperclipai/paperclip#22083). Per-company workload-identity issuer (`/oidc/companies/<companyId>`): signing key stored in the database, encrypted with the vault master key; discovery and JWKS routes, key rotation, JWT signing for a connection.                                                                                                                                                                                                                                            | Red/green tests; AWS accepted its tokens in the spike and in the integrated run                                        |
+| 2     | **Built.** The AWS minter (role and access key), the app definition behind `enableAwsConnector`, reviewed tools, artwork, and `doc/connections/AWS.md` (paperclipai/paperclip#22195). A guided setup screen: save a draft, show the issuer, subject and trust policy, offer a per-connection CloudFormation template (validated by AWS), then test the same draft.                                                                                                                                        | Real-AWS run: both methods listed 8 tools; a read succeeded and AWS refused a write. Browser check of the setup screen |
+| 3     | Paperclip Cloud staging verification.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | An AWS task completed on a staging stack                                                                               |
+| Later | Option D (sandbox credentials for Terraform/CDK). Further minters as connectors need them, such as GCP service-account impersonation or Azure client credentials. Each needs its own check of what the provider supports.                                                                                                                                                                                                                                                                                 | Separate plans                                                                                                         |
 
 ## Spike findings (2026-11-18)
 
@@ -266,33 +265,34 @@ The spike ran against the Paperclip dev AWS account (`paperclip-dev` profile).
 It used the merged issuer code (paperclipai/paperclip#22083) served over a
 temporary public HTTPS tunnel. All spike resources were deleted afterwards.
 
-| Check | Result |
-|---|---|
-| AWS accepts a Paperclip-signed connection token (`AssumeRoleWithWebIdentity`) | Yes. The role session appears as `assumed-role/<role>/<session name>`. |
-| Another connection's token assumes this connection's role | No: `AccessDenied`. The `sub` condition isolates connections. |
-| Role credentials to an AWS MCP bearer token (`CreateOAuth2TokenWithIAM`, `client_credentials`, resource `aws-mcp.amazonaws.com`) | Yes. The token lasts 3,599 seconds and has no refresh token. |
-| MCP `initialize` and `tools/list` with that bearer | Yes. 8 tools. Writes: `aws___run_script`, `aws___get_presigned_url`. Reads: `aws___search_documentation`, `aws___read_documentation`, `aws___retrieve_skill`, `aws___list_regions`, `aws___get_regional_availability`, `aws___get_tasks`. **No `aws___call_aws`.** |
-| Read through `run_script` (`sts:GetCallerIdentity`) | Success |
-| Write through `run_script` (`s3:CreateBucket`) | Success with a full-scope token |
-| Read-only session policy | `ListBuckets` succeeds. `DeleteBucket` is refused by AWS: "no session policy allows the s3:DeleteBucket action". |
-| Read-only session policy with only `ReadOnlyAccess` | The token exchange fails: `signin:CreateOAuth2Token` is not allowed. Add `AWSMCPSignInOAuthAccessPolicy` too. |
-| Access-key method: the key directly, then the token exchange | Yes |
-| Access-key method: `GetFederationToken` with read-only session policies, then the token exchange | Yes |
-| Paperclip Cloud front door forwards the issuer paths | Yes, after the Paperclip Cloud gateway added `GET`/`HEAD` on these two paths for a lowercase company UUID to its anonymous allowlist (2026-11-18). Staging returns the app's 404 for a company without a key, and other `/oidc` paths still get 401. |
+| Check                                                                                                                            | Result                                                                                                                                                                                                                                                             |
+|----------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| AWS accepts a Paperclip-signed connection token (`AssumeRoleWithWebIdentity`)                                                    | Yes. The role session appears as `assumed-role/<role>/<session name>`.                                                                                                                                                                                             |
+| Another connection's token assumes this connection's role                                                                        | No: `AccessDenied`. The `sub` condition isolates connections.                                                                                                                                                                                                      |
+| Role credentials to an AWS MCP bearer token (`CreateOAuth2TokenWithIAM`, `client_credentials`, resource `aws-mcp.amazonaws.com`) | Yes. The token lasts 3,599 seconds and has no refresh token.                                                                                                                                                                                                       |
+| MCP `initialize` and `tools/list` with that bearer                                                                               | Yes. 8 tools. Writes: `aws___run_script`, `aws___get_presigned_url`. Reads: `aws___search_documentation`, `aws___read_documentation`, `aws___retrieve_skill`, `aws___list_regions`, `aws___get_regional_availability`, `aws___get_tasks`. **No `aws___call_aws`.** |
+| Read through `run_script` (`sts:GetCallerIdentity`)                                                                              | Success                                                                                                                                                                                                                                                            |
+| Write through `run_script` (`s3:CreateBucket`)                                                                                   | Success with a full-scope token                                                                                                                                                                                                                                    |
+| Read-only session policy                                                                                                         | `ListBuckets` succeeds. `DeleteBucket` is refused by AWS: "no session policy allows the s3:DeleteBucket action".                                                                                                                                                   |
+| Read-only session policy with only `ReadOnlyAccess`                                                                              | The token exchange fails: `signin:CreateOAuth2Token` is not allowed. Add `AWSMCPSignInOAuthAccessPolicy` too.                                                                                                                                                      |
+| Access-key method: the key directly, then the token exchange                                                                     | Yes                                                                                                                                                                                                                                                                |
+| Access-key method: `GetFederationToken` with read-only session policies, then the token exchange                                 | Yes                                                                                                                                                                                                                                                                |
+| Paperclip Cloud front door forwards the issuer paths                                                                             | Yes, after the Paperclip Cloud gateway added `GET`/`HEAD` on these two paths for a lowercase company UUID to its anonymous allowlist (2026-11-18). Staging returns the app's 404 for a company without a key, and other `/oidc` paths still get 401.               |
 
 Timings (ms, from a laptop to us-east-1):
 
-| Step | Time |
-|---|---|
-| Sign the token | 17–43 |
-| `AssumeRoleWithWebIdentity` | 547–974 |
-| `CreateOAuth2TokenWithIAM` | 188–221 |
-| MCP `initialize` | 420–464 |
-| MCP `tools/list` | 352–400 |
-| First `run_script` call | 9,074 (sandbox cold start) |
-| Later `run_script` call | 1,907 |
+| Step                        | Time                       |
+|-----------------------------|----------------------------|
+| Sign the token              | 17–43                      |
+| `AssumeRoleWithWebIdentity` | 547–974                    |
+| `CreateOAuth2TokenWithIAM`  | 188–221                    |
+| MCP `initialize`            | 420–464                    |
+| MCP `tools/list`            | 352–400                    |
+| First `run_script` call     | 9,074 (sandbox cold start) |
+| Later `run_script` call     | 1,907                      |
 
 Implications for the build:
+
 - Cache the minted bearer per connection and scope for about 55 minutes.
   Minting costs about 0.8 s and happens once an hour. Drop the cached entry
   when the connection is disabled, deleted or edited, and when its grant or
@@ -321,8 +321,7 @@ Implications for the build:
 ## Open decisions for Dotta
 
 1. **Decided: identity is per connection.** Role via OIDC is the default on
-   public HTTPS instances, and an access key is the fallback everywhere.
-   **Decided: one issuer per company**
+   public HTTPS instances, and an access key is the fallback everywhere. **Decided: one issuer per company**
    (`https://<instance>/oidc/companies/<companyId>`), so a customer's identity
    provider trusts only their own company, even on a shared instance.
 2. **Decided: read-only by AWS session policy**, rather than hiding the
@@ -340,19 +339,18 @@ only a local server (Google Sheets is the current user). Findings to carry into
 that plan:
 
 - Today the gateway starts a new process **for each tool call** and kills it
-  afterwards
-  ([tool-gateway.ts:5517](../../server/src/services/tool-gateway.ts)).
+  afterwards ([tool-gateway.ts:5517](../../server/src/services/tool-gateway.ts)).
 - Runtime "slots" are bookkeeping only (`process.simulated: true`); they never
   own a process.
 - Local processes are refused on public authenticated deployments unless
   `PAPERCLIP_TRUSTED_MCP_RUNTIME_HOST` is set.
 - The shape we sketched:
-  - A lease per run (start on first call, stop at run end, idle or max age).
-  - Pinned packages prefetched at connect time.
-  - Minted credentials passed as environment variables, using the same minter
-    interface as above.
-  - A temporary home directory per lease.
-  - Real process ownership in the supervisor.
-  - Reviewed-only packages on Cloud.
+    - A lease per run (start on first call, stop at run end, idle or max age).
+    - Pinned packages prefetched at connect time.
+    - Minted credentials passed as environment variables, using the same minter
+      interface as above.
+    - A temporary home directory per lease.
+    - Real process ownership in the supervisor.
+    - Reviewed-only packages on Cloud.
 - The trigger to start that plan is the first catalog connector whose provider
   has no hosted endpoint we can reach.

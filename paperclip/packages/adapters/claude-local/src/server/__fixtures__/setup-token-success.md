@@ -117,9 +117,9 @@ successful authorization — is **confirmed**:
   stream.** As with the earlier characterization, stdout/stderr are not
   independently observable once attached to one PTY.
 - `claude setup-token` does **not** persist the token. After a successful run:
-  - `~/.claude.json` gained no `oauthAccount` and no token-bearing field (it held
-    only machine/user metadata: `userID`, `machineID`, migration flags, etc.).
-  - No `~/.claude/.credentials.json` was written.
+    - `~/.claude.json` gained no `oauthAccount` and no token-bearing field (it held
+      only machine/user metadata: `userID`, `machineID`, migration flags, etc.).
+    - No `~/.claude/.credentials.json` was written.
 - Therefore the runner must capture the credential from the terminal stream at
   the moment it is printed; there is no on-disk artifact to read afterward, and
   the UI explicitly warns the token cannot be shown again.

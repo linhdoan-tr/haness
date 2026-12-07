@@ -1,67 +1,68 @@
 import path from "node:path";
-const PATH_SEGMENT_RE = /^[a-zA-Z0-9_-]+$/;
-const FRIENDLY_PATH_SEGMENT_RE = /[^a-zA-Z0-9._-]+/g;
 import {
-  expandHomePrefix,
-  resolveDefaultBackupDir as resolveSharedDefaultBackupDir,
-  resolveDefaultEmbeddedPostgresDir as resolveSharedDefaultEmbeddedPostgresDir,
-  resolveDefaultLogsDir as resolveSharedDefaultLogsDir,
-  resolveDefaultSecretsKeyFilePath as resolveSharedDefaultSecretsKeyFilePath,
-  resolveDefaultStorageDir as resolveSharedDefaultStorageDir,
-  resolveHomeAwarePath,
-  resolvePaperclipConfigPathForInstance,
-  resolvePaperclipHomeDir,
-  resolvePaperclipInstanceId,
-  resolvePaperclipInstanceRoot,
+    expandHomePrefix,
+    resolveDefaultBackupDir as resolveSharedDefaultBackupDir,
+    resolveDefaultEmbeddedPostgresDir as resolveSharedDefaultEmbeddedPostgresDir,
+    resolveDefaultLogsDir as resolveSharedDefaultLogsDir,
+    resolveDefaultSecretsKeyFilePath as resolveSharedDefaultSecretsKeyFilePath,
+    resolveDefaultStorageDir as resolveSharedDefaultStorageDir,
+    resolveHomeAwarePath,
+    resolvePaperclipConfigPathForInstance,
+    resolvePaperclipHomeDir,
+    resolvePaperclipInstanceId,
+    resolvePaperclipInstanceRoot,
 } from "@paperclipai/shared/home-paths";
 
+const PATH_SEGMENT_RE = /^[a-zA-Z0-9_-]+$/;
+const FRIENDLY_PATH_SEGMENT_RE = /[^a-zA-Z0-9._-]+/g;
+
 export {
-  expandHomePrefix,
-  resolveHomeAwarePath,
-  resolvePaperclipHomeDir,
-  resolvePaperclipInstanceId,
-  resolvePaperclipInstanceRoot,
+    expandHomePrefix,
+    resolveHomeAwarePath,
+    resolvePaperclipHomeDir,
+    resolvePaperclipInstanceId,
+    resolvePaperclipInstanceRoot,
 };
 
 export function resolveDefaultConfigPath(): string {
-  return resolvePaperclipConfigPathForInstance();
+    return resolvePaperclipConfigPathForInstance();
 }
 
 export function resolveDefaultEmbeddedPostgresDir(): string {
-  return resolveSharedDefaultEmbeddedPostgresDir();
+    return resolveSharedDefaultEmbeddedPostgresDir();
 }
 
 export function resolveDefaultLogsDir(): string {
-  return resolveSharedDefaultLogsDir();
+    return resolveSharedDefaultLogsDir();
 }
 
 export function resolveDefaultSecretsKeyFilePath(): string {
-  return resolveSharedDefaultSecretsKeyFilePath();
+    return resolveSharedDefaultSecretsKeyFilePath();
 }
 
 export function resolveDefaultStorageDir(): string {
-  return resolveSharedDefaultStorageDir();
+    return resolveSharedDefaultStorageDir();
 }
 
 export function resolveDefaultBackupDir(): string {
-  return resolveSharedDefaultBackupDir();
+    return resolveSharedDefaultBackupDir();
 }
 
 export function resolveDefaultAgentWorkspaceDir(agentId: string): string {
-  const trimmed = agentId.trim();
-  if (!PATH_SEGMENT_RE.test(trimmed)) {
-    throw new Error(`Invalid agent id for workspace path '${agentId}'.`);
-  }
-  return path.resolve(resolvePaperclipInstanceRoot(), "workspaces", trimmed);
+    const trimmed = agentId.trim();
+    if (!PATH_SEGMENT_RE.test(trimmed)) {
+        throw new Error(`Invalid agent id for workspace path '${agentId}'.`);
+    }
+    return path.resolve(resolvePaperclipInstanceRoot(), "workspaces", trimmed);
 }
 
 function sanitizeFriendlyPathSegment(value: string | null | undefined, fallback = "_default"): string {
-  const trimmed = value?.trim() ?? "";
-  if (!trimmed) return fallback;
-  const sanitized = trimmed
-    .replace(FRIENDLY_PATH_SEGMENT_RE, "-")
-    .replace(/^-+|-+$/g, "");
-  return sanitized || fallback;
+    const trimmed = value?.trim() ?? "";
+    if (!trimmed) return fallback;
+    const sanitized = trimmed
+        .replace(FRIENDLY_PATH_SEGMENT_RE, "-")
+        .replace(/^-+|-+$/g, "");
+    return sanitized || fallback;
 }
 
 /**
@@ -75,20 +76,20 @@ function sanitizeFriendlyPathSegment(value: string | null | undefined, fallback 
  * collision. See the "distinct, non-nested managed dirs" test in `heartbeat-project-env.test.ts`.
  */
 export function resolveManagedProjectWorkspaceDir(input: {
-  companyId: string;
-  projectId: string;
-  repoName?: string | null;
+    companyId: string;
+    projectId: string;
+    repoName?: string | null;
 }): string {
-  const companyId = input.companyId.trim();
-  const projectId = input.projectId.trim();
-  if (!companyId || !projectId) {
-    throw new Error("Managed project workspace path requires companyId and projectId.");
-  }
-  return path.resolve(
-    resolvePaperclipInstanceRoot(),
-    "projects",
-    sanitizeFriendlyPathSegment(companyId, "company"),
-    sanitizeFriendlyPathSegment(projectId, "project"),
-    sanitizeFriendlyPathSegment(input.repoName, "_default"),
-  );
+    const companyId = input.companyId.trim();
+    const projectId = input.projectId.trim();
+    if (!companyId || !projectId) {
+        throw new Error("Managed project workspace path requires companyId and projectId.");
+    }
+    return path.resolve(
+        resolvePaperclipInstanceRoot(),
+        "projects",
+        sanitizeFriendlyPathSegment(companyId, "company"),
+        sanitizeFriendlyPathSegment(projectId, "project"),
+        sanitizeFriendlyPathSegment(input.repoName, "_default"),
+    );
 }

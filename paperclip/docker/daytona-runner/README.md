@@ -14,7 +14,8 @@ and records the runner source revision as provenance. Its interface declaration
 allows compatible app releases to reuse it without uploading or installing a pack.
 
 The fleet pins are intentionally copied from
-[`paperclip-cloud/fleet-sandbox-image/Dockerfile`](https://github.com/paperclipai/paperclip-cloud/blob/master/fleet-sandbox-image/Dockerfile).
+[
+`paperclip-cloud/fleet-sandbox-image/Dockerfile`](https://github.com/paperclipai/paperclip-cloud/blob/master/fleet-sandbox-image/Dockerfile).
 Update both definitions together until the fleet base is published as a stable
 image that this Dockerfile can extend directly.
 
@@ -51,7 +52,6 @@ prompt, and session deletion against a loopback mock provider. It uses an
 isolated home, starts no paid model request, and retires its process group.
 Set `PAPERCLIP_TEST_OPENCODE_BINARY` to the materialized Linux executable when
 qualifying an assembled provider pack.
-
 
 The fleet image is currently amd64-only because the pinned Cursor and GitHub CLI
 checksums cover amd64.
@@ -186,8 +186,8 @@ downloads the pinned ~274 MB archive into memory, patches it and keeps only the
 starts the closure once, without credentials, to confirm the runtime version and
 native admission patch. While the profile is pending the pack lists it under
 `candidateProviders`; once the profile is released it moves to `providers` and
-is included without the flag. The controller pack
-(`PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH`) must be built with the same
+is included without the flag. The controller pack (`PAPERCLIP_RUNNER_REMOTE_PROVIDER_PACK_PATH`) must be built with the
+same
 candidate selection and source revision as the image, or the image pack is not
 reused.
 Use each provider branch's recorded version and explicit model. Keep credentials

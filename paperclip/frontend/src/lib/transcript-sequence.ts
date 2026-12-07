@@ -1,26 +1,26 @@
 export class TranscriptSequence {
-  observed = 0;
-  persisted = 0;
-  missingThrough = 0;
+    observed = 0;
+    persisted = 0;
+    missingThrough = 0;
 
-  observe(seq: number | undefined): boolean {
-    if (seq === undefined) return false;
-    if (seq > this.observed + 1) this.missingThrough = Math.max(this.missingThrough, seq - 1);
-    this.observed = Math.max(this.observed, seq);
-    return this.needsCatchup;
-  }
+    get needsCatchup(): boolean {
+        return this.missingThrough > this.persisted;
+    }
 
-  confirm(seq: number | undefined): void {
-    if (seq === undefined) return;
-    this.persisted = Math.max(this.persisted, seq);
-    this.observed = Math.max(this.observed, seq);
-  }
+    observe(seq: number | undefined): boolean {
+        if (seq === undefined) return false;
+        if (seq > this.observed + 1) this.missingThrough = Math.max(this.missingThrough, seq - 1);
+        this.observed = Math.max(this.observed, seq);
+        return this.needsCatchup;
+    }
 
-  requireHistory(seq: number | undefined): void {
-    if (seq !== undefined) this.missingThrough = Math.max(this.missingThrough, seq);
-  }
+    confirm(seq: number | undefined): void {
+        if (seq === undefined) return;
+        this.persisted = Math.max(this.persisted, seq);
+        this.observed = Math.max(this.observed, seq);
+    }
 
-  get needsCatchup(): boolean {
-    return this.missingThrough > this.persisted;
-  }
+    requireHistory(seq: number | undefined): void {
+        if (seq !== undefined) this.missingThrough = Math.max(this.missingThrough, seq);
+    }
 }

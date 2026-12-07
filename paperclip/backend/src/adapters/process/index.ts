@@ -1,15 +1,15 @@
-import type { ServerAdapterModule } from "../types.js";
-import { execute } from "./execute.js";
-import { testEnvironment } from "./test.js";
+import type {ServerAdapterModule} from "../types.js";
+import {execute} from "./execute.js";
+import {testEnvironment} from "./test.js";
 
 export const processAdapter: ServerAdapterModule = {
-  type: "process",
-  runtimeToolDelivery: "environment",
-  execute,
-  testEnvironment,
-  models: [],
-  supportsLocalAgentJwt: true,
-  agentConfigurationDoc: `# process agent configuration
+    type: "process",
+    runtimeToolDelivery: "environment",
+    execute,
+    testEnvironment,
+    models: [],
+    supportsLocalAgentJwt: true,
+    agentConfigurationDoc: `# process agent configuration
 
 Adapter: process
 

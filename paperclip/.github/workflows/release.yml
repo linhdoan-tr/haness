@@ -161,7 +161,7 @@ jobs:
   publish_preview:
     # npm trusted publishing supports GitHub-hosted runners only.
     name: Publish preview migrator
-    needs: [plan_preview, package_preview]
+    needs: [ plan_preview, package_preview ]
     if: github.ref == 'refs/heads/master' && needs.plan_preview.outputs.packages == 'true' && needs.package_preview.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -257,7 +257,7 @@ jobs:
 
   publish_image_preview:
     name: Publish preview cloud image
-    needs: [plan_preview, image_preview]
+    needs: [ plan_preview, image_preview ]
     if: github.ref == 'refs/heads/master' && needs.plan_preview.outputs.image == 'true' && needs.image_preview.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -289,7 +289,7 @@ jobs:
 
   result_preview:
     name: Verify preview artifacts
-    needs: [plan_preview, image_preview, publish_image_preview, package_preview, publish_preview]
+    needs: [ plan_preview, image_preview, publish_image_preview, package_preview, publish_preview ]
     if: >-
       always() && inputs.channel == 'preview' && needs.plan_preview.result == 'success' &&
       (needs.publish_image_preview.result == 'success' || needs.plan_preview.outputs.image == 'false') &&
@@ -345,7 +345,7 @@ jobs:
         run: node scripts/cloud-source-verification.mjs "$SOURCE_SHA"
 
   release_runner_source:
-    needs: [select_nightly, select_beta, preflight_stable]
+    needs: [ select_nightly, select_beta, preflight_stable ]
     if: >-
       !cancelled() && (
         (github.event_name == 'push' && github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.ref == 'refs/heads/master') ||
@@ -389,7 +389,7 @@ jobs:
 
   publish_canary:
     if: ${{ !cancelled() && github.event_name == 'push' && needs.verify_canary.result == 'success' && needs.release_runner_source.result == 'success' && (needs.release_runner_source.outputs.required == 'false' || needs.release_runner_binaries.result == 'success') }}
-    needs: [verify_canary, release_runner_source, release_runner_binaries]
+    needs: [ verify_canary, release_runner_source, release_runner_binaries ]
     runs-on: ubuntu-latest
     timeout-minutes: 150
     environment: npm-canary
@@ -627,7 +627,7 @@ jobs:
       artifact_name: nightly-release-smoke
 
   publish_nightly:
-    needs: [select_nightly, smoke_nightly, release_runner_source, release_runner_binaries]
+    needs: [ select_nightly, smoke_nightly, release_runner_source, release_runner_binaries ]
     # Publish when smoke passed, or when smoke was deliberately skipped by a
     # dry-run dispatch (the publish itself is a dry-run in that case).
     if: >-
@@ -918,7 +918,7 @@ jobs:
       ref: ${{ needs.select_beta.outputs.sha }}
 
   publish_beta:
-    needs: [select_beta, verify_beta_candidate, release_runner_source, release_runner_binaries]
+    needs: [ select_beta, verify_beta_candidate, release_runner_source, release_runner_binaries ]
     if: >-
       !cancelled() &&
       needs.select_beta.result == 'success' &&
@@ -1073,7 +1073,7 @@ jobs:
   # and merges the PR, because a PR created with GITHUB_TOKEN would not
   # trigger the pr.yml checks a merge requires.
   draft_stable_notes:
-    needs: [select_beta, publish_beta]
+    needs: [ select_beta, publish_beta ]
     if: ${{ !cancelled() && !inputs.dry_run && needs.publish_beta.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1327,7 +1327,7 @@ jobs:
 
   preview_stable:
     if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.channel == 'stable' && inputs.dry_run && needs.preflight_stable.result == 'success' && needs.verify_stable.result == 'success' && needs.release_runner_source.result == 'success' && (needs.release_runner_source.outputs.required == 'false' || needs.release_runner_binaries.result == 'success') }}
-    needs: [preflight_stable, verify_stable, release_runner_source, release_runner_binaries]
+    needs: [ preflight_stable, verify_stable, release_runner_source, release_runner_binaries ]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -1390,7 +1390,7 @@ jobs:
 
   publish_stable:
     if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.channel == 'stable' && !inputs.dry_run && needs.preflight_stable.result == 'success' && needs.verify_stable.result == 'success' && needs.release_runner_source.result == 'success' && (needs.release_runner_source.outputs.required == 'false' || needs.release_runner_binaries.result == 'success') }}
-    needs: [preflight_stable, verify_stable, release_runner_source, release_runner_binaries]
+    needs: [ preflight_stable, verify_stable, release_runner_source, release_runner_binaries ]
     runs-on: ubuntu-latest
     timeout-minutes: 170
     environment: npm-stable
@@ -1560,7 +1560,7 @@ jobs:
   # holds durably. Machine-owned branch + human-opened PR, as with the
   # draft job above.
   canonicalize_stable_notes:
-    needs: [preflight_stable, publish_stable]
+    needs: [ preflight_stable, publish_stable ]
     if: ${{ needs.preflight_stable.outputs.notes_mode == 'master_beta' && needs.publish_stable.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

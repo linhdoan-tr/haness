@@ -70,9 +70,9 @@
  * Usage: node scripts/check-token-gates.mjs
  */
 
-import { readFileSync, readdirSync } from "node:fs";
-import { resolve, dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import {readdirSync, readFileSync} from "node:fs";
+import {dirname, join, relative, resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..");
@@ -87,36 +87,36 @@ const CSS_PATH = resolve(UI_SRC, "index.css");
 // per-batch prose blocks NOT being in this format (they are not parsed;
 // only lines starting with "* allow " are).
 function loadAllowlist(cssPath) {
-  const css = readFileSync(cssPath, "utf8");
-  const entries = [];
-  const lineRe = /^\s*\*\s*allow\s+(\S+)\s+(?:—|-{1,2})\s*(.*)$/;
-  for (const rawLine of css.split("\n")) {
-    const m = rawLine.match(lineRe);
-    if (m) {
-      entries.push({ path: m[1], reason: m[2].trim() });
+    const css = readFileSync(cssPath, "utf8");
+    const entries = [];
+    const lineRe = /^\s*\*\s*allow\s+(\S+)\s+(?:—|-{1,2})\s*(.*)$/;
+    for (const rawLine of css.split("\n")) {
+        const m = rawLine.match(lineRe);
+        if (m) {
+            entries.push({path: m[1], reason: m[2].trim()});
+        }
     }
-  }
-  return entries;
+    return entries;
 }
 
 function isAllowlisted(relPath, allowlist) {
-  return allowlist.some((entry) => relPath.includes(entry.path));
+    return allowlist.some((entry) => relPath.includes(entry.path));
 }
 
 // ── File walking ─────────────────────────────────────────────────────────
 function walk(dir, out) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, entry.name);
-    if (entry.isDirectory()) walk(p, out);
-    else if (/\.(tsx?|jsx?)$/.test(entry.name)) out.push(p);
-  }
+    for (const entry of readdirSync(dir, {withFileTypes: true})) {
+        const p = join(dir, entry.name);
+        if (entry.isDirectory()) walk(p, out);
+        else if (/\.(tsx?|jsx?)$/.test(entry.name)) out.push(p);
+    }
 }
 
 function listFiles() {
-  const files = [];
-  for (const dir of SCAN_DIRS) walk(resolve(UI_SRC, dir), files);
-  files.sort();
-  return files;
+    const files = [];
+    for (const dir of SCAN_DIRS) walk(resolve(UI_SRC, dir), files);
+    files.sort();
+    return files;
 }
 
 // ── Gate 1: color literals ───────────────────────────────────────────────
@@ -140,14 +140,14 @@ const HEX_COLOR_RE = /(?<![a-zA-Z0-9_/])#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-
 const COLOR_FN_LITERAL_RE = /\b(?:rgb|rgba|hsl|hsla|oklch)\(\s*(?!var\()[0-9.%-]/g;
 
 function findColorLiteralIssues(content) {
-  const issues = [];
-  for (const m of content.matchAll(HEX_COLOR_RE)) {
-    issues.push({ index: m.index, snippet: m[0] });
-  }
-  for (const m of content.matchAll(COLOR_FN_LITERAL_RE)) {
-    issues.push({ index: m.index, snippet: m[0] });
-  }
-  return issues;
+    const issues = [];
+    for (const m of content.matchAll(HEX_COLOR_RE)) {
+        issues.push({index: m.index, snippet: m[0]});
+    }
+    for (const m of content.matchAll(COLOR_FN_LITERAL_RE)) {
+        issues.push({index: m.index, snippet: m[0]});
+    }
+    return issues;
 }
 
 // ── Gate 2: value-bearing arbitrary bracket utilities ───────────────────
@@ -168,7 +168,7 @@ function findColorLiteralIssues(content) {
 const BRACKET_RE = /(!?)([a-zA-Z][a-zA-Z0-9-]*)-\[([^\[\]]*)\]/g;
 
 const VARIANT_WORD_RE =
-  /(?:^|[\s"'`{])(?:group-|peer-)?(?:data|has|aria|supports|in|not)(?:-[a-zA-Z0-9]+)*$/;
+    /(?:^|[\s"'`{])(?:group-|peer-)?(?:data|has|aria|supports|in|not)(?:-[a-zA-Z0-9]+)*$/;
 
 // A bracket carries a VALUE (not just a keyword/selector fragment) if its
 // content looks like: a number (optionally with a CSS unit or %), a CSS
@@ -179,48 +179,48 @@ const VARIANT_WORD_RE =
 // (they're a separate, allowlisted concern — see `rounded-[inherit]`).
 const VALUE_UNIT_RE = /^-?[0-9.]+(?:px|rem|em|vh|vw|dvh|dvw|svh|svw|ch|%|deg|s|ms|fr)?$/;
 const VALUE_FUNC_RE =
-  /^(?:calc|min|max|clamp|var|env|linear-gradient|radial-gradient|conic-gradient|cubic-bezier|rgba?|hsla?|oklch|color-mix)\(/;
+    /^(?:calc|min|max|clamp|var|env|linear-gradient|radial-gradient|conic-gradient|cubic-bezier|rgba?|hsla?|oklch|color-mix)\(/;
 const HEX_ONLY_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 
 function bracketCarriesValue(raw) {
-  const trimmed = raw.trim();
-  if (VALUE_UNIT_RE.test(trimmed)) return true;
-  if (HEX_ONLY_RE.test(trimmed)) return true;
-  if (VALUE_FUNC_RE.test(trimmed)) return true;
-  // A bracket containing an embedded CSS value function anywhere (e.g. a
-  // grid track list `56px_56px_24px_minmax(0,1fr)` that doesn't itself
-  // start with one of the above, or `translate-y-[-50%]`-style negative
-  // percentages already covered by VALUE_UNIT_RE) also counts.
-  if (/[0-9](?:px|rem|em|vh|vw|dvh|dvw|svh|svw|ch|%|deg|fr)\b/.test(trimmed)) return true;
-  if (/\b(?:calc|min|max|clamp|var|env|linear-gradient|radial-gradient|conic-gradient|cubic-bezier|rgba?|hsla?|oklch|color-mix)\(/.test(trimmed)) return true;
-  if (HEX_COLOR_RE.test(trimmed)) return true;
-  return false;
+    const trimmed = raw.trim();
+    if (VALUE_UNIT_RE.test(trimmed)) return true;
+    if (HEX_ONLY_RE.test(trimmed)) return true;
+    if (VALUE_FUNC_RE.test(trimmed)) return true;
+    // A bracket containing an embedded CSS value function anywhere (e.g. a
+    // grid track list `56px_56px_24px_minmax(0,1fr)` that doesn't itself
+    // start with one of the above, or `translate-y-[-50%]`-style negative
+    // percentages already covered by VALUE_UNIT_RE) also counts.
+    if (/[0-9](?:px|rem|em|vh|vw|dvh|dvw|svh|svw|ch|%|deg|fr)\b/.test(trimmed)) return true;
+    if (/\b(?:calc|min|max|clamp|var|env|linear-gradient|radial-gradient|conic-gradient|cubic-bezier|rgba?|hsla?|oklch|color-mix)\(/.test(trimmed)) return true;
+    if (HEX_COLOR_RE.test(trimmed)) return true;
+    return false;
 }
 
 function findArbitraryBracketIssues(content) {
-  const issues = [];
-  for (const m of content.matchAll(BRACKET_RE)) {
-    const [full, , word, raw] = m;
-    const matchEnd = m.index + full.length;
-    const followedByColon = content[matchEnd] === ":";
-    if (followedByColon) continue; // breakpoint/arbitrary-variant prefix, not a utility value
+    const issues = [];
+    for (const m of content.matchAll(BRACKET_RE)) {
+        const [full, , word, raw] = m;
+        const matchEnd = m.index + full.length;
+        const followedByColon = content[matchEnd] === ":";
+        if (followedByColon) continue; // breakpoint/arbitrary-variant prefix, not a utility value
 
-    // Reject if `word` itself IS (or ends in) a variant keyword shape, e.g.
-    // a match that accidentally captured "...data" as the utility name for
-    // some malformed/edge case. In practice BRACKET_RE's utility-name
-    // capture group only ever contains real utility names (data-[...] etc.
-    // are matched with `word` = "data", "group-data", "has", etc.).
-    const precedingContext = content.slice(Math.max(0, m.index - 1), m.index + word.length + 1);
-    if (VARIANT_WORD_RE.test(precedingContext)) continue;
-    if (/^(?:data|has|aria|supports|group-data|group-has-data|group-aria|peer-data|peer-aria|group-has-data-slot|in|not)$/.test(word)) {
-      continue;
-    }
+        // Reject if `word` itself IS (or ends in) a variant keyword shape, e.g.
+        // a match that accidentally captured "...data" as the utility name for
+        // some malformed/edge case. In practice BRACKET_RE's utility-name
+        // capture group only ever contains real utility names (data-[...] etc.
+        // are matched with `word` = "data", "group-data", "has", etc.).
+        const precedingContext = content.slice(Math.max(0, m.index - 1), m.index + word.length + 1);
+        if (VARIANT_WORD_RE.test(precedingContext)) continue;
+        if (/^(?:data|has|aria|supports|group-data|group-has-data|group-aria|peer-data|peer-aria|group-has-data-slot|in|not)$/.test(word)) {
+            continue;
+        }
 
-    if (!raw.includes("[") && bracketCarriesValue(raw)) {
-      issues.push({ index: m.index, snippet: `${word}-[${raw}]` });
+        if (!raw.includes("[") && bracketCarriesValue(raw)) {
+            issues.push({index: m.index, snippet: `${word}-[${raw}]`});
+        }
     }
-  }
-  return issues;
+    return issues;
 }
 
 // ── Gate 3: raw font-size declarations ──────────────────────────────────
@@ -232,17 +232,17 @@ const FONT_SIZE_INLINE_RE = /\bfontSize\s*:\s*["'][0-9][^"']*["']/g;
 const FONT_SIZE_CSS_PROP_RE = /(?<!-)\bfont-size\s*:\s*["'`][0-9][^"'`]*["'`]/g;
 
 function findFontSizeIssues(content) {
-  const issues = [];
-  for (const m of content.matchAll(FONT_SIZE_CLASS_RE)) {
-    issues.push({ index: m.index, snippet: m[0] });
-  }
-  for (const m of content.matchAll(FONT_SIZE_INLINE_RE)) {
-    issues.push({ index: m.index, snippet: m[0] });
-  }
-  for (const m of content.matchAll(FONT_SIZE_CSS_PROP_RE)) {
-    issues.push({ index: m.index, snippet: m[0] });
-  }
-  return issues;
+    const issues = [];
+    for (const m of content.matchAll(FONT_SIZE_CLASS_RE)) {
+        issues.push({index: m.index, snippet: m[0]});
+    }
+    for (const m of content.matchAll(FONT_SIZE_INLINE_RE)) {
+        issues.push({index: m.index, snippet: m[0]});
+    }
+    for (const m of content.matchAll(FONT_SIZE_CSS_PROP_RE)) {
+        issues.push({index: m.index, snippet: m[0]});
+    }
+    return issues;
 }
 
 // Semantic color custom properties hold complete color values. Legacy
@@ -250,92 +250,104 @@ function findFontSizeIssues(content) {
 const LEGACY_HSL_VAR_WRAPPER_RE = /\bhsla?\(\s*var\(--[^)]+\)[^)]*\)/g;
 
 function findLegacyHslVarWrapperIssues(content) {
-  return Array.from(content.matchAll(LEGACY_HSL_VAR_WRAPPER_RE), (match) => ({
-    index: match.index,
-    snippet: match[0],
-  }));
+    return Array.from(content.matchAll(LEGACY_HSL_VAR_WRAPPER_RE), (match) => ({
+        index: match.index,
+        snippet: match[0],
+    }));
 }
 
 function lineNumberAt(content, index) {
-  return content.slice(0, index).split("\n").length;
+    return content.slice(0, index).split("\n").length;
 }
 
 function main() {
-  const allowlist = loadAllowlist(CSS_PATH);
-  const files = listFiles();
+    const allowlist = loadAllowlist(CSS_PATH);
+    const files = listFiles();
 
-  const violations = { gate1: [], gate2: [], gate3: [], gate4: [] };
-  let allowlistedSkips = 0;
+    const violations = {gate1: [], gate2: [], gate3: [], gate4: []};
+    let allowlistedSkips = 0;
 
-  for (const filePath of files) {
-    const content = readFileSync(filePath, "utf8");
-    const relPathPosix = relPathToPosix(filePath);
+    for (const filePath of files) {
+        const content = readFileSync(filePath, "utf8");
+        const relPathPosix = relPathToPosix(filePath);
 
-    const allowed = isAllowlisted(relPathPosix, allowlist);
+        const allowed = isAllowlisted(relPathPosix, allowlist);
 
-    const g1 = findColorLiteralIssues(content);
-    const g2 = findArbitraryBracketIssues(content);
-    const g3 = findFontSizeIssues(content);
+        const g1 = findColorLiteralIssues(content);
+        const g2 = findArbitraryBracketIssues(content);
+        const g3 = findFontSizeIssues(content);
 
-    if (allowed) {
-      allowlistedSkips += g1.length + g2.length + g3.length;
-      continue;
+        if (allowed) {
+            allowlistedSkips += g1.length + g2.length + g3.length;
+            continue;
+        }
+
+        for (const issue of g1) {
+            violations.gate1.push({
+                file: relPathPosix,
+                line: lineNumberAt(content, issue.index),
+                snippet: issue.snippet
+            });
+        }
+        for (const issue of g2) {
+            violations.gate2.push({
+                file: relPathPosix,
+                line: lineNumberAt(content, issue.index),
+                snippet: issue.snippet
+            });
+        }
+        for (const issue of g3) {
+            violations.gate3.push({
+                file: relPathPosix,
+                line: lineNumberAt(content, issue.index),
+                snippet: issue.snippet
+            });
+        }
     }
 
-    for (const issue of g1) {
-      violations.gate1.push({ file: relPathPosix, line: lineNumberAt(content, issue.index), snippet: issue.snippet });
+    const tokenLayer = readFileSync(CSS_PATH, "utf8");
+    for (const issue of findLegacyHslVarWrapperIssues(tokenLayer)) {
+        violations.gate4.push({
+            file: relPathToPosix(CSS_PATH),
+            line: lineNumberAt(tokenLayer, issue.index),
+            snippet: issue.snippet,
+        });
     }
-    for (const issue of g2) {
-      violations.gate2.push({ file: relPathPosix, line: lineNumberAt(content, issue.index), snippet: issue.snippet });
+
+    const totalViolations = Object.values(violations).reduce((total, gate) => total + gate.length, 0);
+
+    console.log("check-token-gates summary");
+    console.log(`  Files scanned:                 ${files.length}`);
+    console.log(`  Allowlist entries loaded:      ${allowlist.length}`);
+    console.log(`  Allowlisted issues skipped:    ${allowlistedSkips}`);
+    console.log("");
+    console.log(`  Gate 1 (color literals):       ${violations.gate1.length === 0 ? "CLEAN" : `${violations.gate1.length} violation(s)`}`);
+    console.log(`  Gate 2 (arbitrary bracket vals): ${violations.gate2.length === 0 ? "CLEAN" : `${violations.gate2.length} violation(s)`}`);
+    console.log(`  Gate 3 (raw font-size):        ${violations.gate3.length === 0 ? "CLEAN" : `${violations.gate3.length} violation(s)`}`);
+    console.log(`  Gate 4 (legacy hsl(var())):    ${violations.gate4.length === 0 ? "CLEAN" : `${violations.gate4.length} violation(s)`}`);
+
+    if (totalViolations > 0) {
+        console.log("\nViolations:\n");
+        for (const [gateName, list] of Object.entries(violations)) {
+            if (list.length === 0) continue;
+            console.log(`── ${gateName} ──`);
+            for (const v of list) {
+                console.log(`  ${v.file}:${v.line}  ${v.snippet}`);
+            }
+            console.log("");
+        }
+        process.exitCode = 1;
+        return;
     }
-    for (const issue of g3) {
-      violations.gate3.push({ file: relPathPosix, line: lineNumberAt(content, issue.index), snippet: issue.snippet });
-    }
-  }
 
-  const tokenLayer = readFileSync(CSS_PATH, "utf8");
-  for (const issue of findLegacyHslVarWrapperIssues(tokenLayer)) {
-    violations.gate4.push({
-      file: relPathToPosix(CSS_PATH),
-      line: lineNumberAt(tokenLayer, issue.index),
-      snippet: issue.snippet,
-    });
-  }
-
-  const totalViolations = Object.values(violations).reduce((total, gate) => total + gate.length, 0);
-
-  console.log("check-token-gates summary");
-  console.log(`  Files scanned:                 ${files.length}`);
-  console.log(`  Allowlist entries loaded:      ${allowlist.length}`);
-  console.log(`  Allowlisted issues skipped:    ${allowlistedSkips}`);
-  console.log("");
-  console.log(`  Gate 1 (color literals):       ${violations.gate1.length === 0 ? "CLEAN" : `${violations.gate1.length} violation(s)`}`);
-  console.log(`  Gate 2 (arbitrary bracket vals): ${violations.gate2.length === 0 ? "CLEAN" : `${violations.gate2.length} violation(s)`}`);
-  console.log(`  Gate 3 (raw font-size):        ${violations.gate3.length === 0 ? "CLEAN" : `${violations.gate3.length} violation(s)`}`);
-  console.log(`  Gate 4 (legacy hsl(var())):    ${violations.gate4.length === 0 ? "CLEAN" : `${violations.gate4.length} violation(s)`}`);
-
-  if (totalViolations > 0) {
-    console.log("\nViolations:\n");
-    for (const [gateName, list] of Object.entries(violations)) {
-      if (list.length === 0) continue;
-      console.log(`── ${gateName} ──`);
-      for (const v of list) {
-        console.log(`  ${v.file}:${v.line}  ${v.snippet}`);
-      }
-      console.log("");
-    }
-    process.exitCode = 1;
-    return;
-  }
-
-  console.log("\nAll gates clean.");
-  process.exitCode = 0;
+    console.log("\nAll gates clean.");
+    process.exitCode = 0;
 }
 
 // Windows path separators never appear in this repo's CI, but keep relative
 // paths POSIX-style for allowlist substring matching regardless of platform.
 function relPathToPosix(filePath) {
-  return ("ui/src/" + relative(UI_SRC, filePath)).split("\\").join("/");
+    return ("ui/src/" + relative(UI_SRC, filePath)).split("\\").join("/");
 }
 
 main();

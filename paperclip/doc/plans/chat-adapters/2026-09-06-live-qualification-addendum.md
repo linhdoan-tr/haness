@@ -105,8 +105,8 @@ not counted as a successful end-to-end conversation.
   fresh Slack round-trip proof yet.
 - Slack's **Show** control for the Signing Secret did not respond after the
   documented fresh-tab retry. The Mac session then locked. A fresh round trip
-  still requires the signed-in operator to reveal/copy that existing app secret
-  (or rotate it deliberately), reconnect the draft, and send a new native
+  still requires the signed-in operator to reveal/copy that existing app secret (or rotate it deliberately), reconnect
+  the draft, and send a new native
   question through completion. The new run must verify the exact final text,
   reaction behavior, one-thread/one-task binding, audit rows, and absence of
   duplicate provider messages.
@@ -191,8 +191,8 @@ repositories.
 The first real setup issue is
 [`cryppadotta/paperclip-chat-e2e-enabled#1`](https://github.com/cryppadotta/paperclip-chat-e2e-enabled/issues/1).
 Root comment `5570993571` produced exactly one Paperclip task, `CHA-1`
-(`07a57128-20ef-4905-aa85-3bbcb4f2769e`), and one external conversation
-(`6a6d6bfa-4b21-45d7-87b3-9a8885449c5a`). GitHub displayed one eyes reaction
+(`07a57128-20ef-4905-aa85-3bbcb4f2769e`), and one external conversation (`6a6d6bfa-4b21-45d7-87b3-9a8885449c5a`). GitHub
+displayed one eyes reaction
 and bot reply `5570994445`. The reply correctly failed closed because the turn
 belonged to an unlinked external guest and isolated guest execution was not
 available. This proves signed issue-comment ingress, repository admission,
@@ -483,8 +483,8 @@ Runtime checkpoint after commit `f535dde54`:
   health and company API checks remain **404**; an unsigned recognized GitHub
   `ping` remains **401**. No board trust or exposure was broadened.
 - The in-app GitHub form was checked without reading credentials: its default
-  key control is `type=password`, no plaintext textarea is mounted, and
-  **Choose .pem file** is present. Both provider forms still have empty secret
+  key control is `type=password`, no plaintext textarea is mounted, and **Choose .pem file** is present. Both provider
+  forms still have empty secret
   fields; the known GitHub App ID and Discord application/server IDs were
   filled again after the development reload. The setup tabs remain available
   for the operator's write-only credential handoff.

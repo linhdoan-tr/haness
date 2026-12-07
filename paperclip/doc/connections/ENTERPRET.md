@@ -15,8 +15,8 @@ organization-token method was separately exercised on an isolated self-hosted
 runtime on 2026-09-30.
 
 **Release path:** the **organization auth token** (`mcp-api-key`) is the
-primary connection method. Generate a Bearer token under Enterpret
-**Settings → Enterpret MCP** and paste it into Paperclip. Public MCP tools are
+primary connection method. Generate a Bearer token under Enterpret **Settings → Enterpret MCP** and paste it into
+Paperclip. Public MCP tools are
 read-only today; the token path does not depend on Enterpret honouring a
 narrowed OAuth grant.
 
@@ -63,8 +63,8 @@ Live validation ran on App `ef1606f037a7828a7ba774949e811847c1a1d386`.
 
 ### Why a catalog entry at all
 
-An operator can already reach this server with no Paperclip code change, through
-**Connect your own MCP server** or **Advanced → Paste a config**
+An operator can already reach this server with no Paperclip code change, through **Connect your own MCP server** or
+**Advanced → Paste a config**
 ([Generic remote MCP](./GENERIC-REMOTE-MCP.md)). The catalog entry adds only:
 official artwork, two labelled methods with the correct client-ownership and
 grant-identity shape, a reviewed scope allowlist narrower than the advertised
@@ -79,13 +79,13 @@ incremental. Treat the generic path as the baseline, not as a lesser fallback.
 - Auth modes: **API key / organization auth token** (`mcp-api-key`, primary)
   and **OAuth** (`mcp-oauth`). Both methods are selectable on one catalog entry.
 - OAuth scopes: requested `mcp:read`. Advertised by the provider: `email`,
-  `mcp:read`, `mcp:write`. See [Scope decision](#scope-decision). Fresh OAuth authorization and refresh checks are pending provider deployment.
+  `mcp:read`, `mcp:write`. See [Scope decision](#scope-decision). Fresh OAuth authorization and refresh checks are
+  pending provider deployment.
 - Key scope: the Enterpret auth token is generated per Enterpret organization
   and carries that organization's access. Enterpret does not document a
   restricted or read-only token variant. Public tools remain read-only.
-- Credential owner: the auth token is an organization credential
-  (`grantKinds: ["organization"]`); OAuth is user-delegated
-  (`grantKinds: ["user"]`).
+- Credential owner: the auth token is an organization credential (`grantKinds: ["organization"]`); OAuth is
+  user-delegated (`grantKinds: ["user"]`).
 - Secret storage: `company_secrets` refs only. The definition records the header
   placement, never a value.
 - Revocation behaviour: **no `revocation_endpoint` is advertised.** See
@@ -117,16 +117,16 @@ sequenceDiagram
 ```
 
 - Auth endpoints (exact paths), all read from provider metadata on 2026-09-23:
-  - Authorize: `https://oauth.enterpret.com/authorize`
-  - Token: `https://oauth.enterpret.com/token`
-  - Registration (DCR): `https://oauth.enterpret.com/register`
-  - Discovery: `https://wisdom-api.enterpret.com/server/mcp/.well-known/oauth-protected-resource`
-    (RFC 9728) → `https://oauth.enterpret.com/.well-known/oauth-authorization-server`
-    (RFC 8414). `https://oauth.enterpret.com/.well-known/openid-configuration`
-    also resolves.
-  - Also advertised: `/introspect`, `/userinfo`. `jwks_uri` points at AWS Cognito
-    pool `us-east-2_kLiRrPBis`.
-  - Paperclip callback: `/api/tools/oauth/callback`
+    - Authorize: `https://oauth.enterpret.com/authorize`
+    - Token: `https://oauth.enterpret.com/token`
+    - Registration (DCR): `https://oauth.enterpret.com/register`
+    - Discovery: `https://wisdom-api.enterpret.com/server/mcp/.well-known/oauth-protected-resource`
+      (RFC 9728) → `https://oauth.enterpret.com/.well-known/oauth-authorization-server`
+      (RFC 8414). `https://oauth.enterpret.com/.well-known/openid-configuration`
+      also resolves.
+    - Also advertised: `/introspect`, `/userinfo`. `jwks_uri` points at AWS Cognito
+      pool `us-east-2_kLiRrPBis`.
+    - Paperclip callback: `/api/tools/oauth/callback`
 - Redirect constraints: `https-or-loopback-http` in the definition. An HTTPS
   redirect URI was accepted by DCR and round-tripped through a real consent on
   2026-09-25. Whether Enterpret would also accept a loopback HTTP redirect
@@ -196,8 +196,8 @@ can hand you. The two methods differ, and they must not be described as one:
 
 - **OAuth.** Paperclip cannot revoke the token: no `revocation_endpoint` is
   advertised and Paperclip ships no RFC 7009 client. Whether the Enterpret
-  dashboard offers any way to withdraw an authorized MCP client is
-  **unverified** — this validation neither found such a control nor confirmed
+  dashboard offers any way to withdraw an authorized MCP client is **unverified** — this validation neither found such a
+  control nor confirmed
   one exists, so no step here should be written as if it does. Until Enterpret
   confirms a procedure, plan on the issued token staying valid **until it
   expires**, treat expiry as the only assured end of access, and ask Enterpret
@@ -205,9 +205,10 @@ can hand you. The two methods differ, and they must not be described as one:
 - **Auth token.** The dashboard can generate and revoke organization tokens.
   On 2026-09-30 it confirmed "Your token has been revoked," but that same
   token immediately connected again and completed `get_organization_details`
-  through an isolated Paperclip instance. Provider-side invalidation therefore
-  **failed the immediate check**. Vivek later explained a 24-hour validity
-  cache and committed to reducing it; the new delay and deployment are unverified. Do not treat the dashboard confirmation, generating another token,
+  through an isolated Paperclip instance. Provider-side invalidation therefore **failed the immediate check**. Vivek
+  later explained a 24-hour validity
+  cache and committed to reducing it; the new delay and deployment are unverified. Do not treat the dashboard
+  confirmation, generating another token,
   or local disconnect as proof of revocation. Confirm the old token is denied.
 
 Any runbook or teardown that treats "disconnect in Paperclip" as provider-side
@@ -220,8 +221,8 @@ above also carried `mcp:write`.
   dynamic client registration, so the Paperclip instance registers itself at
   connect time. No client ID, no client secret, no callback URL to pre-register.
 - Where to register it: not applicable. For the auth-token method, an Enterpret
-  admin generates a token at **Settings → Enterpret MCP → Generate** under
-  **Auth Token**. Check the expiry shown for each token in the dashboard; the
+  admin generates a token at **Settings → Enterpret MCP → Generate** under **Auth Token**. Check the expiry shown for
+  each token in the dashboard; the
   token generated for the 2026-09-30 QA run showed **three months**.
 - Instance prerequisites: outbound HTTPS to `wisdom-api.enterpret.com` and
   `oauth.enterpret.com`. A public HTTPS base URL is **not** required — that
@@ -262,23 +263,23 @@ above also carried `mcp:write`.
 - docsUrl: `https://enterpret.support.site/article/enterpret-mcp-server`
 - Methods:
 
-| | `mcp-api-key` (primary) | `mcp-oauth` (OAuth) |
-| --- | --- | --- |
-| label | Use an auth token | Sign in with Enterpret |
-| transport | `mcp_remote` | `mcp_remote` |
-| auth | `api_key` | `oauth` |
-| ownershipModes | `["customer"]` | `["dcr"]` |
-| grantKinds | `["organization"]` | `["user"]` |
-| defaults | `serverUrl` | `serverUrl`, `scopesHint: ["mcp:read"]` |
-| credentialFields | `authorization`, password, required, secret | — |
-| keyPlacement | header `Authorization`, prefix `Bearer ` | — |
-| riskTier | S3 | S3 |
-| release role | Primary / store-ready | Personal browser sign-in; fresh release QA pending |
+|                  | `mcp-api-key` (primary)                     | `mcp-oauth` (OAuth)                                |
+|------------------|---------------------------------------------|----------------------------------------------------|
+| label            | Use an auth token                           | Sign in with Enterpret                             |
+| transport        | `mcp_remote`                                | `mcp_remote`                                       |
+| auth             | `api_key`                                   | `oauth`                                            |
+| ownershipModes   | `["customer"]`                              | `["dcr"]`                                          |
+| grantKinds       | `["organization"]`                          | `["user"]`                                         |
+| defaults         | `serverUrl`                                 | `serverUrl`, `scopesHint: ["mcp:read"]`            |
+| credentialFields | `authorization`, password, required, secret | —                                                  |
+| keyPlacement     | header `Authorization`, prefix `Bearer `    | —                                                  |
+| riskTier         | S3                                          | S3                                                 |
+| release role     | Primary / store-ready                       | Personal browser sign-in; fresh release QA pending |
 
-  `ownershipModes` omits `customer` on the OAuth method on purpose: Enterpret
-  documents no way for a customer to register their own OAuth application, and
-  `ownershipModes` must reflect what the provider advertises rather than the
-  `method()` helper's `["customer", "dcr"]` default.
+`ownershipModes` omits `customer` on the OAuth method on purpose: Enterpret
+documents no way for a customer to register their own OAuth application, and
+`ownershipModes` must reflect what the provider advertises rather than the
+`method()` helper's `["customer", "dcr"]` default.
 
 - oauthStrategy and connectorProfile: not used. This is not a Paperclip-managed
   OAuth provider.
@@ -326,15 +327,15 @@ Allowed reads. The live-run `deny` below was applied by hand and is stronger
 than Ask first; operators who want Off can still set that after connect. See
 [Governance Defaults](#governance-defaults).
 
-| Tool | Risk | Status in validation | Filters | Approval in validation | Audit fields | Negative case |
-| --- | --- | --- | --- | --- | --- | --- |
-| `get_organization_details` | read | active | credential org | allow | actor, run, connection, tool, outcome | ungranted actor is denied before dispatch |
-| `get_graph_schema` | read | active | credential org | allow | same | same |
-| `get_query_examples` | read | active | credential org | allow | same | same |
-| `search_graph_fields` | read | active | credential org | allow | same | same |
-| `search_graph_values` | read | active | credential org | allow | same | same |
-| `run_graph_query` | **write** (Paperclip override) | **deny — set by hand; ships Ask first** | credential org | deny (set by hand) | same, plus redacted query shape | same |
-| `find_user_quote` | read | active | credential org | allow | same, plus quote redaction | same |
+| Tool                       | Risk                           | Status in validation                    | Filters        | Approval in validation | Audit fields                          | Negative case                             |
+|----------------------------|--------------------------------|-----------------------------------------|----------------|------------------------|---------------------------------------|-------------------------------------------|
+| `get_organization_details` | read                           | active                                  | credential org | allow                  | actor, run, connection, tool, outcome | ungranted actor is denied before dispatch |
+| `get_graph_schema`         | read                           | active                                  | credential org | allow                  | same                                  | same                                      |
+| `get_query_examples`       | read                           | active                                  | credential org | allow                  | same                                  | same                                      |
+| `search_graph_fields`      | read                           | active                                  | credential org | allow                  | same                                  | same                                      |
+| `search_graph_values`      | read                           | active                                  | credential org | allow                  | same                                  | same                                      |
+| `run_graph_query`          | **write** (Paperclip override) | **deny — set by hand; ships Ask first** | credential org | deny (set by hand)     | same, plus redacted query shape       | same                                      |
+| `find_user_quote`          | read                           | active                                  | credential org | allow                  | same, plus quote redaction            | same                                      |
 
 Legacy aliases `get_schema` and `search_knowledge_graph` remain served for the
 lifetime of an existing session and are dropped when the host refreshes its tool
@@ -361,8 +362,7 @@ decision, and outcome without copying the payload.
 
 ## Wizard Path
 
-- User path (auth token, primary): gallery card → paste the token from
-  **Settings → Enterpret MCP** → access defaults.
+- User path (auth token, primary): gallery card → paste the token from **Settings → Enterpret MCP** → access defaults.
 - User path (OAuth): gallery card → **Sign in with Enterpret** → browser
   authorization using instance-local DCR → access defaults.
 - Configuration steps: none beyond credentials. There is no tenant field to
@@ -385,8 +385,8 @@ decision, and outcome without copying the payload.
   actions Allowed; write and destructive actions (including `run_graph_query`)
   start as **Ask first**.
 - Profile bindings: standard.
-- Policies: `classifyRisk(..., "enterpret")` forces `run_graph_query` to
-  **write** even when the provider advertises `readOnlyHint: true`. Combined
+- Policies: `classifyRisk(..., "enterpret")` forces `run_graph_query` to **write** even when the provider advertises
+  `readOnlyHint: true`. Combined
   with Ask-first defaults, new connections no longer ship that Cypher tool as
   Allowed. Operators who want **Off** can still set that after connect.
 - **Narrowing an install is not a containment control.** The gallery connect
@@ -421,16 +421,16 @@ showed **Expires in 3 months**, so setup copy must not promise six months.
 The token value, feedback content, and full provider responses are excluded
 from this record.
 
-| Check | Observed result |
-| --- | --- |
-| Connect and discover | `mcp-api-key` connected as an organization grant; health was `ok`; authenticated catalog refresh found 8 tools. |
-| Safe allowed read | `get_organization_details` returned success for the intended Enterpret organization. The same bounded read succeeded again after reconnect. No quote or graph-query tool was invoked. |
-| Agent policy preview | The selected test agent's access summary changed the read action to `off` and back to `allowed` when its profile was toggled. The Test panel showed “No call will be made” while Off. |
-| Refresh and reconnect | Catalog refresh retained 8 actions. Reconnecting with the same valid token preserved the connection and catalog quarantine setting. An intentionally invalid replacement failed, then reconnecting with the valid token restored `active`/`ok`. This is **not** evidence that an expired token was renewed or that rotating a token revokes its predecessor. |
-| Activity | The safe call produced an explicit-grant decision and completed-call event. Connection activity remained queryable. |
-| Local disable and removal | Disabling the QA connection exposed zero actions in the agent access summary. Archiving it cleared the local secret, grant, install, and catalog entries. |
-| Provider-side revocation | After the Enterpret dashboard said the QA token was revoked, the same token immediately connected again and completed the same bounded organization read. Immediate provider-side invalidation **failed**. Vivek later explained invalidated tokens remain cached for 24 hours and committed to reducing the window. The new delay and deployment are unverified. Both QA connections were removed. |
-| Actual agent execution | Not exercised on this token path. An earlier OAuth QA run proved agent-session denies through the real gateway, but it does not substitute for a token-path agent process. |
+| Check                     | Observed result                                                                                                                                                                                                                                                                                                                                                                                     |
+|---------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Connect and discover      | `mcp-api-key` connected as an organization grant; health was `ok`; authenticated catalog refresh found 8 tools.                                                                                                                                                                                                                                                                                     |
+| Safe allowed read         | `get_organization_details` returned success for the intended Enterpret organization. The same bounded read succeeded again after reconnect. No quote or graph-query tool was invoked.                                                                                                                                                                                                               |
+| Agent policy preview      | The selected test agent's access summary changed the read action to `off` and back to `allowed` when its profile was toggled. The Test panel showed “No call will be made” while Off.                                                                                                                                                                                                               |
+| Refresh and reconnect     | Catalog refresh retained 8 actions. Reconnecting with the same valid token preserved the connection and catalog quarantine setting. An intentionally invalid replacement failed, then reconnecting with the valid token restored `active`/`ok`. This is **not** evidence that an expired token was renewed or that rotating a token revokes its predecessor.                                        |
+| Activity                  | The safe call produced an explicit-grant decision and completed-call event. Connection activity remained queryable.                                                                                                                                                                                                                                                                                 |
+| Local disable and removal | Disabling the QA connection exposed zero actions in the agent access summary. Archiving it cleared the local secret, grant, install, and catalog entries.                                                                                                                                                                                                                                           |
+| Provider-side revocation  | After the Enterpret dashboard said the QA token was revoked, the same token immediately connected again and completed the same bounded organization read. Immediate provider-side invalidation **failed**. Vivek later explained invalidated tokens remain cached for 24 hours and committed to reducing the window. The new delay and deployment are unverified. Both QA connections were removed. |
+| Actual agent execution    | Not exercised on this token path. An earlier OAuth QA run proved agent-session denies through the real gateway, but it does not substitute for a token-path agent process.                                                                                                                                                                                                                          |
 
 The board's `POST /tool-connections/:id/test-calls` is **not** an agent-policy
 denial probe. With the agent's action Off, that endpoint still returned
@@ -458,8 +458,8 @@ shapes.
 - Account: a named Enterpret account holder signed in personally through the
   isolated UI and consented. Paperclip never saw a password, an OTP or an
   authorization code, and no token value appears in any artifact.
-- Client registration: dynamic. `registrationSource: "dcr"`, a **public** client
-  (`token_endpoint_auth_method: none`, so there is no client secret). Nothing
+- Client registration: dynamic. `registrationSource: "dcr"`, a **public** client (`token_endpoint_auth_method: none`, so
+  there is no client secret). Nothing
   was pre-registered by hand.
 - Provider metadata: re-read on the day of the test and unchanged from the
   2026-09-23 reading, field for field.
@@ -507,18 +507,18 @@ API key, open a gateway session, and call with the session token.
 Per deployment, self-hosted first. Cloud has no evidence of any kind and is
 never inferred from a self-hosted result.
 
-| Scenario | Self-hosted, same machine | Self-hosted, server/VPS | Cloud |
-| --- | --- | --- | --- |
-| Setup and consent | **pass** — account holder signed in; connection reached `active`, health `ok` | not run | not run — no Cloud instance |
-| Authentication | **pass** — DCR public client registered against the live provider; token exchange succeeded | not run | not run |
-| Catalog and configuration | **pass** — authenticated `tools/list` returned 8 tools; `execute_cypher_query` absent | not run | not run |
-| Allowed execution | **pass** — `get_organization_details` resolved to the intended organization; one further bounded metadata read also succeeded | not run | not run |
-| Denied execution | **pass** — ungranted agent got HTTP 403 `deny_default` and saw 0 tools; `run_graph_query` stayed 403 for the *granted* agent | not run | not run |
-| Runtime delivery | **not proven** — gateway and policy were exercised by a real agent-authenticated session, but no agent process ever ran; see below | not run | not run |
-| Refresh and recovery | **not run** — refresh deliberately not exercised once the scope mismatch was found | not run | not run |
-| Revoke and reconnect | **cannot pass** — no `revocation_endpoint` exists to call. Local disable verified: the connection was disabled and the gateway decision flips to deny | cannot pass — structural, not deployment-dependent | cannot pass |
-| Activity and secret handling | **pass** — invocations audited with correct decisions and actor attribution; tokens AES-256-GCM at rest with no plaintext in secret storage; API returns `secretId` references only | not run | not run |
-| **Granted scope (OAuth)** | **scope mismatch observed** — reported scopes differed from the request; write capability was not established; fresh OAuth QA pending | fails identically for OAuth — provider-side | fails identically for OAuth |
+| Scenario                     | Self-hosted, same machine                                                                                                                                                           | Self-hosted, server/VPS                            | Cloud                       |
+|------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------|-----------------------------|
+| Setup and consent            | **pass** — account holder signed in; connection reached `active`, health `ok`                                                                                                       | not run                                            | not run — no Cloud instance |
+| Authentication               | **pass** — DCR public client registered against the live provider; token exchange succeeded                                                                                         | not run                                            | not run                     |
+| Catalog and configuration    | **pass** — authenticated `tools/list` returned 8 tools; `execute_cypher_query` absent                                                                                               | not run                                            | not run                     |
+| Allowed execution            | **pass** — `get_organization_details` resolved to the intended organization; one further bounded metadata read also succeeded                                                       | not run                                            | not run                     |
+| Denied execution             | **pass** — ungranted agent got HTTP 403 `deny_default` and saw 0 tools; `run_graph_query` stayed 403 for the *granted* agent                                                        | not run                                            | not run                     |
+| Runtime delivery             | **not proven** — gateway and policy were exercised by a real agent-authenticated session, but no agent process ever ran; see below                                                  | not run                                            | not run                     |
+| Refresh and recovery         | **not run** — refresh deliberately not exercised once the scope mismatch was found                                                                                                  | not run                                            | not run                     |
+| Revoke and reconnect         | **cannot pass** — no `revocation_endpoint` exists to call. Local disable verified: the connection was disabled and the gateway decision flips to deny                               | cannot pass — structural, not deployment-dependent | cannot pass                 |
+| Activity and secret handling | **pass** — invocations audited with correct decisions and actor attribution; tokens AES-256-GCM at rest with no plaintext in secret storage; API returns `secretId` references only | not run                                            | not run                     |
+| **Granted scope (OAuth)**    | **scope mismatch observed** — reported scopes differed from the request; write capability was not established; fresh OAuth QA pending                                               | fails identically for OAuth — provider-side        | fails identically for OAuth |
 
 Self-hosted VPS and Cloud are `not run`, not "probably fine". Nothing in the
 same-machine column is carried across, and nothing here is carried over from the
@@ -558,31 +558,31 @@ operator should read this connector rather than what it does:
 
 Labels as defined in the connector skills' shared matrix.
 
-| Capability | Self-hosted, same machine | Self-hosted, server/VPS | Cloud |
-| --- | --- | --- | --- |
-| Definition generates, validates and typechecks | `verified` | `verified` | `verified` — the checks are deployment-independent |
-| Official branding passes the artwork checks | `verified` | `verified` | `verified` |
-| Provider metadata discovery resolves (RFC 9728 → 8414) | `verified` against the provider, from this runtime | `verified` — same request, no deployment dependency | `untested` |
-| Paperclip's discovery ladder resolves this shape | `verified` against the live provider | `untested` | `untested` |
-| DCR client registration | `verified` — public client registered at connect time, nothing pre-registered | `untested` | `untested` |
-| OAuth consent and token exchange | `verified` | `untested` | `untested` |
-| Auth-token (header) connection | `verified` — connected, discovered 8 tools, and completed a safe read on 2026-09-30 | `untested` | `untested` |
-| Authenticated `tools/list` | `verified` — 8 tools on OAuth and the organization-token path | `untested` | `untested` |
-| Agent execution through the gateway | `verified` on OAuth — allowed and denied paths through an agent-authenticated session; token path used the board Test panel only | `untested` | `untested` |
-| Execution driven by an actual agent runtime | `untested` — the sessions above were minted against hand-inserted run rows; no agent process ran | `untested` | `untested` |
-| Granted scope matches the requested scope (OAuth) | `scope mismatch observed` — fresh OAuth QA pending; scope names do not establish write capability | `failed` for OAuth — provider-side | `failed` for OAuth — provider-side |
-| Provider-side revocation | OAuth has no advertised `revocation_endpoint`; the organization token's dashboard Revoke control failed an immediate denial check on 2026-09-30 | `untested` | `untested` |
-| Store visibility (token path) | `ready` — organization auth token is primary; both auth methods target the official read-only MCP | `ready` — same definition | `ready` — same definition |
+| Capability                                             | Self-hosted, same machine                                                                                                                       | Self-hosted, server/VPS                             | Cloud                                              |
+|--------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|----------------------------------------------------|
+| Definition generates, validates and typechecks         | `verified`                                                                                                                                      | `verified`                                          | `verified` — the checks are deployment-independent |
+| Official branding passes the artwork checks            | `verified`                                                                                                                                      | `verified`                                          | `verified`                                         |
+| Provider metadata discovery resolves (RFC 9728 → 8414) | `verified` against the provider, from this runtime                                                                                              | `verified` — same request, no deployment dependency | `untested`                                         |
+| Paperclip's discovery ladder resolves this shape       | `verified` against the live provider                                                                                                            | `untested`                                          | `untested`                                         |
+| DCR client registration                                | `verified` — public client registered at connect time, nothing pre-registered                                                                   | `untested`                                          | `untested`                                         |
+| OAuth consent and token exchange                       | `verified`                                                                                                                                      | `untested`                                          | `untested`                                         |
+| Auth-token (header) connection                         | `verified` — connected, discovered 8 tools, and completed a safe read on 2026-09-30                                                             | `untested`                                          | `untested`                                         |
+| Authenticated `tools/list`                             | `verified` — 8 tools on OAuth and the organization-token path                                                                                   | `untested`                                          | `untested`                                         |
+| Agent execution through the gateway                    | `verified` on OAuth — allowed and denied paths through an agent-authenticated session; token path used the board Test panel only                | `untested`                                          | `untested`                                         |
+| Execution driven by an actual agent runtime            | `untested` — the sessions above were minted against hand-inserted run rows; no agent process ran                                                | `untested`                                          | `untested`                                         |
+| Granted scope matches the requested scope (OAuth)      | `scope mismatch observed` — fresh OAuth QA pending; scope names do not establish write capability                                               | `failed` for OAuth — provider-side                  | `failed` for OAuth — provider-side                 |
+| Provider-side revocation                               | OAuth has no advertised `revocation_endpoint`; the organization token's dashboard Revoke control failed an immediate denial check on 2026-09-30 | `untested`                                          | `untested`                                         |
+| Store visibility (token path)                          | `ready` — organization auth token is primary; both auth methods target the official read-only MCP                                               | `ready` — same definition                           | `ready` — same definition                          |
 
 ### What must happen before this is store-visible
 
 **Organization auth token path (primary) — release criteria**
 
 Steps 1–3 below are **done** as of 2026-09-25 and are kept for the record. The
-mechanical store-visibility flip for the token path is also done on this branch
-(clear `availability`, remove `"enterpret"` from `APP_STORE_HIDDEN_SLUGS`, set
-`catalogVisible: true`). Remaining follow-ups improve confidence; they are
-**not** blocked on Enterpret fixing OAuth scopes.
+mechanical store-visibility flip for the token path is also done on this branch (clear `availability`, remove
+`"enterpret"` from `APP_STORE_HIDDEN_SLUGS`, set
+`catalogVisible: true`). Remaining follow-ups improve confidence; they are **not** blocked on Enterpret fixing OAuth
+scopes.
 
 1. ~~An authorized Enterpret organization credential, held by a named owner.~~
    **Done** — a named account holder signed in personally (OAuth path).

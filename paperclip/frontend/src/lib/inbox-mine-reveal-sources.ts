@@ -1,5 +1,5 @@
-import type { Approval, InboxDismissal, JoinRequest } from "@paperclipai/shared";
-import { isApprovalVisibleInMine } from "./inbox";
+import type {Approval, InboxDismissal, JoinRequest} from "@paperclipai/shared";
+import {isApprovalVisibleInMine} from "./inbox";
 
 /**
  * The approvals, join requests and dismissals that Mine showed on its last
@@ -19,45 +19,58 @@ import { isApprovalVisibleInMine } from "./inbox";
  * visit does.
  */
 export type MineRevealSources = {
-  userId: string;
-  companyId: string;
-  approvals: Approval[];
-  joinRequests: JoinRequest[];
-  dismissals: InboxDismissal[];
-  incomplete?: true;
+    userId: string;
+    companyId: string;
+    approvals: Approval[];
+    joinRequests: JoinRequest[];
+    dismissals: InboxDismissal[];
+    incomplete?: true;
 };
 
 export const MINE_REVEAL_SOURCES_MAX_BYTES = 256 * 1024;
 
 export const mineRevealSourcesQueryKey = (companyId: string, userId: string | null) =>
-  ["inbox", companyId, "mine-reveal-sources", userId] as const;
+    ["inbox", companyId, "mine-reveal-sources", userId] as const;
 
 export function buildMineRevealSources(input: {
-  userId: string;
-  companyId: string;
-  approvals: readonly Approval[];
-  joinRequests: readonly JoinRequest[];
-  dismissals: readonly InboxDismissal[];
-  failedRunIds: readonly string[];
+    userId: string;
+    companyId: string;
+    approvals: readonly Approval[];
+    joinRequests: readonly JoinRequest[];
+    dismissals: readonly InboxDismissal[];
+    failedRunIds: readonly string[];
 }): MineRevealSources {
-  const approvals = input.approvals.filter((approval) => isApprovalVisibleInMine(approval, input.userId));
-  const joinRequests = [...input.joinRequests];
-  const itemKeys = new Set([
-    ...approvals.map((approval) => `approval:${approval.id}`),
-    ...joinRequests.map((request) => `join:${request.id}`),
-    ...input.failedRunIds.map((id) => `run:${id}`),
-  ]);
-  const dismissals = input.dismissals.filter((dismissal) => itemKeys.has(dismissal.itemKey));
-  const sources: MineRevealSources = { userId: input.userId, companyId: input.companyId, approvals, joinRequests, dismissals };
-  return JSON.stringify(sources).length <= MINE_REVEAL_SOURCES_MAX_BYTES ? sources
-    : { userId: input.userId, companyId: input.companyId, approvals: [], joinRequests: [], dismissals: [], incomplete: true };
+    const approvals = input.approvals.filter((approval) => isApprovalVisibleInMine(approval, input.userId));
+    const joinRequests = [...input.joinRequests];
+    const itemKeys = new Set([
+        ...approvals.map((approval) => `approval:${approval.id}`),
+        ...joinRequests.map((request) => `join:${request.id}`),
+        ...input.failedRunIds.map((id) => `run:${id}`),
+    ]);
+    const dismissals = input.dismissals.filter((dismissal) => itemKeys.has(dismissal.itemKey));
+    const sources: MineRevealSources = {
+        userId: input.userId,
+        companyId: input.companyId,
+        approvals,
+        joinRequests,
+        dismissals
+    };
+    return JSON.stringify(sources).length <= MINE_REVEAL_SOURCES_MAX_BYTES ? sources
+        : {
+            userId: input.userId,
+            companyId: input.companyId,
+            approvals: [],
+            joinRequests: [],
+            dismissals: [],
+            incomplete: true
+        };
 }
 
 /** The saved record, only when it belongs to this user and company. */
 export function readMineRevealSources(value: unknown, userId: string | null, companyId: string | null): MineRevealSources | null {
-  if (!value || typeof value !== "object" || !userId || !companyId) return null;
-  const record = value as Partial<MineRevealSources>;
-  if (record.userId !== userId || record.companyId !== companyId || record.incomplete) return null;
-  if (!Array.isArray(record.approvals) || !Array.isArray(record.joinRequests) || !Array.isArray(record.dismissals)) return null;
-  return record as MineRevealSources;
+    if (!value || typeof value !== "object" || !userId || !companyId) return null;
+    const record = value as Partial<MineRevealSources>;
+    if (record.userId !== userId || record.companyId !== companyId || record.incomplete) return null;
+    if (!Array.isArray(record.approvals) || !Array.isArray(record.joinRequests) || !Array.isArray(record.dismissals)) return null;
+    return record as MineRevealSources;
 }

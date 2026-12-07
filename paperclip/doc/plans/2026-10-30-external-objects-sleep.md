@@ -25,7 +25,6 @@ cannot authorize an obsolete plugin response. A rejected response releases only
 its own claim; the due row remains for a fresh allowed resolver. Plugin RPC
 payloads and public result shapes do not contain this host selection context.
 
-
 Terminal objects are passive. The existing exception remains: GitHub
 `not_found` snapshots without `data.probeVerified=true` need a repository-visibility
 probe before their terminal verdict is definitive. A null deadline retains its
@@ -54,19 +53,19 @@ and fences automatic result persistence. It does not modify that draft PR.
 
 ## Producer and transaction audit
 
-| Mutation | Owner and activation |
-| --- | --- |
-| Issue title/description, comment and document references | Existing sync methods register object intent before mention replacement and stable identity intent before object upsert. Routes, runtime tools, adapters and plugin paths reuse these methods. |
-| Comment/document disappearance | Sync derives the retained mention owners and registers only those companies before deleting obsolete mentions. |
-| Last mention removal and reattachment | Mention replacement invalidates company deadlines. Retained objects stay available for reattachment. |
-| Issue deletion | The issue service selects distinct mentioned object IDs by company and `sourceIssueId`, then registers only those IDs before the cascade. The source owner includes title, description, comments and documents. |
-| Company status/archive/deletion, including budget pause/resume | Company and budget services register company reconstruction before status or deletion writes. |
-| Feature enable/disable | Instance settings registers global reconstruction before the experimental-settings write. |
-| Plugin manifest/status/uninstall | Plugin registry registers reconstruction before lifecycle writes. Installed plugins acquire support through the ordinary ready transition. |
-| Plugin company configuration and enabled setting | Registry writes register only the affected company. There is no plugin-readiness poll. |
-| Manual and automatic resolver result | Result persistence registers object intent in the same transaction. Automatic persistence rechecks reference and resolver eligibility. Lost support releases the worker's own claim without publishing the stale result. |
-| Normalized GitHub ingress | The event service registers company intent with the snapshot write. It clears the old refresh token, so an older provider response cannot overwrite that event. |
-| Import and restore | No independent object-table importer exists in the source baseline. Supported reference ingestion uses the ordinary sync boundary. Startup reconstructs restored durable objects. |
+| Mutation                                                       | Owner and activation                                                                                                                                                                                                     |
+|----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Issue title/description, comment and document references       | Existing sync methods register object intent before mention replacement and stable identity intent before object upsert. Routes, runtime tools, adapters and plugin paths reuse these methods.                           |
+| Comment/document disappearance                                 | Sync derives the retained mention owners and registers only those companies before deleting obsolete mentions.                                                                                                           |
+| Last mention removal and reattachment                          | Mention replacement invalidates company deadlines. Retained objects stay available for reattachment.                                                                                                                     |
+| Issue deletion                                                 | The issue service selects distinct mentioned object IDs by company and `sourceIssueId`, then registers only those IDs before the cascade. The source owner includes title, description, comments and documents.          |
+| Company status/archive/deletion, including budget pause/resume | Company and budget services register company reconstruction before status or deletion writes.                                                                                                                            |
+| Feature enable/disable                                         | Instance settings registers global reconstruction before the experimental-settings write.                                                                                                                                |
+| Plugin manifest/status/uninstall                               | Plugin registry registers reconstruction before lifecycle writes. Installed plugins acquire support through the ordinary ready transition.                                                                               |
+| Plugin company configuration and enabled setting               | Registry writes register only the affected company. There is no plugin-readiness poll.                                                                                                                                   |
+| Manual and automatic resolver result                           | Result persistence registers object intent in the same transaction. Automatic persistence rechecks reference and resolver eligibility. Lost support releases the worker's own claim without publishing the stale result. |
+| Normalized GitHub ingress                                      | The event service registers company intent with the snapshot write. It clears the old refresh token, so an older provider response cannot overwrite that event.                                                          |
+| Import and restore                                             | No independent object-table importer exists in the source baseline. Supported reference ingestion uses the ordinary sync boundary. Startup reconstructs restored durable objects.                                        |
 
 Notifications are awaited before writes. Caller-owned and nested transactions
 retain the outer commit boundary through the existing database-work protocol.
@@ -100,7 +99,6 @@ The conservative external-object host-sleep blocker remains. An in-process
 deadline cannot wake stopped compute. This change proves worker quiet and
 reactivation in the tested process; it does not establish Cloud alarm coverage,
 host/database suspension or deployed savings.
-
 
 ## Host cancellation and registered ownership
 
@@ -143,7 +141,6 @@ then execute exactly one company-scoped five-page pass. Twenty quiet minutes add
 no reads or provider calls. A scheduler control proves an exact object hint and a
 250ms saved deadline still preempt the broad reconstruction. All 76 affected
 external-object, route, and scheduler tests and server types pass.
-
 
 ### Read-only idle deadline inspection
 

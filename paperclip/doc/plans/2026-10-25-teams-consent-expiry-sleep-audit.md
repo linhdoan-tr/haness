@@ -20,8 +20,8 @@ expiry must not convert them into retries or manufacture delivery receipts.
 chatTeamsFileTransfers already owns the phase, expiry, company, endpoint,
 publication, version, authority digest and encrypted private state. No schema or
 new queue table is needed. teamsFileTransferService is the only production insert
-and update owner found by the initial writer search. Its issue() insertion and
-central update() helper are the two notification boundaries. Caller-owned
+and update owner found by the initial writer search. Its issue () insertion and
+central update () helper are the two notification boundaries. Caller-owned
 resolveInTransaction uses that helper; its signal must wait for outer commit.
 Deletion should simply remove a cached entry on the next owned deadline; it must
 not retain a perpetual scan.
@@ -38,7 +38,7 @@ Never log private envelopes, SQL parameter errors, provider capabilities or toke
 - Reuse scoped deadline work, with paged startup reconstruction and transfer-ID
   hints from committed writes. Register the worker through the Teams owner;
   app wiring only supplies shared lifecycle and admission gates.
-- Load only the three unused phases, with ceil(expiresAt milliseconds) so a
+- Load only the three unused phases, with ceil (expiresAt milliseconds) so a
   PostgreSQL submillisecond expiry cannot be executed early or spin.
 - Recheck and expire one transfer through its owning protocol method, preserving
   atomic publication projection and no-provider-I/O semantics. Result loading
@@ -120,7 +120,6 @@ Paperclip Review is still running at the latest inspection. This does not clear
 older stack findings or imply merge authority. Refreshed master is b7dc594bfa;
 final whole-stack reconciliation is still required.
 
-
 ## Bounded reconstruction and current-parent acceptance — October 28
 
 The published Teams head `aa082e4679` was inspected after the report parent was
@@ -181,7 +180,6 @@ and the explicitly accepted company-deletion ownership policy. The report parent
 has a documentation-only follow-up after `c28de398` and still needs its own latest
 CI/reviews. This local Teams preparation must preserve that actual landed parent
 before publication; it is not authority to merge into an unmerged feature branch.
-
 
 ## Inherited retention CI fairness repair — October 28
 

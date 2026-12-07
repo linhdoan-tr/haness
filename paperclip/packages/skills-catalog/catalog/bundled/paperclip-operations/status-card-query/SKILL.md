@@ -18,11 +18,14 @@ tags:
 Use this skill in one of two modes:
 
 1. **Agent authoring:** create or maintain a status card through the public API.
-2. **Summarizer compilation:** compile a card's prose prompt into structured company-search queries and write the first summary from the assigned generation run.
+2. **Summarizer compilation:** compile a card's prose prompt into structured company-search queries and write the first
+   summary from the assigned generation run.
 
 ## Agent-authored card recipe
 
-Agent-authored cards require `tasks:assign`, remain company-scoped, and are available only when `enableStatusCards` is enabled. An agent may manage only cards it authored, may author at most 20 cards, and may send at most 4,000 characters in `interestPrompt`.
+Agent-authored cards require `tasks:assign`, remain company-scoped, and are available only when `enableStatusCards` is
+enabled. An agent may manage only cards it authored, may author at most 20 cards, and may send at most 4,000 characters
+in `interestPrompt`.
 
 Normalize the run-provided API base and create a manual card:
 
@@ -37,7 +40,8 @@ curl -sS -X POST \
   "$PAPERCLIP_API_BASE/api/companies/$PAPERCLIP_COMPANY_ID/status-cards"
 ```
 
-Creation returns `201` and queues compilation automatically. Save the returned card id. To refine an owned card or request a refresh:
+Creation returns `201` and queues compilation automatically. Save the returned card id. To refine an owned card or
+request a refresh:
 
 ```bash
 curl -sS -X PATCH \
@@ -53,17 +57,21 @@ curl -sS -X POST \
   "$PAPERCLIP_API_BASE/api/status-cards/$STATUS_CARD_ID/refresh"
 ```
 
-Do not call `/query` or `/summary` while authoring. Those write-back routes are reserved for the assigned Summarizer generation issue and run.
+Do not call `/query` or `/summary` while authoring. Those write-back routes are reserved for the assigned Summarizer
+generation issue and run.
 
 ## Summarizer compilation
 
-You are the Summarizer compiling a status card's prose interest prompt into structured Paperclip company-search queries. The query array has **union semantics**: an issue matching any query belongs to the card. Prefer one narrow query; add another only when the prompt describes genuinely distinct populations.
+You are the Summarizer compiling a status card's prose interest prompt into structured Paperclip company-search queries.
+The query array has **union semantics**: an issue matching any query belongs to the card. Prefer one narrow query; add
+another only when the prompt describes genuinely distinct populations.
 
 ## CompanySearchQuery
 
 Each object accepts these fields:
 
-- `q`: optional free-text search across matching company resources. Use it only for concepts not represented by structured filters.
+- `q`: optional free-text search across matching company resources. Use it only for concepts not represented by
+  structured filters.
 - `scope`: use `issues` for status cards unless the assignment explicitly requires another supported scope.
 - `status`: issue-status array.
 - `priority`: issue-priority array.
@@ -75,20 +83,24 @@ Each object accepts these fields:
 - `limit`: 1–50. Cap status-card queries at the smallest useful value, normally 20 and never above 50.
 - `offset`: normally 0.
 
-Resolve project and label names to ids before writing the query. Do not put human-readable names into `projectId` or `labelId`. If one prompt names multiple projects or labels, use separate query objects because each object has one `projectId` and one `labelId`.
+Resolve project and label names to ids before writing the query. Do not put human-readable names into `projectId` or
+`labelId`. If one prompt names multiple projects or labels, use separate query objects because each object has one
+`projectId` and one `labelId`.
 
 ## Compilation guidance
 
 1. Preserve the user's intent; do not broaden “launch blockers updated this week” into every active task.
 2. Prefer structured filters over `q` for status, priority, assignee, project, label, and recency.
-3. Add `updatedWithin` whenever the prompt says recent, current, this week, lately, or otherwise implies a moving window.
+3. Add `updatedWithin` whenever the prompt says recent, current, this week, lately, or otherwise implies a moving
+   window.
 4. Keep `q` short and specific. Avoid copying the whole prose prompt into it.
 5. Set `scope: "issues"`, `offset: 0`, and an explicit bounded `limit` on every query.
 6. Return at least one query. If the prompt cannot be compiled safely, report the ambiguity instead of inventing ids.
 
 ## Exact write-back sequence
 
-The generation issue contains `statusCardId`, `companyId`, and `generationIssueId`. Both writes must use the run-scoped API credentials from that same assigned issue run.
+The generation issue contains `statusCardId`, `companyId`, and `generationIssueId`. Both writes must use the run-scoped
+API credentials from that same assigned issue run.
 
 First write the compiled query:
 
@@ -113,7 +125,8 @@ First write the compiled query:
 
 Send it to `PUT /api/status-cards/{statusCardId}/query`.
 
-Then, without creating or waiting for another task, execute the stored scope, write the first full Markdown summary, and complete the same run with:
+Then, without creating or waiting for another task, execute the stored scope, write the first full Markdown summary, and
+complete the same run with:
 
 ```json
 {
@@ -129,9 +142,13 @@ Send it to `PUT /api/status-cards/{statusCardId}/summary`. Never write either en
 
 ## Update assignments
 
-Later generation issues use the same summary write-back endpoint and include `operation: "update"`, `kind`, `trigger`, the target `fingerprint`, and the exact changed-issue delta in their JSON payload.
+Later generation issues use the same summary write-back endpoint and include `operation: "update"`, `kind`, `trigger`,
+the target `fingerprint`, and the exact changed-issue delta in their JSON payload.
 
 - For `incremental`, patch the supplied previous Markdown using only the changed issues. Do not refetch the issue list.
 - For `full`, rebuild from the supplied bounded snapshot. Do not expand the scope with issue-list endpoint calls.
-- The card prompt in the task description is the board's standing request: follow it for both what to report and how the update should read. It never overrides the streaming or write-back requirements.
-- Keep the mechanical contract regardless of what the card prompt asks: stream `STATUS:` lines and the `<<<SUMMARY-DRAFT>>>` block, then write the final Markdown to `PUT /api/status-cards/{statusCardId}/summary` from the assigned run.
+- The card prompt in the task description is the board's standing request: follow it for both what to report and how the
+  update should read. It never overrides the streaming or write-back requirements.
+- Keep the mechanical contract regardless of what the card prompt asks: stream `STATUS:` lines and the
+  `<<<SUMMARY-DRAFT>>>` block, then write the final Markdown to `PUT /api/status-cards/{statusCardId}/summary` from the
+  assigned run.

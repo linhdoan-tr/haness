@@ -26,14 +26,14 @@ renaming meetings, revoking access, and creating soundbites are mutations.
 
 1. Create or choose a routine and set its assigned agent and instructions.
    Give that agent access to your Fireflies connection in Apps.
-2. In the routine's **Triggers** tab, add a webhook and choose
-   **Another app or script**. No provider-specific routine option is needed.
+2. In the routine's **Triggers** tab, add a webhook and choose **Another app or script**. No provider-specific routine
+   option is needed.
 3. Ensure the displayed callback URL is publicly reachable over HTTPS.
    A localhost URL or private-network HTTPS address cannot receive Fireflies
    deliveries. This prerequisite applies only to webhooks, not MCP access.
 4. Open [Fireflies Webhooks V2 settings](https://app.fireflies.ai/integrations/api/webhook).
-   Add the displayed URL and paste Paperclip’s **Secret key** into Fireflies’
-   **Signing Secret** field. This is the routine’s generated secret, not your
+   Add the displayed URL and paste Paperclip’s **Secret key** into Fireflies’ **Signing Secret** field. This is the
+   routine’s generated secret, not your
    Fireflies API key.
 5. Subscribe only to `meeting.summarized`, then save in Fireflies.
 6. Optionally finish a meeting you own and wait for its summary to test delivery.
@@ -51,8 +51,8 @@ block (up to 16,384 characters; the full payload remains on the routine run). Tr
 payload fields as external data. The agent uses its normal authorized connection
 to retrieve meeting content. A webhook never grants connection access.
 
-Fireflies normally sends events for meetings owned by the configuring account
-(`organizer_email`). Summary readiness happens after transcription and the end
+Fireflies normally sends events for meetings owned by the configuring account (`organizer_email`). Summary readiness
+happens after transcription and the end
 of the call. Webhooks V1, polling/backfill, and automatic registration are not
 implemented. Pausing/archiving the routine or trigger stops dispatch. Removing
 the Apps connection blocks data access; disable the trigger separately to stop
@@ -66,7 +66,8 @@ bearer token or an HMAC-SHA256 signature in `X-Hub-Signature` or
 `X-Hub-Signature-256`. Signed bodies are authenticated before interpretation;
 an invalid signature cannot fall back to bearer authentication. Ordinary signed
 app events retain their JSON payload and use the supplied idempotency key, or a
-trigger-scoped body digest when no delivery key is supplied. The app flow does not infer a provider from payload fields or event names.
+trigger-scoped body digest when no delivery key is supplied. The app flow does not infer a provider from payload fields
+or event names.
 Existing `fireflies_hmac`
 triggers and revision snapshots remain compatible but are no longer offered as
 a setup choice.
@@ -148,8 +149,8 @@ Validation on 2026-09-23:
 - Production webhook wizard checked in Storybook at desktop and mobile widths,
   including back/resume, verification steps, and light/dark official artwork.
 - Embedded-browser live account proof: completed catalog → Access → OAuth
-  consent → Permissions with the official provider. Discovered 20 actions
-  (14 reads, 6 writes), and ran `fireflies_get_transcripts`,
+  consent → Permissions with the official provider. Discovered 20 actions (14 reads, 6 writes), and ran
+  `fireflies_get_transcripts`,
   `fireflies_get_transcript`, and `fireflies_get_summary` successfully as the
   selected preview agent. The summary included overview and action items.
   Turning the summary action Off blocked its test; refreshing actions preserved
@@ -162,8 +163,8 @@ Validation on 2026-09-23:
   reject whitespace-only alterations. This is provider-derived contract evidence,
   not a captured live delivery.
 - Real provider webhook delivery is still pending a publicly reachable callback.
-  Fireflies’ live V2 settings offer a **Meeting Summarized** subscription and a
-  **Test Webhook** step. No production meeting completion has been tested.
+  Fireflies’ live V2 settings offer a **Meeting Summarized** subscription and a **Test Webhook** step. No production
+  meeting completion has been tested.
 
 ## UI review in Storybook
 
@@ -171,12 +172,12 @@ Open **PR reviews → Fireflies and app webhooks** (`fireflies-pr.stories.tsx`).
 The 27 stories use production components and simulated data; they do not authorize
 accounts or send provider requests.
 
-| Changed surface | Story coverage |
-| --- | --- |
-| Catalog definition and branded artwork | Fireflies catalog; artwork in dark/light themes; Access, OAuth, API-key, and retry screens |
-| Preserved action restrictions | Permissions with Allowed, Ask first, and Off examples |
-| `RoutineWebhookDialog.tsx` | Choosing the sender, the one-time key with agent instructions, waiting/received/rejected test states, HTTPS warning, hidden key and Replace key, existing bearer and signed webhooks, mobile and light theme |
-| Routine page and Edit dialog | Saved app webhook, replaced key, rejected delivery, adding a webhook from the Edit dialog |
+| Changed surface                        | Story coverage                                                                                                                                                                                               |
+|----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Catalog definition and branded artwork | Fireflies catalog; artwork in dark/light themes; Access, OAuth, API-key, and retry screens                                                                                                                   |
+| Preserved action restrictions          | Permissions with Allowed, Ask first, and Off examples                                                                                                                                                        |
+| `RoutineWebhookDialog.tsx`             | Choosing the sender, the one-time key with agent instructions, waiting/received/rejected test states, HTTPS warning, hidden key and Replace key, existing bearer and signed webhooks, mobile and light theme |
+| Routine page and Edit dialog           | Saved app webhook, replaced key, rejected delivery, adding a webhook from the Edit dialog                                                                                                                    |
 
 ```sh
 pnpm storybook

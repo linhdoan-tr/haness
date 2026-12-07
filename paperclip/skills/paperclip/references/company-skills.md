@@ -1,17 +1,21 @@
 # Company Skills Workflow
 
-Use this reference when a board user, CEO, or manager asks you to find a skill, install it into the company library, or assign it to an agent.
+Use this reference when a board user, CEO, or manager asks you to find a skill, install it into the company library, or
+assign it to an agent.
 
 ## What Exists
 
-- App-shipped catalog: a curated set of company skills in `@paperclipai/skills-catalog`, browseable and installable without leaving Paperclip.
+- App-shipped catalog: a curated set of company skills in `@paperclipai/skills-catalog`, browseable and installable
+  without leaving Paperclip.
 - Company skill library: install, inspect, update, audit, reset, and read company skills for the whole company.
 - Agent skill assignment: add or remove company skills on an existing agent.
-- Hire/create composition: pass `desiredSkills` when creating or hiring an agent so the same assignment model applies immediately.
+- Hire/create composition: pass `desiredSkills` when creating or hiring an agent so the same assignment model applies
+  immediately.
 
 The canonical model is:
 
-1. add the skill to the company library — either from the app catalog (`skills install`), an external source (`skills import`), or a managed local skill (`skills create`/`skills scan-projects`)
+1. add the skill to the company library — either from the app catalog (`skills install`), an external source
+   (`skills import`), or a managed local skill (`skills create`/`skills scan-projects`)
 2. attach the company skill to the agent (`skills agent sync`)
 3. optionally do step 2 during hire/create with `desiredSkills`
 
@@ -22,9 +26,12 @@ set.
 ## Permission Model
 
 - Company skill reads: any same-company actor
-- Company skill mutations: open to same-company actors by default. Missing `skills:create` grants and `canCreateSkills` settings do not deny ordinary skill work; only an explicit company skill policy restriction does. Core safety and company-boundary checks always remain enforced.
+- Company skill mutations: open to same-company actors by default. Missing `skills:create` grants and `canCreateSkills`
+  settings do not deny ordinary skill work; only an explicit company skill policy restriction does. Core safety and
+  company-boundary checks always remain enforced.
 - Agent skill assignment: same permission model as updating that agent
-- Team installs continue to require `agents:create` because they import or create agents in addition to attaching skills.
+- Team installs continue to require `agents:create` because they import or create agents in addition to attaching
+  skills.
 
 ## Core Endpoints
 
@@ -104,14 +111,16 @@ Import using a **skills.sh URL**, a key-style source string, a GitHub URL, or a 
 
 ### Source types (in order of preference)
 
-| Source format | Example | When to use |
-|---|---|---|
-| **skills.sh URL** | `https://skills.sh/google-labs-code/stitch-skills/design-md` | When a user gives you a `skills.sh` link. This is the managed skill registry — **always prefer it when available**. |
-| **Key-style string** | `google-labs-code/stitch-skills/design-md` | Shorthand for the same skill — `org/repo/skill-name` format. Equivalent to the skills.sh URL. |
-| **GitHub URL** | `https://github.com/vercel-labs/agent-browser` | When the skill is in a GitHub repo but not on skills.sh. |
-| **Local path** | `/abs/path/to/skill-dir` | When the skill is on disk (dev/testing only). |
+| Source format        | Example                                                      | When to use                                                                                                         |
+|----------------------|--------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| **skills.sh URL**    | `https://skills.sh/google-labs-code/stitch-skills/design-md` | When a user gives you a `skills.sh` link. This is the managed skill registry — **always prefer it when available**. |
+| **Key-style string** | `google-labs-code/stitch-skills/design-md`                   | Shorthand for the same skill — `org/repo/skill-name` format. Equivalent to the skills.sh URL.                       |
+| **GitHub URL**       | `https://github.com/vercel-labs/agent-browser`               | When the skill is in a GitHub repo but not on skills.sh.                                                            |
+| **Local path**       | `/abs/path/to/skill-dir`                                     | When the skill is on disk (dev/testing only).                                                                       |
 
-**Critical:** If a user gives you a `https://skills.sh/...` URL, use that URL or its key-style equivalent (`org/repo/skill-name`) as the `source`. Do **not** convert it to a GitHub URL — skills.sh is the managed registry and the source of truth for versioning, discovery, and updates.
+**Critical:** If a user gives you a `https://skills.sh/...` URL, use that URL or its key-style equivalent
+(`org/repo/skill-name`) as the `source`. Do **not** convert it to a GitHub URL — skills.sh is the managed registry and
+the source of truth for versioning, discovery, and updates.
 
 ### Example: skills.sh import (preferred)
 
@@ -259,8 +268,9 @@ curl -sS -X POST "$PAPERCLIP_API_URL/api/companies/$PAPERCLIP_COMPANY_ID/agents"
 - If a reference is missing or ambiguous, the API returns `422`.
 - Prefer linking back to the relevant issue, approval, and agent when you comment about skill changes.
 - Use company portability routes when you need whole-package import/export, not just a skill:
-  - `POST /api/companies/:companyId/imports/preview`
-  - `POST /api/companies/:companyId/imports/apply`
-  - `POST /api/companies/:companyId/exports/preview`
-  - `POST /api/companies/:companyId/exports`
-- Use skill-only import when the task is specifically to add a skill to the company library without importing the surrounding company/team/package structure.
+    - `POST /api/companies/:companyId/imports/preview`
+    - `POST /api/companies/:companyId/imports/apply`
+    - `POST /api/companies/:companyId/exports/preview`
+    - `POST /api/companies/:companyId/exports`
+- Use skill-only import when the task is specifically to add a skill to the company library without importing the
+  surrounding company/team/package structure.

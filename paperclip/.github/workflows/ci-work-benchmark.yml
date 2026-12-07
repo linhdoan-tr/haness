@@ -2,7 +2,7 @@ name: CI work benchmark
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [ opened, synchronize, reopened, labeled ]
     paths:
       - .github/actions/setup-ci-dependencies/**
       - .github/workflows/ci-work-benchmark.yml

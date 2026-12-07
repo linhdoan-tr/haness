@@ -1,6 +1,6 @@
-import type { AdapterExecutionTarget } from "@paperclipai/adapter-utils/execution-target";
-import { runAdapterExecutionTargetShellCommand } from "@paperclipai/adapter-utils/execution-target";
-import { shellQuote } from "@paperclipai/adapter-utils/ssh";
+import type {AdapterExecutionTarget} from "@paperclipai/adapter-utils/execution-target";
+import {runAdapterExecutionTargetShellCommand} from "@paperclipai/adapter-utils/execution-target";
+import {shellQuote} from "@paperclipai/adapter-utils/ssh";
 
 const program = `
 const fs = require('fs'), path = require('path');
@@ -43,19 +43,26 @@ try {
 `;
 
 export async function prepareGrokRemoteProjectAssets(input: {
-  runId: string; target: AdapterExecutionTarget; cwd: string; assets: string;
+    runId: string; target: AdapterExecutionTarget; cwd: string; assets: string;
 }): Promise<{ rulesFilePath: string | null; cleanup: () => Promise<void> }> {
-  const execute = async (operation: string, entries: unknown[]) => {
-    const result = await runAdapterExecutionTargetShellCommand(input.runId, input.target,
-      ["node", "-e", program, operation, input.assets, input.cwd, JSON.stringify(entries)].map(shellQuote).join(" "),
-      { cwd: input.cwd, env: {}, timeoutSec: 15 });
-    if (result.exitCode !== 0 || result.timedOut || result.signal) throw new Error("Could not prepare Grok SSH runtime assets");
-    return result.stdout;
-  };
-  const result = JSON.parse(await execute("stage", [])) as { created: Array<{ path: string; kind: string }>; rules: string | null };
-  if (!Array.isArray(result.created) || result.created.some(entry => !entry || typeof entry !== "object" || typeof entry.path !== "string" || (entry.kind === "directory" ? ![".claude", ".claude/skills"].includes(entry.path)
-    : entry.kind !== "skill" || !/^\.claude\/skills\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(entry.path)))) throw new Error("Invalid Grok SSH runtime asset receipt");
-  const allowedRules = [input.assets + "/Agents.md", input.cwd + "/AGENTS.md"];
-  if (result.rules !== null && !allowedRules.includes(result.rules)) throw new Error("Invalid Grok SSH instructions path");
-  return { rulesFilePath: result.rules, cleanup: async () => { await execute("cleanup", result.created); } };
+    const execute = async (operation: string, entries: unknown[]) => {
+        const result = await runAdapterExecutionTargetShellCommand(input.runId, input.target,
+            ["node", "-e", program, operation, input.assets, input.cwd, JSON.stringify(entries)].map(shellQuote).join(" "),
+            {cwd: input.cwd, env: {}, timeoutSec: 15});
+        if (result.exitCode !== 0 || result.timedOut || result.signal) throw new Error("Could not prepare Grok SSH runtime assets");
+        return result.stdout;
+    };
+    const result = JSON.parse(await execute("stage", [])) as {
+        created: Array<{ path: string; kind: string }>;
+        rules: string | null
+    };
+    if (!Array.isArray(result.created) || result.created.some(entry => !entry || typeof entry !== "object" || typeof entry.path !== "string" || (entry.kind === "directory" ? ![".claude", ".claude/skills"].includes(entry.path)
+        : entry.kind !== "skill" || !/^\.claude\/skills\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(entry.path)))) throw new Error("Invalid Grok SSH runtime asset receipt");
+    const allowedRules = [input.assets + "/Agents.md", input.cwd + "/AGENTS.md"];
+    if (result.rules !== null && !allowedRules.includes(result.rules)) throw new Error("Invalid Grok SSH instructions path");
+    return {
+        rulesFilePath: result.rules, cleanup: async () => {
+            await execute("cleanup", result.created);
+        }
+    };
 }

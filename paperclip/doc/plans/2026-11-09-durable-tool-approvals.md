@@ -9,14 +9,14 @@ destination, and audience. OAuth token lifetime is separate from that decision.
 Authenticated refresh may preserve credential identity; manual replacement and
 new consent may not. Current access and task state still gate provider dispatch.
 
-| Acceptance | Evidence |
-| --- | --- |
-| Original failure reproduced | Real local OAuth HTTP exchange and two refreshes; original approval fails with `approved_tool_target_changed` before the fix |
-| Approve later | Same HTTP fixture, ended requesting run, rebuilt gateway, approval after 25 hours |
-| Execute once | Repeated approval returns the receipt without another provider call |
-| Preserve boundaries | Changed consent, scope, identity, tool, destination, arguments, closed task, manual rotation and explicit deadlines refuse execution |
-| Connection repair | Keep an accepted decision for a provably unchanged authorization during a pre-dispatch authentication wait; show repair in context and resume on connection changes |
-| Upgrade compatibility | Old signatures retain strict version checks; no inferred continuity for already-rotated historical credentials |
+| Acceptance                  | Evidence                                                                                                                                                            |
+|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Original failure reproduced | Real local OAuth HTTP exchange and two refreshes; original approval fails with `approved_tool_target_changed` before the fix                                        |
+| Approve later               | Same HTTP fixture, ended requesting run, rebuilt gateway, approval after 25 hours                                                                                   |
+| Execute once                | Repeated approval returns the receipt without another provider call                                                                                                 |
+| Preserve boundaries         | Changed consent, scope, identity, tool, destination, arguments, closed task, manual rotation and explicit deadlines refuse execution                                |
+| Connection repair           | Keep an accepted decision for a provably unchanged authorization during a pre-dispatch authentication wait; show repair in context and resume on connection changes |
+| Upgrade compatibility       | Old signatures retain strict version checks; no inferred continuity for already-rotated historical credentials                                                      |
 
 Owners: OAuth credential storage owns authenticated refresh continuity. The vault
 owns credential identity epochs. Tool approval target validation owns the saved

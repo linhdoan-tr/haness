@@ -1,5 +1,5 @@
-import type { IssueRecoveryAction, IssueScheduledRetry } from "@paperclipai/shared";
-import { formatMonitorOffset } from "./issue-monitor";
+import type {IssueRecoveryAction, IssueScheduledRetry} from "@paperclipai/shared";
+import {formatMonitorOffset} from "./issue-monitor";
 
 /**
  * Which bounded retry budget the server is currently spending on a recovery action.
@@ -13,43 +13,43 @@ import { formatMonitorOffset } from "./issue-monitor";
 export type RecoveryRetryLane = "source_owner" | "recovery_owner" | "native_run" | "board";
 
 export interface RecoveryRetryLineage {
-  lane: RecoveryRetryLane;
-  /** Attempts already spent in the current lane. 0 before the first attempt is scheduled. */
-  attempt: number;
-  maxAttempts: number | null;
-  attemptsRemaining: number | null;
-  /** The lane has no attempts left (always true once the board owns the action). */
-  exhausted: boolean;
-  /** When the stored next attempt is due, as an ISO string. Null once a lane is exhausted. */
-  nextRetryAt: string | null;
-  /**
-   * The stored attempt came due and nothing picked it up. The row still reports the time it
-   * was due — an expired attempt is a missed promise worth showing, not a fact to hide — but
-   * it no longer counts as a path anyone is waiting on.
-   */
-  retryExpired: boolean;
-  /** The run the server parked for the next attempt, when it recorded one. */
-  scheduledRunId: string | null;
-  /**
-   * The parked run, once a caller has confirmed it is genuinely in flight. A bare
-   * `scheduledRunId` is only a record that a run was once created, so it is never enough on
-   * its own; this field is set only from a liveness signal the caller passed in.
-   */
-  liveRunId: string | null;
-  /** The agent the stored attempt will wake. */
-  retryAgentId: string | null;
-  /** The server recorded that this lane does not move the source deliverable. */
-  preservesSourceAssignee: boolean;
-  /** Attempts the original owner spent before the manager lane opened. */
-  sourceAttempt: number | null;
-  sourceMaxAttempts: number | null;
-  /**
-   * Something will still move this lane forward without anyone intervening: either a stored
-   * attempt that is still ahead of us, or a parked run confirmed to be in flight. This — not
-   * the mere existence of an open recovery action, and not a due time that already passed —
-   * is what keeps a surface quiet.
-   */
-  hasDurablePath: boolean;
+    lane: RecoveryRetryLane;
+    /** Attempts already spent in the current lane. 0 before the first attempt is scheduled. */
+    attempt: number;
+    maxAttempts: number | null;
+    attemptsRemaining: number | null;
+    /** The lane has no attempts left (always true once the board owns the action). */
+    exhausted: boolean;
+    /** When the stored next attempt is due, as an ISO string. Null once a lane is exhausted. */
+    nextRetryAt: string | null;
+    /**
+     * The stored attempt came due and nothing picked it up. The row still reports the time it
+     * was due — an expired attempt is a missed promise worth showing, not a fact to hide — but
+     * it no longer counts as a path anyone is waiting on.
+     */
+    retryExpired: boolean;
+    /** The run the server parked for the next attempt, when it recorded one. */
+    scheduledRunId: string | null;
+    /**
+     * The parked run, once a caller has confirmed it is genuinely in flight. A bare
+     * `scheduledRunId` is only a record that a run was once created, so it is never enough on
+     * its own; this field is set only from a liveness signal the caller passed in.
+     */
+    liveRunId: string | null;
+    /** The agent the stored attempt will wake. */
+    retryAgentId: string | null;
+    /** The server recorded that this lane does not move the source deliverable. */
+    preservesSourceAssignee: boolean;
+    /** Attempts the original owner spent before the manager lane opened. */
+    sourceAttempt: number | null;
+    sourceMaxAttempts: number | null;
+    /**
+     * Something will still move this lane forward without anyone intervening: either a stored
+     * attempt that is still ahead of us, or a parked run confirmed to be in flight. This — not
+     * the mere existence of an open recovery action, and not a due time that already passed —
+     * is what keeps a surface quiet.
+     */
+    hasDurablePath: boolean;
 }
 
 const SOURCE_LANE_POLICY = "bounded_owner_disposition_repair";
@@ -71,7 +71,7 @@ const LIVE_SCHEDULED_RUN_STATUSES = new Set(["queued", "running"]);
 const RETRY_EXPIRY_GRACE_MS = 30_000;
 
 export type RecoveryLineageInput = Pick<IssueRecoveryAction, "wakePolicy"> &
-  Partial<Pick<IssueRecoveryAction, "evidence" | "attemptCount" | "maxAttempts" | "timeoutAt" | "nativeRunActivity">>;
+    Partial<Pick<IssueRecoveryAction, "evidence" | "attemptCount" | "maxAttempts" | "timeoutAt" | "nativeRunActivity">>;
 
 /**
  * The source issue's scheduled-retry record, which is what lets a surface tell a run that is
@@ -85,34 +85,34 @@ export type RecoveryScheduledRetryInput = Partial<Pick<IssueScheduledRetry, "run
  * answer, so a surface can under-promise but never over-promise.
  */
 export interface RecoveryLivenessContext {
-  /** Epoch ms to treat as now. Defaults to the wall clock. */
-  now?: number;
-  scheduledRetry?: RecoveryScheduledRetryInput | null;
+    /** Epoch ms to treat as now. Defaults to the wall clock. */
+    now?: number;
+    scheduledRetry?: RecoveryScheduledRetryInput | null;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
+    return value && typeof value === "object" && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null;
 }
 
 function asNonEmptyString(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
+    if (typeof value !== "string") return null;
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
 }
 
 function asCount(value: unknown): number | null {
-  if (typeof value !== "number" || !Number.isFinite(value)) return null;
-  const floored = Math.floor(value);
-  return floored >= 0 ? floored : null;
+    if (typeof value !== "number" || !Number.isFinite(value)) return null;
+    const floored = Math.floor(value);
+    return floored >= 0 ? floored : null;
 }
 
 function asIsoDate(value: unknown): string | null {
-  if (!value) return null;
-  if (!(value instanceof Date) && typeof value !== "string") return null;
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+    if (!value) return null;
+    if (!(value instanceof Date) && typeof value !== "string") return null;
+    const date = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
 /**
@@ -121,15 +121,15 @@ function asIsoDate(value: unknown): string | null {
  * whether this retry will happen.
  */
 function resolveLiveRunId(
-  scheduledRunId: string | null,
-  scheduledRetry: RecoveryScheduledRetryInput | null | undefined,
+    scheduledRunId: string | null,
+    scheduledRetry: RecoveryScheduledRetryInput | null | undefined,
 ): string | null {
-  if (!scheduledRetry) return null;
-  const runId = asNonEmptyString(scheduledRetry.runId);
-  const status = asNonEmptyString(scheduledRetry.status);
-  if (!runId || !status || !LIVE_SCHEDULED_RUN_STATUSES.has(status)) return null;
-  if (scheduledRunId !== null && scheduledRunId !== runId) return null;
-  return runId;
+    if (!scheduledRetry) return null;
+    const runId = asNonEmptyString(scheduledRetry.runId);
+    const status = asNonEmptyString(scheduledRetry.status);
+    if (!runId || !status || !LIVE_SCHEDULED_RUN_STATUSES.has(status)) return null;
+    if (scheduledRunId !== null && scheduledRunId !== runId) return null;
+    return runId;
 }
 
 /**
@@ -138,85 +138,85 @@ function resolveLiveRunId(
  * owner-sticky contract).
  */
 export function readRecoveryRetryLineage(
-  action: RecoveryLineageInput,
-  context?: RecoveryLivenessContext,
+    action: RecoveryLineageInput,
+    context?: RecoveryLivenessContext,
 ): RecoveryRetryLineage | null {
-  const policy = asRecord(action.wakePolicy);
-  if (!policy) return null;
-  const type = asNonEmptyString(policy.type);
-  const nativeResume = policy.kind === NATIVE_RESUME_POLICY;
-  const preservesSourceAssignee = policy.preservesSourceAssignee === true;
-  const evidence = asRecord(action.evidence) ?? {};
-  const evidenceSourceAttempt = asCount(evidence.sourceAttemptCount);
-  const evidenceSourceMaxAttempts = asCount(evidence.sourceMaxAttempts);
+    const policy = asRecord(action.wakePolicy);
+    if (!policy) return null;
+    const type = asNonEmptyString(policy.type);
+    const nativeResume = policy.kind === NATIVE_RESUME_POLICY;
+    const preservesSourceAssignee = policy.preservesSourceAssignee === true;
+    const evidence = asRecord(action.evidence) ?? {};
+    const evidenceSourceAttempt = asCount(evidence.sourceAttemptCount);
+    const evidenceSourceMaxAttempts = asCount(evidence.sourceMaxAttempts);
 
-  let lane: RecoveryRetryLane;
-  if (nativeResume) lane = "native_run";
-  else if (type === SOURCE_LANE_POLICY) lane = "source_owner";
-  else if (type === RECOVERY_LANE_POLICY) lane = "recovery_owner";
-  else if (
-    type === BOARD_LANE_POLICY &&
-    (preservesSourceAssignee || evidenceSourceMaxAttempts !== null)
-  ) {
-    lane = "board";
-  } else return null;
+    let lane: RecoveryRetryLane;
+    if (nativeResume) lane = "native_run";
+    else if (type === SOURCE_LANE_POLICY) lane = "source_owner";
+    else if (type === RECOVERY_LANE_POLICY) lane = "recovery_owner";
+    else if (
+        type === BOARD_LANE_POLICY &&
+        (preservesSourceAssignee || evidenceSourceMaxAttempts !== null)
+    ) {
+        lane = "board";
+    } else return null;
 
-  const attempt = asCount(policy.attempt) ?? asCount(action.attemptCount) ?? 0;
-  const maxAttempts = asCount(policy.maxAttempts) ?? asCount(action.maxAttempts);
-  const scheduledRunId = asNonEmptyString(nativeResume ? policy.runId : policy.scheduledRunId);
-  // Native recovery resumes an existing run; its scheduling fields
-  // differ from an agent wake. A retry without that run identity is not a path.
-  if (nativeResume && scheduledRunId === null) return null;
-  const storedRetryAt = nativeResume
-    ? asIsoDate(policy.notBefore)
-    : asIsoDate(policy.retryAt) ?? asIsoDate(action.timeoutAt);
-  const exhausted = lane === "board" || (maxAttempts !== null && attempt >= maxAttempts);
-  const nextRetryAt = exhausted ? null : storedRetryAt;
-  const liveRunId = nativeResume
-    ? resolveLiveRunId(scheduledRunId, action.nativeRunActivity)
-    : resolveLiveRunId(scheduledRunId, context?.scheduledRetry);
-  // A run that is already executing is the reason its due time is behind us, so a confirmed
-  // live run is never "missed" — it is the attempt happening.
-  const retryExpired =
-    !exhausted &&
-    liveRunId === null &&
-    nextRetryAt !== null &&
-    Date.parse(nextRetryAt) + RETRY_EXPIRY_GRACE_MS < (context?.now ?? Date.now());
+    const attempt = asCount(policy.attempt) ?? asCount(action.attemptCount) ?? 0;
+    const maxAttempts = asCount(policy.maxAttempts) ?? asCount(action.maxAttempts);
+    const scheduledRunId = asNonEmptyString(nativeResume ? policy.runId : policy.scheduledRunId);
+    // Native recovery resumes an existing run; its scheduling fields
+    // differ from an agent wake. A retry without that run identity is not a path.
+    if (nativeResume && scheduledRunId === null) return null;
+    const storedRetryAt = nativeResume
+        ? asIsoDate(policy.notBefore)
+        : asIsoDate(policy.retryAt) ?? asIsoDate(action.timeoutAt);
+    const exhausted = lane === "board" || (maxAttempts !== null && attempt >= maxAttempts);
+    const nextRetryAt = exhausted ? null : storedRetryAt;
+    const liveRunId = nativeResume
+        ? resolveLiveRunId(scheduledRunId, action.nativeRunActivity)
+        : resolveLiveRunId(scheduledRunId, context?.scheduledRetry);
+    // A run that is already executing is the reason its due time is behind us, so a confirmed
+    // live run is never "missed" — it is the attempt happening.
+    const retryExpired =
+        !exhausted &&
+        liveRunId === null &&
+        nextRetryAt !== null &&
+        Date.parse(nextRetryAt) + RETRY_EXPIRY_GRACE_MS < (context?.now ?? Date.now());
 
-  return {
-    lane,
-    attempt,
-    maxAttempts,
-    attemptsRemaining: maxAttempts === null ? null : Math.max(0, maxAttempts - attempt),
-    exhausted,
-    nextRetryAt,
-    retryExpired,
-    scheduledRunId,
-    liveRunId,
-    retryAgentId: asNonEmptyString(policy.retryAgentId) ?? asNonEmptyString(policy.ownerAgentId),
-    preservesSourceAssignee: preservesSourceAssignee || lane === "source_owner" || nativeResume,
-    sourceAttempt: nativeResume ? null : lane === "source_owner" ? attempt : evidenceSourceAttempt,
-    sourceMaxAttempts: nativeResume ? null : lane === "source_owner" ? maxAttempts : evidenceSourceMaxAttempts,
-    hasDurablePath:
-      (nativeResume && liveRunId !== null) ||
-      (!exhausted && (liveRunId !== null || (nextRetryAt !== null && !retryExpired))),
-  };
+    return {
+        lane,
+        attempt,
+        maxAttempts,
+        attemptsRemaining: maxAttempts === null ? null : Math.max(0, maxAttempts - attempt),
+        exhausted,
+        nextRetryAt,
+        retryExpired,
+        scheduledRunId,
+        liveRunId,
+        retryAgentId: asNonEmptyString(policy.retryAgentId) ?? asNonEmptyString(policy.ownerAgentId),
+        preservesSourceAssignee: preservesSourceAssignee || lane === "source_owner" || nativeResume,
+        sourceAttempt: nativeResume ? null : lane === "source_owner" ? attempt : evidenceSourceAttempt,
+        sourceMaxAttempts: nativeResume ? null : lane === "source_owner" ? maxAttempts : evidenceSourceMaxAttempts,
+        hasDurablePath:
+            (nativeResume && liveRunId !== null) ||
+            (!exhausted && (liveRunId !== null || (nextRetryAt !== null && !retryExpired))),
+    };
 }
 
 /** "Attempt 2 of 5", or null when the server did not record a bounded budget. */
 export function formatRecoveryAttemptLabel(lineage: RecoveryRetryLineage): string | null {
-  if (lineage.maxAttempts === null) return null;
-  return `Attempt ${Math.min(lineage.attempt, lineage.maxAttempts)} of ${lineage.maxAttempts}`;
+    if (lineage.maxAttempts === null) return null;
+    return `Attempt ${Math.min(lineage.attempt, lineage.maxAttempts)} of ${lineage.maxAttempts}`;
 }
 
 /** "in 3m" / "now" / "3m ago" for the stored next attempt, or null when none is stored. */
 export function formatRecoveryRetryOffset(lineage: RecoveryRetryLineage): string | null {
-  if (!lineage.nextRetryAt) return null;
-  try {
-    return formatMonitorOffset(lineage.nextRetryAt);
-  } catch {
-    return null;
-  }
+    if (!lineage.nextRetryAt) return null;
+    try {
+        return formatMonitorOffset(lineage.nextRetryAt);
+    } catch {
+        return null;
+    }
 }
 
 /**
@@ -224,20 +224,20 @@ export function formatRecoveryRetryOffset(lineage: RecoveryRetryLineage): string
  * reports the same attempt count and due time.
  */
 export function formatRecoveryLineageSummary(lineage: RecoveryRetryLineage): string | null {
-  const parts: string[] = [];
-  const attempt = formatRecoveryAttemptLabel(lineage);
-  if (attempt) parts.push(attempt);
-  const offset = formatRecoveryRetryOffset(lineage);
-  if (lineage.liveRunId) {
-    parts.push("attempt running now");
-  } else if (lineage.retryExpired) {
-    // Never "next try 5m ago": a due time in the past is a missed attempt, and phrasing it as
-    // an upcoming one is exactly the false healthy state this helper exists to prevent.
-    parts.push(offset ? `retry missed ${offset}` : "retry missed");
-  } else if (offset) {
-    parts.push(offset === "now" ? "next try now" : `next try ${offset}`);
-  } else if (lineage.exhausted) {
-    parts.push("retries used up");
-  }
-  return parts.length > 0 ? parts.join(" · ") : null;
+    const parts: string[] = [];
+    const attempt = formatRecoveryAttemptLabel(lineage);
+    if (attempt) parts.push(attempt);
+    const offset = formatRecoveryRetryOffset(lineage);
+    if (lineage.liveRunId) {
+        parts.push("attempt running now");
+    } else if (lineage.retryExpired) {
+        // Never "next try 5m ago": a due time in the past is a missed attempt, and phrasing it as
+        // an upcoming one is exactly the false healthy state this helper exists to prevent.
+        parts.push(offset ? `retry missed ${offset}` : "retry missed");
+    } else if (offset) {
+        parts.push(offset === "now" ? "next try now" : `next try ${offset}`);
+    } else if (lineage.exhausted) {
+        parts.push("retries used up");
+    }
+    return parts.length > 0 ? parts.join(" · ") : null;
 }

@@ -1,31 +1,38 @@
-import { currentRunFailureText } from "./native-runtime/native-exact-resume-failure.js";
-import { and, eq, gte, sql } from "drizzle-orm";
-import { agents, dotRunnerAssignments, grokBotDispatches, heartbeatRuns, nativeRunFinalizations, type Db } from "@paperclipai/db";
-import { captureRunFailure, type RunFailureStatus } from "../sentry.js";
+import {currentRunFailureText} from "./native-runtime/native-exact-resume-failure.js";
+import {and, eq, gte, sql} from "drizzle-orm";
 import {
-  collectRunFailureDiagnostics,
-  collectRunFailureHostTokenSecrets,
-  collectRunFailureSecretValues,
-  redactRunFailureSecretValues,
-  sanitizeRunFailureDiagnostics,
-  sanitizeRunFailureText,
-  type RunFailureReportOptions,
+    agents,
+    type Db,
+    dotRunnerAssignments,
+    grokBotDispatches,
+    heartbeatRuns,
+    nativeRunFinalizations
+} from "@paperclipai/db";
+import {captureRunFailure, type RunFailureStatus} from "../sentry.js";
+import {
+    collectRunFailureDiagnostics,
+    collectRunFailureHostTokenSecrets,
+    collectRunFailureSecretValues,
+    redactRunFailureSecretValues,
+    type RunFailureReportOptions,
+    sanitizeRunFailureDiagnostics,
+    sanitizeRunFailureText,
 } from "./run-failure-diagnostics.js";
-import { logger } from "../middleware/logger.js";
-import { isUnexpectedRunCancellation } from "./run-cancellation.js";
-import { readConnectionFailure, type ConnectionFailure } from "@paperclipai/adapter-utils/connection-failure";
-import { isOwnedAiConnectionSelectionRejection } from "./ai-connection-configuration-failure.js";
-import { readRunFailureReportingMode, type RunFailureReportingMode } from "../sentry-run-failure-policy.js";
-import { RESTRICTED_WORKSPACE_SOURCE_REASON } from "./workspace-source-restriction.js";
-import { PLUGIN_RUNNER_AI_CONNECTION_REQUIRED } from "./plugin-runner-ai-connection.js";
-import { PROJECT_STORAGE_ENVIRONMENT_INCOMPATIBLE } from "./project-storage-environment-reason.js";
-import { NATIVE_PROVIDER_OVERLOADED_CODE } from "./native-runtime/native-provider-failure.js";
-import { NATIVE_TOOL_RECEIPT_LIMIT_CODE } from "./native-runtime/native-tool-receipt-limit.js";
-import { PROJECT_ACCESS_DENIED } from "./project-access-denial.js";
-import { REVIEWED_CHAT_BINDING_NOT_READY } from "./reviewed-chat-binding-diagnostics.js";
-import { REUSABLE_SANDBOX_RESUME_FAILED_CODE } from "./reusable-sandbox-resume-error.js";
-import { WORKSPACE_STORAGE_PENDING_CODE } from "./workspace-provider-failure.js";
-import { readProviderFailure } from "@paperclipai/shared";
+import {logger} from "../middleware/logger.js";
+import {isUnexpectedRunCancellation} from "./run-cancellation.js";
+import {type ConnectionFailure, readConnectionFailure} from "@paperclipai/adapter-utils/connection-failure";
+import {isOwnedAiConnectionSelectionRejection} from "./ai-connection-configuration-failure.js";
+import {readRunFailureReportingMode, type RunFailureReportingMode} from "../sentry-run-failure-policy.js";
+import {RESTRICTED_WORKSPACE_SOURCE_REASON} from "./workspace-source-restriction.js";
+import {PLUGIN_RUNNER_AI_CONNECTION_REQUIRED} from "./plugin-runner-ai-connection.js";
+import {PROJECT_STORAGE_ENVIRONMENT_INCOMPATIBLE} from "./project-storage-environment-reason.js";
+import {NATIVE_PROVIDER_OVERLOADED_CODE} from "./native-runtime/native-provider-failure.js";
+import {NATIVE_TOOL_RECEIPT_LIMIT_CODE} from "./native-runtime/native-tool-receipt-limit.js";
+import {PROJECT_ACCESS_DENIED} from "./project-access-denial.js";
+import {REVIEWED_CHAT_BINDING_NOT_READY} from "./reviewed-chat-binding-diagnostics.js";
+import {REUSABLE_SANDBOX_RESUME_FAILED_CODE} from "./reusable-sandbox-resume-error.js";
+import {WORKSPACE_STORAGE_PENDING_CODE} from "./workspace-provider-failure.js";
+import {readProviderFailure} from "@paperclipai/shared";
 
 type HeartbeatRun = typeof heartbeatRuns.$inferSelect;
 
@@ -46,7 +53,7 @@ const pendingRunFailureReports = new Set<Promise<void>>();
 const PENDING_REPORT_DRAIN_TIMEOUT_MS = 5_000;
 
 function isRunFailureStatus(status: string): status is RunFailureStatus {
-  return status === "failed" || status === "timed_out" || status === "cancelled";
+    return status === "failed" || status === "timed_out" || status === "cancelled";
 }
 
 type RunFailureTransitionState = Pick<HeartbeatRun, "status" | "runtimeMode" | "nativePhase">;
@@ -57,7 +64,7 @@ type RunFailureTransitionState = Pick<HeartbeatRun, "status" | "runtimeMode" | "
  * workspace copy-back retry can still finish the run as succeeded.
  */
 function isPendingNativeRetry(run: RunFailureTransitionState): boolean {
-  return run.status === "failed" && run.runtimeMode === "native" && run.nativePhase === "retryable_failure";
+    return run.status === "failed" && run.runtimeMode === "native" && run.nativePhase === "retryable_failure";
 }
 
 /**
@@ -66,186 +73,189 @@ function isPendingNativeRetry(run: RunFailureTransitionState): boolean {
  * `failed` also counts, because `reportRunFailure` skipped its earlier write.
  */
 export function isNewTerminalRunFailure(before: RunFailureTransitionState, after: RunFailureTransitionState): boolean {
-  if (after.status !== before.status) return true;
-  return isPendingNativeRetry(before) && !isPendingNativeRetry(after);
+    if (after.status !== before.status) return true;
+    return isPendingNativeRetry(before) && !isPendingNativeRetry(after);
 }
 
 function readTaskId(run: HeartbeatRun): string | null {
-  if (run.issueId) return run.issueId;
-  if (run.nativeIssueId) return run.nativeIssueId;
-  const contextIssueId = run.contextSnapshot?.issueId;
-  return typeof contextIssueId === "string" && contextIssueId.length > 0 ? contextIssueId : null;
+    if (run.issueId) return run.issueId;
+    if (run.nativeIssueId) return run.nativeIssueId;
+    const contextIssueId = run.contextSnapshot?.issueId;
+    return typeof contextIssueId === "string" && contextIssueId.length > 0 ? contextIssueId : null;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === "object" && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : null;
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+        ? value as Record<string, unknown>
+        : null;
 }
 
 /** An owned AI selection rejection before dispatch, not its broad catch wrapper. */
 function isAiConnectionSelectionBlocker(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  // Resumed native input may already have provider effects, even during preparation.
-  if (run.runtimeMode === "native" && asRecord(run.runnerProfileJson)?.nativeExecutionInput !== undefined) return false;
-  if (
-    run.status !== "failed" || run.errorCode !== "configuration_incomplete" ||
-    run.executionStage !== "preparing" || options.phase !== "setup" ||
-    run.exitCode != null || run.signal != null
-  ) return false;
-  const recovery = asRecord(run.resultJson?.executionRecovery);
-  return isOwnedAiConnectionSelectionRejection(run.resultJson?.configurationIncomplete) &&
-    recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
+    // Resumed native input may already have provider effects, even during preparation.
+    if (run.runtimeMode === "native" && asRecord(run.runnerProfileJson)?.nativeExecutionInput !== undefined) return false;
+    if (
+        run.status !== "failed" || run.errorCode !== "configuration_incomplete" ||
+        run.executionStage !== "preparing" || options.phase !== "setup" ||
+        run.exitCode != null || run.signal != null
+    ) return false;
+    const recovery = asRecord(run.resultJson?.executionRecovery);
+    return isOwnedAiConnectionSelectionRejection(run.resultJson?.configurationIncomplete) &&
+        recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
 }
 
 /** A known owner action before dispatch, not a secret-provider or runtime failure. */
 function isMissingSecretConfigurationBlocker(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  if (
-    run.status !== "failed" ||
-    run.errorCode !== "configuration_incomplete" ||
-    run.executionStage !== "preparing" ||
-    options.phase !== "setup" ||
-    run.exitCode != null ||
-    run.signal != null
-  ) return false;
+    if (
+        run.status !== "failed" ||
+        run.errorCode !== "configuration_incomplete" ||
+        run.executionStage !== "preparing" ||
+        options.phase !== "setup" ||
+        run.exitCode != null ||
+        run.signal != null
+    ) return false;
 
-  const configuration = asRecord(run.resultJson?.configurationIncomplete);
-  const recovery = asRecord(run.resultJson?.executionRecovery);
-  if (
-    configuration?.reason !== "secret_binding_missing" ||
-    recovery?.kind !== "bootstrap" ||
-    recovery.providerWorkStarted !== false ||
-    !Array.isArray(configuration.missingBindings) ||
-    configuration.missingBindings.length === 0
-  ) return false;
+    const configuration = asRecord(run.resultJson?.configurationIncomplete);
+    const recovery = asRecord(run.resultJson?.executionRecovery);
+    if (
+        configuration?.reason !== "secret_binding_missing" ||
+        recovery?.kind !== "bootstrap" ||
+        recovery.providerWorkStarted !== false ||
+        !Array.isArray(configuration.missingBindings) ||
+        configuration.missingBindings.length === 0
+    ) return false;
 
-  return configuration.missingBindings.every((value: unknown) => {
-    const binding = asRecord(value);
-    if (!binding) return false;
-    if (binding.bindingType === "secret_ref") {
-      return binding.errorCode == null || binding.errorCode === "binding_missing";
-    }
-    if (binding.bindingType !== "user_secret_ref") return false;
-    // Missing-definition resolution can also catch a database error. Keep that
-    // ambiguous case, unknown codes, and provider errors visible in Sentry.
-    return binding.errorCode === "binding_missing" ||
-      binding.errorCode === "responsible_user_missing" ||
-      binding.errorCode === "user_secret_missing" ||
-      binding.errorCode === "secret_inactive" ||
-      binding.errorCode === "user_secret_definition_inactive";
-  });
+    return configuration.missingBindings.every((value: unknown) => {
+        const binding = asRecord(value);
+        if (!binding) return false;
+        if (binding.bindingType === "secret_ref") {
+            return binding.errorCode == null || binding.errorCode === "binding_missing";
+        }
+        if (binding.bindingType !== "user_secret_ref") return false;
+        // Missing-definition resolution can also catch a database error. Keep that
+        // ambiguous case, unknown codes, and provider errors visible in Sentry.
+        return binding.errorCode === "binding_missing" ||
+            binding.errorCode === "responsible_user_missing" ||
+            binding.errorCode === "user_secret_missing" ||
+            binding.errorCode === "secret_inactive" ||
+            binding.errorCode === "user_secret_definition_inactive";
+    });
 }
 
 /** The workspace resolver proved an explicit local-path/worktree policy mismatch. */
 function isLocalPathWorkspaceConfigurationBlocker(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  if (
-    run.status !== "failed" || run.errorCode !== "workspace_validation_failed" ||
-    run.executionStage !== "preparing" || options.phase !== "setup" ||
-    run.exitCode != null || run.signal != null
-  ) return false;
+    if (
+        run.status !== "failed" || run.errorCode !== "workspace_validation_failed" ||
+        run.executionStage !== "preparing" || options.phase !== "setup" ||
+        run.exitCode != null || run.signal != null
+    ) return false;
 
-  const validation = asRecord(run.resultJson?.workspaceValidation);
-  const recovery = asRecord(run.resultJson?.executionRecovery);
-  return validation?.reason === "git_worktree_base_not_git_checkout" &&
-    validation.configurationReason === "local_path_requires_git_checkout" &&
-    validation.resolvedWorkspaceSource === "project_primary" &&
-    validation.workspaceStrategyType === "git_worktree" &&
-    (validation.requestedExecutionWorkspaceMode === "isolated_workspace" ||
-      validation.requestedExecutionWorkspaceMode === "operator_branch") &&
-    recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
+    const validation = asRecord(run.resultJson?.workspaceValidation);
+    const recovery = asRecord(run.resultJson?.executionRecovery);
+    return validation?.reason === "git_worktree_base_not_git_checkout" &&
+        validation.configurationReason === "local_path_requires_git_checkout" &&
+        validation.resolvedWorkspaceSource === "project_primary" &&
+        validation.workspaceStrategyType === "git_worktree" &&
+        (validation.requestedExecutionWorkspaceMode === "isolated_workspace" ||
+            validation.requestedExecutionWorkspaceMode === "operator_branch") &&
+        recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
 }
 
 /** A retained shared checkout denied by task privacy before dispatch; the task notice names the owner action. */
 function isRestrictedWorkspaceSourceBlocker(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  if (
-    run.status !== "failed" || run.errorCode !== "configuration_incomplete" ||
-    run.executionStage !== "preparing" || options.phase !== "setup" ||
-    run.exitCode != null || run.signal != null
-  ) return false;
-  const configuration = asRecord(run.resultJson?.configurationIncomplete);
-  const recovery = asRecord(run.resultJson?.executionRecovery);
-  return configuration?.reason === RESTRICTED_WORKSPACE_SOURCE_REASON &&
-    recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
+    if (
+        run.status !== "failed" || run.errorCode !== "configuration_incomplete" ||
+        run.executionStage !== "preparing" || options.phase !== "setup" ||
+        run.exitCode != null || run.signal != null
+    ) return false;
+    const configuration = asRecord(run.resultJson?.configurationIncomplete);
+    const recovery = asRecord(run.resultJson?.executionRecovery);
+    return configuration?.reason === RESTRICTED_WORKSPACE_SOURCE_REASON &&
+        recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
 }
 
 /** A plugin Runner-task run without a managed AI connection, refused before dispatch; the task notice names the owner action. */
 function isPluginRunnerAiConnectionRequiredBlocker(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  if (
-    run.status !== "failed" || run.errorCode !== "configuration_incomplete" ||
-    run.executionStage !== "preparing" || options.phase !== "setup" ||
-    run.exitCode != null || run.signal != null
-  ) return false;
-  const configuration = asRecord(run.resultJson?.configurationIncomplete);
-  const recovery = asRecord(run.resultJson?.executionRecovery);
-  return configuration?.reason === PLUGIN_RUNNER_AI_CONNECTION_REQUIRED &&
-    recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
+    if (
+        run.status !== "failed" || run.errorCode !== "configuration_incomplete" ||
+        run.executionStage !== "preparing" || options.phase !== "setup" ||
+        run.exitCode != null || run.signal != null
+    ) return false;
+    const configuration = asRecord(run.resultJson?.configurationIncomplete);
+    const recovery = asRecord(run.resultJson?.executionRecovery);
+    return configuration?.reason === PLUGIN_RUNNER_AI_CONNECTION_REQUIRED &&
+        recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
 }
 
 /** The source project's storage cannot serve the agent's environment, refused before dispatch; the task notice names the owner action. */
 function isProjectStorageEnvironmentBlocker(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  if (
-    run.status !== "failed" || run.errorCode !== "configuration_incomplete" ||
-    run.executionStage !== "preparing" || options.phase !== "setup" ||
-    run.exitCode != null || run.signal != null
-  ) return false;
-  const configuration = asRecord(run.resultJson?.configurationIncomplete);
-  const recovery = asRecord(run.resultJson?.executionRecovery);
-  return configuration?.reason === PROJECT_STORAGE_ENVIRONMENT_INCOMPATIBLE &&
-    recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
+    if (
+        run.status !== "failed" || run.errorCode !== "configuration_incomplete" ||
+        run.executionStage !== "preparing" || options.phase !== "setup" ||
+        run.exitCode != null || run.signal != null
+    ) return false;
+    const configuration = asRecord(run.resultJson?.configurationIncomplete);
+    const recovery = asRecord(run.resultJson?.executionRecovery);
+    return configuration?.reason === PROJECT_STORAGE_ENVIRONMENT_INCOMPATIBLE &&
+        recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
 }
 
 function isProjectAccessDenialBlocker(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  if (
-    run.status !== "failed" || run.errorCode !== PROJECT_ACCESS_DENIED ||
-    run.executionStage !== "preparing" || options.phase !== "setup" ||
-    run.exitCode != null || run.signal != null
-  ) return false;
-  const denial = asRecord(run.resultJson?.projectAccessDenied);
-  const recovery = asRecord(run.resultJson?.executionRecovery);
-  return typeof denial?.projectId === "string" &&
-    recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
+    if (
+        run.status !== "failed" || run.errorCode !== PROJECT_ACCESS_DENIED ||
+        run.executionStage !== "preparing" || options.phase !== "setup" ||
+        run.exitCode != null || run.signal != null
+    ) return false;
+    const denial = asRecord(run.resultJson?.projectAccessDenied);
+    const recovery = asRecord(run.resultJson?.executionRecovery);
+    return typeof denial?.projectId === "string" &&
+        recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false;
 }
 
 /** Only the managed-clone producer can attach this bounded pre-dispatch evidence. */
 function isGitConnectionFailure(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  const connection = readConnectionFailure(run.resultJson?.connectionFailure);
-  if (connection?.provider !== "git" || run.status !== "failed" || run.executionStage !== "preparing" ||
-      options.phase !== "setup" || run.exitCode != null || run.signal != null) return false;
-  const recovery = asRecord(run.resultJson?.executionRecovery);
-  if (recovery?.kind !== "bootstrap" || recovery.providerWorkStarted !== false) return false;
-  const validation = asRecord(run.resultJson?.workspaceValidation);
-  if (run.errorCode === "setup_failed") return !validation;
-  if (run.errorCode !== "workspace_validation_failed" || validation?.reason !== "git_worktree_base_materialization_failed") return false;
-  const failures = validation.materializationFailures;
-  return Array.isArray(failures) && failures.length > 0 && failures.every((failure) => {
-    const marker = readConnectionFailure(asRecord(failure)?.connectionFailure);
-    return marker?.provider === "git";
-  }) && readConnectionFailure(asRecord(failures[0])?.connectionFailure)?.reason === connection.reason;
+    const connection = readConnectionFailure(run.resultJson?.connectionFailure);
+    if (connection?.provider !== "git" || run.status !== "failed" || run.executionStage !== "preparing" ||
+        options.phase !== "setup" || run.exitCode != null || run.signal != null) return false;
+    const recovery = asRecord(run.resultJson?.executionRecovery);
+    if (recovery?.kind !== "bootstrap" || recovery.providerWorkStarted !== false) return false;
+    const validation = asRecord(run.resultJson?.workspaceValidation);
+    if (run.errorCode === "setup_failed") return !validation;
+    if (run.errorCode !== "workspace_validation_failed" || validation?.reason !== "git_worktree_base_materialization_failed") return false;
+    const failures = validation.materializationFailures;
+    return Array.isArray(failures) && failures.length > 0 && failures.every((failure) => {
+        const marker = readConnectionFailure(asRecord(failure)?.connectionFailure);
+        return marker?.provider === "git";
+    }) && readConnectionFailure(asRecord(failures[0])?.connectionFailure)?.reason === connection.reason;
 }
 
 const hermesTransportReasons = new Set([
-  "connection_refused", "dns_failure", "network_unreachable", "connection_reset", "connection_timeout", "tls_failure",
+    "connection_refused", "dns_failure", "network_unreachable", "connection_reset", "connection_timeout", "tls_failure",
 ]);
 
 /** An adapter result remains failed; this only excludes its proven external cause. */
 function isHermesConnectionFailure(run: HeartbeatRun, options: RunFailureReportOptions, adapterType: string | undefined): boolean {
-  if (adapterType !== "hermes_gateway" || run.status !== "failed" || run.exitCode !== 1 || run.signal != null || options.phase === "setup") return false;
-  const connection = readConnectionFailure(run.resultJson?.connectionFailure);
-  if (connection?.provider !== "hermes_gateway") return false;
-  const code = run.errorCode;
-  if (connection.operation === "configuration") {
-    const codes: Record<Extract<ConnectionFailure, { provider: "hermes_gateway"; operation: "configuration" }>["reason"], string> = {
-      endpoint_missing: "hermes_gateway_api_base_url_missing",
-      endpoint_invalid: "hermes_gateway_api_base_url_invalid",
-      insecure_transport: "hermes_gateway_plain_http_remote_denied",
-      credentials_missing: "hermes_gateway_api_key_missing",
-    };
-    return code === codes[connection.reason];
-  }
-  if (hermesTransportReasons.has(connection.reason)) return code === "hermes_gateway_connect_failed" || code === "hermes_gateway_protocol_error";
-  return (connection.reason === "authentication_failed" && code === "hermes_gateway_auth_failed") ||
-    (connection.reason === "endpoint_not_found" && code === "hermes_gateway_runs_unsupported") ||
-    (connection.reason === "rate_limited" && code === "hermes_gateway_rate_limited") ||
-    (connection.reason === "remote_unavailable" && code === "hermes_gateway_upstream_error");
+    if (adapterType !== "hermes_gateway" || run.status !== "failed" || run.exitCode !== 1 || run.signal != null || options.phase === "setup") return false;
+    const connection = readConnectionFailure(run.resultJson?.connectionFailure);
+    if (connection?.provider !== "hermes_gateway") return false;
+    const code = run.errorCode;
+    if (connection.operation === "configuration") {
+        const codes: Record<Extract<ConnectionFailure, {
+            provider: "hermes_gateway";
+            operation: "configuration"
+        }>["reason"], string> = {
+            endpoint_missing: "hermes_gateway_api_base_url_missing",
+            endpoint_invalid: "hermes_gateway_api_base_url_invalid",
+            insecure_transport: "hermes_gateway_plain_http_remote_denied",
+            credentials_missing: "hermes_gateway_api_key_missing",
+        };
+        return code === codes[connection.reason];
+    }
+    if (hermesTransportReasons.has(connection.reason)) return code === "hermes_gateway_connect_failed" || code === "hermes_gateway_protocol_error";
+    return (connection.reason === "authentication_failed" && code === "hermes_gateway_auth_failed") ||
+        (connection.reason === "endpoint_not_found" && code === "hermes_gateway_runs_unsupported") ||
+        (connection.reason === "rate_limited" && code === "hermes_gateway_rate_limited") ||
+        (connection.reason === "remote_unavailable" && code === "hermes_gateway_upstream_error");
 }
 
 /**
@@ -254,15 +264,15 @@ function isHermesConnectionFailure(run: HeartbeatRun, options: RunFailureReportO
  * branch pairs process loss with bootstrap evidence.
  */
 function isRestartInterruptedSetup(run: HeartbeatRun): boolean {
-  if (
-    run.status !== "failed" || run.errorCode !== "process_lost" || run.runtimeMode !== "legacy" ||
-    run.executionStage !== "preparing" || run.processPid != null || run.processGroupId != null
-  ) return false;
-  const recovery = asRecord(run.resultJson?.executionRecovery);
-  const processLoss = asRecord(run.resultJson?.processLossDiagnostic);
-  return recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false &&
-    processLoss?.retryEligible === true && processLoss.runPredatesObserver === true &&
-    processLoss.localCheck === "no_identifiers";
+    if (
+        run.status !== "failed" || run.errorCode !== "process_lost" || run.runtimeMode !== "legacy" ||
+        run.executionStage !== "preparing" || run.processPid != null || run.processGroupId != null
+    ) return false;
+    const recovery = asRecord(run.resultJson?.executionRecovery);
+    const processLoss = asRecord(run.resultJson?.processLossDiagnostic);
+    return recovery?.kind === "bootstrap" && recovery.providerWorkStarted === false &&
+        processLoss?.retryEligible === true && processLoss.runPredatesObserver === true &&
+        processLoss.localCheck === "no_identifiers";
 }
 
 /**
@@ -270,22 +280,22 @@ function isRestartInterruptedSetup(run: HeartbeatRun): boolean {
  * waits for its reset. Both fields come from the adapter's own classifier.
  */
 function isProviderQuotaFailure(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  return run.status === "failed" && run.errorCode === "provider_quota" &&
-    asRecord(run.resultJson)?.errorFamily === "provider_quota" &&
-    options.phase !== "setup" && run.signal == null;
+    return run.status === "failed" && run.errorCode === "provider_quota" &&
+        asRecord(run.resultJson)?.errorFamily === "provider_quota" &&
+        options.phase !== "setup" && run.signal == null;
 }
 
 /** A typed native allowance failure stays on the task and its cooldown path. */
 function isNativeProviderUsageLimitFailure(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  if (run.status !== "failed" || run.runtimeMode !== "native" ||
-      run.errorCode !== "native_provider_usage_limit" || options.phase === "setup" || run.signal != null) return false;
-  const result = asRecord(run.resultJson);
-  // A same-run startup retry keeps the first attempt's providerFailure; the
-  // limit that ended the run is saved beside it.
-  return [result?.providerFailure, asRecord(asRecord(result?.providerLimitStartup)?.failure)].some(value => {
-    const category = readProviderFailure(value)?.category;
-    return category === "quota_exhausted" || category === "rate_limit";
-  });
+    if (run.status !== "failed" || run.runtimeMode !== "native" ||
+        run.errorCode !== "native_provider_usage_limit" || options.phase === "setup" || run.signal != null) return false;
+    const result = asRecord(run.resultJson);
+    // A same-run startup retry keeps the first attempt's providerFailure; the
+    // limit that ended the run is saved beside it.
+    return [result?.providerFailure, asRecord(asRecord(result?.providerLimitStartup)?.failure)].some(value => {
+        const category = readProviderFailure(value)?.category;
+        return category === "quota_exhausted" || category === "rate_limit";
+    });
 }
 
 /**
@@ -296,18 +306,18 @@ function isNativeProviderUsageLimitFailure(run: HeartbeatRun, options: RunFailur
  * stays unreported. The run's persisted runner terminal is the proof.
  */
 async function isRestartEndedNativeUsageLimit(db: Db, run: HeartbeatRun, options: RunFailureReportOptions): Promise<boolean> {
-  if (run.status !== "failed" || run.runtimeMode !== "native" || run.errorCode !== "native_restart_recovery_blocked" ||
-      run.error !== "provider_checkpoint_permanently_failed" || options.phase === "setup" || run.signal != null) return false;
-  const { readPersistedNativeTerminalUsageLimit } = await import("./native-runtime/native-provider-failure-evidence.js");
-  return readPersistedNativeTerminalUsageLimit(db, run);
+    if (run.status !== "failed" || run.runtimeMode !== "native" || run.errorCode !== "native_restart_recovery_blocked" ||
+        run.error !== "provider_checkpoint_permanently_failed" || options.phase === "setup" || run.signal != null) return false;
+    const {readPersistedNativeTerminalUsageLimit} = await import("./native-runtime/native-provider-failure-evidence.js");
+    return readPersistedNativeTerminalUsageLimit(db, run);
 }
 
 function isCodexAcpModelCapacityFailure(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  const result = asRecord(run.resultJson);
-  return run.status === "failed" && run.errorCode === "codex_transient_upstream" &&
-    result?.errorFamily === "transient_upstream" &&
-    asRecord(result.terminalSessionFailure)?.category === "service" &&
-    options.phase !== "setup" && run.signal == null;
+    const result = asRecord(run.resultJson);
+    return run.status === "failed" && run.errorCode === "codex_transient_upstream" &&
+        result?.errorFamily === "transient_upstream" &&
+        asRecord(result.terminalSessionFailure)?.category === "service" &&
+        options.phase !== "setup" && run.signal == null;
 }
 
 /**
@@ -322,21 +332,21 @@ function isCodexAcpModelCapacityFailure(run: HeartbeatRun, options: RunFailureRe
  * the read to that task's runs created since this one.
  */
 function scheduledNativeRetryReason(run: HeartbeatRun, options: RunFailureReportOptions): string | null {
-  if (run.runtimeMode !== "native" || run.nativeIssueId == null || options.phase === "setup" || run.signal != null) return null;
-  if (run.status === "failed" && run.errorCode === NATIVE_PROVIDER_OVERLOADED_CODE) return NATIVE_PROVIDER_OVERLOADED_CODE;
-  return run.status === "failed" || run.status === "cancelled" ? NATIVE_TOOL_RECEIPT_LIMIT_CODE : null;
+    if (run.runtimeMode !== "native" || run.nativeIssueId == null || options.phase === "setup" || run.signal != null) return null;
+    if (run.status === "failed" && run.errorCode === NATIVE_PROVIDER_OVERLOADED_CODE) return NATIVE_PROVIDER_OVERLOADED_CODE;
+    return run.status === "failed" || run.status === "cancelled" ? NATIVE_TOOL_RECEIPT_LIMIT_CODE : null;
 }
 
 async function isScheduledNativeRetry(db: Db, run: HeartbeatRun, options: RunFailureReportOptions): Promise<boolean> {
-  const reason = scheduledNativeRetryReason(run, options);
-  if (!reason) return false;
-  const [retry] = await db.select({ id: heartbeatRuns.id }).from(heartbeatRuns).where(and(
-    eq(heartbeatRuns.companyId, run.companyId),
-    sql`${heartbeatRuns.contextSnapshot} ->> 'issueId' = ${run.nativeIssueId}`, gte(heartbeatRuns.createdAt, run.createdAt),
-    eq(heartbeatRuns.agentId, run.agentId),
-    eq(heartbeatRuns.retryOfRunId, run.id), eq(heartbeatRuns.scheduledRetryReason, reason),
-  )).limit(1);
-  return retry !== undefined;
+    const reason = scheduledNativeRetryReason(run, options);
+    if (!reason) return false;
+    const [retry] = await db.select({id: heartbeatRuns.id}).from(heartbeatRuns).where(and(
+        eq(heartbeatRuns.companyId, run.companyId),
+        sql`${heartbeatRuns.contextSnapshot} ->> 'issueId' = ${run.nativeIssueId}`, gte(heartbeatRuns.createdAt, run.createdAt),
+        eq(heartbeatRuns.agentId, run.agentId),
+        eq(heartbeatRuns.retryOfRunId, run.id), eq(heartbeatRuns.scheduledRetryReason, reason),
+    )).limit(1);
+    return retry !== undefined;
 }
 
 /**
@@ -345,8 +355,8 @@ async function isScheduledNativeRetry(db: Db, run: HeartbeatRun, options: RunFai
  * owns recovery; an exhausted or unscheduled wait stays reportable.
  */
 function isScheduledReviewedChatRetry(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  return run.status === "failed" && run.errorCode === REVIEWED_CHAT_BINDING_NOT_READY &&
-    options.reviewedChatRetry === "scheduled";
+    return run.status === "failed" && run.errorCode === REVIEWED_CHAT_BINDING_NOT_READY &&
+        options.reviewedChatRetry === "scheduled";
 }
 
 /**
@@ -356,8 +366,8 @@ function isScheduledReviewedChatRetry(run: HeartbeatRun, options: RunFailureRepo
  * other resume refusal, stays reportable.
  */
 function isScheduledSandboxResumeRetry(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  return run.status === "failed" && run.errorCode === REUSABLE_SANDBOX_RESUME_FAILED_CODE &&
-    options.sandboxResumeRetry === "scheduled";
+    return run.status === "failed" && run.errorCode === REUSABLE_SANDBOX_RESUME_FAILED_CODE &&
+        options.sandboxResumeRetry === "scheduled";
 }
 
 /**
@@ -366,8 +376,8 @@ function isScheduledSandboxResumeRetry(run: HeartbeatRun, options: RunFailureRep
  * workspace. The retry owns recovery; an exhausted or unscheduled retry stays reportable.
  */
 function isScheduledWorkspaceStoragePendingRetry(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  return run.status === "failed" && run.errorCode === WORKSPACE_STORAGE_PENDING_CODE &&
-    options.workspaceStoragePendingRetry === "scheduled";
+    return run.status === "failed" && run.errorCode === WORKSPACE_STORAGE_PENDING_CODE &&
+        options.workspaceStoragePendingRetry === "scheduled";
 }
 
 const providerAuthErrorCodes = new Set(["claude_auth_required", "acpx_auth_required"]);
@@ -378,9 +388,9 @@ const providerAuthErrorCodes = new Set(["claude_auth_required", "acpx_auth_requi
  * user gets a reconnect request, so Sentry adds no signal.
  */
 function isAcpProviderAccessFailure(run: HeartbeatRun, options: RunFailureReportOptions): boolean {
-  return run.status === "failed" && run.errorCode != null && providerAuthErrorCodes.has(run.errorCode) &&
-    asRecord(asRecord(run.resultJson)?.terminalSessionFailure)?.category === "access" &&
-    options.phase !== "setup" && run.signal == null;
+    return run.status === "failed" && run.errorCode != null && providerAuthErrorCodes.has(run.errorCode) &&
+        asRecord(asRecord(run.resultJson)?.terminalSessionFailure)?.category === "access" &&
+        options.phase !== "setup" && run.signal == null;
 }
 
 /**
@@ -390,18 +400,24 @@ function isAcpProviderAccessFailure(run: HeartbeatRun, options: RunFailureReport
  * reportable.
  */
 async function isRejectedExternalBotWake(db: Db, run: HeartbeatRun): Promise<boolean> {
-  if (run.status !== "failed" || run.runtimeMode !== "native" || run.errorCode !== "native_provider_terminal_failed") return false;
-  const [finalization] = await db.select({ failureDetail: nativeRunFinalizations.failureDetail }).from(nativeRunFinalizations)
-    .where(and(eq(nativeRunFinalizations.runId, run.id), eq(nativeRunFinalizations.companyId, run.companyId)));
-  if (finalization?.failureDetail?.originalFailureCode !== "dot_assignment_expired") return false;
-  const offers = await db.select({ id: dotRunnerAssignments.id, acceptedAt: dotRunnerAssignments.acceptedAt }).from(dotRunnerAssignments)
-    .where(and(eq(dotRunnerAssignments.runId, run.id), eq(dotRunnerAssignments.companyId, run.companyId)));
-  if (offers.length !== 1 || offers[0]!.acceptedAt) return false;
-  const wakes = await db.select({ status: grokBotDispatches.status, httpStatus: grokBotDispatches.httpStatus }).from(grokBotDispatches)
-    .where(and(eq(grokBotDispatches.assignmentId, offers[0]!.id), eq(grokBotDispatches.companyId, run.companyId),
-      eq(grokBotDispatches.kind, "mailbox_updated")));
-  return wakes.length > 0 && wakes.every((wake) =>
-    wake.status === "rejected" && wake.httpStatus != null && wake.httpStatus >= 400 && wake.httpStatus < 500);
+    if (run.status !== "failed" || run.runtimeMode !== "native" || run.errorCode !== "native_provider_terminal_failed") return false;
+    const [finalization] = await db.select({failureDetail: nativeRunFinalizations.failureDetail}).from(nativeRunFinalizations)
+        .where(and(eq(nativeRunFinalizations.runId, run.id), eq(nativeRunFinalizations.companyId, run.companyId)));
+    if (finalization?.failureDetail?.originalFailureCode !== "dot_assignment_expired") return false;
+    const offers = await db.select({
+        id: dotRunnerAssignments.id,
+        acceptedAt: dotRunnerAssignments.acceptedAt
+    }).from(dotRunnerAssignments)
+        .where(and(eq(dotRunnerAssignments.runId, run.id), eq(dotRunnerAssignments.companyId, run.companyId)));
+    if (offers.length !== 1 || offers[0]!.acceptedAt) return false;
+    const wakes = await db.select({
+        status: grokBotDispatches.status,
+        httpStatus: grokBotDispatches.httpStatus
+    }).from(grokBotDispatches)
+        .where(and(eq(grokBotDispatches.assignmentId, offers[0]!.id), eq(grokBotDispatches.companyId, run.companyId),
+            eq(grokBotDispatches.kind, "mailbox_updated")));
+    return wakes.length > 0 && wakes.every((wake) =>
+        wake.status === "rejected" && wake.httpStatus != null && wake.httpStatus >= 400 && wake.httpStatus < 500);
 }
 
 /**
@@ -417,113 +433,113 @@ async function isRejectedExternalBotWake(db: Db, run: HeartbeatRun): Promise<boo
  * shutdown find and wait for the report — see `waitForPendingRunFailureReports`.
  */
 export function reportRunFailure(db: Db, run: HeartbeatRun, options: RunFailureReportOptions = {}): Promise<void> {
-  const mode = readRunFailureReportingMode();
-  if (mode === "off") return Promise.resolve();
-  if (!isRunFailureStatus(run.status)) return Promise.resolve();
-  if (run.status === "cancelled" && !isUnexpectedRunCancellation(run)) return Promise.resolve();
-  // The terminal write that ends the retry reports instead (`isNewTerminalRunFailure`).
-  if (isPendingNativeRetry(run)) return Promise.resolve();
-  // The setup path reports this run again once it has decided the retry.
-  if (options.reviewedChatRetry === "pending" || options.sandboxResumeRetry === "pending"
-    || options.workspaceStoragePendingRetry === "pending") return Promise.resolve();
-  if (mode === "unexpected" && (
-    isMissingSecretConfigurationBlocker(run, options) ||
-    isAiConnectionSelectionBlocker(run, options) ||
-    isLocalPathWorkspaceConfigurationBlocker(run, options) ||
-    isRestrictedWorkspaceSourceBlocker(run, options) ||
-    isPluginRunnerAiConnectionRequiredBlocker(run, options) ||
-    isProjectStorageEnvironmentBlocker(run, options) ||
-    isProjectAccessDenialBlocker(run, options) ||
-    isGitConnectionFailure(run, options) ||
-    isProviderQuotaFailure(run, options) ||
-    isNativeProviderUsageLimitFailure(run, options) ||
-    isCodexAcpModelCapacityFailure(run, options) ||
-    isAcpProviderAccessFailure(run, options) ||
-    isScheduledReviewedChatRetry(run, options) ||
-    isScheduledSandboxResumeRetry(run, options) ||
-    isScheduledWorkspaceStoragePendingRetry(run, options) ||
-    isRestartInterruptedSetup(run)
-  )) return Promise.resolve();
-  const runStatus = run.status;
-  const report = captureTerminalRunFailure(db, run, runStatus, options, mode);
-  pendingRunFailureReports.add(report);
-  void report.finally(() => pendingRunFailureReports.delete(report));
-  return report;
+    const mode = readRunFailureReportingMode();
+    if (mode === "off") return Promise.resolve();
+    if (!isRunFailureStatus(run.status)) return Promise.resolve();
+    if (run.status === "cancelled" && !isUnexpectedRunCancellation(run)) return Promise.resolve();
+    // The terminal write that ends the retry reports instead (`isNewTerminalRunFailure`).
+    if (isPendingNativeRetry(run)) return Promise.resolve();
+    // The setup path reports this run again once it has decided the retry.
+    if (options.reviewedChatRetry === "pending" || options.sandboxResumeRetry === "pending"
+        || options.workspaceStoragePendingRetry === "pending") return Promise.resolve();
+    if (mode === "unexpected" && (
+        isMissingSecretConfigurationBlocker(run, options) ||
+        isAiConnectionSelectionBlocker(run, options) ||
+        isLocalPathWorkspaceConfigurationBlocker(run, options) ||
+        isRestrictedWorkspaceSourceBlocker(run, options) ||
+        isPluginRunnerAiConnectionRequiredBlocker(run, options) ||
+        isProjectStorageEnvironmentBlocker(run, options) ||
+        isProjectAccessDenialBlocker(run, options) ||
+        isGitConnectionFailure(run, options) ||
+        isProviderQuotaFailure(run, options) ||
+        isNativeProviderUsageLimitFailure(run, options) ||
+        isCodexAcpModelCapacityFailure(run, options) ||
+        isAcpProviderAccessFailure(run, options) ||
+        isScheduledReviewedChatRetry(run, options) ||
+        isScheduledSandboxResumeRetry(run, options) ||
+        isScheduledWorkspaceStoragePendingRetry(run, options) ||
+        isRestartInterruptedSetup(run)
+    )) return Promise.resolve();
+    const runStatus = run.status;
+    const report = captureTerminalRunFailure(db, run, runStatus, options, mode);
+    pendingRunFailureReports.add(report);
+    void report.finally(() => pendingRunFailureReports.delete(report));
+    return report;
 }
 
 async function captureTerminalRunFailure(
-  db: Db,
-  run: HeartbeatRun,
-  runStatus: RunFailureStatus,
-  options: RunFailureReportOptions,
-  mode: RunFailureReportingMode,
+    db: Db,
+    run: HeartbeatRun,
+    runStatus: RunFailureStatus,
+    options: RunFailureReportOptions,
+    mode: RunFailureReportingMode,
 ): Promise<void> {
-  try {
-    const snapshot = redactRunFailureSecretValues({
-      // A refused exact resume keeps the interrupted attempt's provider text
-      // in `error` for operators only; Sentry gets the current refusal.
-      errorMessage: currentRunFailureText(run) ?? "",
-      errorCode: run.errorCode ?? null,
-      diagnostics: collectRunFailureDiagnostics(run, options),
-    }, [...new Set([
-      // The server's own environment: short host settings under unknown
-      // names are private only as whole tokens (see collectHostEnvironmentTokenSecrets).
-      ...collectRunFailureSecretValues(process.env, [], { hostProcess: true }),
-      ...(options.secretValues ?? []),
-    ])].sort((a, b) => b.length - a.length), collectRunFailureHostTokenSecrets(process.env));
-    const agent = await db
-      .select({ adapterType: agents.adapterType })
-      .from(agents)
-      .where(and(eq(agents.id, run.agentId), eq(agents.companyId, run.companyId)))
-      .then((rows) => rows[0] ?? null);
+    try {
+        const snapshot = redactRunFailureSecretValues({
+            // A refused exact resume keeps the interrupted attempt's provider text
+            // in `error` for operators only; Sentry gets the current refusal.
+            errorMessage: currentRunFailureText(run) ?? "",
+            errorCode: run.errorCode ?? null,
+            diagnostics: collectRunFailureDiagnostics(run, options),
+        }, [...new Set([
+            // The server's own environment: short host settings under unknown
+            // names are private only as whole tokens (see collectHostEnvironmentTokenSecrets).
+            ...collectRunFailureSecretValues(process.env, [], {hostProcess: true}),
+            ...(options.secretValues ?? []),
+        ])].sort((a, b) => b.length - a.length), collectRunFailureHostTokenSecrets(process.env));
+        const agent = await db
+            .select({adapterType: agents.adapterType})
+            .from(agents)
+            .where(and(eq(agents.id, run.agentId), eq(agents.companyId, run.companyId)))
+            .then((rows) => rows[0] ?? null);
 
-    if (mode === "unexpected") {
-      if (isHermesConnectionFailure(run, options, agent?.adapterType)) return;
-      const rejectedExternally = await isRejectedExternalBotWake(db, run).catch((err) => {
-        logger.warn({ err, runId: run.id }, "failed to read bot wake receipts for run failure report");
-        return false;
-      });
-      if (rejectedExternally) return;
-      const scheduledRetry = await isScheduledNativeRetry(db, run, options).catch((err) => {
-        logger.warn({ err, runId: run.id }, "failed to read native scheduled retry for run failure report");
-        return false;
-      });
-      if (scheduledRetry) return;
-      const restartEndedUsageLimit = await isRestartEndedNativeUsageLimit(db, run, options).catch((err) => {
-        logger.warn({ err, runId: run.id }, "failed to read native usage-limit terminal for run failure report");
-        return false;
-      });
-      if (restartEndedUsageLimit) return;
+        if (mode === "unexpected") {
+            if (isHermesConnectionFailure(run, options, agent?.adapterType)) return;
+            const rejectedExternally = await isRejectedExternalBotWake(db, run).catch((err) => {
+                logger.warn({err, runId: run.id}, "failed to read bot wake receipts for run failure report");
+                return false;
+            });
+            if (rejectedExternally) return;
+            const scheduledRetry = await isScheduledNativeRetry(db, run, options).catch((err) => {
+                logger.warn({err, runId: run.id}, "failed to read native scheduled retry for run failure report");
+                return false;
+            });
+            if (scheduledRetry) return;
+            const restartEndedUsageLimit = await isRestartEndedNativeUsageLimit(db, run, options).catch((err) => {
+                logger.warn({err, runId: run.id}, "failed to read native usage-limit terminal for run failure report");
+                return false;
+            });
+            if (restartEndedUsageLimit) return;
+        }
+
+        const taskId = readTaskId(run);
+
+        // Resolve registered values before truncation. A failed resolution must
+        // not send an incompletely redacted report.
+        let redacted = snapshot;
+        if (Array.isArray(run.contextSnapshot?.paperclipSecretRedactions)) {
+            const {createRunSecretRedactionRegistry} = await import("./run-secret-redaction.js");
+            redacted = await createRunSecretRedactionRegistry(db).redactForRun(run.companyId, run.id, snapshot);
+        }
+        captureRunFailure({
+            companyId: run.companyId,
+            agentId: run.agentId,
+            taskId,
+            runId: run.id,
+            errorMessage: sanitizeRunFailureText(redacted.errorMessage, MAX_ERROR_MESSAGE_LENGTH),
+            errorCode:
+                redacted.errorCode === null
+                    ? null
+                    : sanitizeRunFailureText(redacted.errorCode, MAX_ERROR_CODE_LENGTH),
+            agentAdapter: agent?.adapterType ?? UNKNOWN_ADAPTER,
+            runStatus,
+            exitCode: run.exitCode,
+            signal: run.signal,
+            diagnostics: sanitizeRunFailureDiagnostics(redacted.diagnostics),
+        });
+    } catch (err) {
+        logger.warn({err, runId: run.id}, "failed to report run failure to Sentry");
     }
-
-    const taskId = readTaskId(run);
-
-    // Resolve registered values before truncation. A failed resolution must
-    // not send an incompletely redacted report.
-    let redacted = snapshot;
-    if (Array.isArray(run.contextSnapshot?.paperclipSecretRedactions)) {
-      const { createRunSecretRedactionRegistry } = await import("./run-secret-redaction.js");
-      redacted = await createRunSecretRedactionRegistry(db).redactForRun(run.companyId, run.id, snapshot);
-    }
-    captureRunFailure({
-      companyId: run.companyId,
-      agentId: run.agentId,
-      taskId,
-      runId: run.id,
-      errorMessage: sanitizeRunFailureText(redacted.errorMessage, MAX_ERROR_MESSAGE_LENGTH),
-      errorCode:
-        redacted.errorCode === null
-          ? null
-          : sanitizeRunFailureText(redacted.errorCode, MAX_ERROR_CODE_LENGTH),
-      agentAdapter: agent?.adapterType ?? UNKNOWN_ADAPTER,
-      runStatus,
-      exitCode: run.exitCode,
-      signal: run.signal,
-      diagnostics: sanitizeRunFailureDiagnostics(redacted.diagnostics),
-    });
-  } catch (err) {
-    logger.warn({ err, runId: run.id }, "failed to report run failure to Sentry");
-  }
 }
 
 /**
@@ -534,15 +550,15 @@ async function captureTerminalRunFailure(
  * lose its database read, its Sentry call, or both. Never throws.
  */
 export async function waitForPendingRunFailureReports(
-  timeoutMs = PENDING_REPORT_DRAIN_TIMEOUT_MS,
+    timeoutMs = PENDING_REPORT_DRAIN_TIMEOUT_MS,
 ): Promise<void> {
-  if (pendingRunFailureReports.size === 0) return;
-  const drained = Promise.allSettled(Array.from(pendingRunFailureReports));
-  await Promise.race([
-    drained,
-    new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, timeoutMs);
-      timer.unref?.();
-    }),
-  ]);
+    if (pendingRunFailureReports.size === 0) return;
+    const drained = Promise.allSettled(Array.from(pendingRunFailureReports));
+    await Promise.race([
+        drained,
+        new Promise<void>((resolve) => {
+            const timer = setTimeout(resolve, timeoutMs);
+            timer.unref?.();
+        }),
+    ]);
 }

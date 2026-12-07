@@ -10,7 +10,7 @@ on:
       - scripts/check-runner-image-expectation.mjs
       - packages/paperclip-runner/scripts/build-inputs.mjs
 
-permissions: {}
+permissions: { }
 
 concurrency:
   group: docker-app-check-${{ github.event.pull_request.number }}

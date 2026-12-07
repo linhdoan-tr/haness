@@ -2,13 +2,23 @@
   "schema": "paperclip.fake_harness.script.v1",
   "name": "error",
   "steps": [
-    { "kind": "delay", "milliseconds": 5 },
-    { "kind": "log", "stream": "stderr", "text": "scripted harness failure" },
+    {
+      "kind": "delay",
+      "milliseconds": 5
+    },
+    {
+      "kind": "log",
+      "stream": "stderr",
+      "text": "scripted harness failure"
+    },
     {
       "kind": "event",
       "event_type": "item.failed",
       "item_id": "item_local_runner_error",
-      "payload": { "kind": "diagnostic", "message": "The fake harness failed as requested." }
+      "payload": {
+        "kind": "diagnostic",
+        "message": "The fake harness failed as requested."
+      }
     },
     {
       "kind": "result",
@@ -21,12 +31,18 @@
           "objectiveSatisfied": false,
           "criteria": [],
           "remainingWork": [
-            { "description": "Inspect the scripted failure.", "blocksCompletion": true }
+            {
+              "description": "Inspect the scripted failure.",
+              "blocksCompletion": true
+            }
           ]
         },
         "evidence": [],
         "verification": [
-          { "commandOrCheck": "scripted error scenario", "status": "failed" }
+          {
+            "commandOrCheck": "scripted error scenario",
+            "status": "failed"
+          }
         ],
         "attentionRequests": [],
         "artifacts": [],
@@ -37,8 +53,16 @@
         }
       }
     },
-    { "kind": "event", "event_type": "turn.failed", "payload": {} },
-    { "kind": "event", "event_type": "session.failed", "payload": {} },
+    {
+      "kind": "event",
+      "event_type": "turn.failed",
+      "payload": {}
+    },
+    {
+      "kind": "event",
+      "event_type": "session.failed",
+      "payload": {}
+    },
     {
       "kind": "terminal",
       "payload": {
@@ -48,6 +72,9 @@
         "reportedWorkDisposition": "yielded"
       }
     },
-    { "kind": "exit", "code": 7 }
+    {
+      "kind": "exit",
+      "code": 7
+    }
   ]
 }

@@ -5,17 +5,18 @@ instructions and, often, supporting files. When a connected app does, its skills
 appear on the Skills page under **Skills from connected apps**. The board
 reviews each one. Approved skills reach the agents that can use that app.
 
-The first public server Paperclip was checked against is Hugging Face
-(`https://huggingface.co/mcp`, no sign-in needed). It publishes 25 skills.
+The first public server Paperclip was checked against is Hugging Face (`https://huggingface.co/mcp`, no sign-in needed).
+It publishes 25 skills.
 
 ## The standard
 
 These skills follow the **MCP Skills extension**:
 
-- Specification: [SEP-2640, beta](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx)
-  ([overview](https://modelcontextprotocol.io/extensions/skills/overview)).
-- Extension id: `io.modelcontextprotocol/skills`. It is defined for stateless MCP
-  (2026-07-28), so Paperclip only uses it with servers on that version. See
+-
+Specification: [SEP-2640, beta](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx)
+([overview](https://modelcontextprotocol.io/extensions/skills/overview)).
+- Extension id: `io.modelcontextprotocol/skills`. It is defined for stateless MCP (2026-07-28), so Paperclip only uses
+  it with servers on that version. See
   [MCP-PROTOCOL-VERSIONS.md](./MCP-PROTOCOL-VERSIONS.md).
 - Skill format: [Agent Skills](https://agentskills.io/specification).
 
@@ -26,8 +27,8 @@ The protocol works like this:
 2. **The client declares it too**, in each request's
    `_meta["io.modelcontextprotocol/clientCapabilities"].extensions`.
 3. **`skills/list`** returns one entry per skill: the URI of its `SKILL.md`, its
-   frontmatter verbatim, and a complete manifest of its files
-   (`{uri, digest: "sha256:…", size}`), or `"dynamic"` for generated content.
+   frontmatter verbatim, and a complete manifest of its files (`{uri, digest: "sha256:…", size}`), or `"dynamic"` for
+   generated content.
    The result carries `ttlMs` and `cacheScope`.
 4. **`skills/get {uri}`** returns one entry in the same shape.
 5. **Files are read with `resources/read`.** `resources/directory/read` is
@@ -36,17 +37,17 @@ The protocol works like this:
 
 ## How Paperclip implements it
 
-| Layer | What happens | Code |
-| --- | --- | --- |
-| Client capability | Every stateless request declares `io.modelcontextprotocol/skills`. Handshake (legacy) sessions do not. | `mcpClientCapabilities` in `server/src/services/mcp-http.ts` |
-| Server capability | What `server/discover` advertised is remembered beside the connection's protocol version, so a refresh knows whether the server serves skills without asking again. | `rememberMcpServerCapabilities` in `mcp-http.ts` |
-| Discovery | A catalog refresh lists skills (`skills/list`, paged) after the tool catalog, only when the server declared the extension. A listing within its `ttlMs` is reused and changes nothing. A skills failure never fails the tool refresh. Nothing runs while an agent run starts. | `discoverSkills` in `server/src/services/tool-access/catalog/discovery.ts`, `refreshSkills` in `catalog/publication.ts` |
-| Record | One `tool_mcp_skills` row per skill, keyed by company, connection and skill URI. The name is a label only. The row keeps the verbatim frontmatter, the manifest sorted by URI, and the manifest digest. | `packages/db/src/schema/tool_access.ts`, `server/src/services/mcp-skills.ts` |
-| Review | New skills wait for review. Approving binds to the manifest digest the board saw; a request with any other digest is refused (409). A changed manifest or frontmatter moves an approved skill back to review. Reordering the manifest is not a change. | `mcpSkillsService.applyEntry` and `approve` |
-| Run time | When a run starts, approved skills of the connections the agent can use (tools allowed or Ask first, and a grant that resolves) are loaded. `SKILL.md` is read with the agent's own grant, checked, and cached. Each becomes a per-run skill bundle on the connector skill path. | `resolveConnectionSkillsForRun` in `server/src/services/tool-gateway.ts`, `server/src/services/mcp-skill-runtime.ts`, `heartbeat/execution-configuration.ts` |
-| Supporting files | Bundles contain only `SKILL.md`. Agents read other files with `GET /api/agents/me/mcp-skills/:skillId/files?path=…`, which needs an active run, access to the app, and a path in the approved manifest. The sandbox bridge allows this route. | `server/src/routes/mcp-skills.ts`, `readConnectionSkillFile` |
-| API (board) | `GET /api/companies/:companyId/mcp-skills`, `GET …/:skillId/content` (read `SKILL.md` before deciding, with the viewer's own access), `POST …/:skillId/approve` with `{manifestDigest, allowTools}`, `POST …/:skillId/decline`. | `server/src/routes/mcp-skills.ts` |
-| UI | The Skills page lists connected-app skills with their app, state, size, requested tools and a plain-language note. It renders nothing when there are none. | `ui/src/components/skills/ConnectedAppSkills.tsx` |
+| Layer             | What happens                                                                                                                                                                                                                                                                     | Code                                                                                                                                                         |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Client capability | Every stateless request declares `io.modelcontextprotocol/skills`. Handshake (legacy) sessions do not.                                                                                                                                                                           | `mcpClientCapabilities` in `server/src/services/mcp-http.ts`                                                                                                 |
+| Server capability | What `server/discover` advertised is remembered beside the connection's protocol version, so a refresh knows whether the server serves skills without asking again.                                                                                                              | `rememberMcpServerCapabilities` in `mcp-http.ts`                                                                                                             |
+| Discovery         | A catalog refresh lists skills (`skills/list`, paged) after the tool catalog, only when the server declared the extension. A listing within its `ttlMs` is reused and changes nothing. A skills failure never fails the tool refresh. Nothing runs while an agent run starts.    | `discoverSkills` in `server/src/services/tool-access/catalog/discovery.ts`, `refreshSkills` in `catalog/publication.ts`                                      |
+| Record            | One `tool_mcp_skills` row per skill, keyed by company, connection and skill URI. The name is a label only. The row keeps the verbatim frontmatter, the manifest sorted by URI, and the manifest digest.                                                                          | `packages/db/src/schema/tool_access.ts`, `server/src/services/mcp-skills.ts`                                                                                 |
+| Review            | New skills wait for review. Approving binds to the manifest digest the board saw; a request with any other digest is refused (409). A changed manifest or frontmatter moves an approved skill back to review. Reordering the manifest is not a change.                           | `mcpSkillsService.applyEntry` and `approve`                                                                                                                  |
+| Run time          | When a run starts, approved skills of the connections the agent can use (tools allowed or Ask first, and a grant that resolves) are loaded. `SKILL.md` is read with the agent's own grant, checked, and cached. Each becomes a per-run skill bundle on the connector skill path. | `resolveConnectionSkillsForRun` in `server/src/services/tool-gateway.ts`, `server/src/services/mcp-skill-runtime.ts`, `heartbeat/execution-configuration.ts` |
+| Supporting files  | Bundles contain only `SKILL.md`. Agents read other files with `GET /api/agents/me/mcp-skills/:skillId/files?path=…`, which needs an active run, access to the app, and a path in the approved manifest. The sandbox bridge allows this route.                                    | `server/src/routes/mcp-skills.ts`, `readConnectionSkillFile`                                                                                                 |
+| API (board)       | `GET /api/companies/:companyId/mcp-skills`, `GET …/:skillId/content` (read `SKILL.md` before deciding, with the viewer's own access), `POST …/:skillId/approve` with `{manifestDigest, allowTools}`, `POST …/:skillId/decline`.                                                  | `server/src/routes/mcp-skills.ts`                                                                                                                            |
+| UI                | The Skills page lists connected-app skills with their app, state, size, requested tools and a plain-language note. It renders nothing when there are none.                                                                                                                       | `ui/src/components/skills/ConnectedAppSkills.tsx`                                                                                                            |
 
 ## Security requirements and how each is met
 
@@ -74,8 +75,7 @@ The spec's host requirements were treated as day-one requirements.
   is fetched when a run loads the skill (or when the board opens it to read);
   a supporting file when an agent reads it.
 - **Content-bound approval.** Approval binds to every `{uri, digest, size}` in the
-  manifest. Any other manifest revokes it and is logged
-  (`tool_mcp_skill.approval_revoked`).
+  manifest. Any other manifest revokes it and is logged (`tool_mcp_skill.approval_revoked`).
 - **Untrusted content, tagged origin.** Each bundle starts with a note naming the
   app and the skill URI and saying the instructions come from that app. The
   description ends with "(Skill from the <app> app.)".
@@ -117,8 +117,7 @@ next run has the skill.
 ## Not yet supported
 
 - Opting in to dynamic skills per connection.
-- Serving Paperclip's own company skills from its MCP endpoint
-  (`server/src/routes/public-mcp.ts`).
+- Serving Paperclip's own company skills from its MCP endpoint (`server/src/routes/public-mcp.ts`).
 - `resources/directory/read`, and loading a skill by URI from server
   instructions without a listing.
 - Showing connected-app skills on an agent's skills tab.

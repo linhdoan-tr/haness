@@ -14,8 +14,8 @@ They do not qualify Teams, which still needs an eligible tenant/admin setup.
 
 ## Bounded webhook outage
 
-Paused only the owned webhook proxy process with `SIGSTOP` at
-**19:23:33.168 UTC**. A separate watchdog automatically sent `SIGCONT` after
+Paused only the owned webhook proxy process with `SIGSTOP` at **19:23:33.168 UTC**. A separate watchdog automatically
+sent `SIGCONT` after
 45 seconds, at **19:24:18.173**. The Board server and Discord Gateway remained
 running. The proxy was verified running afterward with the same PID and command.
 
@@ -24,7 +24,7 @@ completed generation-5 Telegram reply. No provider message, task, bot reaction,
 credential, callback URL, or endpoint reach setting was changed.
 
 | Provider | Event  | Browser action UTC | Received → processed UTC    | Delivery ID                            |
-| -------- | ------ | ------------------ | --------------------------- | -------------------------------------- |
+|----------|--------|--------------------|-----------------------------|----------------------------------------|
 | Slack    | Add    | 19:23:39.001       | 19:24:18.420 → 19:24:18.426 | `4453aff3-e004-442b-a340-af44b4e0037f` |
 | Slack    | Remove | 19:23:42.874       | 19:24:18.419 → 19:24:18.424 | `dd006230-f1c1-4195-86b8-3a5a0f364ed9` |
 | Telegram | Add    | 19:23:39.333       | 19:24:18.191 → 19:24:18.197 | `e26e155f-e14f-4fa5-85b1-a291a997df91` |
@@ -66,7 +66,7 @@ Continued to the existing Slack, Discord, and GitHub tasks and repeated the same
 UI action. The unrelated pre-existing Discord attachment stayed unchecked.
 
 | Provider | Board click UTC | All three publications confirmed UTC | Canonical Board comment                |
-| -------- | --------------- | ------------------------------------ | -------------------------------------- |
+|----------|-----------------|--------------------------------------|----------------------------------------|
 | Telegram | 19:28:53.440    | 19:28:56.199                         | `2ee161b6-3fda-4ff7-b23b-c8f19c2fd087` |
 | Slack    | 19:29:18.770    | 19:29:20.468                         | `efc7dd3c-9c7a-46c7-b026-aadb7e3402c2` |
 | Discord  | 19:29:38.549    | 19:29:40.179                         | `e32c0140-c16d-43f1-838d-c657f2891bd9` |
@@ -171,8 +171,8 @@ The following checks do not invoke the model.
 
 ### Slack: paused queue, reload, and automatic completion
 
-Used the connector Activity **Pause** control, then the canonical `CHA-6` task's
-**Send to channel** UI. Selected only `board-queue-retest-note.txt` and
+Used the connector Activity **Pause** control, then the canonical `CHA-6` task's **Send to channel** UI. Selected only
+`board-queue-retest-note.txt` and
 `board-queue-retest-cat.png`; the previous internal-only fixture stayed unchecked.
 Clicked Send at **19:53:07.191 UTC** with marker `BOARD-QUEUE-RELOAD-1954`.
 
@@ -208,7 +208,7 @@ were `BOARD-NEW-BACKEND-{PROVIDER}`. Unrelated and internal-only files stayed
 unchecked. No agent reply was requested.
 
 | Provider | Board click UTC | All three parts published UTC | Canonical comment                      |
-| -------- | --------------- | ----------------------------- | -------------------------------------- |
+|----------|-----------------|-------------------------------|----------------------------------------|
 | Discord  | 19:54:40.669    | 19:54:46.478                  | `0cbe837f-b48c-42dc-b36f-f2bc7c901ec2` |
 | Telegram | 19:55:11.630    | 19:55:14.991                  | `57639d0a-4c3e-4b2b-80c8-e36c5311fdc6` |
 | GitHub   | 19:55:36.324    | 19:55:38.967                  | `0b206e5a-4171-4fb8-b8af-773ad612f419` |
@@ -244,8 +244,8 @@ unbound internal-only file, not the files already sent.
 
 The resume at **19:58:22.029** exposed a separate scheduling defect: the paused
 head had acquired a synthetic deadline of **19:58:45.898**. Text, document, and
-image eventually published at **19:58:46.193**, **19:58:46.887**, and
-**19:58:47.515**, under comment `0eae4850-b752-4f62-bd63-05ff6c27e427`. Slack
+image eventually published at **19:58:46.193**, **19:58:46.887**, and **19:58:47.515**, under comment
+`0eae4850-b752-4f62-bd63-05ff6c27e427`. Slack
 visibly received all three, but the approximately 25-second post-resume wait is
 not acceptable transport latency. The scheduling correction and its live retest
 are separate from the successful filename-persistence result.
@@ -308,8 +308,8 @@ pending behind that uncertain result. The Board truthfully showed **Delivery
 not confirmed**, **1 of 3 parts published**, and kept its exact draft.
 
 Slack visibly contained the document and correct `cobalt otter 47` content.
-Its native permalink timestamp was `1788811877.783349`, corresponding to
-**20:11:17.783**: the actual share appeared about 138 ms after the adapter had
+Its native permalink timestamp was `1788811877.783349`, corresponding to **20:11:17.783**: the actual share appeared
+about 138 ms after the adapter had
 given up. This is failed file-identity qualification and evidence of eventual
 share visibility, not a successful automatic file receipt. No upload retry was
 performed. The follow-up uses bounded read-only polling for the same uploaded
@@ -343,8 +343,8 @@ delivered** at **20:21:31.363**. It retained one upload attempt; no retry or
 provider-ID backfill was performed. Its missing automatic lineage remains an
 explicit limitation of manual resolution, not a successful identity test.
 
-The previously pending image then published once, automatically, at
-**20:21:36.719**, with real Slack ID `1788812496.261909` and a matching outbound
+The previously pending image then published once, automatically, at **20:21:36.719**, with real Slack ID
+`1788812496.261909` and a matching outbound
 message link. Slack showed the cat image in the intended thread. The mounted
 Board composer closed automatically after the batch completed. A new draft
 offered the new unbound note and the internal-only fixture, not already sent
@@ -353,8 +353,8 @@ files.
 Sent `SLACK-FILE-ID-RECHECK` from the Board at **20:21:55.713**, selecting only
 `slack-upload-id-recheck-note.txt`. Text and document published in one attempt
 each under canonical comment `f1118339-a6e2-40f5-b4e6-b67fe3883e1f`. The document
-publication `e7517c83-15b2-4928-964b-422d1b64e8d1` completed at
-**20:21:56.890**, with native ID `1788812516.721189` and a matching outbound link.
+publication `e7517c83-15b2-4928-964b-422d1b64e8d1` completed at **20:21:56.890**, with native ID `1788812516.721189` and
+a matching outbound link.
 Slack visibly rendered the correct `cobalt otter 47` content. No manual
 resolution or duplicate send was needed, and the Board draft cleared again.
 
@@ -363,7 +363,7 @@ new image, through Slack's message controls. All four receipts processed once,
 without error, and the Activity tab refreshed to show them:
 
 | File  | Event   | Received UTC | Processed UTC | Exact native message ID |
-| ----- | ------- | ------------ | ------------- | ----------------------- |
+|-------|---------|--------------|---------------|-------------------------|
 | Note  | added   | 20:22:38.257 | 20:22:38.262  | `1788812516.721189`     |
 | Note  | removed | 20:22:56.917 | 20:22:56.921  | `1788812516.721189`     |
 | Image | added   | 20:23:24.762 | 20:23:24.768  | `1788812496.261909`     |
@@ -431,8 +431,8 @@ Server, shared, and UI typechecks passed. Cross-endpoint liveness under a held
 reaction lock was code-reviewed, not a separately executed eighth fixture.
 
 The full combined suite then passed **276/276** on the fresh migrated
-`chat_adapters_test_20260907_reaction_full_01` database, in 72.10 seconds
-(64.52 seconds of tests). This run included the final frozen service/test files
+`chat_adapters_test_20260907_reaction_full_01` database, in 72.10 seconds (64.52 seconds of tests). This run included
+the final frozen service/test files
 and all seven additions. Simulated provider failures in its log are intentional
 negative fixtures, not live-provider failures.
 
@@ -582,8 +582,8 @@ the PostgreSQL error before any deployment.
 
 Supporting verification so far:
 
-- All pinned-provider adapter and reconciliation-coordinator tests passed
-  **59/59**. Coverage includes reverse-order concurrent upload callbacks,
+- All pinned-provider adapter and reconciliation-coordinator tests passed **59/59**. Coverage includes reverse-order
+  concurrent upload callbacks,
   callback failure without a second upload, strict accepted-ID validation,
   preserved SDK sent-message methods, independent reconciliation, and joined
   shutdown for both successful and failed receipt lookups.
@@ -623,8 +623,8 @@ Supporting verification so far:
 ## Snapshot 15: receipt repair deployed; live ambiguity proof still open
 
 Committed and pushed `9277e0dc5`. The isolated instance restarted with loaded
-version `2026.831.0+411.git.9277e0dc5`; startup recovery was ready at
-**21:36:00.332 UTC**. The health endpoint and `/CHA/apps` both returned 200,
+version `2026.831.0+411.git.9277e0dc5`; startup recovery was ready at **21:36:00.332 UTC**. The health endpoint and
+`/CHA/apps` both returned 200,
 and Discord Gateway connected. Slack, GitHub, Discord, and Telegram endpoints
 remain active. Maya still uses `paperclip_runner` / `codex` /
 `gpt-5.6-luna`; no global defaults or agent model settings changed. There were

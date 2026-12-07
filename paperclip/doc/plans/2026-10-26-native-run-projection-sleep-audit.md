@@ -57,15 +57,15 @@ check that still observes a mismatch retains a scoped 30-second retry.
 
 ## Producers and commit ownership
 
-| Producer | Contract |
-| --- | --- |
-| Status decision commit | Existing `notifyNativeFinalizationWork` fanout now includes projection before the coordinator write. This covers the first committed decision and later reassessments. |
-| Native interaction bridge | Its existing finalization fanout covers its independent decision/coordinator writes. |
-| Pending-effect settlement | The existing finalization fanout wakes projection after the effect owner finishes. |
-| Finalizer and projection writes | Register the scoped hint before changing the run. This reconciles any pending in-memory entry after live completion. |
-| Heartbeat lifecycle status writer | Native run changes publish a scoped hint, including release of an ownership hold and status/metadata changes after commit. |
-| Issue mutations | Relevant status, binding, assignment and dependency changes reconstruct the affected issue scope. |
-| Worktree execution setting | Activation emits a global reconstruction hint. |
+| Producer                          | Contract                                                                                                                                                               |
+|-----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Status decision commit            | Existing `notifyNativeFinalizationWork` fanout now includes projection before the coordinator write. This covers the first committed decision and later reassessments. |
+| Native interaction bridge         | Its existing finalization fanout covers its independent decision/coordinator writes.                                                                                   |
+| Pending-effect settlement         | The existing finalization fanout wakes projection after the effect owner finishes.                                                                                     |
+| Finalizer and projection writes   | Register the scoped hint before changing the run. This reconciles any pending in-memory entry after live completion.                                                   |
+| Heartbeat lifecycle status writer | Native run changes publish a scoped hint, including release of an ownership hold and status/metadata changes after commit.                                             |
+| Issue mutations                   | Relevant status, binding, assignment and dependency changes reconstruct the affected issue scope.                                                                      |
+| Worktree execution setting        | Activation emits a global reconstruction hint.                                                                                                                         |
 
 The coordinator store's result/claim/retry operations cannot independently create
 a committed decision. Its existing finalization fanout covers changes to an

@@ -38,21 +38,21 @@ export const DEFAULT_MAX_DUPLEX_FRAME_BYTES = 262_144;
  * port, never from the channel.
  */
 export interface DuplexReadyFrame {
-  version: number;
-  type: "ready";
-  nonce: string;
+    version: number;
+    type: "ready";
+    nonce: string;
 }
 
 /** The heartbeat control frame. Each side sends it on an interval to prove liveness. */
 export interface DuplexHeartbeatFrame {
-  version: number;
-  type: "heartbeat";
+    version: number;
+    type: "heartbeat";
 }
 
 /** The orderly close control frame. A side sends it to end the channel cleanly. */
 export interface DuplexCloseFrame {
-  version: number;
-  type: "close";
+    version: number;
+    type: "close";
 }
 
 /**
@@ -61,10 +61,10 @@ export interface DuplexCloseFrame {
  * {@link DuplexProtocolError} result, while a peer sends this frame on the wire.
  */
 export interface DuplexErrorFrame {
-  version: number;
-  type: "error";
-  code: string;
-  message?: string;
+    version: number;
+    type: "error";
+    code: string;
+    message?: string;
 }
 
 /** Any frame the codec reads or writes. */
@@ -72,22 +72,22 @@ export type DuplexFrame = DuplexReadyFrame | DuplexHeartbeatFrame | DuplexCloseF
 
 /** The reason the decoder rejected one line. */
 export type DuplexProtocolErrorCode =
-  | "malformed_frame"
-  | "unknown_type"
-  | "version_mismatch"
-  | "frame_too_large"
-  | "id_too_large";
+    | "malformed_frame"
+    | "unknown_type"
+    | "version_mismatch"
+    | "frame_too_large"
+    | "id_too_large";
 
 /** A decode-time protocol error. The read path returns it; it never throws. */
 export interface DuplexProtocolError {
-  code: DuplexProtocolErrorCode;
-  message: string;
+    code: DuplexProtocolErrorCode;
+    message: string;
 }
 
 /** One decode result: a valid frame, or a protocol error. */
 export type DuplexDecodeResult =
-  | { ok: true; frame: DuplexFrame }
-  | { ok: false; error: DuplexProtocolError };
+    | { ok: true; frame: DuplexFrame }
+    | { ok: false; error: DuplexProtocolError };
 
 /**
  * One size-checked encode result: one line, or a `frame_too_large` error. The
@@ -95,19 +95,19 @@ export type DuplexDecodeResult =
  * over-limit case as a typed outcome, not an exception.
  */
 export type DuplexEncodeResult =
-  | { ok: true; line: string }
-  | { ok: false; error: { code: "frame_too_large"; message: string } };
+    | { ok: true; line: string }
+    | { ok: false; error: { code: "frame_too_large"; message: string } };
 
 function ok(frame: DuplexFrame): DuplexDecodeResult {
-  return { ok: true, frame };
+    return {ok: true, frame};
 }
 
 function fail(code: DuplexProtocolErrorCode, message: string): DuplexDecodeResult {
-  return { ok: false, error: { code, message } };
+    return {ok: false, error: {code, message}};
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+    return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -116,7 +116,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  * interior newline. This keeps one frame on one line.
  */
 export function encodeDuplexFrame(frame: DuplexFrame): string {
-  return `${JSON.stringify(frame)}\n`;
+    return `${JSON.stringify(frame)}\n`;
 }
 
 /**
@@ -133,14 +133,14 @@ export function encodeDuplexFrame(frame: DuplexFrame): string {
  * guard is a no-op for a small control frame.
  */
 export function encodeDuplexFrameChecked(
-  frame: DuplexFrame,
-  maxFrameBytes: number = DEFAULT_MAX_DUPLEX_FRAME_BYTES,
+    frame: DuplexFrame,
+    maxFrameBytes: number = DEFAULT_MAX_DUPLEX_FRAME_BYTES,
 ): DuplexEncodeResult {
-  const json = JSON.stringify(frame);
-  if (Buffer.byteLength(json, "utf8") > maxFrameBytes) {
-    return { ok: false, error: { code: "frame_too_large", message: "frame exceeds the maximum size" } };
-  }
-  return { ok: true, line: `${json}\n` };
+    const json = JSON.stringify(frame);
+    if (Buffer.byteLength(json, "utf8") > maxFrameBytes) {
+        return {ok: false, error: {code: "frame_too_large", message: "frame exceeds the maximum size"}};
+    }
+    return {ok: true, line: `${json}\n`};
 }
 
 /**
@@ -152,70 +152,70 @@ export function encodeDuplexFrameChecked(
  * `version_mismatch`, so the version check runs before the type check.
  */
 export function decodeDuplexLine(line: string | Buffer): DuplexDecodeResult {
-  const text = typeof line === "string" ? line : line.toString("utf8");
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    return fail("malformed_frame", "frame is not valid JSON");
-  }
-  if (!isPlainObject(parsed)) {
-    return fail("malformed_frame", "frame is not a JSON object");
-  }
-  if (parsed.version !== DUPLEX_FRAME_VERSION) {
-    return fail(
-      "version_mismatch",
-      `frame version ${String(parsed.version)} is not ${DUPLEX_FRAME_VERSION}`,
-    );
-  }
-  return validateFrame(parsed);
+    const text = typeof line === "string" ? line : line.toString("utf8");
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(text);
+    } catch {
+        return fail("malformed_frame", "frame is not valid JSON");
+    }
+    if (!isPlainObject(parsed)) {
+        return fail("malformed_frame", "frame is not a JSON object");
+    }
+    if (parsed.version !== DUPLEX_FRAME_VERSION) {
+        return fail(
+            "version_mismatch",
+            `frame version ${String(parsed.version)} is not ${DUPLEX_FRAME_VERSION}`,
+        );
+    }
+    return validateFrame(parsed);
 }
 
 function validateFrame(frame: Record<string, unknown>): DuplexDecodeResult {
-  switch (frame.type) {
-    case "ready":
-      return validateReady(frame);
-    case "heartbeat":
-      return validateHeartbeat(frame);
-    case "close":
-      return validateClose(frame);
-    case "error":
-      return validateError(frame);
-    default:
-      return fail("unknown_type", `unknown frame type ${JSON.stringify(frame.type)}`);
-  }
+    switch (frame.type) {
+        case "ready":
+            return validateReady(frame);
+        case "heartbeat":
+            return validateHeartbeat(frame);
+        case "close":
+            return validateClose(frame);
+        case "error":
+            return validateError(frame);
+        default:
+            return fail("unknown_type", `unknown frame type ${JSON.stringify(frame.type)}`);
+    }
 }
 
 function validateReady(frame: Record<string, unknown>): DuplexDecodeResult {
-  // READY carries a liveness nonce, not an address. The schema is strict: a valid
-  // READY frame holds exactly `version`, `type`, and `nonce`. The decoder rejects
-  // an absent nonce, a wrong-typed nonce, or any extra field, so a READY frame
-  // that smuggles an `address`, a `port`, a `host`, or a URL never decodes.
-  if (typeof frame.nonce !== "string") {
-    return fail("malformed_frame", "ready frame has a missing or wrong-typed nonce");
-  }
-  for (const key of Object.keys(frame)) {
-    if (key !== "version" && key !== "type" && key !== "nonce") {
-      return fail("malformed_frame", "ready frame has an unexpected field");
+    // READY carries a liveness nonce, not an address. The schema is strict: a valid
+    // READY frame holds exactly `version`, `type`, and `nonce`. The decoder rejects
+    // an absent nonce, a wrong-typed nonce, or any extra field, so a READY frame
+    // that smuggles an `address`, a `port`, a `host`, or a URL never decodes.
+    if (typeof frame.nonce !== "string") {
+        return fail("malformed_frame", "ready frame has a missing or wrong-typed nonce");
     }
-  }
-  return ok(frame as unknown as DuplexReadyFrame);
+    for (const key of Object.keys(frame)) {
+        if (key !== "version" && key !== "type" && key !== "nonce") {
+            return fail("malformed_frame", "ready frame has an unexpected field");
+        }
+    }
+    return ok(frame as unknown as DuplexReadyFrame);
 }
 
 function validateHeartbeat(frame: Record<string, unknown>): DuplexDecodeResult {
-  return ok(frame as unknown as DuplexHeartbeatFrame);
+    return ok(frame as unknown as DuplexHeartbeatFrame);
 }
 
 function validateClose(frame: Record<string, unknown>): DuplexDecodeResult {
-  return ok(frame as unknown as DuplexCloseFrame);
+    return ok(frame as unknown as DuplexCloseFrame);
 }
 
 function validateError(frame: Record<string, unknown>): DuplexDecodeResult {
-  if (typeof frame.code !== "string") {
-    return fail("malformed_frame", "error frame has a missing or wrong-typed code");
-  }
-  if (frame.message !== undefined && typeof frame.message !== "string") {
-    return fail("malformed_frame", "error frame has a wrong-typed message");
-  }
-  return ok(frame as unknown as DuplexErrorFrame);
+    if (typeof frame.code !== "string") {
+        return fail("malformed_frame", "error frame has a missing or wrong-typed code");
+    }
+    if (frame.message !== undefined && typeof frame.message !== "string") {
+        return fail("malformed_frame", "error frame has a wrong-typed message");
+    }
+    return ok(frame as unknown as DuplexErrorFrame);
 }

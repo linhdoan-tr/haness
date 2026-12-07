@@ -1,5 +1,5 @@
-import type { AppDefinition, AppReviewedTools } from "./types/app-definition.js";
-import type { ToolRiskLevel } from "./constants.js";
+import type {AppDefinition, AppReviewedTools} from "./types/app-definition.js";
+import type {ToolRiskLevel} from "./constants.js";
 
 /**
  * Plugin-provided connectors.
@@ -19,47 +19,47 @@ const PLUGIN_KEY = /^[a-z0-9][a-z0-9._-]*$/;
 export const PLUGIN_APP_SLUG_MAX_LENGTH = 300;
 
 export function pluginAppSlug(pluginKey: string, appSlug: string): string {
-  const encoded = Array.from(pluginKey, (character) => character.charCodeAt(0).toString(16).padStart(2, "0")).join("");
-  return `plugin-${encoded}-${appSlug}`;
+    const encoded = Array.from(pluginKey, (character) => character.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+    return `plugin-${encoded}-${appSlug}`;
 }
 
 export function parsePluginAppSlug(slug: unknown): { pluginKey: string; appSlug: string } | null {
-  if (typeof slug !== "string") return null;
-  const match = PLUGIN_APP_SLUG.exec(slug);
-  if (!match) return null;
-  const pluginKey = match[1]!.match(/../g)!.map((pair) => String.fromCharCode(parseInt(pair, 16))).join("");
-  return PLUGIN_KEY.test(pluginKey) ? { pluginKey, appSlug: match[2]! } : null;
+    if (typeof slug !== "string") return null;
+    const match = PLUGIN_APP_SLUG.exec(slug);
+    if (!match) return null;
+    const pluginKey = match[1]!.match(/../g)!.map((pair) => String.fromCharCode(parseInt(pair, 16))).join("");
+    return PLUGIN_KEY.test(pluginKey) ? {pluginKey, appSlug: match[2]!} : null;
 }
 
 export function isPluginAppSlug(slug: unknown): boolean {
-  return parsePluginAppSlug(slug) !== null;
+    return parsePluginAppSlug(slug) !== null;
 }
 
 /** The catalog entry the host serves for one app a plugin declares. */
 export function pluginAppDefinition(pluginKey: string, app: AppDefinition): AppDefinition {
-  const { plugin: _plugin, aiConnectionRouter: _router, experimentalFeatureKey: _feature, ...declared } = app;
-  return {
-    ...structuredClone(declared),
-    slug: pluginAppSlug(pluginKey, app.slug),
-    plugin: { pluginKey, appSlug: app.slug },
-  };
+    const {plugin: _plugin, aiConnectionRouter: _router, experimentalFeatureKey: _feature, ...declared} = app;
+    return {
+        ...structuredClone(declared),
+        slug: pluginAppSlug(pluginKey, app.slug),
+        plugin: {pluginKey, appSlug: app.slug},
+    };
 }
 
 /** The connector slug a saved connection or application row was created from. */
 export function connectionSourceSlug(row: {
-  config?: Record<string, unknown> | null;
-  transportConfig?: Record<string, unknown> | null;
-  metadata?: Record<string, unknown> | null;
+    config?: Record<string, unknown> | null;
+    transportConfig?: Record<string, unknown> | null;
+    metadata?: Record<string, unknown> | null;
 }): string | null {
-  for (const candidate of [
-    row.config?.sourceTemplateKey,
-    row.transportConfig?.sourceTemplateKey,
-    row.metadata?.sourceTemplateKey,
-    row.metadata?.galleryKey,
-  ]) {
-    if (typeof candidate === "string" && candidate) return candidate;
-  }
-  return null;
+    for (const candidate of [
+        row.config?.sourceTemplateKey,
+        row.transportConfig?.sourceTemplateKey,
+        row.metadata?.sourceTemplateKey,
+        row.metadata?.galleryKey,
+    ]) {
+        if (typeof candidate === "string" && candidate) return candidate;
+    }
+    return null;
 }
 
 /**
@@ -68,17 +68,17 @@ export function connectionSourceSlug(row: {
  * can raise a tool's risk but never lower it below the review.
  */
 export function reviewedToolRisk(
-  review: AppReviewedTools,
-  tool: { name: string; annotations?: Record<string, unknown> },
+    review: AppReviewedTools,
+    tool: { name: string; annotations?: Record<string, unknown> },
 ): ToolRiskLevel {
-  const reviewed: ToolRiskLevel = review.destructive?.includes(tool.name) ? "destructive"
-    : review.write?.includes(tool.name) ? "write"
-      : review.read?.includes(tool.name) ? "read"
-        : review.unlisted ?? "write";
-  const annotations = tool.annotations ?? {};
-  const hinted: ToolRiskLevel = annotations.destructiveHint === true || annotations.destructive === true ? "destructive"
-    : annotations.readOnlyHint === false || annotations.writeHint === true ? "write"
-      : "read";
-  const rank = { read: 0, write: 1, destructive: 2 } as Record<string, number>;
-  return (rank[hinted] ?? 0) > (rank[reviewed] ?? 0) ? hinted : reviewed;
+    const reviewed: ToolRiskLevel = review.destructive?.includes(tool.name) ? "destructive"
+        : review.write?.includes(tool.name) ? "write"
+            : review.read?.includes(tool.name) ? "read"
+                : review.unlisted ?? "write";
+    const annotations = tool.annotations ?? {};
+    const hinted: ToolRiskLevel = annotations.destructiveHint === true || annotations.destructive === true ? "destructive"
+        : annotations.readOnlyHint === false || annotations.writeHint === true ? "write"
+            : "read";
+    const rank = {read: 0, write: 1, destructive: 2} as Record<string, number>;
+    return (rank[hinted] ?? 0) > (rank[reviewed] ?? 0) ? hinted : reviewed;
 }

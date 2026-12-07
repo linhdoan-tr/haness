@@ -17,7 +17,10 @@
   "capabilities": {
     "schema": "paperclip.prp.capabilities.v1",
     "sessionReusePolicy": "new_per_run",
-    "driver": { "kind": "provider-neutral", "version": "1.0.0" },
+    "driver": {
+      "kind": "provider-neutral",
+      "version": "1.0.0"
+    },
     "steer": true,
     "interrupt": true,
     "resume": true,
@@ -27,13 +30,15 @@
     "semanticTools": {
       "schema": "paperclip.prp.semantic_tools.v1",
       "schemaVersion": 1,
-      "operations": [{
-        "operationId": "register_deliverable",
-        "version": 1,
-        "availability": "available",
-        "redactionDisposition": "digest_only",
-        "requiredClaims": []
-      }]
+      "operations": [
+        {
+          "operationId": "register_deliverable",
+          "version": 1,
+          "availability": "available",
+          "redactionDisposition": "digest_only",
+          "requiredClaims": []
+        }
+      ]
     },
     "unsupported": []
   },
@@ -70,7 +75,12 @@
           "content": {
             "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "redactionDisposition": "digest_only",
-            "references": [{ "kind": "task", "id": "issue_semantic_happy" }]
+            "references": [
+              {
+                "kind": "task",
+                "id": "issue_semantic_happy"
+              }
+            ]
           }
         }
       }
@@ -107,8 +117,14 @@
             "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             "redactionDisposition": "allowlisted_references",
             "references": [
-              { "kind": "artifact", "id": "artifact_semantic_happy" },
-              { "kind": "work_product", "id": "work_product_semantic_happy" }
+              {
+                "kind": "artifact",
+                "id": "artifact_semantic_happy"
+              },
+              {
+                "kind": "work_product",
+                "id": "work_product_semantic_happy"
+              }
             ]
           },
           "outcome": "succeeded",
@@ -119,8 +135,14 @@
           "auditReceiptId": "audit_semantic_happy",
           "currentRevision": 2,
           "artifactRefs": [
-            { "kind": "artifact", "id": "artifact_semantic_happy" },
-            { "kind": "work_product", "id": "work_product_semantic_happy" }
+            {
+              "kind": "artifact",
+              "id": "artifact_semantic_happy"
+            },
+            {
+              "kind": "work_product",
+              "id": "work_product_semantic_happy"
+            }
           ]
         }
       }
@@ -142,11 +164,32 @@
         "schema": "paperclip.run_result.v1",
         "reportedWorkDisposition": "done",
         "summary": "The artifact was registered through the semantic tool receipt.",
-        "completionClaim": { "contractRevision": "semantic-receipts-v1", "objectiveSatisfied": true, "criteria": [], "remainingWork": [] },
-        "evidence": [{ "receiptId": "receipt_semantic_happy" }],
-        "verification": [{ "commandOrCheck": "semantic artifact receipt", "status": "passed", "artifactRef": "artifact_semantic_happy" }],
+        "completionClaim": {
+          "contractRevision": "semantic-receipts-v1",
+          "objectiveSatisfied": true,
+          "criteria": [],
+          "remainingWork": []
+        },
+        "evidence": [
+          {
+            "receiptId": "receipt_semantic_happy"
+          }
+        ],
+        "verification": [
+          {
+            "commandOrCheck": "semantic artifact receipt",
+            "status": "passed",
+            "artifactRef": "artifact_semantic_happy"
+          }
+        ],
         "attentionRequests": [],
-        "artifacts": [{ "kind": "artifact", "ref": "artifact_semantic_happy", "title": "Semantic receipt report" }]
+        "artifacts": [
+          {
+            "kind": "artifact",
+            "ref": "artifact_semantic_happy",
+            "title": "Semantic receipt report"
+          }
+        ]
       }
     },
     {
@@ -177,10 +220,31 @@
     "schema": "paperclip.run_result.v1",
     "reportedWorkDisposition": "done",
     "summary": "The artifact was registered through the semantic tool receipt.",
-    "completionClaim": { "contractRevision": "semantic-receipts-v1", "objectiveSatisfied": true, "criteria": [], "remainingWork": [] },
-    "evidence": [{ "receiptId": "receipt_semantic_happy" }],
-    "verification": [{ "commandOrCheck": "semantic artifact receipt", "status": "passed", "artifactRef": "artifact_semantic_happy" }],
+    "completionClaim": {
+      "contractRevision": "semantic-receipts-v1",
+      "objectiveSatisfied": true,
+      "criteria": [],
+      "remainingWork": []
+    },
+    "evidence": [
+      {
+        "receiptId": "receipt_semantic_happy"
+      }
+    ],
+    "verification": [
+      {
+        "commandOrCheck": "semantic artifact receipt",
+        "status": "passed",
+        "artifactRef": "artifact_semantic_happy"
+      }
+    ],
     "attentionRequests": [],
-    "artifacts": [{ "kind": "artifact", "ref": "artifact_semantic_happy", "title": "Semantic receipt report" }]
+    "artifacts": [
+      {
+        "kind": "artifact",
+        "ref": "artifact_semantic_happy",
+        "title": "Semantic receipt report"
+      }
+    ]
   }
 }

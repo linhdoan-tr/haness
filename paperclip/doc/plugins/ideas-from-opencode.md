@@ -2,9 +2,12 @@
 
 Status: design report, not a V1 commitment
 
-Paperclip V1 originally excluded a plugin framework, but the long-horizon plan left room for extensions. This report studies the `opencode` plugin system and translates the useful patterns into a Paperclip-shaped design.
+Paperclip V1 originally excluded a plugin framework, but the long-horizon plan left room for extensions. This report
+studies the `opencode` plugin system and translates the useful patterns into a Paperclip-shaped design.
 
-Assumption for this document: Paperclip is a single-tenant operator-controlled instance. Plugin installation should therefore be global across the instance. "Companies" are still first-class Paperclip objects, but they are organizational records, not tenant-isolation boundaries for plugin trust or installation.
+Assumption for this document: Paperclip is a single-tenant operator-controlled instance. Plugin installation should
+therefore be global across the instance. "Companies" are still first-class Paperclip objects, but they are
+organizational records, not tenant-isolation boundaries for plugin trust or installation.
 
 ## Executive Summary
 
@@ -21,18 +24,23 @@ That model works well for a local coding tool. It should not be copied literally
 
 The main conclusion is:
 
-- Paperclip should copy `opencode`'s typed SDK, deterministic loading, low authoring friction, and clear extension surfaces.
-- Paperclip should not copy `opencode`'s trust model, project-local plugin loading, "override by name collision" behavior, or arbitrary in-process mutation hooks for core business logic.
+- Paperclip should copy `opencode`'s typed SDK, deterministic loading, low authoring friction, and clear extension
+  surfaces.
+- Paperclip should not copy `opencode`'s trust model, project-local plugin loading, "override by name collision"
+  behavior, or arbitrary in-process mutation hooks for core business logic.
 - Paperclip should use multiple extension classes instead of one generic plugin bag:
-  - trusted in-process modules for low-level platform concerns like agent adapters, storage providers, secret providers, and possibly run-log backends
-  - out-of-process plugins for most third-party integrations like Linear, GitHub Issues, Grafana, Stripe, and schedulers
-  - plugin-contributed agent tools (namespaced, not override-by-collision)
-  - plugin-shipped React UI loaded into host extension slots via a typed bridge
-  - a typed event bus with server-side filtering and plugin-to-plugin events, plus scheduled jobs for automation
+    - trusted in-process modules for low-level platform concerns like agent adapters, storage providers, secret
+      providers, and possibly run-log backends
+    - out-of-process plugins for most third-party integrations like Linear, GitHub Issues, Grafana, Stripe, and
+      schedulers
+    - plugin-contributed agent tools (namespaced, not override-by-collision)
+    - plugin-shipped React UI loaded into host extension slots via a typed bridge
+    - a typed event bus with server-side filtering and plugin-to-plugin events, plus scheduled jobs for automation
 
 If Paperclip does this well, the examples you listed become straightforward:
 
-- file browser / terminal / git workflow / child process tracking become workspace plugins that resolve paths from the host and handle OS operations directly
+- file browser / terminal / git workflow / child process tracking become workspace plugins that resolve paths from the
+  host and handle OS operations directly
 - Linear / GitHub / Grafana / Stripe become connector plugins
 - future knowledge base and accounting features can also fit the same model
 
@@ -46,13 +54,20 @@ Primary files reviewed:
 
 - `https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/plugin/src/index.ts`
 - `https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/plugin/src/tool.ts`
-- `https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/opencode/src/plugin/index.ts`
-- `https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/opencode/src/config/config.ts`
-- `https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/opencode/src/tool/registry.ts`
-- `https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/opencode/src/provider/auth.ts`
-- `https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/web/src/content/docs/plugins.mdx`
-- `https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/web/src/content/docs/custom-tools.mdx`
-- `https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/web/src/content/docs/ecosystem.mdx`
+-
+`https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/opencode/src/plugin/index.ts`
+-
+`https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/opencode/src/config/config.ts`
+-
+`https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/opencode/src/tool/registry.ts`
+-
+`https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/opencode/src/provider/auth.ts`
+-
+`https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/web/src/content/docs/plugins.mdx`
+-
+`https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/web/src/content/docs/custom-tools.mdx`
+-
+`https://github.com/anomalyco/opencode/blob/a965a062595403a8e0083e85770315d5dc9628ab/packages/web/src/content/docs/ecosystem.mdx`
 
 Relevant Paperclip files reviewed for current extension seams:
 
@@ -111,7 +126,8 @@ The implementation pattern is very simple:
 
 This is elegant and easy to extend.
 
-It is also extremely powerful. A plugin can change auth headers, model params, permission answers, tool inputs, tool descriptions, and shell environment.
+It is also extremely powerful. A plugin can change auth headers, model params, permission answers, tool inputs, tool
+descriptions, and shell environment.
 
 ## 3. Plugin discovery and load order
 
@@ -168,7 +184,8 @@ Instead, `opencode`:
 - publishes a session error event
 - continues loading other plugins
 
-That is a good operational pattern. One bad plugin should not brick the entire product unless the operator has explicitly configured it as required.
+That is a good operational pattern. One bad plugin should not brick the entire product unless the operator has
+explicitly configured it as required.
 
 ## 6. Tools are a first-class extension point
 
@@ -192,7 +209,8 @@ The most aggressive part of the design:
 That is very powerful for a local coding assistant.
 It is too dangerous for Paperclip core actions.
 
-However, the concept of plugins contributing agent-usable tools is very valuable for Paperclip — as long as plugin tools are namespaced (cannot shadow core tools) and capability-gated.
+However, the concept of plugins contributing agent-usable tools is very valuable for Paperclip — as long as plugin tools
+are namespaced (cannot shadow core tools) and capability-gated.
 
 ## 7. Auth is also a plugin surface
 
@@ -296,7 +314,8 @@ The risk profile is different:
 - budgets matter
 - mutating actions require auditability
 
-Default third-party plugins should not run with unrestricted in-process access to server memory, DB handles, and secrets.
+Default third-party plugins should not run with unrestricted in-process access to server memory, DB handles, and
+secrets.
 
 ## 2. Project-local plugin loading
 
@@ -363,14 +382,14 @@ Paperclip should require an explicit operator install step.
 
 The products are solving different problems.
 
-| Topic | OpenCode | Paperclip |
-|---|---|---|
-| Primary unit | local project/worktree | single-tenant operator instance with company objects |
-| Trust assumption | local power user on own machine | operator managing one trusted Paperclip instance |
-| Failure blast radius | local session/runtime | entire company control plane |
-| Extension style | mutate runtime behavior freely | preserve governance and auditability |
-| UI model | local app can load local behavior | board UI must stay coherent and safe |
-| Security model | host-trusted local plugins | needs capability boundaries and auditability |
+| Topic                | OpenCode                          | Paperclip                                            |
+|----------------------|-----------------------------------|------------------------------------------------------|
+| Primary unit         | local project/worktree            | single-tenant operator instance with company objects |
+| Trust assumption     | local power user on own machine   | operator managing one trusted Paperclip instance     |
+| Failure blast radius | local session/runtime             | entire company control plane                         |
+| Extension style      | mutate runtime behavior freely    | preserve governance and auditability                 |
+| UI model             | local app can load local behavior | board UI must stay coherent and safe                 |
+| Security model       | host-trusted local plugins        | needs capability boundaries and auditability         |
 
 That means Paperclip should borrow the good ideas from `opencode` but use a stricter architecture.
 
@@ -397,13 +416,13 @@ Do not create one giant `hooks` object for everything.
 
 Use distinct plugin classes with different trust models.
 
-| Extension class | Examples | Runtime model | Trust level | Why |
-|---|---|---|---|---|
-| Platform module | agent adapters, storage providers, secret providers, run-log backends | in-process | highly trusted | tight integration, performance, low-level APIs |
-| Connector plugin | Linear, GitHub Issues, Grafana, Stripe | out-of-process worker or sidecar | medium | external sync, safer isolation, clearer failure boundary |
-| Workspace plugin | file browser, terminal, git workflow, child process/server tracking | out-of-process, direct OS access | medium | resolves workspace paths from host, owns filesystem/git/PTY/process logic directly |
-| UI contribution | dashboard widgets, settings forms, company panels | plugin-shipped React bundles in host extension slots via bridge | medium | plugins own their rendering; host controls slot placement and bridge access |
-| Automation plugin | alerts, schedulers, sync jobs, webhook processors | out-of-process | medium | event-driven automation is a natural plugin fit |
+| Extension class   | Examples                                                              | Runtime model                                                   | Trust level    | Why                                                                                |
+|-------------------|-----------------------------------------------------------------------|-----------------------------------------------------------------|----------------|------------------------------------------------------------------------------------|
+| Platform module   | agent adapters, storage providers, secret providers, run-log backends | in-process                                                      | highly trusted | tight integration, performance, low-level APIs                                     |
+| Connector plugin  | Linear, GitHub Issues, Grafana, Stripe                                | out-of-process worker or sidecar                                | medium         | external sync, safer isolation, clearer failure boundary                           |
+| Workspace plugin  | file browser, terminal, git workflow, child process/server tracking   | out-of-process, direct OS access                                | medium         | resolves workspace paths from host, owns filesystem/git/PTY/process logic directly |
+| UI contribution   | dashboard widgets, settings forms, company panels                     | plugin-shipped React bundles in host extension slots via bridge | medium         | plugins own their rendering; host controls slot placement and bridge access        |
+| Automation plugin | alerts, schedulers, sync jobs, webhook processors                     | out-of-process                                                  | medium         | event-driven automation is a natural plugin fit                                    |
 
 This split is the most important design recommendation in this report.
 
@@ -449,18 +468,25 @@ Those are core invariants.
 
 ## 4. Plugins ship their own UI
 
-Plugins ship their own React UI as a bundled module inside `dist/ui/`. The host loads plugin components into designated **extension slots** (pages, tabs, widgets, sidebar entries) and provides a **bridge** for the plugin frontend to talk to its own worker backend and to access host context.
+Plugins ship their own React UI as a bundled module inside `dist/ui/`. The host loads plugin components into designated
+**extension slots** (pages, tabs, widgets, sidebar entries) and provides a **bridge** for the plugin frontend to talk to
+its own worker backend and to access host context.
 
 **How it works:**
 
-1. The plugin's UI exports named components for each slot it fills (e.g. `DashboardWidget`, `IssueDetailTab`, `SettingsPage`).
-2. The host mounts the plugin component into the correct slot, passing a bridge object with hooks like `usePluginData(key, params)` and `usePluginAction(key)`.
+1. The plugin's UI exports named components for each slot it fills (e.g. `DashboardWidget`, `IssueDetailTab`,
+   `SettingsPage`).
+2. The host mounts the plugin component into the correct slot, passing a bridge object with hooks like
+   `usePluginData(key, params)` and `usePluginAction(key)`.
 3. The plugin component fetches data from its own worker via the bridge and renders it however it wants.
-4. The host enforces capability gates through the bridge — if the worker doesn't have a capability, the bridge rejects the call.
+4. The host enforces capability gates through the bridge — if the worker doesn't have a capability, the bridge rejects
+   the call.
 
-**What the host controls:** where plugin components appear, the bridge API, capability enforcement, and shared UI primitives (`@paperclipai/plugin-sdk/ui`) with design tokens and common components.
+**What the host controls:** where plugin components appear, the bridge API, capability enforcement, and shared UI
+primitives (`@paperclipai/plugin-sdk/ui`) with design tokens and common components.
 
-**What the plugin controls:** how to render its data, what data to fetch, what actions to expose, and whether to use the host's shared components or build entirely custom UI.
+**What the plugin controls:** how to render its data, what data to fetch, what actions to expose, and whether to use the
+host's shared components or build entirely custom UI.
 
 First version extension slots:
 
@@ -470,9 +496,11 @@ First version extension slots:
 - sidebar entries
 - company-context plugin pages
 
-The host SDK ships shared components (MetricCard, DataTable, StatusBadge, LogView, etc.) for visual consistency, but these are optional.
+The host SDK ships shared components (MetricCard, DataTable, StatusBadge, LogView, etc.) for visual consistency, but
+these are optional.
 
-Later, if untrusted third-party plugins become common, the host can move to iframe-based isolation without changing the plugin's source code (the bridge API stays the same).
+Later, if untrusted third-party plugins become common, the host can move to iframe-based isolation without changing the
+plugin's source code (the bridge API stays the same).
 
 ## 5. Make installation global and keep mappings/config separate
 
@@ -494,7 +522,8 @@ Paperclip already has a concrete workspace model for projects:
 - project routes already support creating, updating, and deleting workspaces
 - heartbeat resolution already prefers project workspaces before falling back to task-session or agent-home workspaces
 
-That means local/runtime plugins should generally anchor themselves to projects first, not invent a parallel workspace model.
+That means local/runtime plugins should generally anchor themselves to projects first, not invent a parallel workspace
+model.
 
 Practical guidance:
 
@@ -514,7 +543,9 @@ In other words:
 
 `opencode` makes tools a first-class extension point. This is one of the highest-value surfaces for Paperclip too.
 
-A Linear plugin should be able to contribute a `search-linear-issues` tool that agents use during runs. A git plugin should contribute `create-branch` and `get-diff`. A file browser plugin should contribute `read-file` and `list-directory`.
+A Linear plugin should be able to contribute a `search-linear-issues` tool that agents use during runs. A git plugin
+should contribute `create-branch` and `get-diff`. A file browser plugin should contribute `read-file` and
+`list-directory`.
 
 The key constraints:
 
@@ -523,27 +554,35 @@ The key constraints:
 - tool execution goes through the same worker RPC boundary as everything else
 - tool results appear in run logs
 
-This is a natural fit — the plugin already has the SDK context, the external API credentials, and the domain logic. Wrapping that in a tool definition is minimal additional work for the plugin author.
+This is a natural fit — the plugin already has the SDK context, the external API credentials, and the domain logic.
+Wrapping that in a tool definition is minimal additional work for the plugin author.
 
 ## 8. Support plugin-to-plugin events
 
-Plugins should be able to emit custom events that other plugins can subscribe to. For example, the git plugin detects a push and emits `plugin.@paperclip/plugin-git.push-detected`. The GitHub Issues plugin subscribes to that event and updates PR links.
+Plugins should be able to emit custom events that other plugins can subscribe to. For example, the git plugin detects a
+push and emits `plugin.@paperclip/plugin-git.push-detected`. The GitHub Issues plugin subscribes to that event and
+updates PR links.
 
-This avoids plugins needing to coordinate through shared state or external channels. The host routes plugin events through the same event bus with the same delivery semantics as core events.
+This avoids plugins needing to coordinate through shared state or external channels. The host routes plugin events
+through the same event bus with the same delivery semantics as core events.
 
 Plugin events use a `plugin.<pluginId>.*` namespace so they cannot collide with core events.
 
 ## 9. Auto-generate settings UI from config schema
 
-Plugins that declare an `instanceConfigSchema` should get an auto-generated settings form for free. The host renders text inputs, dropdowns, toggles, arrays, and secret-ref pickers directly from the JSON Schema.
+Plugins that declare an `instanceConfigSchema` should get an auto-generated settings form for free. The host renders
+text inputs, dropdowns, toggles, arrays, and secret-ref pickers directly from the JSON Schema.
 
-For plugins that need richer settings UX, they can declare a `settingsPage` extension slot and ship a custom React component. Both approaches coexist.
+For plugins that need richer settings UX, they can declare a `settingsPage` extension slot and ship a custom React
+component. Both approaches coexist.
 
-This matters because settings forms are boilerplate that every plugin needs. Auto-generating them from the schema that already exists removes a significant chunk of authoring friction.
+This matters because settings forms are boilerplate that every plugin needs. Auto-generating them from the schema that
+already exists removes a significant chunk of authoring friction.
 
 ## 10. Design for graceful shutdown and upgrade
 
-The spec should be explicit about what happens when a plugin worker stops — during upgrades, uninstalls, or instance restarts.
+The spec should be explicit about what happens when a plugin worker stops — during upgrades, uninstalls, or instance
+restarts.
 
 The recommended policy:
 
@@ -552,59 +591,87 @@ The recommended policy:
 - in-flight jobs marked `cancelled`
 - in-flight bridge calls return structured errors to the UI
 
-For upgrades specifically: the old worker drains, the new worker starts. If the new version adds capabilities, it enters `upgrade_pending` until the operator approves.
+For upgrades specifically: the old worker drains, the new worker starts. If the new version adds capabilities, it enters
+`upgrade_pending` until the operator approves.
 
 ## 11. Define uninstall data lifecycle
 
-When a plugin is uninstalled, its data (`plugin_state`, `plugin_entities`, `plugin_jobs`, etc.) should be retained for a grace period (default 30 days), not immediately deleted. The operator can reinstall within the grace period and recover state, or force-purge via CLI.
+When a plugin is uninstalled, its data (`plugin_state`, `plugin_entities`, `plugin_jobs`, etc.) should be retained for a
+grace period (default 30 days), not immediately deleted. The operator can reinstall within the grace period and recover
+state, or force-purge via CLI.
 
 This matters because accidental uninstalls should not cause irreversible data loss.
 
 ## 12. Invest in plugin observability
 
-Plugin logs via `ctx.logger` should be stored and queryable from the plugin settings page. The host should also capture raw `stdout`/`stderr` from the worker process as fallback.
+Plugin logs via `ctx.logger` should be stored and queryable from the plugin settings page. The host should also capture
+raw `stdout`/`stderr` from the worker process as fallback.
 
-The plugin health dashboard should show: worker status, uptime, recent logs, job success/failure rates, webhook delivery rates, and resource usage. The host should emit internal events (`plugin.health.degraded`, `plugin.worker.crashed`) that other plugins or dashboards can consume.
+The plugin health dashboard should show: worker status, uptime, recent logs, job success/failure rates, webhook delivery
+rates, and resource usage. The host should emit internal events (`plugin.health.degraded`, `plugin.worker.crashed`) that
+other plugins or dashboards can consume.
 
-This is critical for operators. Without observability, debugging plugin issues requires SSH access and manual log tailing.
+This is critical for operators. Without observability, debugging plugin issues requires SSH access and manual log
+tailing.
 
 ## 13. Ship a test harness and starter template
 
-A `@paperclipai/plugin-test-harness` package should provide a mock host with in-memory stores, synthetic event emission, and `getData`/`performAction`/`executeTool` simulation. Plugin authors should be able to write unit tests without a running Paperclip instance.
+A `@paperclipai/plugin-test-harness` package should provide a mock host with in-memory stores, synthetic event emission,
+and `getData`/`performAction`/`executeTool` simulation. Plugin authors should be able to write unit tests without a
+running Paperclip instance.
 
-A `create-paperclip-plugin` CLI should scaffold a working plugin with manifest, worker, UI bundle, test file, and build config.
+A `create-paperclip-plugin` CLI should scaffold a working plugin with manifest, worker, UI bundle, test file, and build
+config.
 
-Low authoring friction was called out as one of `opencode`'s best qualities. The test harness and starter template are how Paperclip achieves the same.
+Low authoring friction was called out as one of `opencode`'s best qualities. The test harness and starter template are
+how Paperclip achieves the same.
 
 ## 14. Support hot plugin lifecycle
 
-Plugin install, uninstall, upgrade, and config changes should take effect without restarting the Paperclip server. This is critical for developer workflow and operator experience.
+Plugin install, uninstall, upgrade, and config changes should take effect without restarting the Paperclip server. This
+is critical for developer workflow and operator experience.
 
 The out-of-process worker architecture makes this natural:
 
-- **Hot install**: spawn a new worker, register its event subscriptions, job schedules, webhook endpoints, and agent tools in live routing tables, load its UI bundle into the extension slot registry.
-- **Hot uninstall**: graceful shutdown of the worker, remove all registrations from routing tables, unmount UI components, start data retention grace period.
-- **Hot upgrade**: shut down old worker, start new worker, atomically swap routing table entries, invalidate UI bundle cache so the frontend loads the updated bundle.
-- **Hot config change**: write new config to `plugin_config`, notify the running worker via IPC (`configChanged`). The worker applies the change without restarting. If it doesn't handle `configChanged`, the host restarts just that worker.
+- **Hot install**: spawn a new worker, register its event subscriptions, job schedules, webhook endpoints, and agent
+  tools in live routing tables, load its UI bundle into the extension slot registry.
+- **Hot uninstall**: graceful shutdown of the worker, remove all registrations from routing tables, unmount UI
+  components, start data retention grace period.
+- **Hot upgrade**: shut down old worker, start new worker, atomically swap routing table entries, invalidate UI bundle
+  cache so the frontend loads the updated bundle.
+- **Hot config change**: write new config to `plugin_config`, notify the running worker via IPC (`configChanged`). The
+  worker applies the change without restarting. If it doesn't handle `configChanged`, the host restarts just that
+  worker.
 
-Frontend cache invalidation uses versioned or content-hashed bundle URLs and a `plugin.ui.updated` event that triggers re-import without a full page reload.
+Frontend cache invalidation uses versioned or content-hashed bundle URLs and a `plugin.ui.updated` event that triggers
+re-import without a full page reload.
 
-Each worker process is independent — starting, stopping, or replacing one worker never affects any other plugin or the host itself.
+Each worker process is independent — starting, stopping, or replacing one worker never affects any other plugin or the
+host itself.
 
 ## 15. Define SDK versioning and compatibility
 
-`opencode` does not have a formal SDK versioning story because plugins run in-process and are effectively pinned to the current runtime. Paperclip's out-of-process model means plugins may be built against one SDK version and run on a host that has moved forward. This needs explicit rules.
+`opencode` does not have a formal SDK versioning story because plugins run in-process and are effectively pinned to the
+current runtime. Paperclip's out-of-process model means plugins may be built against one SDK version and run on a host
+that has moved forward. This needs explicit rules.
 
 Recommended approach:
 
-- **Single SDK package**: `@paperclipai/plugin-sdk` with subpath exports — root for worker code, `/ui` for frontend code. One dependency, one version, one changelog.
-- **SDK major version = API version**: `@paperclipai/plugin-sdk@2.x` targets `apiVersion: 2`. Plugins built with SDK 1.x declare `apiVersion: 1` and continue to work.
-- **Host multi-version support**: The host supports at least the current and one previous `apiVersion` simultaneously with separate IPC protocol handlers per version.
-- **`sdkVersion` in manifest**: Plugins declare a semver range (e.g. `">=1.4.0 <2.0.0"`). The host validates this at install time.
-- **Deprecation timeline**: Previous API versions get at least 6 months of continued support after a new version ships. The host logs deprecation warnings and shows a banner on the plugin settings page.
+- **Single SDK package**: `@paperclipai/plugin-sdk` with subpath exports — root for worker code, `/ui` for frontend
+  code. One dependency, one version, one changelog.
+- **SDK major version = API version**: `@paperclipai/plugin-sdk@2.x` targets `apiVersion: 2`. Plugins built with SDK 1.x
+  declare `apiVersion: 1` and continue to work.
+- **Host multi-version support**: The host supports at least the current and one previous `apiVersion` simultaneously
+  with separate IPC protocol handlers per version.
+- **`sdkVersion` in manifest**: Plugins declare a semver range (e.g. `">=1.4.0 <2.0.0"`). The host validates this at
+  install time.
+- **Deprecation timeline**: Previous API versions get at least 6 months of continued support after a new version ships.
+  The host logs deprecation warnings and shows a banner on the plugin settings page.
 - **Migration guides**: Each major SDK release ships with a step-by-step migration guide covering every breaking change.
-- **UI surface versioned with worker**: Both worker and UI surfaces are in the same package, so they version together. Breaking changes to shared UI components require a major version bump just like worker API changes.
-- **Published compatibility matrix**: The host publishes a matrix of supported API versions and SDK ranges, queryable via API.
+- **UI surface versioned with worker**: Both worker and UI surfaces are in the same package, so they version together.
+  Breaking changes to shared UI components require a major version bump just like worker API changes.
+- **Published compatibility matrix**: The host publishes a matrix of supported API versions and SDK ranges, queryable
+  via API.
 
 ## A Concrete SDK Shape For Paperclip
 
@@ -754,9 +821,12 @@ Workspace plugins handle local tooling directly:
 - child process tracking
 - local dev server tracking
 
-Plugins resolve workspace paths through host APIs (`ctx.projects` provides workspace metadata including `cwd`, `repoUrl`, etc.) and then operate on the filesystem, spawn processes, shell out to `git`, or open PTY sessions using standard Node APIs or any libraries they choose.
+Plugins resolve workspace paths through host APIs (`ctx.projects` provides workspace metadata including `cwd`,
+`repoUrl`, etc.) and then operate on the filesystem, spawn processes, shell out to `git`, or open PTY sessions using
+standard Node APIs or any libraries they choose.
 
-The host does not wrap or proxy these operations. This keeps the core lean — no need to maintain a parallel API surface for every OS-level operation a plugin might need. Plugins own their own implementations.
+The host does not wrap or proxy these operations. This keeps the core lean — no need to maintain a parallel API surface
+for every OS-level operation a plugin might need. Plugins own their own implementations.
 
 ## Governance And Safety Requirements
 
@@ -842,7 +912,8 @@ The right mental model is:
 
 - reuse core tables when the data is clearly part of Paperclip itself
 - use generic extension tables for most plugin-owned state
-- only allow plugin-specific tables later, and only for trusted platform modules or a tightly controlled migration workflow
+- only allow plugin-specific tables later, and only for trusted platform modules or a tightly controlled migration
+  workflow
 
 ## Recommended Postgres Strategy For Extensions
 
@@ -853,11 +924,13 @@ If a concept is becoming part of Paperclip's actual product model, it should get
 Examples:
 
 - `project_workspaces` is already a core table because project workspaces are now part of Paperclip itself
-- if a future "project git state" becomes a core feature rather than plugin-owned metadata, that should also be a first-party table
+- if a future "project git state" becomes a core feature rather than plugin-owned metadata, that should also be a
+  first-party table
 
 ### 2. Most plugins should start in generic extension tables
 
-For most plugins, the host should provide a few generic persistence tables and the plugin stores namespaced records there.
+For most plugins, the host should provide a few generic persistence tables and the plugin stores namespaced records
+there.
 
 This keeps the system manageable:
 
@@ -978,7 +1051,8 @@ Suggested fields:
 
 ## 6. Maybe later: `plugin_entities`
 
-If generic plugin state becomes too limiting, add a structured, queryable entity table for connector records before allowing arbitrary plugin migrations.
+If generic plugin state becomes too limiting, add a structured, queryable entity table for connector records before
+allowing arbitrary plugin migrations.
 
 Suggested fields:
 
@@ -1000,16 +1074,16 @@ This is a useful middle ground:
 
 ## How The Requested Examples Map To This Model
 
-| Use case | Best fit | Host primitives needed | Notes |
-|---|---|---|---|
-| File browser | workspace plugin | project workspace metadata | plugin owns filesystem ops directly |
-| Terminal | workspace plugin | project workspace metadata | plugin spawns PTY sessions directly |
-| Git workflow | workspace plugin | project workspace metadata | plugin shells out to git directly |
-| Linear issue tracking | connector plugin | jobs, webhooks, secret refs, issue sync API | very strong plugin candidate |
-| GitHub issue tracking | connector plugin | jobs, webhooks, secret refs | very strong plugin candidate |
-| Grafana metrics | connector plugin + dashboard widget | outbound HTTP | probably read-only first |
-| Child process/server tracking | workspace plugin | project workspace metadata | plugin manages processes directly |
-| Stripe revenue tracking | connector plugin | secret refs, scheduled sync, company metrics API | strong plugin candidate |
+| Use case                      | Best fit                            | Host primitives needed                           | Notes                               |
+|-------------------------------|-------------------------------------|--------------------------------------------------|-------------------------------------|
+| File browser                  | workspace plugin                    | project workspace metadata                       | plugin owns filesystem ops directly |
+| Terminal                      | workspace plugin                    | project workspace metadata                       | plugin spawns PTY sessions directly |
+| Git workflow                  | workspace plugin                    | project workspace metadata                       | plugin shells out to git directly   |
+| Linear issue tracking         | connector plugin                    | jobs, webhooks, secret refs, issue sync API      | very strong plugin candidate        |
+| GitHub issue tracking         | connector plugin                    | jobs, webhooks, secret refs                      | very strong plugin candidate        |
+| Grafana metrics               | connector plugin + dashboard widget | outbound HTTP                                    | probably read-only first            |
+| Child process/server tracking | workspace plugin                    | project workspace metadata                       | plugin manages processes directly   |
+| Stripe revenue tracking       | connector plugin                    | secret refs, scheduled sync, company metrics API | strong plugin candidate             |
 
 # Plugin Examples
 
@@ -1017,7 +1091,8 @@ This is a useful middle ground:
 
 Package idea: `@paperclip/plugin-workspace-files`
 
-This plugin lets the board inspect project workspaces, agent workspaces, generated artifacts, and issue-related files without dropping to the shell. It is useful for:
+This plugin lets the board inspect project workspaces, agent workspaces, generated artifacts, and issue-related files
+without dropping to the shell. It is useful for:
 
 - browsing files inside project workspaces
 - debugging what an agent changed
@@ -1037,30 +1112,30 @@ This plugin lets the board inspect project workspaces, agent workspaces, generat
 Main screens and interactions:
 
 - Plugin settings:
-  - choose whether the plugin defaults to `project.primaryWorkspace`
-  - choose which project workspaces are visible
-  - choose whether file writes are allowed or read-only
-  - choose whether hidden files are visible
+    - choose whether the plugin defaults to `project.primaryWorkspace`
+    - choose which project workspaces are visible
+    - choose whether file writes are allowed or read-only
+    - choose whether hidden files are visible
 - Main explorer page:
-  - project picker at the top
-  - workspace picker scoped to the selected project's `workspaces`
-  - tree view on the left
-  - file preview pane on the right
-  - search box for filename/path search
-  - actions: copy path, download file, attach to issue, open diff
+    - project picker at the top
+    - workspace picker scoped to the selected project's `workspaces`
+    - tree view on the left
+    - file preview pane on the right
+    - search box for filename/path search
+    - actions: copy path, download file, attach to issue, open diff
 - Project tab:
-  - opens directly into the project's primary workspace
-  - lets the board switch among all project workspaces
-  - shows workspace metadata like `cwd`, `repoUrl`, and `repoRef`
+    - opens directly into the project's primary workspace
+    - lets the board switch among all project workspaces
+    - shows workspace metadata like `cwd`, `repoUrl`, and `repoRef`
 - Issue tab:
-  - resolves the issue's project and opens that project's workspace context
-  - shows files linked to the issue
-  - lets the board pull files from the project workspace into issue attachments
-  - shows the path and last modified info for each linked file
+    - resolves the issue's project and opens that project's workspace context
+    - shows files linked to the issue
+    - lets the board pull files from the project workspace into issue attachments
+    - shows the path and last modified info for each linked file
 - Agent tab:
-  - shows the agent's current resolved workspace
-  - if the run is attached to a project, links back to the project workspace view
-  - lets the board inspect files the agent is currently touching
+    - shows the agent's current resolved workspace
+    - if the run is attached to a project, links back to the project workspace view
+    - lets the board inspect files the agent is currently touching
 
 Core workflows:
 
@@ -1082,7 +1157,8 @@ Recommended capabilities and extension points:
 - optional `assets.write`
 - `activity.log.write`
 
-The plugin resolves workspace paths through `ctx.projects` and handles all filesystem operations (read, write, stat, search, list directory) directly using Node APIs.
+The plugin resolves workspace paths through `ctx.projects` and handles all filesystem operations (read, write, stat,
+search, list directory) directly using Node APIs.
 
 Optional event subscriptions:
 
@@ -1113,26 +1189,26 @@ This plugin gives the board a controlled terminal UI for project workspaces and 
 Main screens and interactions:
 
 - Plugin settings:
-  - allowed shells and shell policy
-  - whether commands are read-only, free-form, or allow-listed
-  - whether terminals require an explicit operator confirmation before launch
-  - whether new terminal sessions default to the project's primary workspace
+    - allowed shells and shell policy
+    - whether commands are read-only, free-form, or allow-listed
+    - whether terminals require an explicit operator confirmation before launch
+    - whether new terminal sessions default to the project's primary workspace
 - Terminal home page:
-  - list of active terminal sessions
-  - button to open a new session
-  - project picker, then workspace picker from that project's workspaces
-  - optional agent association
-  - terminal panel with input, resize, and reconnect support
-  - controls: interrupt, kill, clear, save transcript
+    - list of active terminal sessions
+    - button to open a new session
+    - project picker, then workspace picker from that project's workspaces
+    - optional agent association
+    - terminal panel with input, resize, and reconnect support
+    - controls: interrupt, kill, clear, save transcript
 - Project terminal tab:
-  - opens a session already scoped to the project's primary workspace
-  - lets the board switch among the project's configured workspaces
-  - shows recent commands and related process/server state for that project
+    - opens a session already scoped to the project's primary workspace
+    - lets the board switch among the project's configured workspaces
+    - shows recent commands and related process/server state for that project
 - Agent terminal tab:
-  - opens a session already scoped to the agent's workspace
-  - shows recent related runs and commands
+    - opens a session already scoped to the agent's workspace
+    - shows recent related runs and commands
 - Run terminal tab:
-  - lets the board inspect the environment around a specific failed run
+    - lets the board inspect the environment around a specific failed run
 
 Core workflows:
 
@@ -1153,7 +1229,8 @@ Recommended capabilities and extension points:
 - `project.workspaces.read`
 - `activity.log.write`
 
-The plugin resolves workspace paths through `ctx.projects` and handles PTY session management (open, input, resize, terminate, subscribe) directly using Node PTY libraries.
+The plugin resolves workspace paths through `ctx.projects` and handles PTY session management (open, input, resize,
+terminate, subscribe) directly using Node PTY libraries.
 
 Optional event subscriptions:
 
@@ -1185,31 +1262,31 @@ This plugin adds repo-aware workflow tooling around issues and workspaces. It is
 Main screens and interactions:
 
 - Plugin settings:
-  - branch naming template
-  - optional remote provider token secret ref
-  - whether write actions are enabled or read-only
-  - whether the plugin always uses `project.primaryWorkspace` unless a different project workspace is chosen
+    - branch naming template
+    - optional remote provider token secret ref
+    - whether write actions are enabled or read-only
+    - whether the plugin always uses `project.primaryWorkspace` unless a different project workspace is chosen
 - Git overview page:
-  - project picker and workspace picker
-  - current branch
-  - ahead/behind status
-  - dirty files summary
-  - recent commits
-  - active worktrees
-  - actions: refresh, create branch, create worktree, stage all, commit, open diff
+    - project picker and workspace picker
+    - current branch
+    - ahead/behind status
+    - dirty files summary
+    - recent commits
+    - active worktrees
+    - actions: refresh, create branch, create worktree, stage all, commit, open diff
 - Project tab:
-  - opens in the project's primary workspace
-  - shows workspace metadata and repo binding (`cwd`, `repoUrl`, `repoRef`)
-  - shows branch, diff, and commit history for that project workspace
+    - opens in the project's primary workspace
+    - shows workspace metadata and repo binding (`cwd`, `repoUrl`, `repoRef`)
+    - shows branch, diff, and commit history for that project workspace
 - Issue tab:
-  - resolves the issue's project and uses that project's workspace context
-  - "create branch from issue" action
-  - diff view scoped to the project's selected workspace
-  - link branch/worktree metadata to the issue
+    - resolves the issue's project and uses that project's workspace context
+    - "create branch from issue" action
+    - diff view scoped to the project's selected workspace
+    - link branch/worktree metadata to the issue
 - Agent tab:
-  - shows the agent's branch, worktree, and dirty state
-  - shows recent commits produced by that agent
-  - if the agent is working inside a project workspace, links back to the project git tab
+    - shows the agent's branch, worktree, and dirty state
+    - shows recent commits produced by that agent
+    - if the agent is working inside a project workspace, links back to the project git tab
 
 Core workflows:
 
@@ -1233,7 +1310,8 @@ Recommended capabilities and extension points:
 - optional `events.emit` (e.g. `plugin.@paperclip/plugin-git.push-detected`)
 - `activity.log.write`
 
-The plugin resolves workspace paths through `ctx.projects` and handles all git operations (status, diff, log, branch create, commit, worktree create, push) directly using git CLI or a git library.
+The plugin resolves workspace paths through `ctx.projects` and handles all git operations (status, diff, log, branch
+create, commit, worktree create, push) directly using git CLI or a git library.
 
 Optional event subscriptions:
 
@@ -1241,9 +1319,11 @@ Optional event subscriptions:
 - `events.subscribe(issue.updated)`
 - `events.subscribe(agent.run.finished)`
 
-The git plugin can emit `plugin.@paperclip/plugin-git.push-detected` events that other plugins (e.g. GitHub Issues) subscribe to for cross-plugin coordination.
+The git plugin can emit `plugin.@paperclip/plugin-git.push-detected` events that other plugins (e.g. GitHub Issues)
+subscribe to for cross-plugin coordination.
 
-Note: GitHub/GitLab PR creation should likely live in a separate connector plugin rather than overloading the local git plugin.
+Note: GitHub/GitLab PR creation should likely live in a separate connector plugin rather than overloading the local git
+plugin.
 
 ## Linear Issue Tracking
 
@@ -1268,26 +1348,26 @@ This plugin syncs Paperclip work with Linear. It is useful for:
 Main screens and interactions:
 
 - Plugin settings:
-  - Linear API token secret ref
-  - workspace/team/project mappings
-  - status mapping between Paperclip and Linear
-  - sync direction: import only, export only, bidirectional
-  - comment sync toggle
+    - Linear API token secret ref
+    - workspace/team/project mappings
+    - status mapping between Paperclip and Linear
+    - sync direction: import only, export only, bidirectional
+    - comment sync toggle
 - Linear overview page:
-  - sync health card
-  - recent sync jobs
-  - mapped projects and teams
-  - unresolved conflicts queue
-  - import actions for teams, projects, and issues
+    - sync health card
+    - recent sync jobs
+    - mapped projects and teams
+    - unresolved conflicts queue
+    - import actions for teams, projects, and issues
 - Issue tab:
-  - linked Linear issue key and URL
-  - sync status and last synced time
-  - actions: link existing, create in Linear, resync now, unlink
-  - timeline of synced comments/status changes
+    - linked Linear issue key and URL
+    - sync status and last synced time
+    - actions: link existing, create in Linear, resync now, unlink
+    - timeline of synced comments/status changes
 - Dashboard widget:
-  - open sync errors
-  - imported vs linked issues count
-  - recent webhook/job failures
+    - open sync errors
+    - imported vs linked issues count
+    - recent webhook/job failures
 
 Core workflows:
 
@@ -1348,24 +1428,24 @@ This plugin syncs Paperclip issues with GitHub Issues and optionally links PRs. 
 Main screens and interactions:
 
 - Plugin settings:
-  - GitHub App or PAT secret ref
-  - org/repo mappings
-  - label/status mapping
-  - whether PR linking is enabled
-  - whether new Paperclip issues should create GitHub issues automatically
+    - GitHub App or PAT secret ref
+    - org/repo mappings
+    - label/status mapping
+    - whether PR linking is enabled
+    - whether new Paperclip issues should create GitHub issues automatically
 - GitHub overview page:
-  - repo mapping list
-  - sync health and recent webhook events
-  - import backlog action
-  - queue of unlinked GitHub issues
+    - repo mapping list
+    - sync health and recent webhook events
+    - import backlog action
+    - queue of unlinked GitHub issues
 - Issue tab:
-  - linked GitHub issue and optional linked PRs
-  - actions: create GitHub issue, link existing issue, unlink, resync
-  - comment/status sync timeline
+    - linked GitHub issue and optional linked PRs
+    - actions: create GitHub issue, link existing issue, unlink, resync
+    - comment/status sync timeline
 - Dashboard widget:
-  - open PRs linked to active Paperclip issues
-  - webhook failures
-  - sync lag metrics
+    - open PRs linked to active Paperclip issues
+    - webhook failures
+    - sync lag metrics
 
 Core workflows:
 
@@ -1399,7 +1479,8 @@ Recommended capabilities and extension points:
 
 Important constraint:
 
-- keep "local git state" and "remote GitHub issue state" in separate plugins even if they work together — cross-plugin events handle coordination
+- keep "local git state" and "remote GitHub issue state" in separate plugins even if they work together — cross-plugin
+  events handle coordination
 
 ## Grafana Metrics
 
@@ -1422,22 +1503,22 @@ This plugin surfaces external metrics and dashboards inside Paperclip. It is use
 Main screens and interactions:
 
 - Plugin settings:
-  - Grafana base URL
-  - service account token secret ref
-  - dashboard and panel mappings
-  - refresh interval
-  - optional alert threshold rules
+    - Grafana base URL
+    - service account token secret ref
+    - dashboard and panel mappings
+    - refresh interval
+    - optional alert threshold rules
 - Dashboard widgets:
-  - one or more metric cards on the main dashboard
-  - quick trend view and last refresh time
-  - link out to Grafana and link in to the full Paperclip plugin page
+    - one or more metric cards on the main dashboard
+    - quick trend view and last refresh time
+    - link out to Grafana and link in to the full Paperclip plugin page
 - Full metrics page:
-  - selected dashboard panels embedded or proxied
-  - metric selector
-  - time range selector
-  - "create issue from anomaly" action
+    - selected dashboard panels embedded or proxied
+    - metric selector
+    - time range selector
+    - "create issue from anomaly" action
 - Goal tab:
-  - metric cards relevant to a specific goal or project
+    - metric cards relevant to a specific goal or project
 
 Core workflows:
 
@@ -1496,25 +1577,25 @@ This plugin tracks long-lived local processes and dev servers started in project
 Main screens and interactions:
 
 - Plugin settings:
-  - whether manual process registration is allowed
-  - health check behavior
-  - whether operators can stop/restart processes
-  - log retention preferences
+    - whether manual process registration is allowed
+    - health check behavior
+    - whether operators can stop/restart processes
+    - log retention preferences
 - Process list page:
-  - status table with name, command, cwd, owner agent, port, uptime, and health
-  - filters for running/exited/crashed processes
-  - actions: inspect, stop, restart, tail logs
+    - status table with name, command, cwd, owner agent, port, uptime, and health
+    - filters for running/exited/crashed processes
+    - actions: inspect, stop, restart, tail logs
 - Project tab:
-  - filters the process list to the project's workspaces
-  - shows which workspace each process belongs to
-  - groups processes by project workspace
+    - filters the process list to the project's workspaces
+    - shows which workspace each process belongs to
+    - groups processes by project workspace
 - Process detail page:
-  - process metadata
-  - live log tail
-  - health check history
-  - links to associated issue or run
+    - process metadata
+    - live log tail
+    - health check history
+    - links to associated issue or run
 - Agent tab:
-  - shows processes started by or assigned to that agent
+    - shows processes started by or assigned to that agent
 
 Core workflows:
 
@@ -1538,7 +1619,8 @@ Recommended capabilities and extension points:
 - `plugin.state.write`
 - `activity.log.write`
 
-The plugin resolves workspace paths through `ctx.projects` and handles process management (register, list, terminate, restart, read logs, health probes) directly using Node APIs.
+The plugin resolves workspace paths through `ctx.projects` and handles process management (register, list, terminate,
+restart, read logs, health probes) directly using Node APIs.
 
 Optional event subscriptions:
 
@@ -1566,22 +1648,22 @@ This plugin pulls Stripe revenue and subscription data into Paperclip. It is use
 Main screens and interactions:
 
 - Plugin settings:
-  - Stripe secret key secret ref
-  - account selection if needed
-  - metric definitions such as MRR treatment and trial handling
-  - sync interval
-  - webhook signing secret ref
+    - Stripe secret key secret ref
+    - account selection if needed
+    - metric definitions such as MRR treatment and trial handling
+    - sync interval
+    - webhook signing secret ref
 - Dashboard widgets:
-  - MRR card
-  - active subscriptions
-  - trial-to-paid conversion
-  - failed payment alerts
+    - MRR card
+    - active subscriptions
+    - trial-to-paid conversion
+    - failed payment alerts
 - Stripe overview page:
-  - time series charts
-  - recent customer/subscription events
-  - webhook health
-  - sync history
-  - action: create issue from billing anomaly
+    - time series charts
+    - recent customer/subscription events
+    - webhook health
+    - sync history
+    - action: create issue from billing anomaly
 
 Core workflows:
 
@@ -1690,7 +1772,8 @@ This phase would immediately cover:
 - git workflow
 - child process/server tracking
 
-Workspace plugins do not require additional host APIs — they resolve workspace paths through `ctx.projects` and handle filesystem, git, PTY, and process operations directly.
+Workspace plugins do not require additional host APIs — they resolve workspace paths through `ctx.projects` and handle
+filesystem, git, PTY, and process operations directly.
 
 ## Phase 2: Consider richer UI and plugin packaging
 
@@ -1724,13 +1807,18 @@ That gets the upside of `opencode`'s extensibility without importing the wrong t
 ## Concrete Next Steps I Would Take In Paperclip
 
 1. Write a short extension architecture RFC that formalizes the distinction between `platform modules` and `plugins`.
-2. Introduce a small plugin manifest type in `packages/shared` and a `plugins` install/config section in the instance config.
-3. Build a typed domain event bus around existing activity/live-event patterns, with server-side event filtering and a `plugin.*` namespace for cross-plugin events. Keep core invariants non-hookable.
-4. Implement plugin MVP: global install/config, secret refs, jobs, webhooks, plugin UI bundles, extension slots, auto-generated settings forms, bridge error propagation.
+2. Introduce a small plugin manifest type in `packages/shared` and a `plugins` install/config section in the instance
+   config.
+3. Build a typed domain event bus around existing activity/live-event patterns, with server-side event filtering and a
+   `plugin.*` namespace for cross-plugin events. Keep core invariants non-hookable.
+4. Implement plugin MVP: global install/config, secret refs, jobs, webhooks, plugin UI bundles, extension slots,
+   auto-generated settings forms, bridge error propagation.
 5. Add agent tool contributions — plugins register namespaced tools that agents can call during runs.
 6. Add plugin observability: structured logging via `ctx.logger`, health dashboard, internal health events.
 7. Add graceful shutdown policy and uninstall data lifecycle with retention grace period.
 8. Ship `@paperclipai/plugin-test-harness` and `create-paperclip-plugin` starter template.
 9. Implement hot plugin lifecycle — install, uninstall, upgrade, and config changes without server restart.
-10. Define SDK versioning policy — semver, multi-version host support, deprecation timeline, migration guides, published compatibility matrix.
-11. Build workspace plugins (file browser, terminal, git, process tracking) that resolve workspace paths from the host and handle OS-level operations directly.
+10. Define SDK versioning policy — semver, multi-version host support, deprecation timeline, migration guides, published
+    compatibility matrix.
+11. Build workspace plugins (file browser, terminal, git, process tracking) that resolve workspace paths from the host
+    and handle OS-level operations directly.

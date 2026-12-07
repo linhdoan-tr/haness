@@ -13,10 +13,10 @@ implemented in [PAP-17087](/PAP/issues/PAP-17087).
 
 ## The two routes
 
-| Route | Where | Use it when |
-| --- | --- | --- |
-| Guided URL | **Apps → Connect an app → Connect your own MCP server** | You have the server's address. Paperclip probes it and walks you through whatever it needs. |
-| Paste a config | **Advanced → Paste a config** | A README gave you an `mcpServers` snippet, or the server needs headers with names Paperclip could not guess. |
+| Route          | Where                                                   | Use it when                                                                                                  |
+|----------------|---------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| Guided URL     | **Apps → Connect an app → Connect your own MCP server** | You have the server's address. Paperclip probes it and walks you through whatever it needs.                  |
+| Paste a config | **Advanced → Paste a config**                           | A README gave you an `mcpServers` snippet, or the server needs headers with names Paperclip could not guess. |
 
 Both routes normalize through the same backend contract, so auth discovery,
 secret handling, catalog refresh and review cannot diverge between them.
@@ -24,8 +24,8 @@ secret handling, catalog refresh and review cannot diverge between them.
 **Advanced → Run your own** is a separate, higher-trust path for local stdio
 commands and is deliberately not covered here.
 
-Don't know the address or the headers? The question-mark control beside
-**Paste a config** gives you a request you can hand to an agent: it asks the
+Don't know the address or the headers? The question-mark control beside **Paste a config** gives you a request you can
+hand to an agent: it asks the
 agent to consult the vendor's current documentation and reply with one
 paste-ready `mcpServers` JSON object using credential *placeholders*, plus notes
 on how to obtain each credential. Paste only the JSON block back into Paperclip;
@@ -37,13 +37,13 @@ stores as Paperclip secrets.
 After you paste an address and press **Check link**, Paperclip probes the
 endpoint and branches:
 
-| Endpoint says | You get |
-| --- | --- |
-| Nothing needed | Discovered actions, straight to review. |
-| Needs authorization, and publishes discoverable OAuth metadata | **Sign in to continue** — a browser sign-in at the provider. |
-| Needs authorization, but no discoverable sign-in | A prompt to add the key or headers its docs list, with the sign-in options open below it. |
-| Needs a client you registered yourself | A prompt for a client ID and secret. The draft connection is kept — you don't start over. |
-| Not a valid address / private network / unreachable | The specific problem and which field to change. |
+| Endpoint says                                                  | You get                                                                                   |
+|----------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| Nothing needed                                                 | Discovered actions, straight to review.                                                   |
+| Needs authorization, and publishes discoverable OAuth metadata | **Sign in to continue** — a browser sign-in at the provider.                              |
+| Needs authorization, but no discoverable sign-in               | A prompt to add the key or headers its docs list, with the sign-in options open below it. |
+| Needs a client you registered yourself                         | A prompt for a client ID and secret. The draft connection is kept — you don't start over. |
+| Not a valid address / private network / unreachable            | The specific problem and which field to change.                                           |
 
 An unknown server is labelled **Unverified server** with its host shown, at every
 step through review, access and install. Reads are enabled for review;
@@ -94,8 +94,8 @@ only the address you typed (nothing the other server says):
   `mcp.acme-paperclip-<id>:paperclip-create-task` (native runners:
   `app_mcp_acme_paperclip_…_paperclip_create_task_…`), never a bare
   `create_task` that looks like their own. Other address-based connections
-  keep their existing tool names. Setup records the prefix on the connection
-  (`paperclipPeerToolNamespace`) when it is created, so renaming or
+  keep their existing tool names. Setup records the prefix on the connection (`paperclipPeerToolNamespace`) when it is
+  created, so renaming or
   reconnecting never changes tool names that saved tool-name rules, agents or
   pending approvals refer to. Paperclip connections created before this keep
   their original names;
@@ -134,8 +134,8 @@ beneath it when selected:
 - **No sign-in needed** — the server is open to anyone with the address.
 - **Machine sign-in** — organization connections only. Paperclip signs in as a
   client you registered with the provider, using a Paperclip key or a client
-  secret, with no person involved. It runs its own setup and test in place of
-  **Check link**. See [Machine sign-in](./MCP-CLIENT-CREDENTIALS.md).
+  secret, with no person involved. It runs its own setup and test in place of **Check link**.
+  See [Machine sign-in](./MCP-CLIENT-CREDENTIALS.md).
 
 **Done** collapses the list back to a one-line summary of the choice. It stays
 open while the chosen option still needs a value.
@@ -172,10 +172,10 @@ Recorded here for security review and diagnostics. In preference order:
    and contains only this deployment's callback and the grant/response/auth
    methods Paperclip uses — no company, connection or secret data.
 3. **Dynamic client registration (RFC 7591).** When the authorization server
-   advertises a `registration_endpoint`. Paperclip registers a public client
-   (`token_endpoint_auth_method: none`, `application_type: web`, PKCE S256).
-4. **Manual preregistered client.** The client ID and secret you paste under
-   **Change → Browser sign-in → Use your own client ID**.
+   advertises a `registration_endpoint`. Paperclip registers a public client (`token_endpoint_auth_method: none`,
+   `application_type: web`, PKCE S256).
+4. **Manual preregistered client.** The client ID and secret you paste under **Change → Browser sign-in → Use your own
+   client ID**.
 
 A generic connection may register (tiers 2 and 3) **only after** validated
 protected-resource and authorization-server discovery actually produced a
@@ -199,8 +199,8 @@ Credentials are never reused across issuers or across companies.
 Every OAuth endpoint address is chosen by the remote server — in discovered
 metadata, in a `WWW-Authenticate` hint, in a pasted config, or in a gallery
 default — and the authorization endpoint additionally becomes a top-level browser
-navigation. All of them are parsed by one shared validator
-(`checkOAuthEndpointUrl` in `@paperclipai/shared`) and must be:
+navigation. All of them are parsed by one shared validator (`checkOAuthEndpointUrl` in `@paperclipai/shared`) and must
+be:
 
 - **`https:`.** Plain `http:` is refused, except for a loopback host under the
   local-development policy (the same policy that allows private remote
@@ -226,8 +226,7 @@ definition.
 - RFC 8707 `resource` on authorization, token, and refresh requests, naming the
   canonical MCP endpoint (origin + path, no query or fragment), so the
   authorization server can audience-restrict the token to that server.
-- RFC 9728 protected-resource discovery, path-aware first
-  (`/.well-known/oauth-protected-resource<path>`) then origin.
+- RFC 9728 protected-resource discovery, path-aware first (`/.well-known/oauth-protected-resource<path>`) then origin.
 - RFC 8414 authorization-server discovery for issuers with a path, in the
   spec's insertion form (`/.well-known/oauth-authorization-server<path>`) and
   the widely deployed OIDC suffix form (`<path>/.well-known/...`). A metadata
@@ -269,8 +268,8 @@ Run the standalone MCP/OAuth test server with no external credentials:
 node scripts/mcp-fixtures/servers/oauth-refresh-fixture.mjs
 ```
 
-It binds only to `127.0.0.1` and prints an MCP URL. Add that URL through
-**Apps → Connect an app → Connect your own MCP server** on a local/private
+It binds only to `127.0.0.1` and prints an MCP URL. Add that URL through **Apps → Connect an app → Connect your own MCP
+server** on a local/private
 Paperclip instance with a loopback HTTP callback URL, approve the test consent
 page, and use **read_status**.
 Access tokens last two minutes; later calls should refresh without another

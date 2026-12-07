@@ -1,12 +1,12 @@
-import { randomInt, randomUUID } from "node:crypto";
+import {randomInt, randomUUID} from "node:crypto";
 
 import {
-  createCapabilityFixtureState,
-  type CapabilityFixtureState,
+    type CapabilityFixtureState,
+    createCapabilityFixtureState,
 } from "../mock-core/capability-control-plane-types.js";
-import type { CapabilitySemanticScenarioPolicy } from "../semantic-tools/types.js";
-import { capabilityFixtureRunCapabilities } from "../scenarios/fixture-run-capabilities.js";
-import type { CreateCapabilityLiveSessionInput } from "./live-session.js";
+import type {CapabilitySemanticScenarioPolicy} from "../semantic-tools/types.js";
+import {capabilityFixtureRunCapabilities} from "../scenarios/fixture-run-capabilities.js";
+import type {CreateCapabilityLiveSessionInput} from "./live-session.js";
 
 /**
  * Clean-room chat seed and policy (Capability plan revision 5, track 7M).
@@ -38,71 +38,71 @@ export const CAPABILITY_CLEAN_ROOM_SCENARIO_ID = "capability-clean-room" as cons
  * makes "denied" demonstrable in a chat nobody scripted.
  */
 export const CAPABILITY_CLEAN_ROOM_CLAIMS: readonly string[] = Object.freeze([
-  "control_plane:interactions",
-  "control_plane:wakes",
-  "delegation:tasks:create",
-  "dependencies:write",
-  "discovery:agents:read",
-  "discovery:tasks:read",
-  "governance:approvals:comment",
-  "governance:approvals:read",
-  "governance:approvals:request",
-  "workspace:read",
+    "control_plane:interactions",
+    "control_plane:wakes",
+    "delegation:tasks:create",
+    "dependencies:write",
+    "discovery:agents:read",
+    "discovery:tasks:read",
+    "governance:approvals:comment",
+    "governance:approvals:read",
+    "governance:approvals:request",
+    "workspace:read",
 ]);
 
 /** Grants that stay withheld so a denial is always reachable. */
 export const CAPABILITY_CLEAN_ROOM_WITHHELD_CLAIMS: readonly string[] = Object.freeze([
-  "governance:approvals:decide",
-  "test:generic_api_request",
-  "workspace:control",
+    "governance:approvals:decide",
+    "test:generic_api_request",
+    "workspace:control",
 ]);
 
 export const CAPABILITY_CLEAN_ROOM_SCENARIO: CapabilitySemanticScenarioPolicy = Object.freeze({
-  id: CAPABILITY_CLEAN_ROOM_SCENARIO_ID,
-  claims: CAPABILITY_CLEAN_ROOM_CLAIMS,
-  allowedInteractionKinds: [
-    "questions",
-    "confirmation",
-    "checkbox",
-    "suggest_tasks",
-    "item_verdicts",
-  ] as const,
-  enableGenericApiRequest: false,
+    id: CAPABILITY_CLEAN_ROOM_SCENARIO_ID,
+    claims: CAPABILITY_CLEAN_ROOM_CLAIMS,
+    allowedInteractionKinds: [
+        "questions",
+        "confirmation",
+        "checkbox",
+        "suggest_tasks",
+        "item_verdicts",
+    ] as const,
+    enableGenericApiRequest: false,
 });
 
 export interface CapabilityCleanRoomIdentity {
-  /** Short opaque token that separates one clean room from the next. */
-  token: string;
-  /** Mock issue number. Rendered as `MCK-<sequence>` in the header. */
-  sequence: number;
-  companyId: string;
-  actorId: string;
-  taskId: string;
-  identifier: string;
+    /** Short opaque token that separates one clean room from the next. */
+    token: string;
+    /** Mock issue number. Rendered as `MCK-<sequence>` in the header. */
+    sequence: number;
+    companyId: string;
+    actorId: string;
+    taskId: string;
+    identifier: string;
 }
 
 export interface CapabilityCleanRoomIdentityInput {
-  token?: string;
-  sequence?: number;
+    token?: string;
+    sequence?: number;
 }
 
 export function createCapabilityCleanRoomIdentity(
-  input: CapabilityCleanRoomIdentityInput = {},
+    input: CapabilityCleanRoomIdentityInput = {},
 ): CapabilityCleanRoomIdentity {
-  const token = (input.token ?? randomUUID().replaceAll("-", "").slice(0, 8)).toLowerCase();
-  const sequence = input.sequence ?? randomInt(1_000, 10_000);
-  return {
-    token,
-    sequence,
-    companyId: `company-cleanroom-${token}`,
-    actorId: `actor-cleanroom-${token}`,
-    taskId: `task-cleanroom-${token}`,
-    identifier: `MCK-${sequence}`,
-  };
+    const token = (input.token ?? randomUUID().replaceAll("-", "").slice(0, 8)).toLowerCase();
+    const sequence = input.sequence ?? randomInt(1_000, 10_000);
+    return {
+        token,
+        sequence,
+        companyId: `company-cleanroom-${token}`,
+        actorId: `actor-cleanroom-${token}`,
+        taskId: `task-cleanroom-${token}`,
+        identifier: `MCK-${sequence}`,
+    };
 }
 
 export interface CapabilityCleanRoomSeedOptions {
-  epochMs?: number;
+    epochMs?: number;
 }
 
 /**
@@ -110,62 +110,62 @@ export interface CapabilityCleanRoomSeedOptions {
  * own it, an agent to act as, and one blank issue to act on.
  */
 export function createCapabilityCleanRoomSeed(
-  identity: CapabilityCleanRoomIdentity,
-  options: CapabilityCleanRoomSeedOptions = {},
+    identity: CapabilityCleanRoomIdentity,
+    options: CapabilityCleanRoomSeedOptions = {},
 ): CapabilityFixtureState {
-  return createCapabilityFixtureState({
-    ...(options.epochMs === undefined ? {} : { epochMs: options.epochMs }),
-    company: {
-      id: identity.companyId,
-      name: "Mock Paperclip (clean room)",
-      issuePrefix: "MCK",
-      status: "active",
-      budgetId: `budget-${identity.companyId}`,
-    },
-    actors: [
-      {
-        id: identity.actorId,
-        companyId: identity.companyId,
-        name: "Mock Agent",
-        role: "engineer",
-        status: "active",
-        budgetId: `budget-${identity.actorId}`,
-        capabilityGrants: [],
-      },
-    ],
-    tasks: [
-      {
-        id: identity.taskId,
-        companyId: identity.companyId,
-        identifier: identity.identifier,
-        title: "Clean-room chat",
-        description: null,
-        status: "todo",
-        priority: "medium",
-        workMode: "standard",
-        parentId: null,
-        assigneeActorId: identity.actorId,
-        checkoutRunId: null,
-        executionRunId: null,
-        startedAt: null,
-        completedAt: null,
-      },
-    ],
-  });
+    return createCapabilityFixtureState({
+        ...(options.epochMs === undefined ? {} : {epochMs: options.epochMs}),
+        company: {
+            id: identity.companyId,
+            name: "Mock Paperclip (clean room)",
+            issuePrefix: "MCK",
+            status: "active",
+            budgetId: `budget-${identity.companyId}`,
+        },
+        actors: [
+            {
+                id: identity.actorId,
+                companyId: identity.companyId,
+                name: "Mock Agent",
+                role: "engineer",
+                status: "active",
+                budgetId: `budget-${identity.actorId}`,
+                capabilityGrants: [],
+            },
+        ],
+        tasks: [
+            {
+                id: identity.taskId,
+                companyId: identity.companyId,
+                identifier: identity.identifier,
+                title: "Clean-room chat",
+                description: null,
+                status: "todo",
+                priority: "medium",
+                workMode: "standard",
+                parentId: null,
+                assigneeActorId: identity.actorId,
+                checkoutRunId: null,
+                executionRunId: null,
+                startedAt: null,
+                completedAt: null,
+            },
+        ],
+    });
 }
 
 /** Record classes that a clean room must not start with. */
 const SEEDED_RECORD_KEYS = [
-  "comments",
-  "documents",
-  "interactions",
-  "approvals",
-  "artifacts",
-  "workProducts",
-  "blockers",
-  "workspaceServices",
-  "wakes",
-  "faults",
+    "comments",
+    "documents",
+    "interactions",
+    "approvals",
+    "artifacts",
+    "workProducts",
+    "blockers",
+    "workspaceServices",
+    "wakes",
+    "faults",
 ] as const satisfies ReadonlyArray<keyof CapabilityFixtureState>;
 
 /**
@@ -174,25 +174,25 @@ const SEEDED_RECORD_KEYS = [
  * session rather than trusted to stay true.
  */
 export function assertCapabilityCleanRoomSeedIsBlank(state: CapabilityFixtureState): void {
-  const seeded = SEEDED_RECORD_KEYS.filter((key) => (state[key] as unknown[]).length > 0);
-  if (seeded.length > 0) {
-    throw new Error(`Capability clean-room seed must be blank; seeded: ${seeded.join(", ")}`);
-  }
-  if (state.tasks.length !== 1 || state.actors.length !== 1) {
-    throw new Error("Capability clean-room seed must hold exactly one actor and one task");
-  }
+    const seeded = SEEDED_RECORD_KEYS.filter((key) => (state[key] as unknown[]).length > 0);
+    if (seeded.length > 0) {
+        throw new Error(`Capability clean-room seed must be blank; seeded: ${seeded.join(", ")}`);
+    }
+    if (state.tasks.length !== 1 || state.actors.length !== 1) {
+        throw new Error("Capability clean-room seed must hold exactly one actor and one task");
+    }
 }
 
 export interface CapabilityCleanRoomSessionOptions {
-  workingDirectory: string;
-  identity?: CapabilityCleanRoomIdentity;
-  epochMs?: number;
-  turnTimeoutMs?: number;
+    workingDirectory: string;
+    identity?: CapabilityCleanRoomIdentity;
+    epochMs?: number;
+    turnTimeoutMs?: number;
 }
 
 export interface CapabilityCleanRoomSessionInput {
-  identity: CapabilityCleanRoomIdentity;
-  input: CreateCapabilityLiveSessionInput;
+    identity: CapabilityCleanRoomIdentity;
+    input: CreateCapabilityLiveSessionInput;
 }
 
 /**
@@ -202,25 +202,25 @@ export interface CapabilityCleanRoomSessionInput {
  * tool catalog.
  */
 export function createCapabilityCleanRoomSessionInput(
-  options: CapabilityCleanRoomSessionOptions,
+    options: CapabilityCleanRoomSessionOptions,
 ): CapabilityCleanRoomSessionInput {
-  const identity = options.identity ?? createCapabilityCleanRoomIdentity();
-  const seed = createCapabilityCleanRoomSeed(identity, {
-    ...(options.epochMs === undefined ? {} : { epochMs: options.epochMs }),
-  });
-  assertCapabilityCleanRoomSeedIsBlank(seed);
-  return {
-    identity,
-    input: {
-      seed,
-      workingDirectory: options.workingDirectory,
-      scenario: CAPABILITY_CLEAN_ROOM_SCENARIO,
-      capabilities: capabilityFixtureRunCapabilities(CAPABILITY_CLEAN_ROOM_CLAIMS),
-      explicitClaims: [...CAPABILITY_CLEAN_ROOM_CLAIMS],
-      companyId: identity.companyId,
-      actorId: identity.actorId,
-      taskId: identity.taskId,
-      ...(options.turnTimeoutMs === undefined ? {} : { turnTimeoutMs: options.turnTimeoutMs }),
-    },
-  };
+    const identity = options.identity ?? createCapabilityCleanRoomIdentity();
+    const seed = createCapabilityCleanRoomSeed(identity, {
+        ...(options.epochMs === undefined ? {} : {epochMs: options.epochMs}),
+    });
+    assertCapabilityCleanRoomSeedIsBlank(seed);
+    return {
+        identity,
+        input: {
+            seed,
+            workingDirectory: options.workingDirectory,
+            scenario: CAPABILITY_CLEAN_ROOM_SCENARIO,
+            capabilities: capabilityFixtureRunCapabilities(CAPABILITY_CLEAN_ROOM_CLAIMS),
+            explicitClaims: [...CAPABILITY_CLEAN_ROOM_CLAIMS],
+            companyId: identity.companyId,
+            actorId: identity.actorId,
+            taskId: identity.taskId,
+            ...(options.turnTimeoutMs === undefined ? {} : {turnTimeoutMs: options.turnTimeoutMs}),
+        },
+    };
 }

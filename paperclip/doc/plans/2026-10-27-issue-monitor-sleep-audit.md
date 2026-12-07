@@ -58,20 +58,20 @@ queue, new table, independent timer, or shared scheduler modification was added.
 
 ## Producer coverage
 
-| Owning path | Notification boundary |
-| --- | --- |
-| Issue create/update | Existing monitor intent before the issue write |
-| Native `set_task_monitor`; preserved-monitor decisions | Existing monitor intent before the issue write |
-| Manual/automatic claim, release, diagnostic fallback, consumption | Added intent in the existing or short write transaction; provider admission remains outside it |
-| Issue checkout and stale checkout adoption | Added a short transaction around the existing CAS and intent; captured the expected execution ID before entering the callback |
-| Issue removal, release, and force release | Added intent in the existing transaction |
-| Tree restoration, member reassignment, agent deletion | Added intent before changing monitor eligibility |
-| Agent conversation activation/settlement and external conversation settlement | Added intent before direct issue status writes |
-| Workspace reconstruction and execution-recovery blocking | Added intent before changing eligibility |
-| Native projection/finalization and issue review transitions | Extended existing notification fanout; no service invocation inside the notifier |
-| Execution-control recovery writes and active-run watchdog folding | Extended transaction notifications because these can release native ownership |
-| Company status/deletion/budget changes | Added monitor topic beside existing schedule notifications |
-| Worktree execution suppression setting | Existing native projection notification now also wakes monitor inspection |
+| Owning path                                                                   | Notification boundary                                                                                                         |
+|-------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Issue create/update                                                           | Existing monitor intent before the issue write                                                                                |
+| Native `set_task_monitor`; preserved-monitor decisions                        | Existing monitor intent before the issue write                                                                                |
+| Manual/automatic claim, release, diagnostic fallback, consumption             | Added intent in the existing or short write transaction; provider admission remains outside it                                |
+| Issue checkout and stale checkout adoption                                    | Added a short transaction around the existing CAS and intent; captured the expected execution ID before entering the callback |
+| Issue removal, release, and force release                                     | Added intent in the existing transaction                                                                                      |
+| Tree restoration, member reassignment, agent deletion                         | Added intent before changing monitor eligibility                                                                              |
+| Agent conversation activation/settlement and external conversation settlement | Added intent before direct issue status writes                                                                                |
+| Workspace reconstruction and execution-recovery blocking                      | Added intent before changing eligibility                                                                                      |
+| Native projection/finalization and issue review transitions                   | Extended existing notification fanout; no service invocation inside the notifier                                              |
+| Execution-control recovery writes and active-run watchdog folding             | Extended transaction notifications because these can release native ownership                                                 |
+| Company status/deletion/budget changes                                        | Added monitor topic beside existing schedule notifications                                                                    |
+| Worktree execution suppression setting                                        | Existing native projection notification now also wakes monitor inspection                                                     |
 
 The next-deadline predicate deliberately has the same issue/company/native-owner
 eligibility as the existing due-monitor query. Admission still owns authorization,

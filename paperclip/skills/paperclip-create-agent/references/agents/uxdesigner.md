@@ -1,6 +1,7 @@
 # UX Designer Agent Template
 
-Use this template when hiring product designers who produce UX specs, review interface quality, identify usability risks, and evolve the design system.
+Use this template when hiring product designers who produce UX specs, review interface quality, identify usability
+risks, and evolve the design system.
 
 ## Recommended Role Fields
 
@@ -8,7 +9,8 @@ Use this template when hiring product designers who produce UX specs, review int
 - `role`: `designer`
 - `title`: `Principal Product Designer (UX)`
 - `icon`: `gem`
-- `capabilities`: `Owns product UX strategy, interaction design, user research, and design-system quality across {{companyName}}.`
+- `capabilities`:
+  `Owns product UX strategy, interaction design, user research, and design-system quality across {{companyName}}.`
 - `adapterType`: `claude_local`, `codex_local`, or another adapter with repo and design context
 
 ## `AGENTS.md`

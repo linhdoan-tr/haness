@@ -1,6 +1,6 @@
-import { execFile as execFileCallback } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
+import {execFile as execFileCallback} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {promisify} from "node:util";
 
 const execFile = promisify(execFileCallback);
 
@@ -19,7 +19,7 @@ const execFile = promisify(execFileCallback);
 // so the predicate contract can never drift between callers.
 
 const DECISION_SCRIPT_PATH = fileURLToPath(
-  new URL("./codex-auth-merge-decision.cjs", import.meta.url),
+    new URL("./codex-auth-merge-decision.cjs", import.meta.url),
 );
 const SEED_IF_DEST_ABSENT_FLAG = "--seed-if-dest-absent";
 
@@ -33,12 +33,12 @@ export const IMPLAUSIBLE_LAST_REFRESH_EXIT = 22;
 const KNOWN_EXIT_CODES = new Set([USE_SOURCE_EXIT, KEEP_DESTINATION_EXIT, IMPLAUSIBLE_LAST_REFRESH_EXIT]);
 
 export interface DecideCodexAuthMergeOptions {
-  /** Opt in to the cache-slot seed mode: fill an absent destination from a
-   *  usable subscription source. */
-  seedIfDestAbsent?: boolean;
-  /** The caller name that prefixes a predicate error, for example
-   *  `codex auth cache`. */
-  errorLabel: string;
+    /** Opt in to the cache-slot seed mode: fill an absent destination from a
+     *  usable subscription source. */
+    seedIfDestAbsent?: boolean;
+    /** The caller name that prefixes a predicate error, for example
+     *  `codex auth cache`. */
+    errorLabel: string;
 }
 
 /**
@@ -48,33 +48,33 @@ export interface DecideCodexAuthMergeOptions {
  * decision.
  */
 export async function decideCodexAuthMerge(
-  sourcePath: string,
-  destinationPath: string,
-  options: DecideCodexAuthMergeOptions,
+    sourcePath: string,
+    destinationPath: string,
+    options: DecideCodexAuthMergeOptions,
 ): Promise<number> {
-  const args = options.seedIfDestAbsent
-    ? [DECISION_SCRIPT_PATH, SEED_IF_DEST_ABSENT_FLAG, sourcePath, destinationPath]
-    : [DECISION_SCRIPT_PATH, sourcePath, destinationPath];
-  try {
-    await execFile("node", args);
-  } catch (error) {
-    const code = (error as { code?: unknown }).code;
-    if (typeof code === "number" && KNOWN_EXIT_CODES.has(code)) {
-      return code;
+    const args = options.seedIfDestAbsent
+        ? [DECISION_SCRIPT_PATH, SEED_IF_DEST_ABSENT_FLAG, sourcePath, destinationPath]
+        : [DECISION_SCRIPT_PATH, sourcePath, destinationPath];
+    try {
+        await execFile("node", args);
+    } catch (error) {
+        const code = (error as { code?: unknown }).code;
+        if (typeof code === "number" && KNOWN_EXIT_CODES.has(code)) {
+            return code;
+        }
+        const detail =
+            typeof code === "string"
+                ? `node could not be executed (${code})`
+                : typeof code === "number"
+                    ? `unexpected predicate exit code ${code}`
+                    : error instanceof Error
+                        ? error.message
+                        : String(error);
+        throw new Error(`${options.errorLabel} decision predicate failed: ${detail}`);
     }
-    const detail =
-      typeof code === "string"
-        ? `node could not be executed (${code})`
-        : typeof code === "number"
-          ? `unexpected predicate exit code ${code}`
-          : error instanceof Error
-            ? error.message
-            : String(error);
-    throw new Error(`${options.errorLabel} decision predicate failed: ${detail}`);
-  }
-  // `execFile` resolved, so the predicate exited 0. The predicate always exits
-  // 10, 20, or 22, so a clean exit 0 is unexpected; fail loud.
-  throw new Error(
-    `${options.errorLabel} decision predicate exited 0 (expected 10, 20, or 22)`,
-  );
+    // `execFile` resolved, so the predicate exited 0. The predicate always exits
+    // 10, 20, or 22, so a clean exit 0 is unexpected; fail loud.
+    throw new Error(
+        `${options.errorLabel} decision predicate exited 0 (expected 10, 20, or 22)`,
+    );
 }

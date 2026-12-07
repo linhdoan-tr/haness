@@ -36,27 +36,27 @@ type CommittedEvent = { sourceEventId: string; envelope: Record<string, unknown>
 type Command = { type: string; payload: Record<string, unknown> };
 
 const record = (value: unknown): Record<string, unknown> =>
-  value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+    value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 
 type TerminalCallScope = {
-  terminalSourceEventId?: string | null;
-  turnId?: string | null;
-  refusals?: ReadonlyMap<string, readonly string[]>;
+    terminalSourceEventId?: string | null;
+    turnId?: string | null;
+    refusals?: ReadonlyMap<string, readonly string[]>;
 };
 type ToolCallState = { name: string; returned: boolean; seen: boolean; named: boolean };
 
 /** Names of calls that returned before the terminal call but that the agent had not yet seen. */
 export function unseenReturnedToolCalls(
-  events: readonly CommittedEvent[],
-  commands: readonly Command[],
-  input: TerminalCallScope,
+    events: readonly CommittedEvent[],
+    commands: readonly Command[],
+    input: TerminalCallScope,
 ): string[] {
-  return callNames(unseenReturnedCalls(events, commands, input));
+    return callNames(unseenReturnedCalls(events, commands, input));
 }
 
 function unseenReturnedCalls(events: readonly CommittedEvent[], commands: readonly Command[], input: TerminalCallScope) {
-  return [...earlierToolCalls(events, commands, input)]
-    .filter(([, call]) => call.returned && !call.seen && !call.named);
+    return [...earlierToolCalls(events, commands, input)]
+        .filter(([, call]) => call.returned && !call.seen && !call.named);
 }
 
 /**
@@ -67,58 +67,63 @@ function unseenReturnedCalls(events: readonly CommittedEvent[], commands: readon
  * a few milliseconds after the paperclip_block decided without it).
  */
 export function pendingEarlierToolCalls(
-  events: readonly CommittedEvent[],
-  commands: readonly Command[],
-  input: TerminalCallScope,
+    events: readonly CommittedEvent[],
+    commands: readonly Command[],
+    input: TerminalCallScope,
 ): string[] {
-  return callNames([...earlierToolCalls(events, commands, input)].filter(([, call]) => !call.returned && !call.seen));
+    return callNames([...earlierToolCalls(events, commands, input)].filter(([, call]) => !call.returned && !call.seen));
 }
 
 function callNames(calls: [string, ToolCallState][]): string[] {
-  return [...new Set(calls.filter(([, call]) => !TERMINAL_OPERATIONS.has(call.name)).map(([, call]) => call.name))];
+    return [...new Set(calls.filter(([, call]) => !TERMINAL_OPERATIONS.has(call.name)).map(([, call]) => call.name))];
 }
 
 function earlierToolCalls(
-  events: readonly CommittedEvent[],
-  commands: readonly Command[],
-  input: TerminalCallScope,
+    events: readonly CommittedEvent[],
+    commands: readonly Command[],
+    input: TerminalCallScope,
 ): Map<string, ToolCallState> {
-  const returnedCallIds = new Set(commands.flatMap(command => command.type === "semantic_tool.result"
+    const returnedCallIds = new Set(commands.flatMap(command => command.type === "semantic_tool.result"
     && typeof command.payload.callId === "string" ? [command.payload.callId] : []));
-  const calls = new Map<string, ToolCallState>();
-  for (const saved of events) {
-    if (input.terminalSourceEventId && saved.sourceEventId === input.terminalSourceEventId) break;
-    const event = record(saved.envelope.payload);
-    if (input.turnId && typeof event.turnId === "string" && event.turnId !== input.turnId) continue;
-    const payload = record(event.payload);
-    const type = event.eventType;
-    if (type === "turn.started") {
-      calls.clear();
-      continue;
-    }
-    if ((type === "tool.execution.started" || type === "tool.execution.completed") && payload.transport === "dynamic") {
-      const id = typeof payload.executionId === "string" ? payload.executionId : null;
-      if (!id) continue;
-      const call = calls.get(id) ?? { name: typeof payload.name === "string" ? payload.name : "tool", returned: false, seen: false, named: false };
-      if (type === "tool.execution.completed") {
-        call.seen = true;
-        for (const named of input.refusals?.get(id) ?? []) {
-          const earlier = calls.get(named);
-          if (earlier) earlier.named = true;
+    const calls = new Map<string, ToolCallState>();
+    for (const saved of events) {
+        if (input.terminalSourceEventId && saved.sourceEventId === input.terminalSourceEventId) break;
+        const event = record(saved.envelope.payload);
+        if (input.turnId && typeof event.turnId === "string" && event.turnId !== input.turnId) continue;
+        const payload = record(event.payload);
+        const type = event.eventType;
+        if (type === "turn.started") {
+            calls.clear();
+            continue;
         }
-      }
-      calls.set(id, call);
-      continue;
+        if ((type === "tool.execution.started" || type === "tool.execution.completed") && payload.transport === "dynamic") {
+            const id = typeof payload.executionId === "string" ? payload.executionId : null;
+            if (!id) continue;
+            const call = calls.get(id) ?? {
+                name: typeof payload.name === "string" ? payload.name : "tool",
+                returned: false,
+                seen: false,
+                named: false
+            };
+            if (type === "tool.execution.completed") {
+                call.seen = true;
+                for (const named of input.refusals?.get(id) ?? []) {
+                    const earlier = calls.get(named);
+                    if (earlier) earlier.named = true;
+                }
+            }
+            calls.set(id, call);
+            continue;
+        }
+        const item = record(payload.item);
+        if (type === "item.completed" && item.type === "tool_result") {
+            const id = typeof item.tool_use_id === "string" ? item.tool_use_id : typeof item.id === "string" ? item.id : null;
+            const call = id ? calls.get(id) : undefined;
+            if (call) call.returned = true;
+        }
     }
-    const item = record(payload.item);
-    if (type === "item.completed" && item.type === "tool_result") {
-      const id = typeof item.tool_use_id === "string" ? item.tool_use_id : typeof item.id === "string" ? item.id : null;
-      const call = id ? calls.get(id) : undefined;
-      if (call) call.returned = true;
-    }
-  }
-  for (const [id, call] of calls) if (returnedCallIds.has(id)) call.returned = true;
-  return calls;
+    for (const [id, call] of calls) if (returnedCallIds.has(id)) call.returned = true;
+    return calls;
 }
 
 /** How long a terminal call waits for earlier calls of its turn to return. */
@@ -130,25 +135,29 @@ export const TERMINAL_CALL_SETTLE_TIMEOUT_MS = 30_000;
  * still pending. `read` returns null once the session is gone.
  */
 export async function settleEarlierToolCalls(
-  read: () => { events: readonly CommittedEvent[]; commands: readonly Command[] } | null,
-  input: TerminalCallScope,
-  options: { timeoutMs?: number; pollMs?: number } = {},
+    read: () => { events: readonly CommittedEvent[]; commands: readonly Command[] } | null,
+    input: TerminalCallScope,
+    options: { timeoutMs?: number; pollMs?: number } = {},
 ): Promise<{ unseen: string[]; unseenCallIds: string[]; pending: string[] } | null> {
-  const deadline = Date.now() + (options.timeoutMs ?? TERMINAL_CALL_SETTLE_TIMEOUT_MS);
-  for (;;) {
-    const state = read();
-    if (!state) return null;
-    const pending = pendingEarlierToolCalls(state.events, state.commands, input);
-    if (pending.length === 0 || Date.now() >= deadline) {
-      const unseen = unseenReturnedCalls(state.events, state.commands, input);
-      return { unseen: callNames(unseen), unseenCallIds: unseen.filter(([, call]) => !TERMINAL_OPERATIONS.has(call.name)).map(([id]) => id), pending };
+    const deadline = Date.now() + (options.timeoutMs ?? TERMINAL_CALL_SETTLE_TIMEOUT_MS);
+    for (; ;) {
+        const state = read();
+        if (!state) return null;
+        const pending = pendingEarlierToolCalls(state.events, state.commands, input);
+        if (pending.length === 0 || Date.now() >= deadline) {
+            const unseen = unseenReturnedCalls(state.events, state.commands, input);
+            return {
+                unseen: callNames(unseen),
+                unseenCallIds: unseen.filter(([, call]) => !TERMINAL_OPERATIONS.has(call.name)).map(([id]) => id),
+                pending
+            };
+        }
+        await new Promise(resolve => setTimeout(resolve, options.pollMs ?? 50));
     }
-    await new Promise(resolve => setTimeout(resolve, options.pollMs ?? 50));
-  }
 }
 
 export function isTerminalOperation(operationId: string): boolean {
-  return TERMINAL_OPERATIONS.has(operationId);
+    return TERMINAL_OPERATIONS.has(operationId);
 }
 
 /**
@@ -156,20 +165,20 @@ export function isTerminalOperation(operationId: string): boolean {
  * results of `unseen` (returned) or `pending` (not returned yet).
  */
 export function staleTerminalCallResult(operationId: string, unseen: readonly string[], pending: readonly string[] = []) {
-  const names = [...unseen, ...pending].join(", ");
-  const now = pending.length === 0
-    ? "Those calls have now returned. Read their results and continue the task; "
-    : `${pending.join(", ")} has not returned yet. Wait for its result (do not repeat a write until it returns), then continue the task; `;
-  return {
-    result: {
-      error: {
-        code: "terminal_call_before_results",
-        retryable: true,
-        message: `Paperclip did not record ${operationId}. It was decided while earlier Paperclip calls (${names}) had not returned yet: `
-          + "Paperclip was briefly unreachable. " + now
-          + `call ${operationId} again only if it is still the right outcome.`,
-      },
-    },
-    isError: true,
-  };
+    const names = [...unseen, ...pending].join(", ");
+    const now = pending.length === 0
+        ? "Those calls have now returned. Read their results and continue the task; "
+        : `${pending.join(", ")} has not returned yet. Wait for its result (do not repeat a write until it returns), then continue the task; `;
+    return {
+        result: {
+            error: {
+                code: "terminal_call_before_results",
+                retryable: true,
+                message: `Paperclip did not record ${operationId}. It was decided while earlier Paperclip calls (${names}) had not returned yet: `
+                    + "Paperclip was briefly unreachable. " + now
+                    + `call ${operationId} again only if it is still the right outcome.`,
+            },
+        },
+        isError: true,
+    };
 }

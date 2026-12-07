@@ -10,7 +10,7 @@ on:
       cadence:
         description: "Bounded daily ($20) or weekly ($100) selection; manual keeps explicit selectors"
         type: choice
-        options: [manual, daily, weekly]
+        options: [ manual, daily, weekly ]
         default: manual
       target_branch:
         description: "Branch in paperclipai/paperclip to test; the trusted workflow still runs from master"
@@ -55,7 +55,7 @@ on:
       testops_plan:
         description: "TestOps plan for a testops_case bootstrap; a TestOps launch names its own plan"
         type: choice
-        options: [product-regression, reliability]
+        options: [ product-regression, reliability ]
         default: product-regression
       ALLURE_JOB_RUN_ID:
         description: "Allure TestOps service input; its requested selection takes precedence"
@@ -369,7 +369,7 @@ jobs:
 
   catalog:
     name: Validate catalog and select cells
-    needs: [authorize, target_lock, testops_selection]
+    needs: [ authorize, target_lock, testops_selection ]
     if: >-
       always() && needs.authorize.result == 'success' && needs.target_lock.result == 'success' &&
       (needs.testops_selection.result == 'success' || needs.testops_selection.result == 'skipped') &&
@@ -573,7 +573,7 @@ jobs:
 
   daytona_image:
     name: Publish verified Daytona image
-    needs: [authorize, target_lock, catalog]
+    needs: [ authorize, target_lock, catalog ]
     # testops_selection is skipped outside TestOps campaigns. GitHub's implicit
     # success() also checks skipped ancestors, so jobs below catalog state
     # their real dependency results explicitly.
@@ -743,7 +743,7 @@ jobs:
 
   build_runner_artifacts:
     name: Build reusable runner campaign artifacts
-    needs: [authorize, target_lock, catalog]
+    needs: [ authorize, target_lock, catalog ]
     if: >-
       !cancelled() && needs.catalog.result == 'success' && inputs.image_only != true &&
       (github.event_name != 'schedule' || (vars.RUNNER_FULL_STACK_E2E_NIGHTLY_ENABLED == 'true' && vars.RUNNER_FULL_STACK_E2E_OPERATIONS_ENABLED == 'true'))
@@ -885,7 +885,7 @@ jobs:
   build_remote_provider_pack:
     name: Build reusable remote provider pack
     needs:
-      [authorize, target_lock, catalog, daytona_image, build_runner_artifacts]
+      [ authorize, target_lock, catalog, daytona_image, build_runner_artifacts ]
     if: >-
       !cancelled() && needs.catalog.result == 'success' && needs.daytona_image.result == 'success' &&
       needs.build_runner_artifacts.result == 'success' && inputs.image_only != true &&
@@ -1554,7 +1554,7 @@ jobs:
       needs.build_runner_artifacts.result == 'success' && needs.build_remote_provider_pack.result == 'success' &&
       needs.catalog.outputs.operations_cadence != '' && needs.authorize.outputs.target_sha == github.sha && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       inputs.image_only != true
-    needs: [authorize, target_lock, catalog, daytona_image, build_runner_artifacts, build_remote_provider_pack]
+    needs: [ authorize, target_lock, catalog, daytona_image, build_runner_artifacts, build_remote_provider_pack ]
     runs-on: ${{ needs.authorize.outputs.test_runner }}
     timeout-minutes: ${{ matrix.timeoutMinutes }}
     permissions:
@@ -1575,7 +1575,7 @@ jobs:
       needs.build_runner_artifacts.result == 'success' && needs.build_remote_provider_pack.result == 'success' &&
       needs.catalog.outputs.operations_cadence == '' && needs.authorize.outputs.evidence_retention == 'private' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       inputs.image_only != true
-    needs: [authorize, target_lock, catalog, daytona_image, build_runner_artifacts, build_remote_provider_pack]
+    needs: [ authorize, target_lock, catalog, daytona_image, build_runner_artifacts, build_remote_provider_pack ]
     runs-on: ${{ needs.authorize.outputs.test_runner }}
     timeout-minutes: ${{ matrix.timeoutMinutes }}
     permissions:
@@ -1592,7 +1592,7 @@ jobs:
   report:
     name: Merge and enforce campaign result
     if: always() && !cancelled() && needs.catalog.result == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && inputs.image_only != true
-    needs: [authorize, catalog, daytona_image, test, test_recurring, test_manual_private]
+    needs: [ authorize, catalog, daytona_image, test, test_recurring, test_manual_private ]
     outputs:
       history_source_ready: ${{ steps.history_source_ready.outputs.ready }}
     runs-on: ubuntu-latest
@@ -2142,7 +2142,7 @@ jobs:
 
   publish_testops:
     name: Publish bound TestOps plan results
-    needs: [authorize, testops_selection, catalog, report]
+    needs: [ authorize, testops_selection, catalog, report ]
     if: always() && needs.testops_selection.outputs.job_run_started == 'true' && inputs.image_only != true
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -2205,7 +2205,7 @@ jobs:
 
   publish_history:
     name: Publish S3 history and Pages bundle with declared screenshots
-    needs: [authorize, catalog, report]
+    needs: [ authorize, catalog, report ]
     if: always() && needs.catalog.result == 'success' && needs.catalog.outputs.operations_cadence == '' && needs.authorize.outputs.evidence_retention == 'actions' && needs.report.outputs.history_source_ready == 'true' && inputs.image_only != true
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -2283,7 +2283,7 @@ jobs:
 
   pages:
     name: Publish latest dashboard with declared screenshots
-    needs: [report, publish_history]
+    needs: [ report, publish_history ]
     if: always() && needs.report.outputs.history_source_ready == 'true' && needs.publish_history.result == 'success' && vars.RUNNER_FULL_STACK_E2E_PUBLISH_PAGES == 'true' && inputs.image_only != true
     runs-on: ubuntu-latest
     permissions:

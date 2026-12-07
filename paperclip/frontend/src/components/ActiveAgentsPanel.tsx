@@ -10,6 +10,7 @@ import { queryKeys } from "../lib/queryKeys";
 import { cn, relativeTime } from "../lib/utils";
 import { Clock3 } from "lucide-react";
 import { StatusGlyph } from "./StatusGlyph";
+import { StatusBadge } from "./StatusBadge";
 import { RunChatSurface } from "./RunChatSurface";
 import { useLiveRunTranscripts } from "./transcript/useLiveRunTranscripts";
 import { usePublishSharedQueryData, useSharedPollingQuery } from "../hooks/useSharedPolling";
@@ -130,9 +131,18 @@ export function ActiveAgentsPanel({
 
   return (
     <div>
-      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        {title}
-      </h3>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+      {showMoreLink && runs.length > 0 && (
+        <div className="text-xs text-muted-foreground">
+          <Link to="/dashboard/live" className="hover:text-foreground hover:underline">
+            {hiddenRunCount > 0
+              ? `${hiddenRunCount} more active/recent run${hiddenRunCount === 1 ? "" : "s"}`
+              : "View all runs"}
+          </Link>
+        </div>
+      )}
+      </div>
       {runs.length === 0 ? (
         <div className="rounded-xl border border-border p-4">
           <p className="text-sm text-muted-foreground">{emptyMessage}</p>
@@ -154,15 +164,7 @@ export function ActiveAgentsPanel({
           ))}
         </div>
       )}
-      {showMoreLink && runs.length > 0 && (
-        <div className="mt-3 flex justify-end text-xs text-muted-foreground">
-          <Link to="/dashboard/live" className="hover:text-foreground hover:underline">
-            {hiddenRunCount > 0
-              ? `${hiddenRunCount} more active/recent run${hiddenRunCount === 1 ? "" : "s"}`
-              : "View all runs"}
-          </Link>
-        </div>
-      )}
+
     </div>
   );
 }
@@ -196,27 +198,30 @@ export const AgentRunCard = memo(function AgentRunCard({
 
   return (
     <div className={cn(
-      "dashboard-agent-card flex min-w-0 flex-col overflow-hidden rounded-xl border",
+      "dashboard-agent-card @container/agent-run flex min-w-0 flex-col overflow-hidden rounded-xl border",
       showTranscript && "h-(--sz-320px)",
       run.status === "running"
-        ? "border-(--dashboard-run-border) bg-(--dashboard-run-background) shadow-(--shadow-extract-1)"
-        : "border-border bg-background/70",
+        ? "border-(--dashboard-run-border) bg-card"
+        : "border-border bg-card",
       className,
     )} data-run-status={run.status}>
-      <div className={cn("flex shrink-0 flex-col gap-3 p-3", showTranscript && "border-b border-border/60")}>
+      <div className={cn("flex shrink-0 flex-col gap-3 p-3", showTranscript ? "border-b border-border/60" : "@2xl/agent-run:flex-row @2xl/agent-run:items-center @2xl/agent-run:gap-4")}>
+        <div className={cn("flex min-w-0 items-center gap-2", !showTranscript && "@2xl/agent-run:w-48 @2xl/agent-run:shrink-0")}>
         <Link
           to={runUrl}
           title={`${run.agentName} — ${statusLabel} · ${timestamp}`}
           aria-label={`${run.agentName} — ${statusLabel}. View run`}
-          className="flex min-w-0 items-center gap-2 rounded-md text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-md text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <AgentIdentity agent={{ id: run.agentId, name: run.agentName, appearance: run.agentAppearance }} size="sm" className="gap-2 font-medium" />
         </Link>
+        {!showTranscript && <StatusBadge status={run.status} label={statusLabel} className="text-foreground dark:text-foreground" />}
+        </div>
 
         {run.issueId ? (
           <Link
             to={`/issues/${issue?.identifier ?? run.issueId}`}
-            className="min-w-0 rounded-lg border border-border/60 bg-background/60 px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-w-0 rounded-md bg-transparent px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @2xl/agent-run:flex-1"
             title={issue ? `${issue.title} · ${issue.identifier}` : taskTitle}
           >
             <span className="flex min-w-0 items-baseline gap-2">
@@ -233,14 +238,14 @@ export const AgentRunCard = memo(function AgentRunCard({
             </span>
           </Link>
         ) : (
-          <Link to={runUrl} className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-background/60 px-2.5 py-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link to={runUrl} className="flex min-w-0 items-center gap-1.5 rounded-md bg-transparent px-2.5 py-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @2xl/agent-run:flex-1">
             <Clock3 className="size-4 shrink-0" aria-hidden />
             <span className="truncate">{run.invocationSource === "timer" ? "Scheduled heartbeat" : "No linked task"}</span>
           </Link>
         )}
         <time
           dateTime={run.finishedAt ?? run.startedAt ?? run.createdAt}
-          className="text-right font-sans text-xs text-muted-foreground/70"
+          className="text-right font-mono text-xs text-muted-foreground @2xl/agent-run:ml-auto @2xl/agent-run:shrink-0 @2xl/agent-run:whitespace-nowrap"
         >
           {timestamp}
         </time>

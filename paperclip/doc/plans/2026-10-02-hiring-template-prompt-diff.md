@@ -1,45 +1,58 @@
 # Hiring template prompt comparison — 2026-10-02
 
-New default CEO hires receive one short `AGENTS.md`. Ad-hoc hires and imported teams use short role descriptions. The hiring skill and its drafting references no longer require a heartbeat pointer, a generic execution contract, per-touch comments, prescribed reviewers, or domain-lens catalogs.
+New default CEO hires receive one short `AGENTS.md`. Ad-hoc hires and imported teams use short role descriptions. The
+hiring skill and its drafting references no longer require a heartbeat pointer, a generic execution contract, per-touch
+comments, prescribed reviewers, or domain-lens catalogs.
 
-Baseline: `d6d88b9de2fc766637422cc43f985c747455a1b0`. Word counts below measure role instruction bodies, excluding reference introductions, recommended configuration, and catalog frontmatter. The default CEO count includes all four previously selected files. These counts describe context size, not outcome quality, billed tokens, or savings.
+Baseline: `d6d88b9de2fc766637422cc43f985c747455a1b0`. Word counts below measure role instruction bodies, excluding
+reference introductions, recommended configuration, and catalog frontmatter. The default CEO count includes all four
+previously selected files. These counts describe context size, not outcome quality, billed tokens, or savings.
 
-| Prompt | Before words | After words |
-| --- | ---: | ---: |
-| [Default CEO bundle](../../server/src/onboarding-assets/ceo/AGENTS.md) | 1897 | 20 |
-| [Coder](../../skills/paperclip-create-agent/references/agents/coder.md) | 652 | 18 |
-| [QA](../../skills/paperclip-create-agent/references/agents/qa.md) | 619 | 21 |
-| [UX Designer](../../skills/paperclip-create-agent/references/agents/uxdesigner.md) | 1325 | 20 |
-| [Security Engineer](../../skills/paperclip-create-agent/references/agents/securityengineer.md) | 1724 | 28 |
-| [Chief of staff](../../server/src/onboarding-assets/first-task/chief-of-staff/AGENTS.md) | 164 | 25 |
-| [Catalog ceo](../../packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/ceo/AGENTS.md) | 377 | 20 |
-| [Catalog cto](../../packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/cto/AGENTS.md) | 205 | 17 |
-| [Catalog qa](../../packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/qa/AGENTS.md) | 183 | 17 |
-| [Catalog ux-designer](../../packages/teams-catalog/catalog/bundled/product/product-design/agents/ux-designer/AGENTS.md) | 305 | 17 |
-| [Catalog cto](../../packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/cto/AGENTS.md) | 212 | 22 |
-| [Catalog qa](../../packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/qa/AGENTS.md) | 171 | 22 |
-| [Catalog senior-coder](../../packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/senior-coder/AGENTS.md) | 201 | 20 |
-| [Catalog content-lead](../../packages/teams-catalog/catalog/optional/content/content-machine/agents/content-lead/AGENTS.md) | 16 | 16 |
+| Prompt                                                                                                                                      | Before words | After words |
+|---------------------------------------------------------------------------------------------------------------------------------------------|-------------:|------------:|
+| [Default CEO bundle](../../server/src/onboarding-assets/ceo/AGENTS.md)                                                                      |         1897 |          20 |
+| [Coder](../../skills/paperclip-create-agent/references/agents/coder.md)                                                                     |          652 |          18 |
+| [QA](../../skills/paperclip-create-agent/references/agents/qa.md)                                                                           |          619 |          21 |
+| [UX Designer](../../skills/paperclip-create-agent/references/agents/uxdesigner.md)                                                          |         1325 |          20 |
+| [Security Engineer](../../skills/paperclip-create-agent/references/agents/securityengineer.md)                                              |         1724 |          28 |
+| [Chief of staff](../../server/src/onboarding-assets/first-task/chief-of-staff/AGENTS.md)                                                    |          164 |          25 |
+| [Catalog ceo](../../packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/ceo/AGENTS.md)                            |          377 |          20 |
+| [Catalog cto](../../packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/cto/AGENTS.md)                            |          205 |          17 |
+| [Catalog qa](../../packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/qa/AGENTS.md)                              |          183 |          17 |
+| [Catalog ux-designer](../../packages/teams-catalog/catalog/bundled/product/product-design/agents/ux-designer/AGENTS.md)                     |          305 |          17 |
+| [Catalog cto](../../packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/cto/AGENTS.md)                   |          212 |          22 |
+| [Catalog qa](../../packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/qa/AGENTS.md)                     |          171 |          22 |
+| [Catalog senior-coder](../../packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/senior-coder/AGENTS.md) |          201 |          20 |
+| [Catalog content-lead](../../packages/teams-catalog/catalog/optional/content/content-machine/agents/content-lead/AGENTS.md)                 |           16 |          16 |
 
 ## Scope and compatibility
 
-- The CEO loader selects only `AGENTS.md`; legacy `HEARTBEAT.md`, `SOUL.md`, and `TOOLS.md` remain on disk for compatibility but are no longer part of new default bundles.
-- Company-supplied/custom and already-saved instruction bundles are not migrated or overwritten. Reporting lines, catalog slugs, skills, permissions, auth, budgets, scheduled routines, and approval controls keep their existing configuration paths.
-- The optional Content Lead was already one short role sentence and is unchanged. Specialized Summarizer, Reflection Coach, and Wiki Maintainer instructions are unchanged; their scope/output/review contracts require separate product-specific assessment.
-- This branch starts from master and is separate from draft PR #14948. The generic non-CEO fallback and shared runtime prompt reductions remain in that PR. It must land for hires using the server fallback to receive the eight-word generic manual.
-- Both native and legacy managed-bundle creation use the shared defaults. No native tool procedure or legacy API procedure is embedded in these role prompts.
+- The CEO loader selects only `AGENTS.md`; legacy `HEARTBEAT.md`, `SOUL.md`, and `TOOLS.md` remain on disk for
+  compatibility but are no longer part of new default bundles.
+- Company-supplied/custom and already-saved instruction bundles are not migrated or overwritten. Reporting lines,
+  catalog slugs, skills, permissions, auth, budgets, scheduled routines, and approval controls keep their existing
+  configuration paths.
+- The optional Content Lead was already one short role sentence and is unchanged. Specialized Summarizer, Reflection
+  Coach, and Wiki Maintainer instructions are unchanged; their scope/output/review contracts require separate
+  product-specific assessment.
+- This branch starts from master and is separate from draft PR #14948. The generic non-CEO fallback and shared runtime
+  prompt reductions remain in that PR. It must land for hires using the server fallback to receive the eight-word
+  generic manual.
+- Both native and legacy managed-bundle creation use the shared defaults. No native tool procedure or legacy API
+  procedure is embedded in these role prompts.
 
 ## How hires are drafted
 
-| Before | After |
-| --- | --- |
-| Role-specific templates were the default drafting path. | Templates are optional role examples. |
-| Unknown roles required a 60–150-line manual with eight sections. | Start with a short identity and responsibility paragraph. |
-| Every new agent needed an execution contract and repeated task procedures. | Keep reporting lines, capabilities, and skills in their configuration fields. |
+| Before                                                                           | After                                                                                                                  |
+|----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| Role-specific templates were the default drafting path.                          | Templates are optional role examples.                                                                                  |
+| Unknown roles required a 60–150-line manual with eight sections.                 | Start with a short identity and responsibility paragraph.                                                              |
+| Every new agent needed an execution contract and repeated task procedures.       | Keep reporting lines, capabilities, and skills in their configuration fields.                                          |
 | Templates prescribed reviewers, per-touch comments, and broad domain checklists. | Add detail only for a concrete requirement that the task, repository, skills, or configuration do not already express. |
-| The generated baseline could crowd out company instructions. | Preserve explicit requester instructions. |
+| The generated baseline could crowd out company instructions.                     | Preserve explicit requester instructions.                                                                              |
 
-The hiring skill still checks authority, adapter schemas, reporting lines, installed skills, timer settings, confidential workflows, and approval state. Its native-tool and legacy-API transport guidance stays separate.
+The hiring skill still checks authority, adapter schemas, reporting lines, installed skills, timer settings,
+confidential workflows, and approval state. Its native-tool and legacy-API transport guidance stays separate.
 
 <details><summary>Hiring skill drafting rules: before → after</summary>
 
@@ -199,7 +212,12 @@ You plan content themes, keep the editorial calendar current, and turn company u
 
 ## Full instruction diffs
 
-The following diffs compare the actual role bodies. The CEO `AGENTS.md` diff is shown here; removing its three siblings from default selection accounts for the remainder of the bundle reduction. Their compatibility source files are unchanged. The previous bundle also selected [HEARTBEAT.md](https://github.com/paperclipai/paperclip/blob/d6d88b9de2fc766637422cc43f985c747455a1b0/server/src/onboarding-assets/ceo/HEARTBEAT.md), [SOUL.md](https://github.com/paperclipai/paperclip/blob/d6d88b9de2fc766637422cc43f985c747455a1b0/server/src/onboarding-assets/ceo/SOUL.md), and [TOOLS.md](https://github.com/paperclipai/paperclip/blob/d6d88b9de2fc766637422cc43f985c747455a1b0/server/src/onboarding-assets/ceo/TOOLS.md); those links show their complete previous contents.
+The following diffs compare the actual role bodies. The CEO `AGENTS.md` diff is shown here; removing its three siblings
+from default selection accounts for the remainder of the bundle reduction. Their compatibility source files are
+unchanged. The previous bundle also
+selected [HEARTBEAT.md](https://github.com/paperclipai/paperclip/blob/d6d88b9de2fc766637422cc43f985c747455a1b0/server/src/onboarding-assets/ceo/HEARTBEAT.md), [SOUL.md](https://github.com/paperclipai/paperclip/blob/d6d88b9de2fc766637422cc43f985c747455a1b0/server/src/onboarding-assets/ceo/SOUL.md),
+and [TOOLS.md](https://github.com/paperclipai/paperclip/blob/d6d88b9de2fc766637422cc43f985c747455a1b0/server/src/onboarding-assets/ceo/TOOLS.md);
+those links show their complete previous contents.
 
 <details><summary>Default CEO bundle: before → after</summary>
 
@@ -929,10 +947,31 @@ The following diffs compare the actual role bodies. The CEO `AGENTS.md` diff is 
 
 ## Qualification
 
-The [independent three-request drafting simulation](2026-10-02-hiring-skill-drafting-evidence.json) produced short backend-engineer and release-coordinator role text, retained requested skills and disabled timers, used inherited authentication without literal credentials, and preserved requester-supplied security instructions exactly. It explicitly left schema confirmation and approval reconciliation pending. No API calls or hires occurred; this is drafting evidence, not live runtime qualification.
+The [independent three-request drafting simulation](2026-10-02-hiring-skill-drafting-evidence.json) produced short
+backend-engineer and release-coordinator role text, retained requested skills and disabled timers, used inherited
+authentication without literal credentials, and preserved requester-supplied security instructions exactly. It
+explicitly left schema confirmation and approval reconciliation pending. No API calls or hires occurred; this is
+drafting evidence, not live runtime qualification.
 
-Focused verification passes 99 server tests and eight shipped-catalog tests. The full build and repository typecheck pass. Credential-free E2E support checks pass 63 files / 842 tests, the E2E typecheck, two-cell hiring discovery, existing 50-cell everyday discovery, and the full 438-cell catalog. The full local `pnpm test:run` was started and stopped before replaying onto newer master, with its original output retained; it is not a completed full-suite pass. Complete checks on the submitted source head run in GitHub CI. The branch includes configuration and import checks for default CEO selection, explicit custom bundles, first-agent rendering, catalog role/reporting/skill metadata, generated catalog bytes, and prepared import sources. The hiring skill also receives a separate drafting simulation with synthetic discovery data. These are not live provider comparisons.
+Focused verification passes 99 server tests and eight shipped-catalog tests. The full build and repository typecheck
+pass. Credential-free E2E support checks pass 63 files / 842 tests, the E2E typecheck, two-cell hiring discovery,
+existing 50-cell everyday discovery, and the full 438-cell catalog. The full local `pnpm test:run` was started and
+stopped before replaying onto newer master, with its original output retained; it is not a completed full-suite pass.
+Complete checks on the submitted source head run in GitHub CI. The branch includes configuration and import checks for
+default CEO selection, explicit custom bundles, first-agent rendering, catalog role/reporting/skill metadata, generated
+catalog bytes, and prepared import sources. The hiring skill also receives a separate drafting simulation with synthetic
+discovery data. These are not live provider comparisons.
 
-The explicit-only `hiring-templates` suite starts from the source revision's real default CEO, requests the installed hiring skill and coder example, and checks one permanent coder hire, two independently scored saved JSON fixtures, and reuse of that same worker. Its local Codex and ACPX Claude cells expect five provider turns each. Successful source reads before the hire, served source hashes, saved instruction bundles, task ownership, account inheritance, and preservation of the first artifact form the evidence. Long historical templates remain admissible; absent or unrecognized read receipts make coverage uncomparable. These two cells have not yet run live.
+The explicit-only `hiring-templates` suite starts from the source revision's real default CEO, requests the installed
+hiring skill and coder example, and checks one permanent coder hire, two independently scored saved JSON fixtures, and
+reuse of that same worker. Its local Codex and ACPX Claude cells expect five provider turns each. Successful source
+reads before the hire, served source hashes, saved instruction bundles, task ownership, account inheritance, and
+preservation of the first artifact form the evidence. Long historical templates remain admissible; absent or
+unrecognized read receipts make coverage uncomparable. These two cells have not yet run live.
 
-Behavioral qualification of the removed CEO delegation/memory policy and QA/UX/security procedures is still outstanding. Existing live `hire-delegate-reuse` starts from a custom CEO studio prompt, so it does not directly qualify the shipped default CEO. The wizard-backed `first-task` suite records the actual first-agent persona and skill snapshots; it covers that selection path but does not by itself qualify hiring from the chief of staff. Preserve that distinction when interpreting existing results. No improved or equivalent outcomes are claimed from smaller prompts or configuration tests.
+Behavioral qualification of the removed CEO delegation/memory policy and QA/UX/security procedures is still outstanding.
+Existing live `hire-delegate-reuse` starts from a custom CEO studio prompt, so it does not directly qualify the shipped
+default CEO. The wizard-backed `first-task` suite records the actual first-agent persona and skill snapshots; it covers
+that selection path but does not by itself qualify hiring from the chief of staff. Preserve that distinction when
+interpreting existing results. No improved or equivalent outcomes are claimed from smaller prompts or configuration
+tests.

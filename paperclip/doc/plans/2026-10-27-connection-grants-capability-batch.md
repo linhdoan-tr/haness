@@ -54,14 +54,14 @@ batch. The final design incorporates the structural candidate's preparation
 continuation and differential test approach, plus the cache candidate's careful
 first-visit ordering and separate work counters.
 
-| Local experiment | Observed result | Limit |
-| --- | --- | --- |
-| Existing exported service, all-installed fixtures | 4 agents caused 16 target reads; 8 caused 64 | Synthetic database transport, not PostgreSQL |
-| Handwritten factored terminal phase compared with the current service | Six static output/fault cases matched; target reads fell 16 to 4 and 64 to 8 | Treatment omits preparation and is not the proposed production implementation |
-| General read-reuse experiment, 32 agents | Physical transport reads fell 3,168 to 36, but 1,024 target invocations remained | Demonstrates why caching alone can retain quadratic work |
-| Existing policy with a grant scoped to one agent and no installations | Named candidate allowed; targetless request denied | Rules out an extra targetless authorization preflight |
-| Existing service with an unavailable retained target | Normal capability denied; `mutation: false` shortcut allowed | Rules out bypassing retained installation checks |
-| Existing continuation after membership removal | Fresh `reauthorize` denied | Does not prove a future batch's freshness |
+| Local experiment                                                      | Observed result                                                                  | Limit                                                                         |
+|-----------------------------------------------------------------------|----------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| Existing exported service, all-installed fixtures                     | 4 agents caused 16 target reads; 8 caused 64                                     | Synthetic database transport, not PostgreSQL                                  |
+| Handwritten factored terminal phase compared with the current service | Six static output/fault cases matched; target reads fell 16 to 4 and 64 to 8     | Treatment omits preparation and is not the proposed production implementation |
+| General read-reuse experiment, 32 agents                              | Physical transport reads fell 3,168 to 36, but 1,024 target invocations remained | Demonstrates why caching alone can retain quadratic work                      |
+| Existing policy with a grant scoped to one agent and no installations | Named candidate allowed; targetless request denied                               | Rules out an extra targetless authorization preflight                         |
+| Existing service with an unavailable retained target                  | Normal capability denied; `mutation: false` shortcut allowed                     | Rules out bypassing retained installation checks                              |
+| Existing continuation after membership removal                        | Fresh `reauthorize` denied                                                       | Does not prove a future batch's freshness                                     |
 
 All three local proof scripts were rerun successfully by the primary agent and
 the independent judge. They execute unchanged exported services over synthetic

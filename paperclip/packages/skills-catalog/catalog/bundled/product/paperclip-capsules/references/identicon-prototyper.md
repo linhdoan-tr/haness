@@ -1,6 +1,7 @@
 # Identicon Prototyper
 
-Use this reference when generating or reviewing deterministic Paperclip capsule identicons/profile pills. Prototype source paths, when the Paperclip content repository is available:
+Use this reference when generating or reviewing deterministic Paperclip capsule identicons/profile pills. Prototype
+source paths, when the Paperclip content repository is available:
 
 - `paperclip-content/design/PAP-11825/paperclip-capsule-identicon-prototyper/README.md`
 - `paperclip-content/design/PAP-11825/paperclip-capsule-identicon-prototyper/src/identicon.ts`
@@ -16,7 +17,8 @@ The renderer scopes deterministic output by:
 normalized seed + variant + density + theme
 ```
 
-Additional options such as color space, color scheme, motion, and manual angle affect the rendered SVG and must still be recorded for reproducibility.
+Additional options such as color space, color scheme, motion, and manual angle affect the rendered SVG and must still be
+recorded for reproducibility.
 
 Default app state:
 
@@ -40,22 +42,22 @@ Geometry:
 
 Gradient variants use smooth color only, not dot or stripe patterns:
 
-| Variant id | UI label | Use |
-| --- | --- | --- |
-| `gradient-smooth` | Smooth | Clean two-tone linear gradient. |
-| `gradient-soft` | Sheen | Linear gradient plus a soft radial white highlight near the top. |
-| `gradient-mesh` | Mesh | Base gradient plus overlapping seeded radial color blobs. |
-| `gradient-aurora` | Aurora | Multi-stop diagonal ribbon using three hues plus a broad soft band. |
+| Variant id        | UI label | Use                                                                 |
+|-------------------|----------|---------------------------------------------------------------------|
+| `gradient-smooth` | Smooth   | Clean two-tone linear gradient.                                     |
+| `gradient-soft`   | Sheen    | Linear gradient plus a soft radial white highlight near the top.    |
+| `gradient-mesh`   | Mesh     | Base gradient plus overlapping seeded radial color blobs.           |
+| `gradient-aurora` | Aurora   | Multi-stop diagonal ribbon using three hues plus a broad soft band. |
 
 Dither variants quantize the gradient ramp and emit one SVG path per tone level:
 
-| Variant id | UI label | Algorithm |
-| --- | --- | --- |
-| `dither-floyd` | Floyd | Floyd-Steinberg error diffusion; compact classic grain. |
-| `dither-atkinson` | Atkinson | Atkinson error diffusion; crisp Mac-era contrast. |
-| `dither-jjn` | JJN | Jarvis-Judice-Ninke wide-kernel diffusion; smoother photographic grain. |
-| `dither-bayer4` | Bayer 4 | Ordered dithering with a 4x4 Bayer matrix. |
-| `dither-bayer8` | Bayer 8 | Ordered dithering with a recursively built 8x8 Bayer matrix. |
+| Variant id         | UI label   | Algorithm                                                                        |
+|--------------------|------------|----------------------------------------------------------------------------------|
+| `dither-floyd`     | Floyd      | Floyd-Steinberg error diffusion; compact classic grain.                          |
+| `dither-atkinson`  | Atkinson   | Atkinson error diffusion; crisp Mac-era contrast.                                |
+| `dither-jjn`       | JJN        | Jarvis-Judice-Ninke wide-kernel diffusion; smoother photographic grain.          |
+| `dither-bayer4`    | Bayer 4    | Ordered dithering with a 4x4 Bayer matrix.                                       |
+| `dither-bayer8`    | Bayer 8    | Ordered dithering with a recursively built 8x8 Bayer matrix.                     |
 | `dither-bluenoise` | Blue Noise | Hash-based void-and-cluster-style threshold mask; avoids visible grid structure. |
 
 ## Color Systems
@@ -115,12 +117,13 @@ Dither grid:
 - Column count is clamped from roughly `size / 8`, with a minimum of `14` and maximum of `34`.
 - Row count follows capsule height/cell width so the cells stay proportional.
 - Error diffusion kernels:
-  - Floyd-Steinberg divisor `16`
-  - Atkinson divisor `8`
-  - Jarvis-Judice-Ninke divisor `48`
+    - Floyd-Steinberg divisor `16`
+    - Atkinson divisor `8`
+    - Jarvis-Judice-Ninke divisor `48`
 - Ordered dithers shift the target ramp by threshold before rounding to the nearest tone.
 
-Use lower density for bolder two-tone marks, mid density for readable profile icons, and high density for richer dither studies. Avoid using dither algorithms for product status indicators; those are a different capsule family.
+Use lower density for bolder two-tone marks, mid density for readable profile icons, and high density for richer dither
+studies. Avoid using dither algorithms for product status indicators; those are a different capsule family.
 
 ## Recommended Combinations
 
@@ -138,7 +141,8 @@ The prototype's study sections provide known-good pairings:
 - Blue noise + OKLCH `Vivid`
 - Dither mix + OKLCH `Cinema`
 
-Use these combinations first when a prompt asks for sophisticated capsule marks. Explore other schemes only when the request is explicitly exploratory.
+Use these combinations first when a prompt asks for sophisticated capsule marks. Explore other schemes only when the
+request is explicitly exploratory.
 
 ## Themes, Motion, And Randomization
 
@@ -150,7 +154,8 @@ Themes:
 
 Motion:
 
-- Motion adds a subtle vertical SVG `animateTransform` translate wave: `0 -3; 0 3; 0 -3` over `4s`, repeating indefinitely.
+- Motion adds a subtle vertical SVG `animateTransform` translate wave: `0 -3; 0 3; 0 -3` over `4s`, repeating
+  indefinitely.
 - Turn motion off for static exports, grid previews, and reduced-motion contexts.
 - Keyboard `Space` replays motion in the prototype.
 
@@ -158,7 +163,8 @@ Randomize behavior:
 
 - Randomizes style, color space/scheme, gradient angle, density, motion, and seed.
 - Keeps Size and Theme stable.
-- Seed words include `atlas`, `budget`, `capsule`, `delta`, `forge`, `governance`, `hermes`, `ledger`, `signal`, and `thread`.
+- Seed words include `atlas`, `budget`, `capsule`, `delta`, `forge`, `governance`, `hermes`, `ledger`, `signal`, and
+  `thread`.
 
 ## Export And Share
 

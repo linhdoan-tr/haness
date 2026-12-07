@@ -1,5 +1,5 @@
-import type { ResolvedWorkspaceResource, WorkspaceFileSelector } from "@paperclipai/shared";
-import type { ParsedWorkspaceFileRef } from "./workspace-file-parser";
+import type {ResolvedWorkspaceResource, WorkspaceFileSelector} from "@paperclipai/shared";
+import type {ParsedWorkspaceFileRef} from "./workspace-file-parser";
 
 /** Server cap on `POST /file-resources/availability` (`queries` max length). */
 export const WORKSPACE_FILE_AVAILABILITY_MAX_BATCH = 100;
@@ -9,10 +9,10 @@ export const WORKSPACE_FILE_AVAILABILITY_STALE_MS = 30_000;
 
 /** The subset of a parsed ref that identifies an availability lookup. */
 export interface WorkspaceFileAvailabilityRef {
-  path: string;
-  workspace: WorkspaceFileSelector;
-  projectId: string | null;
-  workspaceId: string | null;
+    path: string;
+    workspace: WorkspaceFileSelector;
+    projectId: string | null;
+    workspaceId: string | null;
 }
 
 /**
@@ -21,27 +21,27 @@ export interface WorkspaceFileAvailabilityRef {
  * of repeating an unconstrained auto-discovery pass.
  */
 export interface WorkspaceFileAvailabilityTarget {
-  workspace: WorkspaceFileSelector;
-  projectId: string | null;
-  workspaceId: string | null;
-  projectName: string | null;
+    workspace: WorkspaceFileSelector;
+    projectId: string | null;
+    workspaceId: string | null;
+    projectName: string | null;
 }
 
 export type WorkspaceFileAvailability =
-  /** Not yet requested, in flight, or the batch failed — render as plain code. */
-  | { state: "pending" }
-  | { state: "unavailable"; reason: string | null }
-  | { state: "openable"; target: WorkspaceFileAvailabilityTarget };
+/** Not yet requested, in flight, or the batch failed — render as plain code. */
+    | { state: "pending" }
+    | { state: "unavailable"; reason: string | null }
+    | { state: "openable"; target: WorkspaceFileAvailabilityTarget };
 
-export const WORKSPACE_FILE_AVAILABILITY_PENDING: WorkspaceFileAvailability = { state: "pending" };
+export const WORKSPACE_FILE_AVAILABILITY_PENDING: WorkspaceFileAvailability = {state: "pending"};
 
 export function workspaceFileAvailabilityRef(ref: ParsedWorkspaceFileRef): WorkspaceFileAvailabilityRef {
-  return {
-    path: ref.path,
-    workspace: ref.workspace ?? "auto",
-    projectId: ref.projectId ?? null,
-    workspaceId: ref.workspaceId ?? null,
-  };
+    return {
+        path: ref.path,
+        workspace: ref.workspace ?? "auto",
+        projectId: ref.projectId ?? null,
+        workspaceId: ref.workspaceId ?? null,
+    };
 }
 
 /**
@@ -50,20 +50,20 @@ export function workspaceFileAvailabilityRef(ref: ParsedWorkspaceFileRef): Works
  * to the requests that produced them without relying on array order.
  */
 export function workspaceFileAvailabilityKey(ref: WorkspaceFileAvailabilityRef): string {
-  return JSON.stringify([ref.workspace, ref.projectId, ref.workspaceId, ref.path]);
+    return JSON.stringify([ref.workspace, ref.projectId, ref.workspaceId, ref.path]);
 }
 
 /** Split a deduplicated ref list into request-sized chunks. */
 export function chunkWorkspaceFileAvailabilityRefs<T>(
-  refs: T[],
-  size: number = WORKSPACE_FILE_AVAILABILITY_MAX_BATCH,
+    refs: T[],
+    size: number = WORKSPACE_FILE_AVAILABILITY_MAX_BATCH,
 ): T[][] {
-  if (refs.length <= size) return refs.length > 0 ? [refs] : [];
-  const chunks: T[][] = [];
-  for (let index = 0; index < refs.length; index += size) {
-    chunks.push(refs.slice(index, index + size));
-  }
-  return chunks;
+    if (refs.length <= size) return refs.length > 0 ? [refs] : [];
+    const chunks: T[][] = [];
+    for (let index = 0; index < refs.length; index += size) {
+        chunks.push(refs.slice(index, index + size));
+    }
+    return chunks;
 }
 
 /**
@@ -72,22 +72,22 @@ export function chunkWorkspaceFileAvailabilityRefs<T>(
  * scoped to the issue already.
  */
 export function workspaceFileAvailabilityTarget(
-  resource: ResolvedWorkspaceResource,
+    resource: ResolvedWorkspaceResource,
 ): WorkspaceFileAvailabilityTarget {
-  if (resource.workspaceKind === "project_workspace" && resource.projectId && resource.workspaceId) {
+    if (resource.workspaceKind === "project_workspace" && resource.projectId && resource.workspaceId) {
+        return {
+            workspace: "project",
+            projectId: resource.projectId,
+            workspaceId: resource.workspaceId,
+            projectName: resource.projectName ?? null,
+        };
+    }
     return {
-      workspace: "project",
-      projectId: resource.projectId,
-      workspaceId: resource.workspaceId,
-      projectName: resource.projectName ?? null,
+        workspace: resource.workspaceKind === "project_workspace" ? "project" : "execution",
+        projectId: null,
+        workspaceId: null,
+        projectName: resource.projectName ?? null,
     };
-  }
-  return {
-    workspace: resource.workspaceKind === "project_workspace" ? "project" : "execution",
-    projectId: null,
-    workspaceId: null,
-    projectName: resource.projectName ?? null,
-  };
 }
 
 /**
@@ -96,12 +96,12 @@ export function workspaceFileAvailabilityTarget(
  * unsupported, and unmatched refs stay ordinary inline code.
  */
 export function workspaceFileAvailabilityFromResult(result: {
-  openable: boolean;
-  unavailableReason?: string | null;
-  resource: ResolvedWorkspaceResource | null;
+    openable: boolean;
+    unavailableReason?: string | null;
+    resource: ResolvedWorkspaceResource | null;
 }): WorkspaceFileAvailability {
-  if (!result.openable || !result.resource) {
-    return { state: "unavailable", reason: result.unavailableReason ?? null };
-  }
-  return { state: "openable", target: workspaceFileAvailabilityTarget(result.resource) };
+    if (!result.openable || !result.resource) {
+        return {state: "unavailable", reason: result.unavailableReason ?? null};
+    }
+    return {state: "openable", target: workspaceFileAvailabilityTarget(result.resource)};
 }

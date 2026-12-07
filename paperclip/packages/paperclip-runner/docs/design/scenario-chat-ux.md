@@ -8,8 +8,8 @@ existing 7C mock adapter, 7D semantic catalog, and 7F explorer components.
 Companion records: [Capability interaction map](capability-scenario-explorer-ux.md)
 (the 7F contract — everything not overridden here is inherited verbatim),
 [Live console interaction map](live-console-interaction-map.md) (chat console
-baseline), [SDK component decisions](sdk-component-decisions.md).
-(annotated desktop + mobile renders in `.paperclip-local/evidence/capability/`,
+baseline), [SDK component decisions](sdk-component-decisions.md). (annotated desktop + mobile renders in
+`.paperclip-local/evidence/capability/`,
 `scenario-chat-*` slugs).
 
 Scenario chat adds a **Codex-style interactive chat** over the same package-local
@@ -29,8 +29,8 @@ stream.
 
 - Surface name in the UI: **Scenario chat** (header: “Capability scenario chat —
   mock control plane”).
-- All 7F §0 vocabulary carries over exactly: **task** in copy; machine values
-  (case IDs, `MCK-102`, grants, JSON) verbatim in `--pcr-font-mono`;
+- All 7F §0 vocabulary carries over exactly: **task** in copy; machine values (case IDs, `MCK-102`, grants, JSON)
+  verbatim in `--pcr-font-mono`;
   disposition labels **Control plane / Always tool / Optional tool**; parity
   statuses **Pass / Fail / Intentional gap / Not run** always icon + text.
 - A **turn** is one user message and everything the runtime records until the
@@ -55,8 +55,8 @@ Desktop (≥ 64rem), three regions, one React tree:
 - **Center column (fluid, max `--pcr-center-width`, 48rem):** the **chat** —
   session header, conversation, and composer. Primary surface, strongest
   hierarchy. The composer is pinned to the bottom of the column.
-- **Right rail (26rem, proposed token `--pcr-activity-width`):** the
-  **Activity stream** — the ordered per-turn evidence (§4). Open by default
+- **Right rail (26rem, proposed token `--pcr-activity-width`):** the **Activity stream** — the ordered per-turn evidence
+  (§4). Open by default
   on desktop; it carries the acceptance evidence, so it is never a
   collapsed-by-default drawer on desktop.
 
@@ -66,11 +66,10 @@ pattern (a `radiogroup`, per 7F revision 4), with exactly two segments:
 composer is sticky at the bottom of the Chat segment (thumb zone). The
 Activity segment contains the complete §4 stream as stacked cards — mobile
 gets **all** the evidence, never a summary-only view. A count chip on the
-Activity segment surfaces attention states without opening it
-(“Activity · 1 deny”).
+Activity segment surfaces attention states without opening it (“Activity · 1 deny”).
 
-Density: diagnostic-console dense. All values from `--pcr-*` tokens only
-(`DESIGN.md` principles 2–4); the two 7F token-layer overrides (badge
+Density: diagnostic-console dense. All values from `--pcr-*` tokens only (`DESIGN.md` principles 2–4); the two 7F
+token-layer overrides (badge
 min-width / text-transform, 7F revision 5) apply to the chat surface too.
 
 ## 2. Session header, scenario selection, reset and replay
@@ -79,11 +78,11 @@ The session header replaces the 7F run header on chat routes:
 
 - **Row 1:** case ID (mono) + title, group badge, disposition badge.
 - **Row 2 — session status chip**, exactly one of:
-  - **Live · Codex (bounded)** (accent surface) — a real model is connected
-    through the server-side relay;
-  - **Replay · deterministic** (muted surface) — the scripted session is
-    playing or played;
-  - **Idle** (muted) — seeded, no turns yet.
+    - **Live · Codex (bounded)** (accent surface) — a real model is connected
+      through the server-side relay;
+    - **Replay · deterministic** (muted surface) — the scripted session is
+      playing or played;
+    - **Idle** (muted) — seeded, no turns yet.
 - **Row 3 — controls:** mode segmented control (`Replay (scripted)` default /
   `Codex (bounded)` when the relay is reachable — same availability and
   disabled-reason rules as 7F §3.1), **Reset session**, and **Replay**
@@ -114,8 +113,8 @@ must attribute any row to its actor in two seconds):
    Reasoning summaries, when the driver emits them, use `reasoning-item`
    behind its existing disclosure.
 3. **Agent tool work** — semantic calls render inline in the conversation as
-   collapsed `tool-item` cards on `--pcr-surface-raised`: operation ID
-   (mono) + disposition badge + one-phrase outcome. Expansion shows the 7D
+   collapsed `tool-item` cards on `--pcr-surface-raised`: operation ID (mono) + disposition badge + one-phrase outcome.
+   Expansion shows the 7D
    descriptor fields exactly as in 7F §3.2 (arguments, result, claims,
    idempotency, redaction chips). Denied calls render in place on
    `--pcr-danger-surface` with the typed denial (operation, missing claim,
@@ -141,8 +140,8 @@ The composer is the SDK `Composer` with its existing state machine —
 `idle / submitting / active-turn (Steer) / interrupting / disconnected /
 terminal` — and keyboard contract (Enter sends, Shift+Enter newline, Escape
 moves focus to Stop during a turn). In Replay mode the composer renders
-`disconnected`-style with the reason “Scripted replay — switch to Codex
-(bounded) to chat live” and the Replay control adjacent; free-text input is
+`disconnected`-style with the reason “Scripted replay — switch to Codex (bounded) to chat live” and the Replay control
+adjacent; free-text input is
 a live-driver capability, not a replay capability.
 
 ## 4. Activity stream (per-turn evidence)
@@ -191,13 +190,13 @@ route (§9), never protocol state.
 
 ## 5. Actor distinction (binding summary)
 
-| Actor | Surface | Marker |
-| --- | --- | --- |
-| User | `--pcr-accent-surface` bubble, right-aligned | — |
-| Model output | `--pcr-card` message card, left-aligned | streaming caret |
-| Agent tool work | `--pcr-surface-raised` collapsed card, conversation-indented | mono operation + disposition badge |
-| Control plane | `--pcr-muted` full-width strip | “Control plane” badge + gutter glyph |
-| Denied (any) | `--pcr-danger-surface` in place | Deny icon + text |
+| Actor           | Surface                                                      | Marker                               |
+|-----------------|--------------------------------------------------------------|--------------------------------------|
+| User            | `--pcr-accent-surface` bubble, right-aligned                 | —                                    |
+| Model output    | `--pcr-card` message card, left-aligned                      | streaming caret                      |
+| Agent tool work | `--pcr-surface-raised` collapsed card, conversation-indented | mono operation + disposition badge   |
+| Control plane   | `--pcr-muted` full-width strip                               | “Control plane” badge + gutter glyph |
+| Denied (any)    | `--pcr-danger-surface` in place                              | Deny icon + text                     |
 
 No view — chat, activity, expanded detail — may render a fact without its
 actor attribution. If a record ever lacks attribution, that is a 7C artifact
@@ -215,18 +214,18 @@ trade against persisting conversation content).
 
 ## 7. States that must be designed, not defaulted
 
-| State | Surface | Rendering |
-| --- | --- | --- |
-| No scenario selected | Chat + activity | Intro card (corpus stats + “Pick a scenario to start chatting” + three example deep links); activity rail shows the 7F corpus summary. No dead panels. |
-| Seeded, no turns | Chat | Turn-0 control-plane strips render immediately (checkout, exposure); composer focused and ready in Codex mode; primed hint in Replay mode (“Replay the scripted session, or switch to Codex (bounded)”). |
-| Turn streaming | All | Model card streams; composer in `active-turn` (Steer + Stop); the pending turn’s activity group shows a live-updating header (“Turn 3 · running”); controls that would corrupt the run (Reset, Replay, mode switch, scenario switch) disable with reasons. |
-| Turn failed (harness/driver error) | Chat | Danger strip in place with the exact diagnostic and a “Retry turn” affordance; the partial activity group stays visible and is labeled partial. Never silently reset. |
-| Denied operation | Chat + activity | §3/§4 danger rendering; the Activity segment chip counts denials. |
-| Relay unavailable | Session header + composer | Codex option disabled with reason; Replay mode fully usable; composer disabled-reason names the relay, not a generic error. |
-| Session terminal | Composer | `terminal` state with its existing hint (“This session is closed. Replay it or reset the session state.”). |
-| Reset confirm | Dialog | §2; focus returns to the composer after either outcome. |
-| Long JSON / long code / long unbroken strings | Everywhere | `overflow-wrap: anywhere` on prose and key-value values; `pre` blocks may scroll **internally** (x) with a visible affordance, but the page never scrolls horizontally at any viewport ≥ 320px — the 7F `min-w-0` discipline is a hard gate at 390×844. |
-| Unknown case ID in route | Chat | The 7F named error card (“No scenario named …”) — not a silent home fallback (closes 7F revision 10’s accepted gap for chat routes). |
+| State                                         | Surface                   | Rendering                                                                                                                                                                                                                                                  |
+|-----------------------------------------------|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| No scenario selected                          | Chat + activity           | Intro card (corpus stats + “Pick a scenario to start chatting” + three example deep links); activity rail shows the 7F corpus summary. No dead panels.                                                                                                     |
+| Seeded, no turns                              | Chat                      | Turn-0 control-plane strips render immediately (checkout, exposure); composer focused and ready in Codex mode; primed hint in Replay mode (“Replay the scripted session, or switch to Codex (bounded)”).                                                   |
+| Turn streaming                                | All                       | Model card streams; composer in `active-turn` (Steer + Stop); the pending turn’s activity group shows a live-updating header (“Turn 3 · running”); controls that would corrupt the run (Reset, Replay, mode switch, scenario switch) disable with reasons. |
+| Turn failed (harness/driver error)            | Chat                      | Danger strip in place with the exact diagnostic and a “Retry turn” affordance; the partial activity group stays visible and is labeled partial. Never silently reset.                                                                                      |
+| Denied operation                              | Chat + activity           | §3/§4 danger rendering; the Activity segment chip counts denials.                                                                                                                                                                                          |
+| Relay unavailable                             | Session header + composer | Codex option disabled with reason; Replay mode fully usable; composer disabled-reason names the relay, not a generic error.                                                                                                                                |
+| Session terminal                              | Composer                  | `terminal` state with its existing hint (“This session is closed. Replay it or reset the session state.”).                                                                                                                                                 |
+| Reset confirm                                 | Dialog                    | §2; focus returns to the composer after either outcome.                                                                                                                                                                                                    |
+| Long JSON / long code / long unbroken strings | Everywhere                | `overflow-wrap: anywhere` on prose and key-value values; `pre` blocks may scroll **internally** (x) with a visible affordance, but the page never scrolls horizontally at any viewport ≥ 320px — the 7F `min-w-0` discipline is a hard gate at 390×844.    |
+| Unknown case ID in route                      | Chat                      | The 7F named error card (“No scenario named …”) — not a silent home fallback (closes 7F revision 10’s accepted gap for chat routes).                                                                                                                       |
 
 ## 8. Touch, keyboard, focus, accessibility
 
@@ -279,8 +278,8 @@ Hash routing, extending the 7F scheme:
 
 ## 10. Package-local implementation guidance (7I)
 
-- **Reuse first.** The chat column composes the SDK chat kit
-  (`conversation`, `message`, `tool-item`, `reasoning-item`, `Composer`,
+- **Reuse first.** The chat column composes the SDK chat kit (`conversation`, `message`, `tool-item`, `reasoning-item`,
+  `Composer`,
   `Dialog`, `Badge`, `Banner`) — `RunnerConsoleApp` itself is *not* the
   shell (same 7F ruling: compose parts, don’t adopt the console’s
   session-timeline IA). The activity stream composes the existing explorer
@@ -318,13 +317,13 @@ Evidence lands in `.paperclip-local/evidence/capability/` as
 from §9 routes after `data-chat-state="settled"`. Mobile captures must show
 the correct active segment and no horizontal scrollbar.
 
-| # | Slug | Route | Expected visible evidence |
-| --- | --- | --- | --- |
-| 1 | `chat-home` | `#/chat` | Picker + chat intro; no dead panels. |
-| 2 | `chat-session` | `#/chat/ix-checkbox-01?replay=fake` | Turn-0 control-plane strips; user/model/tool/control-plane grammars all distinguishable; turn activity strips with counts; composer in its mode-correct state; desktop shows the activity rail with the newest turn expanded. |
-| 3 | `chat-denied` | `#/chat/ap-mcp-gate-01?replay=fake&view=activity&turn=2` | Denied call on danger surface in both conversation and authorization section; missing claim + reason; Activity segment chip counting the deny (mobile). |
-| 4 | `chat-activity-diff` | `#/chat/ix-checkbox-01?replay=fake&view=activity&turn=3` | Turn group with exposure counts, calls, authorization, control-plane rows, per-turn state diff (changed vs unchanged domains), reconciliation/wake row, turn parity verdict. |
-| 5 | `chat-streaming` | `#/chat/ap-mcp-gate-01?replay=fake&stage=streaming` | Streaming model card, composer `active-turn` (Steer/Stop), pending activity group header, disabled session controls with reasons. Exempt from pixel determinism; capture once per viewport. |
+| # | Slug                 | Route                                                    | Expected visible evidence                                                                                                                                                                                                     |
+|---|----------------------|----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1 | `chat-home`          | `#/chat`                                                 | Picker + chat intro; no dead panels.                                                                                                                                                                                          |
+| 2 | `chat-session`       | `#/chat/ix-checkbox-01?replay=fake`                      | Turn-0 control-plane strips; user/model/tool/control-plane grammars all distinguishable; turn activity strips with counts; composer in its mode-correct state; desktop shows the activity rail with the newest turn expanded. |
+| 3 | `chat-denied`        | `#/chat/ap-mcp-gate-01?replay=fake&view=activity&turn=2` | Denied call on danger surface in both conversation and authorization section; missing claim + reason; Activity segment chip counting the deny (mobile).                                                                       |
+| 4 | `chat-activity-diff` | `#/chat/ix-checkbox-01?replay=fake&view=activity&turn=3` | Turn group with exposure counts, calls, authorization, control-plane rows, per-turn state diff (changed vs unchanged domains), reconciliation/wake row, turn parity verdict.                                                  |
+| 5 | `chat-streaming`     | `#/chat/ap-mcp-gate-01?replay=fake&stage=streaming`      | Streaming model card, composer `active-turn` (Steer/Stop), pending activity group header, disabled session controls with reasons. Exempt from pixel determinism; capture once per viewport.                                   |
 
 The scripted fixtures for `ix-checkbox-01` and `ap-mcp-gate-01` chat
 sessions are new 7I fixtures (the 7F fake-agent plans are single-shot, not
@@ -343,15 +342,15 @@ made from §1–§11 is recorded here rather than left for a reviewer to discove
 1. **Mode names: `Scripted (deterministic)` / `Codex (bounded)`, and the
    composer stays usable in scripted mode.** §3 said replay mode renders the
    composer `disconnected` because "free-text input is a live-driver
-   capability". With the provider relay unavailable in the package-local demo
-   (the same 7F §3.1 condition), that rule would have made the phase's own
+   capability". With the provider relay unavailable in the package-local demo (the same 7F §3.1 condition), that rule
+   would have made the phase's own
    acceptance — "a user can complete successful and denied mock Paperclip
    interactions from chat" — unreachable. Scripted mode therefore accepts a
    prompt and drives the next recorded turn against the live mock core, and the
    composer note says exactly that, with the number of scripted turns left. The
    board is never told a model wrote the reply.
-2. **`replay=fake` plays once per session, not per route.** An explicit
-   **Reset session** on a `replay=fake` route returns to the seeded turn 0 and
+2. **`replay=fake` plays once per session, not per route.** An explicit **Reset session** on a `replay=fake` route
+   returns to the seeded turn 0 and
    stays there; the route's auto-play applies to the first session only.
    Otherwise reset would be undone in the same frame by the route replaying,
    which is the opposite of what §2 promises.
@@ -410,8 +409,8 @@ recorded. Notes where the ruling needed evidence beyond the text:
   accepted**; hand-staged captures were a race and a deterministic stage is
   the right fix. The *current staging depth* fails §7 and the shot-5 matrix
   row — see revisions 12–13.
-- **7 (`turn=3`) — accepted.** The mock core wakes on interaction
-  *resolution*, not request; a board-owned resolution producing the real
+- **7 (`turn=3`) — accepted.** The mock core wakes on interaction *resolution*, not request; a board-owned resolution
+  producing the real
   `wake.scheduled` row demonstrates the phase's point without fabricating a
   wake. Shot 4's evidence confirms the reconciliation row renders in the
   turn diff, badged Control plane.
@@ -435,8 +434,8 @@ shot 5 is gated on):
 12. **Fix required — staged streaming must hold the activity stream too.**
     At `stage=streaming` the transcript is held mid-turn and the chat shows
     "Turn 2 · running", but the activity rail renders the held turn fully
-    settled: calls the transcript has not shown yet, the state diff, and a
-    **parity verdict** — under a header promising evidence appears "as the
+    settled: calls the transcript has not shown yet, the state diff, and a **parity verdict** — under a header promising
+    evidence appears "as the
     conversation happens". A surface whose whole premise is honest evidence
     must not show a verdict for a turn it says is still running (§4 source
     of truth; §7 streaming row: "the pending turn's activity group shows a
@@ -468,8 +467,8 @@ Re-acceptance: re-run deferred recorded-evidence campaign and hand back only the
 
 ## 11c. Re-acceptance ruling (TASK-16920 closing, UXDesigner, 2026-08-09)
 
-Shot 5 (`chat-streaming`, both viewports, re-captured in `c8422d1aaa`) is
-**accepted**. Revisions 12–14 verified against the new captures and the
+Shot 5 (`chat-streaming`, both viewports, re-captured in `c8422d1aaa`) is **accepted**. Revisions 12–14 verified against
+the new captures and the
 code:
 
 - **12 fixed.** The activity rail now consumes the same reveal ceiling as
@@ -490,14 +489,14 @@ produced **byte-identical** `chat-streaming` PNGs at both viewports.
 
 15. **Post-capture copy change (demo-hardening commits `0566a9f3ca`,
     `362754a633`) — accepted, evidence refreshed.** After shots 1–4 were
-    recorded, the composer helper gained a synthetic-demo disclaimer
-    ("Synthetic demo only. Session state is memory-only and is cleared on
+    recorded, the composer helper gained a synthetic-demo disclaimer ("Synthetic demo only. Session state is memory-only
+    and is cleared on
     reset, expiry, or restart; do not enter confidential or regulated
     data.") and the mock-core wording changed to "isolated" /
     "package-local". Both are improvements — the disclaimer is an honest
     trust signal consistent with this surface's premise, and the wording is
-    more accurate — but they made the committed shot 1–4 captures stale
-    (divergence would otherwise be silent, failing §11's own rule). The
+    more accurate — but they made the committed shot 1–4 captures stale (divergence would otherwise be silent, failing
+    §11's own rule). The
     five affected PNGs (`chat-home` desktop, `chat-session` both,
     `chat-denied` desktop, `chat-activity-diff` desktop) were re-recorded
     at review time; the disclaimer verified to wrap cleanly at 390×844 with

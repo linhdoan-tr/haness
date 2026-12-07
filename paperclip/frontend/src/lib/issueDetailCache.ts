@@ -1,17 +1,17 @@
-import type { QueryClient } from "@tanstack/react-query";
-import type { InstanceExperimentalSettings, Issue, IssueComment } from "@paperclipai/shared";
-import { issuesApi } from "@/api/issues";
-import { getIssueRecentCommentsQueryOptions } from "./issue-comment-window-query";
+import type {QueryClient} from "@tanstack/react-query";
+import type {InstanceExperimentalSettings, Issue, IssueComment} from "@paperclipai/shared";
+import {issuesApi} from "@/api/issues";
+import {getIssueRecentCommentsQueryOptions} from "./issue-comment-window-query";
 import {
-  prefetchIssueChatHistory,
-  prefetchIssueCommentInputFacts,
-  recentIssueActivityQueryKey,
-  recentIssueRunWindowQueryKey,
+    prefetchIssueChatHistory,
+    prefetchIssueCommentInputFacts,
+    recentIssueActivityQueryKey,
+    recentIssueRunWindowQueryKey,
 } from "./issue-chat-history-queries";
-import { readFromIssueChatBootstrap, startIssueChatBootstrap } from "./issue-chat-bootstrap";
-import { isRestoredSavedRead } from "./persisted-query-cache";
-import { queryKeys } from "@/lib/queryKeys";
-import { getNextIssueCommentPageParam, ISSUE_COMMENT_PAGE_SIZE } from "@/lib/optimistic-issue-comments";
+import {readFromIssueChatBootstrap, startIssueChatBootstrap} from "./issue-chat-bootstrap";
+import {isRestoredSavedRead} from "./persisted-query-cache";
+import {queryKeys} from "@/lib/queryKeys";
+import {getNextIssueCommentPageParam, ISSUE_COMMENT_PAGE_SIZE} from "@/lib/optimistic-issue-comments";
 
 const ISSUE_DETAIL_QUERY_PREFIX = ["issues", "detail"] as const;
 export const ISSUE_DETAIL_STALE_TIME_MS = 60_000;
@@ -24,196 +24,196 @@ export const ISSUE_DETAIL_STALE_TIME_MS = 60_000;
 export const ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS = 30_000;
 
 function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
+    return typeof value === "string" && value.length > 0;
 }
 
 function collectIssueRefs(
-  issueRef: string | null | undefined,
-  issue?: Pick<Issue, "id" | "identifier"> | null,
+    issueRef: string | null | undefined,
+    issue?: Pick<Issue, "id" | "identifier"> | null,
 ): string[] {
-  const refs = new Set<string>();
-  if (isNonEmptyString(issueRef)) refs.add(issueRef);
-  if (isNonEmptyString(issue?.id)) refs.add(issue.id);
-  if (isNonEmptyString(issue?.identifier)) refs.add(issue.identifier);
-  return Array.from(refs);
+    const refs = new Set<string>();
+    if (isNonEmptyString(issueRef)) refs.add(issueRef);
+    if (isNonEmptyString(issue?.id)) refs.add(issue.id);
+    if (isNonEmptyString(issue?.identifier)) refs.add(issue.identifier);
+    return Array.from(refs);
 }
 
 function matchesIssueRef(issue: Pick<Issue, "id" | "identifier">, refs: Iterable<string>) {
-  const refSet = refs instanceof Set ? refs : new Set(refs);
-  return refSet.has(issue.id) || (!!issue.identifier && refSet.has(issue.identifier));
+    const refSet = refs instanceof Set ? refs : new Set(refs);
+    return refSet.has(issue.id) || (!!issue.identifier && refSet.has(issue.identifier));
 }
 
 function isCompleteIssueSnapshot(value: unknown): value is Issue {
-  if (typeof value !== "object" || value === null) return false;
-  const issue = value as Partial<Issue>;
-  return (
-    issue.listProjection === undefined
-    && isNonEmptyString(issue.id)
-    && isNonEmptyString(issue.companyId)
-    && typeof issue.title === "string"
-    && typeof issue.status === "string"
-    && typeof issue.workMode === "string"
-    && typeof issue.priority === "string"
-    && (issue.projectId === null || typeof issue.projectId === "string")
-    && (issue.parentId === null || typeof issue.parentId === "string")
-    && (issue.identifier === null || typeof issue.identifier === "string")
-    && (issue.description === null || typeof issue.description === "string")
-    && (issue.assigneeAgentId === null || typeof issue.assigneeAgentId === "string")
-    && (issue.assigneeUserId === null || typeof issue.assigneeUserId === "string")
-    && (issue.executionRunId === null || typeof issue.executionRunId === "string")
-    && (issue.issueNumber === null || typeof issue.issueNumber === "number")
-    && typeof issue.requestDepth === "number"
-    && issue.createdAt != null
-    && issue.updatedAt != null
-  );
+    if (typeof value !== "object" || value === null) return false;
+    const issue = value as Partial<Issue>;
+    return (
+        issue.listProjection === undefined
+        && isNonEmptyString(issue.id)
+        && isNonEmptyString(issue.companyId)
+        && typeof issue.title === "string"
+        && typeof issue.status === "string"
+        && typeof issue.workMode === "string"
+        && typeof issue.priority === "string"
+        && (issue.projectId === null || typeof issue.projectId === "string")
+        && (issue.parentId === null || typeof issue.parentId === "string")
+        && (issue.identifier === null || typeof issue.identifier === "string")
+        && (issue.description === null || typeof issue.description === "string")
+        && (issue.assigneeAgentId === null || typeof issue.assigneeAgentId === "string")
+        && (issue.assigneeUserId === null || typeof issue.assigneeUserId === "string")
+        && (issue.executionRunId === null || typeof issue.executionRunId === "string")
+        && (issue.issueNumber === null || typeof issue.issueNumber === "number")
+        && typeof issue.requestDepth === "number"
+        && issue.createdAt != null
+        && issue.updatedAt != null
+    );
 }
 
 function mergeIssueSnapshots(existing: Issue | undefined, incoming: Issue): Issue {
-  if (!existing) return incoming;
-  return {
-    ...existing,
-    ...incoming,
-  };
+    if (!existing) return incoming;
+    return {
+        ...existing,
+        ...incoming,
+    };
 }
 
 export function getIssueDetailCacheRefs(issue: Pick<Issue, "id" | "identifier">): string[] {
-  return collectIssueRefs(null, issue);
+    return collectIssueRefs(null, issue);
 }
 
 export function getCachedIssueDetail(
-  queryClient: QueryClient,
-  issueRef: string | null | undefined,
-  issue?: Pick<Issue, "id" | "identifier"> | null,
+    queryClient: QueryClient,
+    issueRef: string | null | undefined,
+    issue?: Pick<Issue, "id" | "identifier"> | null,
 ): Issue | undefined {
-  const refs = collectIssueRefs(issueRef, issue);
+    const refs = collectIssueRefs(issueRef, issue);
 
-  for (const ref of refs) {
-    const cached = queryClient.getQueryData<Issue>(queryKeys.issues.detail(ref));
-    if (isCompleteIssueSnapshot(cached)) return cached;
-  }
+    for (const ref of refs) {
+        const cached = queryClient.getQueryData<Issue>(queryKeys.issues.detail(ref));
+        if (isCompleteIssueSnapshot(cached)) return cached;
+    }
 
-  const cachedEntries = queryClient.getQueriesData<Issue>({ queryKey: ISSUE_DETAIL_QUERY_PREFIX });
-  return cachedEntries
-    // Core reads share invalidation/mutation updates with detail, but cannot
-    // stand in for its related data or suppress the enrichment request.
-    .filter(([key]) => key.length === ISSUE_DETAIL_QUERY_PREFIX.length + 1)
-    .map(([, cachedIssue]) => cachedIssue)
-    .find((cachedIssue): cachedIssue is Issue =>
-      isCompleteIssueSnapshot(cachedIssue) && matchesIssueRef(cachedIssue, refs)
-    );
+    const cachedEntries = queryClient.getQueriesData<Issue>({queryKey: ISSUE_DETAIL_QUERY_PREFIX});
+    return cachedEntries
+        // Core reads share invalidation/mutation updates with detail, but cannot
+        // stand in for its related data or suppress the enrichment request.
+        .filter(([key]) => key.length === ISSUE_DETAIL_QUERY_PREFIX.length + 1)
+        .map(([, cachedIssue]) => cachedIssue)
+        .find((cachedIssue): cachedIssue is Issue =>
+            isCompleteIssueSnapshot(cachedIssue) && matchesIssueRef(cachedIssue, refs)
+        );
 }
 
 export function seedIssueDetailCache(
-  queryClient: QueryClient,
-  issue: Issue,
-  options?: {
-    issueRef?: string | null;
-  },
+    queryClient: QueryClient,
+    issue: Issue,
+    options?: {
+        issueRef?: string | null;
+    },
 ): Issue {
-  if (!isCompleteIssueSnapshot(issue)) return issue;
+    if (!isCompleteIssueSnapshot(issue)) return issue;
 
-  const refs = collectIssueRefs(options?.issueRef, issue);
-  const merged = mergeIssueSnapshots(getCachedIssueDetail(queryClient, options?.issueRef, issue), issue);
+    const refs = collectIssueRefs(options?.issueRef, issue);
+    const merged = mergeIssueSnapshots(getCachedIssueDetail(queryClient, options?.issueRef, issue), issue);
 
-  for (const ref of refs) {
-    queryClient.setQueryData<Issue>(
-      queryKeys.issues.detail(ref),
-      (existing) => mergeIssueSnapshots(existing, merged),
-    );
-  }
+    for (const ref of refs) {
+        queryClient.setQueryData<Issue>(
+            queryKeys.issues.detail(ref),
+            (existing) => mergeIssueSnapshots(existing, merged),
+        );
+    }
 
-  return merged;
+    return merged;
 }
 
 /** Retain authenticated core aliases and saved projections without replacing
  * data already read or refreshed. Core entries never fill full-detail keys. */
 export function seedIssueDetailProjections(
-  queryClient: QueryClient,
-  issue: Issue,
-  issueRef?: string | null,
+    queryClient: QueryClient,
+    issue: Issue,
+    issueRef?: string | null,
 ) {
-  // Canonical navigation must not discard metadata just fetched through a UUID.
-  // Only the response's own refs are aliases; an arbitrary requested ref is not.
-  for (const ref of getIssueDetailCacheRefs(issue)) {
-    const key = [...queryKeys.issues.detail(ref), "core"];
-    if (queryClient.getQueryData(key) === undefined || isRestoredSavedRead(queryClient, key)) {
-      queryClient.setQueryData(key, issue);
+    // Canonical navigation must not discard metadata just fetched through a UUID.
+    // Only the response's own refs are aliases; an arbitrary requested ref is not.
+    for (const ref of getIssueDetailCacheRefs(issue)) {
+        const key = [...queryKeys.issues.detail(ref), "core"];
+        if (queryClient.getQueryData(key) === undefined || isRestoredSavedRead(queryClient, key)) {
+            queryClient.setQueryData(key, issue);
+        }
     }
-  }
-  const planKey = [...queryKeys.issues.documents(issue.id), "plan"];
-  if (issue.planDocument !== undefined && queryClient.getQueryData(planKey) === undefined) {
-    queryClient.setQueryData(planKey, issue.planDocument);
-  }
-  if (issue.workProducts !== undefined) {
-    for (const ref of collectIssueRefs(issueRef, issue)) {
-      const key = queryKeys.issues.workProducts(ref);
-      // The stored request can already be pending when core arrives. Its
-      // background refresh should not hold the first saved cards behind a gate.
-      if (queryClient.getQueryData(key) === undefined) {
-        queryClient.setQueryData(key, issue.workProducts);
-      }
+    const planKey = [...queryKeys.issues.documents(issue.id), "plan"];
+    if (issue.planDocument !== undefined && queryClient.getQueryData(planKey) === undefined) {
+        queryClient.setQueryData(planKey, issue.planDocument);
     }
-  }
+    if (issue.workProducts !== undefined) {
+        for (const ref of collectIssueRefs(issueRef, issue)) {
+            const key = queryKeys.issues.workProducts(ref);
+            // The stored request can already be pending when core arrives. Its
+            // background refresh should not hold the first saved cards behind a gate.
+            if (queryClient.getQueryData(key) === undefined) {
+                queryClient.setQueryData(key, issue.workProducts);
+            }
+        }
+    }
 }
 
 export function getIssueCoreQueryOptions(queryClient: QueryClient, issueRef: string) {
-  return {
-    queryKey: [...queryKeys.issues.detail(issueRef), "core"] as const,
-    queryFn: async ({ signal }: { signal: AbortSignal }) => {
-      const key = [...queryKeys.issues.detail(issueRef), "core"];
-      const read = () => issuesApi.getCore(issueRef, { signal });
-      // The header shows a restored task at once, so its revalidation can
-      // wait for the page's chat bootstrap. Otherwise this small read keeps
-      // the header from waiting on the larger bootstrap.
-      const issue = isRestoredSavedRead(queryClient, key)
-        ? await readFromIssueChatBootstrap(queryClient, key, issueRef, (item) => item.issue, read)
-        : await read();
-      seedIssueDetailProjections(queryClient, issue, issueRef);
-      return issue;
-    },
-  };
+    return {
+        queryKey: [...queryKeys.issues.detail(issueRef), "core"] as const,
+        queryFn: async ({signal}: { signal: AbortSignal }) => {
+            const key = [...queryKeys.issues.detail(issueRef), "core"];
+            const read = () => issuesApi.getCore(issueRef, {signal});
+            // The header shows a restored task at once, so its revalidation can
+            // wait for the page's chat bootstrap. Otherwise this small read keeps
+            // the header from waiting on the larger bootstrap.
+            const issue = isRestoredSavedRead(queryClient, key)
+                ? await readFromIssueChatBootstrap(queryClient, key, issueRef, (item) => item.issue, read)
+                : await read();
+            seedIssueDetailProjections(queryClient, issue, issueRef);
+            return issue;
+        },
+    };
 }
 
 export async function fetchIssueDetail(
-  queryClient: QueryClient,
-  issueRef: string,
-  options?: { signal?: AbortSignal },
+    queryClient: QueryClient,
+    issueRef: string,
+    options?: { signal?: AbortSignal },
 ): Promise<Issue> {
-  const issue = options ? await issuesApi.get(issueRef, options) : await issuesApi.get(issueRef);
-  seedIssueDetailProjections(queryClient, issue, issueRef);
-  return seedIssueDetailCache(queryClient, issue, { issueRef });
+    const issue = options ? await issuesApi.get(issueRef, options) : await issuesApi.get(issueRef);
+    seedIssueDetailProjections(queryClient, issue, issueRef);
+    return seedIssueDetailCache(queryClient, issue, {issueRef});
 }
 
 export function getIssueDetailQueryOptions(
-  queryClient: QueryClient,
-  issueRef: string,
-  options?: {
-    placeholderIssue?: Pick<Issue, "id" | "identifier"> | null;
-  },
+    queryClient: QueryClient,
+    issueRef: string,
+    options?: {
+        placeholderIssue?: Pick<Issue, "id" | "identifier"> | null;
+    },
 ) {
-  return {
-    queryKey: queryKeys.issues.detail(issueRef),
-    queryFn: ({ signal }: { signal?: AbortSignal }) => fetchIssueDetail(queryClient, issueRef, { signal }),
-    placeholderData: getCachedIssueDetail(queryClient, issueRef, options?.placeholderIssue ?? undefined),
-  };
+    return {
+        queryKey: queryKeys.issues.detail(issueRef),
+        queryFn: ({signal}: { signal?: AbortSignal }) => fetchIssueDetail(queryClient, issueRef, {signal}),
+        placeholderData: getCachedIssueDetail(queryClient, issueRef, options?.placeholderIssue ?? undefined),
+    };
 }
 
 export function prefetchIssueDetail(
-  queryClient: QueryClient,
-  issueRef: string,
-  options?: {
-    issue?: Issue | null;
-  },
+    queryClient: QueryClient,
+    issueRef: string,
+    options?: {
+        issue?: Issue | null;
+    },
 ) {
-  if (isCompleteIssueSnapshot(options?.issue)) {
-    seedIssueDetailCache(queryClient, options.issue, { issueRef });
-  }
+    if (isCompleteIssueSnapshot(options?.issue)) {
+        seedIssueDetailCache(queryClient, options.issue, {issueRef});
+    }
 
-  return queryClient.prefetchQuery({
-    queryKey: queryKeys.issues.detail(issueRef),
-    queryFn: () => fetchIssueDetail(queryClient, issueRef),
-    staleTime: ISSUE_DETAIL_STALE_TIME_MS,
-  });
+    return queryClient.prefetchQuery({
+        queryKey: queryKeys.issues.detail(issueRef),
+        queryFn: () => fetchIssueDetail(queryClient, issueRef),
+        staleTime: ISSUE_DETAIL_STALE_TIME_MS,
+    });
 }
 
 /**
@@ -223,20 +223,20 @@ export function prefetchIssueDetail(
  * revalidated by the mounted query, so it never surfaces stale cross-issue data.
  */
 export function prefetchIssueComments(queryClient: QueryClient, issueRef: string) {
-  return queryClient.prefetchInfiniteQuery({
-    queryKey: queryKeys.issues.comments(issueRef),
-    queryFn: ({ pageParam }: { pageParam: string | null }) =>
-      issuesApi.listComments(issueRef, {
-        order: "desc",
-        limit: ISSUE_COMMENT_PAGE_SIZE,
-        ...(pageParam ? { after: pageParam } : {}),
-      }),
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage: IssueComment[]) =>
-      getNextIssueCommentPageParam(lastPage, ISSUE_COMMENT_PAGE_SIZE),
-    staleTime: ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS,
-    pages: 1,
-  });
+    return queryClient.prefetchInfiniteQuery({
+        queryKey: queryKeys.issues.comments(issueRef),
+        queryFn: ({pageParam}: { pageParam: string | null }) =>
+            issuesApi.listComments(issueRef, {
+                order: "desc",
+                limit: ISSUE_COMMENT_PAGE_SIZE,
+                ...(pageParam ? {after: pageParam} : {}),
+            }),
+        initialPageParam: null as string | null,
+        getNextPageParam: (lastPage: IssueComment[]) =>
+            getNextIssueCommentPageParam(lastPage, ISSUE_COMMENT_PAGE_SIZE),
+        staleTime: ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS,
+        pages: 1,
+    });
 }
 
 /**
@@ -251,51 +251,51 @@ export function prefetchIssueComments(queryClient: QueryClient, issueRef: string
  * focus passing over rows warms only the issue and its recent comments.
  */
 export function prefetchIssueDetailForNavigation(
-  queryClient: QueryClient,
-  issueRef: string,
-  options?: { issue?: Issue | null; history?: boolean },
+    queryClient: QueryClient,
+    issueRef: string,
+    options?: { issue?: Issue | null; history?: boolean },
 ) {
-  const fullHistory = queryClient.getQueryData(["issues", "history-expanded", issueRef]) === true
-    || queryClient.getQueryData<InstanceExperimentalSettings>(queryKeys.instance.experimentalSettings)?.enableClassicTaskInterface === true;
-  if (fullHistory) {
+    const fullHistory = queryClient.getQueryData(["issues", "history-expanded", issueRef]) === true
+        || queryClient.getQueryData<InstanceExperimentalSettings>(queryKeys.instance.experimentalSettings)?.enableClassicTaskInterface === true;
+    if (fullHistory) {
+        return Promise.all([
+            prefetchIssueDetail(queryClient, issueRef, options),
+            prefetchIssueComments(queryClient, issueRef),
+        ]);
+    }
+    if (isCompleteIssueSnapshot(options?.issue)) {
+        seedIssueDetailCache(queryClient, options.issue, {issueRef});
+    }
+    // A task with none of its chat history cached warms it in one bootstrap
+    // request; the recent-comments read below shares it. A task seen before
+    // refreshes and reconciles its cached reads one by one.
+    const coldChat = !!options?.history && [
+        recentIssueActivityQueryKey(issueRef),
+        recentIssueRunWindowQueryKey(issueRef),
+        queryKeys.issues.interactions(issueRef),
+        queryKeys.issues.attachments(issueRef),
+        queryKeys.issues.liveRuns(issueRef),
+    ].every((key) => queryClient.getQueryData(key) === undefined);
+    const bootstrap = coldChat ? startIssueChatBootstrap(queryClient, options?.issue?.companyId, issueRef) : null;
+    const history = !!options?.history && !coldChat;
     return Promise.all([
-      prefetchIssueDetail(queryClient, issueRef, options),
-      prefetchIssueComments(queryClient, issueRef),
+        queryClient.prefetchQuery({
+            ...getIssueCoreQueryOptions(queryClient, issueRef),
+            staleTime: ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS,
+        }),
+        queryClient.prefetchQuery({
+            ...getIssueRecentCommentsQueryOptions(queryClient, issueRef),
+            staleTime: ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS,
+        }).then(() => history
+            // The chat also waits for the input facts of the comments it shows.
+            ? prefetchIssueCommentInputFacts(queryClient, issueRef, ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS)
+            : undefined),
+        ...(bootstrap ? [bootstrap] : []),
+        ...(history
+            ? [prefetchIssueChatHistory(queryClient, issueRef, {
+                issue: options.issue ?? getCachedIssueDetail(queryClient, issueRef),
+                staleTime: ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS,
+            })]
+            : []),
     ]);
-  }
-  if (isCompleteIssueSnapshot(options?.issue)) {
-    seedIssueDetailCache(queryClient, options.issue, { issueRef });
-  }
-  // A task with none of its chat history cached warms it in one bootstrap
-  // request; the recent-comments read below shares it. A task seen before
-  // refreshes and reconciles its cached reads one by one.
-  const coldChat = !!options?.history && [
-    recentIssueActivityQueryKey(issueRef),
-    recentIssueRunWindowQueryKey(issueRef),
-    queryKeys.issues.interactions(issueRef),
-    queryKeys.issues.attachments(issueRef),
-    queryKeys.issues.liveRuns(issueRef),
-  ].every((key) => queryClient.getQueryData(key) === undefined);
-  const bootstrap = coldChat ? startIssueChatBootstrap(queryClient, options?.issue?.companyId, issueRef) : null;
-  const history = !!options?.history && !coldChat;
-  return Promise.all([
-    queryClient.prefetchQuery({
-      ...getIssueCoreQueryOptions(queryClient, issueRef),
-      staleTime: ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS,
-    }),
-    queryClient.prefetchQuery({
-      ...getIssueRecentCommentsQueryOptions(queryClient, issueRef),
-      staleTime: ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS,
-    }).then(() => history
-      // The chat also waits for the input facts of the comments it shows.
-      ? prefetchIssueCommentInputFacts(queryClient, issueRef, ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS)
-      : undefined),
-    ...(bootstrap ? [bootstrap] : []),
-    ...(history
-      ? [prefetchIssueChatHistory(queryClient, issueRef, {
-          issue: options.issue ?? getCachedIssueDetail(queryClient, issueRef),
-          staleTime: ISSUE_COMMENTS_PREFETCH_STALE_TIME_MS,
-        })]
-      : []),
-  ]);
 }

@@ -14,8 +14,8 @@
 // every thrown error. The parser is a pure function.
 
 export interface DeviceLoginPrompt {
-  url: string;
-  code: string;
+    url: string;
+    code: string;
 }
 
 /** The one and only accepted device-login command. */
@@ -71,9 +71,9 @@ const MAX_PREAMBLE_TO_CODE_GAP = 128;
 // and the index of the first character after the matched URL token. The code
 // search starts at this index.
 interface DeviceUrlMatch {
-  url: string;
-  code: string;
-  end: number;
+    url: string;
+    code: string;
+    end: number;
 }
 
 /**
@@ -88,34 +88,34 @@ interface DeviceUrlMatch {
  * position of the first character after the matched token in `text`.
  */
 function findExactDeviceUrl(text: string): DeviceUrlMatch | null {
-  for (const match of text.matchAll(URL_TOKEN_RE)) {
-    const token = match[0];
-    const cleaned = token.replace(TRAILING_PUNCTUATION_RE, "");
-    let parsed: URL;
-    try {
-      parsed = new URL(cleaned);
-    } catch {
-      continue;
+    for (const match of text.matchAll(URL_TOKEN_RE)) {
+        const token = match[0];
+        const cleaned = token.replace(TRAILING_PUNCTUATION_RE, "");
+        let parsed: URL;
+        try {
+            parsed = new URL(cleaned);
+        } catch {
+            continue;
+        }
+        if (
+            parsed.protocol !== "https:" ||
+            parsed.host !== "accounts.x.ai" ||
+            parsed.pathname !== GROK_DEVICE_LOGIN_URL_PATH ||
+            parsed.hash !== "" ||
+            parsed.username !== "" ||
+            parsed.password !== ""
+        ) {
+            continue;
+        }
+        // Accept exactly one query key, `user_code`. Comparing the whole key list
+        // rejects a repeated key and an extra key alike.
+        const keys = Array.from(parsed.searchParams.keys());
+        if (keys.length !== 1 || keys[0] !== "user_code") continue;
+        const code = parsed.searchParams.get("user_code");
+        if (!code || !CODE_PATTERN.test(code)) continue;
+        return {url: parsed.toString(), code, end: (match.index ?? 0) + token.length};
     }
-    if (
-      parsed.protocol !== "https:" ||
-      parsed.host !== "accounts.x.ai" ||
-      parsed.pathname !== GROK_DEVICE_LOGIN_URL_PATH ||
-      parsed.hash !== "" ||
-      parsed.username !== "" ||
-      parsed.password !== ""
-    ) {
-      continue;
-    }
-    // Accept exactly one query key, `user_code`. Comparing the whole key list
-    // rejects a repeated key and an extra key alike.
-    const keys = Array.from(parsed.searchParams.keys());
-    if (keys.length !== 1 || keys[0] !== "user_code") continue;
-    const code = parsed.searchParams.get("user_code");
-    if (!code || !CODE_PATTERN.test(code)) continue;
-    return { url: parsed.toString(), code, end: (match.index ?? 0) + token.length };
-  }
-  return null;
+    return null;
 }
 
 /**
@@ -128,19 +128,19 @@ function findExactDeviceUrl(text: string): DeviceUrlMatch | null {
  * the first non-blank line after the preamble line is not a code line.
  */
 function findStandaloneCode(text: string, fromIndex: number): string | null {
-  const preambleWindow = text.slice(fromIndex, fromIndex + MAX_URL_TO_PREAMBLE_GAP);
-  const preambleIndex = preambleWindow.indexOf(CODE_PREAMBLE);
-  if (preambleIndex === -1) return null;
-  const preambleEnd = fromIndex + preambleIndex + CODE_PREAMBLE.length;
-  const lineBreak = text.indexOf("\n", preambleEnd);
-  if (lineBreak === -1) return null;
-  const codeWindow = text.slice(lineBreak + 1, lineBreak + 1 + MAX_PREAMBLE_TO_CODE_GAP);
-  for (const line of codeWindow.split("\n")) {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) continue;
-    return CODE_PATTERN.test(trimmed) ? trimmed : null;
-  }
-  return null;
+    const preambleWindow = text.slice(fromIndex, fromIndex + MAX_URL_TO_PREAMBLE_GAP);
+    const preambleIndex = preambleWindow.indexOf(CODE_PREAMBLE);
+    if (preambleIndex === -1) return null;
+    const preambleEnd = fromIndex + preambleIndex + CODE_PREAMBLE.length;
+    const lineBreak = text.indexOf("\n", preambleEnd);
+    if (lineBreak === -1) return null;
+    const codeWindow = text.slice(lineBreak + 1, lineBreak + 1 + MAX_PREAMBLE_TO_CODE_GAP);
+    for (const line of codeWindow.split("\n")) {
+        const trimmed = line.trim();
+        if (trimmed.length === 0) continue;
+        return CODE_PATTERN.test(trimmed) ? trimmed : null;
+    }
+    return null;
 }
 
 /**
@@ -155,12 +155,12 @@ function findStandaloneCode(text: string, fromIndex: number): string | null {
  * the code into a log or an error.
  */
 export function parseGrokDeviceLoginPrompt(text: string): DeviceLoginPrompt | null {
-  if (typeof text !== "string" || text.length === 0) return null;
-  const clean = text.replace(ANSI_CSI_RE, "");
-  const urlMatch = findExactDeviceUrl(clean);
-  if (!urlMatch) return null;
-  const lineCode = findStandaloneCode(clean, urlMatch.end);
-  if (!lineCode) return null;
-  if (lineCode !== urlMatch.code) return null;
-  return { url: urlMatch.url, code: lineCode };
+    if (typeof text !== "string" || text.length === 0) return null;
+    const clean = text.replace(ANSI_CSI_RE, "");
+    const urlMatch = findExactDeviceUrl(clean);
+    if (!urlMatch) return null;
+    const lineCode = findStandaloneCode(clean, urlMatch.end);
+    if (!lineCode) return null;
+    if (lineCode !== urlMatch.code) return null;
+    return {url: urlMatch.url, code: lineCode};
 }

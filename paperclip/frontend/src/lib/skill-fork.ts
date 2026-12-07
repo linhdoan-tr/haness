@@ -1,8 +1,8 @@
 import type {
-  CompanySkillForkSummary,
-  CompanySkillOriginalSummary,
-  CompanySkillSourceType,
-  CompanySkillUsageAgent,
+    CompanySkillForkSummary,
+    CompanySkillOriginalSummary,
+    CompanySkillSourceType,
+    CompanySkillUsageAgent,
 } from "@paperclipai/shared";
 
 /**
@@ -18,43 +18,43 @@ import type {
  * `main`/`v1.2.0` ref still reads sensibly in the lineage chip.
  */
 export function shortSha(ref: string | null | undefined): string | null {
-  if (!ref) return null;
-  const trimmed = ref.trim();
-  if (!trimmed) return null;
-  return /^[0-9a-f]{8,40}$/i.test(trimmed) ? trimmed.slice(0, 7) : trimmed;
+    if (!ref) return null;
+    const trimmed = ref.trim();
+    if (!trimmed) return null;
+    return /^[0-9a-f]{8,40}$/i.test(trimmed) ? trimmed.slice(0, 7) : trimmed;
 }
 
 function sourceTypeFallbackLabel(sourceType: CompanySkillSourceType): string {
-  switch (sourceType) {
-    case "managed":
-      return "Paperclip";
-    case "github":
-      return "GitHub";
-    case "skills_sh":
-      return "skills.sh";
-    case "url":
-      return "a URL";
-    case "catalog":
-      return "the catalog";
-    case "local_path":
-      return "a local path";
-    default:
-      return "its source";
-  }
+    switch (sourceType) {
+        case "managed":
+            return "Paperclip";
+        case "github":
+            return "GitHub";
+        case "skills_sh":
+            return "skills.sh";
+        case "url":
+            return "a URL";
+        case "catalog":
+            return "the catalog";
+        case "local_path":
+            return "a local path";
+        default:
+            return "its source";
+    }
 }
 
 /** Extract `owner/repo` from a GitHub URL or `owner/repo[/subpath][#ref]` shorthand. */
 function githubOwnerRepo(locator: string): string | null {
-  let value = locator
-    .replace(/^git@github\.com:/i, "")
-    .replace(/^https?:\/\/github\.com\//i, "");
-  value = value.split("#")[0].split("?")[0].replace(/\.git$/i, "");
-  const segments = value.split("/").filter(Boolean);
-  return segments.length >= 2 ? `${segments[0]}/${segments[1]}` : null;
+    let value = locator
+        .replace(/^git@github\.com:/i, "")
+        .replace(/^https?:\/\/github\.com\//i, "");
+    value = value.split("#")[0].split("?")[0].replace(/\.git$/i, "");
+    const segments = value.split("/").filter(Boolean);
+    return segments.length >= 2 ? `${segments[0]}/${segments[1]}` : null;
 }
 
 function prettyUrl(locator: string): string {
-  return locator.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+    return locator.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
 }
 
 /**
@@ -63,14 +63,14 @@ function prettyUrl(locator: string): string {
  * fallback when no locator is recorded.
  */
 export function formatForkSourceName(source: {
-  sourceType: CompanySkillSourceType;
-  sourceLocator: string | null;
+    sourceType: CompanySkillSourceType;
+    sourceLocator: string | null;
 }): string {
-  const locator = source.sourceLocator?.trim() ?? "";
-  if (!locator) return sourceTypeFallbackLabel(source.sourceType);
-  if (source.sourceType === "github") return githubOwnerRepo(locator) ?? locator;
-  if (source.sourceType === "url") return prettyUrl(locator);
-  return locator;
+    const locator = source.sourceLocator?.trim() ?? "";
+    if (!locator) return sourceTypeFallbackLabel(source.sourceType);
+    if (source.sourceType === "github") return githubOwnerRepo(locator) ?? locator;
+    if (source.sourceType === "url") return prettyUrl(locator);
+    return locator;
 }
 
 /**
@@ -78,9 +78,9 @@ export function formatForkSourceName(source: {
  * dropped when the source has no pinned ref, e.g. skills.sh / URL sources).
  */
 export function formatLineageLabel(original: CompanySkillOriginalSummary): string {
-  const name = formatForkSourceName(original);
-  const sha = shortSha(original.sourceRef);
-  return sha ? `${name} @ ${sha}` : name;
+    const name = formatForkSourceName(original);
+    const sha = shortSha(original.sourceRef);
+    return sha ? `${name} @ ${sha}` : name;
 }
 
 /**
@@ -89,22 +89,22 @@ export function formatLineageLabel(original: CompanySkillOriginalSummary): strin
  * "Open your existing copy" instead of minting `-fork-2`, `-fork-3`, … .
  */
 export function pickReusableFork(
-  existingForks: CompanySkillForkSummary[],
+    existingForks: CompanySkillForkSummary[],
 ): CompanySkillForkSummary | null {
-  return (
-    existingForks.find((fork) => fork.createdByCurrentActor && !fork.diverged) ?? null
-  );
+    return (
+        existingForks.find((fork) => fork.createdByCurrentActor && !fork.diverged) ?? null
+    );
 }
 
 /** Unmissable agent-usage sentence for the dialog body (P3 hard requirement). */
 export function agentUsageSentence(count: number): string {
-  if (count <= 0) return "No agents currently use this skill";
-  return `${count} ${count === 1 ? "agent" : "agents"} currently use${count === 1 ? "s" : ""} this skill`;
+    if (count <= 0) return "No agents currently use this skill";
+    return `${count} ${count === 1 ? "agent" : "agents"} currently use${count === 1 ? "s" : ""} this skill`;
 }
 
 /** Agent ids to reassign when the "Switch these agents to the copy" toggle is on. */
 export function reassignTargetIds(usedByAgents: CompanySkillUsageAgent[]): string[] {
-  return usedByAgents.map((agent) => agent.id);
+    return usedByAgents.map((agent) => agent.id);
 }
 
 /**
@@ -113,9 +113,9 @@ export function reassignTargetIds(usedByAgents: CompanySkillUsageAgent[]): strin
  * the skill's `metadata.sourceKind`.
  */
 export function isProjectScanSkill(
-  metadata: Record<string, unknown> | null | undefined,
+    metadata: Record<string, unknown> | null | undefined,
 ): boolean {
-  if (!metadata || typeof metadata !== "object") return false;
-  const raw = (metadata as Record<string, unknown>).sourceKind;
-  return typeof raw === "string" && raw.trim() === "project_scan";
+    if (!metadata || typeof metadata !== "object") return false;
+    const raw = (metadata as Record<string, unknown>).sourceKind;
+    return typeof raw === "string" && raw.trim() === "project_scan";
 }

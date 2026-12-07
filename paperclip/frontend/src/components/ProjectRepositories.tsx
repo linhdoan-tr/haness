@@ -1,50 +1,46 @@
-import { LegacyProjectRepository } from "./LegacyProjectRepository";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { Project, ProjectRepository } from "@paperclipai/shared";
+import type { Project, ProjectWorkspace } from "@paperclipai/shared";
+import { GitBranch, LockKeyhole } from "lucide-react";
 import { projectsApi } from "@/api/projects";
 import { describeError } from "@/api/errors";
 import { queryKeys } from "@/lib/queryKeys";
-import { ConnectionSetupFlow } from "@/features/connections/ConnectionSetupFlow";
-import { ProjectRepositoryInput, repositoryOptionsKey } from "./ProjectRepositoryInput";
-import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
+import { AddProjectRepositoryButton } from "./AddProjectRepositoryDialog";
+import { LegacyProjectRepository } from "./LegacyProjectRepository";
 import { Button } from "./ui/button";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 
 export function ProjectRepositories({ project }: { project: Project }) {
   const client = useQueryClient();
-  const saved: ProjectRepository[] = project.workspaces.flatMap((workspace) => {
-    const id = workspace.metadata?.githubRepositoryId;
-    return typeof id === "string" && workspace.repoUrl ? [{ id, fullName: workspace.name, url: workspace.repoUrl, connections: [] }] : [];
-  });
-  const [draft, setDraft] = useState<ProjectRepository[] | null>(null);
-  const [connecting, setConnecting] = useState(false);
-  const save = useMutation({
-    mutationFn: () => projectsApi.setRepositories(project.id, (draft ?? saved).map((repo) => repo.id)),
-    onSuccess: (updated) => {
-      for (const ref of new Set([project.id, project.urlKey])) {
-        client.setQueriesData({ queryKey: queryKeys.projects.detail(ref) }, updated);
-        void client.invalidateQueries({ queryKey: queryKeys.projects.detail(ref) });
-      }
+  const [removing, setRemoving] = useState<ProjectWorkspace | null>(null);
+  const repositories = project.workspaces.filter(workspace => workspace.repoUrl);
+  const remove = useMutation({
+    mutationFn: () => projectsApi.removeWorkspace(project.id, removing!.id),
+    onSuccess: () => {
+      for (const ref of new Set([project.id, project.urlKey])) void client.invalidateQueries({ queryKey: queryKeys.projects.detail(ref) });
       void client.invalidateQueries({ queryKey: queryKeys.projects.all(project.companyId) });
-      void client.invalidateQueries({ queryKey: queryKeys.projects.detail(project.id) });
-      setDraft(null);
+      setRemoving(null);
     },
   });
-  return <section aria-label="Repositories" className="flex min-w-0 flex-col gap-4 py-4">
-    <ProjectRepositoryInput companyId={project.companyId} selected={draft ?? saved} onChange={(repos) => { setDraft(repos); save.reset(); }} onConnect={() => setConnecting(true)} disabled={save.isPending} />
-    {project.workspaces.filter((workspace) => workspace.repoUrl && !workspace.metadata?.githubRepositoryId).map((workspace) => <LegacyProjectRepository key={workspace.id} workspace={workspace} projectRef={project.urlKey} />)}
-    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
-      {save.status === "error" && <p role="alert" className="mr-auto text-sm text-destructive">{describeError(save.error).body}</p>}
-      {save.isSuccess && <span role="status" className="mr-auto text-sm text-muted-foreground">Changes saved</span>}
-      {draft && <Button type="button" variant="ghost" disabled={save.isPending} onClick={() => { setDraft(null); save.reset(); }}>Discard changes</Button>}
-      <Button type="button" disabled={!draft || save.isPending} onClick={() => save.mutate()}>{save.isPending ? "Saving…" : "Save changes"}</Button>
+  return <section aria-label="Repositories" className="min-w-0 space-y-4 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-1"><h3 className="text-sm font-semibold">Repositories</h3><p className="text-xs text-muted-foreground">Configure source repositories and their base branches for this project.</p></div>
+      <AddProjectRepositoryButton project={project} />
     </div>
-    <Dialog open={connecting} onOpenChange={setConnecting}><DialogContent showCloseButton={false} aria-describedby={undefined} className="max-h-(--sz-calc-18) overflow-y-auto sm:max-w-2xl">
-      <DialogTitle className="sr-only">Connect GitHub</DialogTitle>
-      <ConnectionSetupFlow host="dialog" serviceSlug="github" forceNewConnection onCancel={() => setConnecting(false)} onComplete={() => {
-        void client.invalidateQueries({ queryKey: repositoryOptionsKey(project.companyId) });
-        setConnecting(false);
-      }} />
-    </DialogContent></Dialog>
+    {!repositories.length && <p className="text-sm text-muted-foreground">No repositories linked yet. Add a repository to configure its access and base branch.</p>}
+    {repositories.map(workspace => <div key={workspace.id} className="flex min-w-0 items-start gap-3 rounded-lg border p-4">
+      <GitBranch aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground" />
+      <div className="min-w-0 flex-1 space-y-1"><p className="break-words text-sm font-medium">{workspace.name}</p>
+        {workspace.metadata?.githubRepositoryId ? <p className="break-all text-xs text-muted-foreground">{workspace.repoUrl}</p> : <LegacyProjectRepository compact workspace={workspace} projectRef={project.urlKey} />}
+        <p className="text-xs text-muted-foreground">Base branch: <span className="font-mono">{workspace.repoRef ?? workspace.defaultRef ?? "Repository default"}</span></p></div>
+      {workspace.metadata?.githubRepositoryPrivate === true && <LockKeyhole aria-label="Private repository" className="mt-1 size-4 shrink-0 text-muted-foreground" />}
+      <Button type="button" variant="ghost" size="sm" onClick={() => { remove.reset(); setRemoving(workspace); }}>Remove</Button>
+    </div>)}
+    <AlertDialog open={removing !== null} onOpenChange={open => { if (!open && !remove.isPending) setRemoving(null); }}>
+      <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Remove repository?</AlertDialogTitle><AlertDialogDescription>Remove {removing?.name} and its source workspace from this project? The remote repository will remain on GitHub.</AlertDialogDescription></AlertDialogHeader>
+        {remove.isError && <p role="alert" className="text-sm text-destructive">{describeError(remove.error).body}</p>}
+        <AlertDialogFooter><AlertDialogCancel disabled={remove.isPending}>Cancel</AlertDialogCancel><AlertDialogAction disabled={remove.isPending} onClick={event => { event.preventDefault(); remove.mutate(); }}>{remove.isPending ? "Removing…" : "Remove repository"}</AlertDialogAction></AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </section>;
 }

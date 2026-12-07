@@ -1,10 +1,10 @@
-import { z } from "zod";
+import {z} from "zod";
 import {
-  RESPONSIBILITY_METRIC_DIRECTIONS,
-  type ResponsibilityHealth,
-  type ResponsibilityMetricDirection,
+    RESPONSIBILITY_METRIC_DIRECTIONS,
+    type ResponsibilityHealth,
+    type ResponsibilityMetricDirection,
 } from "./constants.js";
-import type { ResponsibilityMetricKind } from "./responsibility-bars.js";
+import type {ResponsibilityMetricKind} from "./responsibility-bars.js";
 
 /**
  * A responsibility's metric set (experimental, `enableResponsibilities`): up
@@ -32,10 +32,10 @@ export type ResponsibilityMetricDisplay = (typeof RESPONSIBILITY_METRIC_DISPLAYS
 
 /** Person-facing names of the forms, as the proposal card says them. */
 export const RESPONSIBILITY_METRIC_DISPLAY_LABEL: Record<ResponsibilityMetricDisplay, string> = {
-  number: "Large number",
-  percent: "Percentage",
-  line: "Line over time",
-  bar: "Bars per week",
+    number: "Large number",
+    percent: "Percentage",
+    line: "Line over time",
+    bar: "Bars per week",
 };
 
 /** At most this many metrics on a responsibility: the primary plus supporting ones. */
@@ -62,62 +62,62 @@ export type ResponsibilityStarterMetricKey = (typeof RESPONSIBILITY_STARTER_METR
 // ---------------------------------------------------------------------------
 
 export interface ResponsibilityMetricPoint {
-  /** The stored reading's id; null for a computed (starter) point. */
-  id: string | null;
-  value: number;
-  /** ISO time the value was read (for a bar, the start of its period). */
-  recordedAt: string;
-  recordedByAgentId: string | null;
-  recordedByUserId: string | null;
+    /** The stored reading's id; null for a computed (starter) point. */
+    id: string | null;
+    value: number;
+    /** ISO time the value was read (for a bar, the start of its period). */
+    recordedAt: string;
+    recordedByAgentId: string | null;
+    recordedByUserId: string | null;
 }
 
 /** One metric, ready to draw. */
 export interface ResponsibilityMetricView {
-  /** Stable key: the stored metric id, `primary`, or `starter:<key>`. */
-  key: string;
-  /** The stored supporting metric's id (for readings and removal); null for the primary and for starters. */
-  id: string | null;
-  role: "primary" | "supporting";
-  /** Which starter this is; null for a chosen metric. */
-  starter: ResponsibilityStarterMetricKey | null;
-  title: string;
-  /** One line on how it is measured; null when nobody said. */
-  description: string | null;
-  display: ResponsibilityMetricDisplay;
-  /** "%" for a percent; a symbol ("$") or a word ("days"). */
-  unit: string | null;
-  target: number | null;
-  /** With a target: `at_least` when more is better. */
-  direction: ResponsibilityMetricDirection | null;
-  /** Primary only: the bar's template, so a yes or no reads Yes or No and a range draws its band. */
-  kind: ResponsibilityMetricKind | null;
-  /** Primary range only. */
-  low: number | null;
-  high: number | null;
-  /** The newest reading, or null before the first. */
-  latest: ResponsibilityMetricPoint | null;
-  /** Oldest first; at most `RESPONSIBILITY_METRIC_HISTORY_LIMIT`. */
-  readings: ResponsibilityMetricPoint[];
-  /** For a bar: what each reading covers. */
-  period: "week" | null;
-  /** True when the newest reading is older than `RESPONSIBILITY_METRIC_STALE_DAYS`. */
-  stale: boolean;
-  /** A short secondary fact beside the value ("2 blocked"); null when none. */
-  note: string | null;
-  /** Primary only: the bar's derived status, for the status hue. */
-  health: ResponsibilityHealth | null;
+    /** Stable key: the stored metric id, `primary`, or `starter:<key>`. */
+    key: string;
+    /** The stored supporting metric's id (for readings and removal); null for the primary and for starters. */
+    id: string | null;
+    role: "primary" | "supporting";
+    /** Which starter this is; null for a chosen metric. */
+    starter: ResponsibilityStarterMetricKey | null;
+    title: string;
+    /** One line on how it is measured; null when nobody said. */
+    description: string | null;
+    display: ResponsibilityMetricDisplay;
+    /** "%" for a percent; a symbol ("$") or a word ("days"). */
+    unit: string | null;
+    target: number | null;
+    /** With a target: `at_least` when more is better. */
+    direction: ResponsibilityMetricDirection | null;
+    /** Primary only: the bar's template, so a yes or no reads Yes or No and a range draws its band. */
+    kind: ResponsibilityMetricKind | null;
+    /** Primary range only. */
+    low: number | null;
+    high: number | null;
+    /** The newest reading, or null before the first. */
+    latest: ResponsibilityMetricPoint | null;
+    /** Oldest first; at most `RESPONSIBILITY_METRIC_HISTORY_LIMIT`. */
+    readings: ResponsibilityMetricPoint[];
+    /** For a bar: what each reading covers. */
+    period: "week" | null;
+    /** True when the newest reading is older than `RESPONSIBILITY_METRIC_STALE_DAYS`. */
+    stale: boolean;
+    /** A short secondary fact beside the value ("2 blocked"); null when none. */
+    note: string | null;
+    /** Primary only: the bar's derived status, for the status hue. */
+    health: ResponsibilityHealth | null;
 }
 
 /** `GET /api/responsibilities/:id/metrics`. */
 export interface ResponsibilityMetricSet {
-  responsibilityId: string;
-  /** `chosen`: an agent proposed it and the person accepted, or the owner set it. `starter`: computed from the work. */
-  source: "chosen" | "starter";
-  /** Who chose it; null for starters. */
-  chosenBy: { agentId: string | null; userId: string | null } | null;
-  /** At most `RESPONSIBILITY_METRIC_SET_LIMIT`, the primary first. */
-  metrics: ResponsibilityMetricView[];
-  historyLimit: number;
+    responsibilityId: string;
+    /** `chosen`: an agent proposed it and the person accepted, or the owner set it. `starter`: computed from the work. */
+    source: "chosen" | "starter";
+    /** Who chose it; null for starters. */
+    chosenBy: { agentId: string | null; userId: string | null } | null;
+    /** At most `RESPONSIBILITY_METRIC_SET_LIMIT`, the primary first. */
+    metrics: ResponsibilityMetricView[];
+    historyLimit: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -125,19 +125,19 @@ export interface ResponsibilityMetricSet {
 // ---------------------------------------------------------------------------
 
 export interface ResponsibilityStarterFacts {
-  /** The bar's metric, when it has one. */
-  primary: { kind: ResponsibilityMetricKind; readings: number } | null;
-  /** Tasks finished per week, oldest first, `RESPONSIBILITY_STARTER_WEEKS` long. */
-  finishedByWeek: readonly number[];
-  openTasks: number;
-  blockedTasks: number;
-  /** Automations ÷ (automations + manual tasks), 0–1; null with neither (or when unknown). */
-  automationShare: number | null;
+    /** The bar's metric, when it has one. */
+    primary: { kind: ResponsibilityMetricKind; readings: number } | null;
+    /** Tasks finished per week, oldest first, `RESPONSIBILITY_STARTER_WEEKS` long. */
+    finishedByWeek: readonly number[];
+    openTasks: number;
+    blockedTasks: number;
+    /** Automations ÷ (automations + manual tasks), 0–1; null with neither (or when unknown). */
+    automationShare: number | null;
 }
 
 export interface ResponsibilityStarterChoice {
-  key: ResponsibilityStarterMetricKey;
-  display: ResponsibilityMetricDisplay;
+    key: ResponsibilityStarterMetricKey;
+    display: ResponsibilityMetricDisplay;
 }
 
 /**
@@ -146,9 +146,9 @@ export interface ResponsibilityStarterChoice {
  * readings, otherwise as a number.
  */
 export function defaultPrimaryDisplay(kind: ResponsibilityMetricKind, readings: number): ResponsibilityMetricDisplay {
-  if (kind === "percentage") return "percent";
-  if (kind === "yes_no") return "number";
-  return readings >= 2 ? "line" : "number";
+    if (kind === "percentage") return "percent";
+    if (kind === "yes_no") return "number";
+    return readings >= 2 ? "line" : "number";
 }
 
 /**
@@ -163,39 +163,45 @@ export function defaultPrimaryDisplay(kind: ResponsibilityMetricKind, readings: 
  * So a chart with nothing in it is never shown.
  */
 export function chooseStarterMetrics(facts: ResponsibilityStarterFacts): ResponsibilityStarterChoice[] {
-  const chosen: ResponsibilityStarterChoice[] = [];
-  const add = (choice: ResponsibilityStarterChoice) => {
-    if (chosen.length >= RESPONSIBILITY_METRIC_SET_LIMIT || chosen.some((entry) => entry.key === choice.key)) return;
-    chosen.push(choice);
-  };
-  if (facts.primary) add({ key: "bar_metric", display: defaultPrimaryDisplay(facts.primary.kind, facts.primary.readings) });
-  if (facts.blockedTasks > 0) add({ key: "open_tasks", display: "number" });
-  if (facts.finishedByWeek.some((count) => count > 0)) add({ key: "tasks_finished", display: "bar" });
-  if (facts.automationShare !== null) add({ key: "automation_share", display: "percent" });
-  if (facts.openTasks > 0) add({ key: "open_tasks", display: "number" });
-  if (chosen.length === 0) add({ key: "open_tasks", display: "number" });
-  return chosen;
+    const chosen: ResponsibilityStarterChoice[] = [];
+    const add = (choice: ResponsibilityStarterChoice) => {
+        if (chosen.length >= RESPONSIBILITY_METRIC_SET_LIMIT || chosen.some((entry) => entry.key === choice.key)) return;
+        chosen.push(choice);
+    };
+    if (facts.primary) add({
+        key: "bar_metric",
+        display: defaultPrimaryDisplay(facts.primary.kind, facts.primary.readings)
+    });
+    if (facts.blockedTasks > 0) add({key: "open_tasks", display: "number"});
+    if (facts.finishedByWeek.some((count) => count > 0)) add({key: "tasks_finished", display: "bar"});
+    if (facts.automationShare !== null) add({key: "automation_share", display: "percent"});
+    if (facts.openTasks > 0) add({key: "open_tasks", display: "number"});
+    if (chosen.length === 0) add({key: "open_tasks", display: "number"});
+    return chosen;
 }
 
 /**
  * Counts per week ending at `now`, oldest first: bucket `weeks - 1` is the
  * last seven days. Instants outside the window are left out.
  */
-export function weeklyCounts(instants: readonly (Date | string)[], now: Date, weeks = RESPONSIBILITY_STARTER_WEEKS): { start: Date; count: number }[] {
-  const WEEK_MS = 7 * 86_400_000;
-  const end = now.getTime();
-  const buckets = Array.from({ length: weeks }, (_, index) => ({
-    start: new Date(end - (weeks - index) * WEEK_MS),
-    count: 0,
-  }));
-  for (const instant of instants) {
-    const at = new Date(instant).getTime();
-    if (!Number.isFinite(at) || at > end) continue;
-    const back = Math.floor((end - at) / WEEK_MS);
-    if (back >= weeks) continue;
-    buckets[weeks - 1 - back]!.count += 1;
-  }
-  return buckets;
+export function weeklyCounts(instants: readonly (Date | string)[], now: Date, weeks = RESPONSIBILITY_STARTER_WEEKS): {
+    start: Date;
+    count: number
+}[] {
+    const WEEK_MS = 7 * 86_400_000;
+    const end = now.getTime();
+    const buckets = Array.from({length: weeks}, (_, index) => ({
+        start: new Date(end - (weeks - index) * WEEK_MS),
+        count: 0,
+    }));
+    for (const instant of instants) {
+        const at = new Date(instant).getTime();
+        if (!Number.isFinite(at) || at > end) continue;
+        const back = Math.floor((end - at) / WEEK_MS);
+        if (back >= weeks) continue;
+        buckets[weeks - 1 - back]!.count += 1;
+    }
+    return buckets;
 }
 
 // ---------------------------------------------------------------------------
@@ -207,13 +213,13 @@ const metricValue = z.number().finite().min(-1e15).max(1e15);
 const FUTURE_GRACE_MS = 60_000;
 
 export const responsibilityMetricStartingReadingSchema = z.object({
-  value: metricValue,
-  /** ISO time the value was true. */
-  recordedAt: z.string().datetime({ offset: true }),
+    value: metricValue,
+    /** ISO time the value was true. */
+    recordedAt: z.string().datetime({offset: true}),
 }).strict();
 
 function percentIssue(value: number | null | undefined) {
-  return value !== undefined && value !== null && (value < 0 || value > 100);
+    return value !== undefined && value !== null && (value < 0 || value > 100);
 }
 
 /**
@@ -222,80 +228,100 @@ function percentIssue(value: number | null | undefined) {
  * starting readings from real evidence.
  */
 export const responsibilityMetricDefinitionSchema = z
-  .object({
-    title: z.string().trim().min(1).max(120),
-    /** One line on how it is measured. */
-    description: z.string().trim().min(1).max(300),
-    display: z.enum(RESPONSIBILITY_METRIC_DISPLAYS),
-    unit: z.string().trim().min(1).max(40).optional().nullable(),
-    target: metricValue.optional().nullable(),
-    direction: z.enum(RESPONSIBILITY_METRIC_DIRECTIONS).optional().nullable(),
-    readings: z.array(responsibilityMetricStartingReadingSchema).max(RESPONSIBILITY_METRIC_STARTING_READINGS_LIMIT).optional(),
-    /** How the starting readings were counted; required with readings in a proposal. */
-    readingsEvidence: z.string().trim().min(1).max(500).optional().nullable(),
-  })
-  .strict()
-  .superRefine((value, ctx) => {
-    if (value.display === "percent") {
-      if (value.unit && value.unit !== "%") ctx.addIssue({ code: "custom", path: ["unit"], message: "A percent metric's unit is always %" });
-      if (percentIssue(value.target)) ctx.addIssue({ code: "custom", path: ["target"], message: "A percent target is a share from 0 to 100" });
-      value.readings?.forEach((reading, index) => {
-        if (percentIssue(reading.value)) {
-          ctx.addIssue({ code: "custom", path: ["readings", index, "value"], message: "A percent reading is a share from 0 to 100" });
+    .object({
+        title: z.string().trim().min(1).max(120),
+        /** One line on how it is measured. */
+        description: z.string().trim().min(1).max(300),
+        display: z.enum(RESPONSIBILITY_METRIC_DISPLAYS),
+        unit: z.string().trim().min(1).max(40).optional().nullable(),
+        target: metricValue.optional().nullable(),
+        direction: z.enum(RESPONSIBILITY_METRIC_DIRECTIONS).optional().nullable(),
+        readings: z.array(responsibilityMetricStartingReadingSchema).max(RESPONSIBILITY_METRIC_STARTING_READINGS_LIMIT).optional(),
+        /** How the starting readings were counted; required with readings in a proposal. */
+        readingsEvidence: z.string().trim().min(1).max(500).optional().nullable(),
+    })
+    .strict()
+    .superRefine((value, ctx) => {
+        if (value.display === "percent") {
+            if (value.unit && value.unit !== "%") ctx.addIssue({
+                code: "custom",
+                path: ["unit"],
+                message: "A percent metric's unit is always %"
+            });
+            if (percentIssue(value.target)) ctx.addIssue({
+                code: "custom",
+                path: ["target"],
+                message: "A percent target is a share from 0 to 100"
+            });
+            value.readings?.forEach((reading, index) => {
+                if (percentIssue(reading.value)) {
+                    ctx.addIssue({
+                        code: "custom",
+                        path: ["readings", index, "value"],
+                        message: "A percent reading is a share from 0 to 100"
+                    });
+                }
+            });
         }
-      });
-    }
-    if ((value.direction ?? null) !== null && (value.target ?? null) === null) {
-      ctx.addIssue({ code: "custom", path: ["direction"], message: "A direction needs a target; leave both out when there is none" });
-    }
-    const limit = Date.now() + FUTURE_GRACE_MS;
-    value.readings?.forEach((reading, index) => {
-      if (new Date(reading.recordedAt).getTime() > limit) {
-        ctx.addIssue({ code: "custom", path: ["readings", index, "recordedAt"], message: "A reading cannot be in the future" });
-      }
+        if ((value.direction ?? null) !== null && (value.target ?? null) === null) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["direction"],
+                message: "A direction needs a target; leave both out when there is none"
+            });
+        }
+        const limit = Date.now() + FUTURE_GRACE_MS;
+        value.readings?.forEach((reading, index) => {
+            if (new Date(reading.recordedAt).getTime() > limit) {
+                ctx.addIssue({
+                    code: "custom",
+                    path: ["readings", index, "recordedAt"],
+                    message: "A reading cannot be in the future"
+                });
+            }
+        });
     });
-  });
 export type ResponsibilityMetricDefinitionInput = z.infer<typeof responsibilityMetricDefinitionSchema>;
 
 /** A supporting metric normalized for storage and for the proposal card. */
 export interface ResponsibilityMetricDefinition {
-  title: string;
-  description: string;
-  display: ResponsibilityMetricDisplay;
-  unit: string | null;
-  target: number | null;
-  direction: ResponsibilityMetricDirection | null;
-  /** Oldest first. */
-  readings: { value: number; recordedAt: string }[];
-  readingsEvidence: string | null;
+    title: string;
+    description: string;
+    display: ResponsibilityMetricDisplay;
+    unit: string | null;
+    target: number | null;
+    direction: ResponsibilityMetricDirection | null;
+    /** Oldest first. */
+    readings: { value: number; recordedAt: string }[];
+    readingsEvidence: string | null;
 }
 
 /** Normalize a supporting metric: a percent's unit is "%", a target defaults to `at_least`, readings oldest first. */
 export function normalizeResponsibilityMetricDefinition(input: ResponsibilityMetricDefinitionInput): ResponsibilityMetricDefinition {
-  const target = input.target ?? null;
-  return {
-    title: input.title.trim(),
-    description: input.description.trim(),
-    display: input.display,
-    unit: input.display === "percent" ? "%" : input.unit?.trim() || null,
-    target,
-    direction: target === null ? null : input.direction ?? "at_least",
-    readings: [...(input.readings ?? [])]
-      .map((reading) => ({ value: reading.value, recordedAt: new Date(reading.recordedAt).toISOString() }))
-      .sort((a, b) => a.recordedAt.localeCompare(b.recordedAt)),
-    readingsEvidence: input.readingsEvidence?.trim() || null,
-  };
+    const target = input.target ?? null;
+    return {
+        title: input.title.trim(),
+        description: input.description.trim(),
+        display: input.display,
+        unit: input.display === "percent" ? "%" : input.unit?.trim() || null,
+        target,
+        direction: target === null ? null : input.direction ?? "at_least",
+        readings: [...(input.readings ?? [])]
+            .map((reading) => ({value: reading.value, recordedAt: new Date(reading.recordedAt).toISOString()}))
+            .sort((a, b) => a.recordedAt.localeCompare(b.recordedAt)),
+        readingsEvidence: input.readingsEvidence?.trim() || null,
+    };
 }
 
 export const responsibilityMetricDefinitionPayloadSchema = z.object({
-  title: z.string(),
-  description: z.string(),
-  display: z.enum(RESPONSIBILITY_METRIC_DISPLAYS),
-  unit: z.string().nullable(),
-  target: z.number().nullable(),
-  direction: z.enum(RESPONSIBILITY_METRIC_DIRECTIONS).nullable(),
-  readings: z.array(z.object({ value: z.number(), recordedAt: z.string() })),
-  readingsEvidence: z.string().nullable(),
+    title: z.string(),
+    description: z.string(),
+    display: z.enum(RESPONSIBILITY_METRIC_DISPLAYS),
+    unit: z.string().nullable(),
+    target: z.number().nullable(),
+    direction: z.enum(RESPONSIBILITY_METRIC_DIRECTIONS).nullable(),
+    readings: z.array(z.object({value: z.number(), recordedAt: z.string()})),
+    readingsEvidence: z.string().nullable(),
 });
 
 /**
@@ -304,11 +330,11 @@ export const responsibilityMetricDefinitionPayloadSchema = z.object({
  * a person uses without a bar conversation; an agent proposes a set there.
  */
 export const setResponsibilityMetricsSchema = z
-  .object({
-    primaryDisplay: z.enum(RESPONSIBILITY_METRIC_DISPLAYS).optional().nullable(),
-    metrics: z.array(responsibilityMetricDefinitionSchema).max(RESPONSIBILITY_SUPPORTING_METRIC_LIMIT),
-  })
-  .strict();
+    .object({
+        primaryDisplay: z.enum(RESPONSIBILITY_METRIC_DISPLAYS).optional().nullable(),
+        metrics: z.array(responsibilityMetricDefinitionSchema).max(RESPONSIBILITY_SUPPORTING_METRIC_LIMIT),
+    })
+    .strict();
 export type SetResponsibilityMetrics = z.infer<typeof setResponsibilityMetricsSchema>;
 
 /**
@@ -318,27 +344,27 @@ export type SetResponsibilityMetrics = z.infer<typeof setResponsibilityMetricsSc
  * this metric's readings (owner only).
  */
 export const recordResponsibilityMetricReadingSchema = z
-  .object({
-    /** A number; true or false for a yes-or-no primary. */
-    value: z.union([metricValue, z.boolean()]),
-    recordedAt: z.string().datetime({ offset: true }).optional(),
-    readingId: z.string().uuid().optional(),
-    note: z.string().trim().min(1).max(500).optional().nullable(),
-  })
-  .strict();
+    .object({
+        /** A number; true or false for a yes-or-no primary. */
+        value: z.union([metricValue, z.boolean()]),
+        recordedAt: z.string().datetime({offset: true}).optional(),
+        readingId: z.string().uuid().optional(),
+        note: z.string().trim().min(1).max(500).optional().nullable(),
+    })
+    .strict();
 export type RecordResponsibilityMetricReading = z.infer<typeof recordResponsibilityMetricReadingSchema>;
 
 /** The display forms a bar template's primary metric can take. */
 export function primaryDisplaysFor(kind: ResponsibilityMetricKind): readonly ResponsibilityMetricDisplay[] {
-  switch (kind) {
-    case "percentage":
-      return ["percent", "line", "bar", "number"];
-    case "yes_no":
-      return ["number"];
-    case "volume":
-    case "range":
-      return ["number", "line", "bar"];
-  }
+    switch (kind) {
+        case "percentage":
+            return ["percent", "line", "bar", "number"];
+        case "yes_no":
+            return ["number"];
+        case "volume":
+        case "range":
+            return ["number", "line", "bar"];
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -358,41 +384,44 @@ export const RESPONSIBILITY_VISUALIZATIONS = ["number", "percent", "yes_no", "tr
 export type ResponsibilityVisualization = (typeof RESPONSIBILITY_VISUALIZATIONS)[number];
 
 export const RESPONSIBILITY_VISUALIZATION_LABEL: Record<ResponsibilityVisualization, string> = {
-  number: "Number",
-  percent: "Percent",
-  yes_no: "Yes / No",
-  trend: "Trend",
-  per_week: "Per week",
+    number: "Number",
+    percent: "Percent",
+    yes_no: "Yes / No",
+    trend: "Trend",
+    per_week: "Per week",
 };
 
 /** What a metric is drawn as, in the person's words. A yes-or-no bar is always Yes / No. */
-export function responsibilityVisualizationOf(metric: { display: ResponsibilityMetricDisplay; kind?: ResponsibilityMetricKind | null }): ResponsibilityVisualization {
-  if (metric.kind === "yes_no") return "yes_no";
-  switch (metric.display) {
-    case "number":
-      return "number";
-    case "percent":
-      return "percent";
-    case "line":
-      return "trend";
-    case "bar":
-      return "per_week";
-  }
+export function responsibilityVisualizationOf(metric: {
+    display: ResponsibilityMetricDisplay;
+    kind?: ResponsibilityMetricKind | null
+}): ResponsibilityVisualization {
+    if (metric.kind === "yes_no") return "yes_no";
+    switch (metric.display) {
+        case "number":
+            return "number";
+        case "percent":
+            return "percent";
+        case "line":
+            return "trend";
+        case "bar":
+            return "per_week";
+    }
 }
 
 /** The stored display form a visualization uses (Yes / No is a yes-or-no bar drawn as its answer). */
 export function responsibilityVisualizationDisplay(visualization: ResponsibilityVisualization): ResponsibilityMetricDisplay {
-  switch (visualization) {
-    case "number":
-    case "yes_no":
-      return "number";
-    case "percent":
-      return "percent";
-    case "trend":
-      return "line";
-    case "per_week":
-      return "bar";
-  }
+    switch (visualization) {
+        case "number":
+        case "yes_no":
+            return "number";
+        case "percent":
+            return "percent";
+        case "trend":
+            return "line";
+        case "per_week":
+            return "bar";
+    }
 }
 
 /**
@@ -404,34 +433,40 @@ export function responsibilityVisualizationDisplay(visualization: Responsibility
  * bars per week.
  */
 export function responsibilityMetricDisplaysFor(metric: {
-  role: "primary" | "supporting";
-  kind?: ResponsibilityMetricKind | null;
-  display: ResponsibilityMetricDisplay;
-  unit?: string | null;
+    role: "primary" | "supporting";
+    kind?: ResponsibilityMetricKind | null;
+    display: ResponsibilityMetricDisplay;
+    unit?: string | null;
 }): ResponsibilityMetricDisplay[] {
-  let allowed: readonly ResponsibilityMetricDisplay[];
-  if (metric.role === "primary" && metric.kind) {
-    allowed = metric.kind === "range" ? ["number", "line"] : primaryDisplaysFor(metric.kind);
-  } else {
-    const share = metric.display === "percent" || metric.unit?.trim() === "%";
-    allowed = share ? ["percent", "line", "bar", "number"] : ["number", "line", "bar"];
-  }
-  const order = (display: ResponsibilityMetricDisplay) =>
-    RESPONSIBILITY_VISUALIZATIONS.indexOf(responsibilityVisualizationOf({ display, kind: metric.role === "primary" ? metric.kind : null }));
-  return [...allowed].sort((a, b) => order(a) - order(b));
+    let allowed: readonly ResponsibilityMetricDisplay[];
+    if (metric.role === "primary" && metric.kind) {
+        allowed = metric.kind === "range" ? ["number", "line"] : primaryDisplaysFor(metric.kind);
+    } else {
+        const share = metric.display === "percent" || metric.unit?.trim() === "%";
+        allowed = share ? ["percent", "line", "bar", "number"] : ["number", "line", "bar"];
+    }
+    const order = (display: ResponsibilityMetricDisplay) =>
+        RESPONSIBILITY_VISUALIZATIONS.indexOf(responsibilityVisualizationOf({
+            display,
+            kind: metric.role === "primary" ? metric.kind : null
+        }));
+    return [...allowed].sort((a, b) => order(a) - order(b));
 }
 
 /** The visualizations a person may switch a metric between ("Show as"), its current one always among them. */
 export function responsibilityVisualizationsFor(metric: {
-  role: "primary" | "supporting";
-  kind?: ResponsibilityMetricKind | null;
-  display: ResponsibilityMetricDisplay;
-  unit?: string | null;
+    role: "primary" | "supporting";
+    kind?: ResponsibilityMetricKind | null;
+    display: ResponsibilityMetricDisplay;
+    unit?: string | null;
 }): ResponsibilityVisualization[] {
-  const kind = metric.role === "primary" ? metric.kind ?? null : null;
-  const forms = new Set(responsibilityMetricDisplaysFor(metric).map((display) => responsibilityVisualizationOf({ display, kind })));
-  forms.add(responsibilityVisualizationOf({ display: metric.display, kind }));
-  return RESPONSIBILITY_VISUALIZATIONS.filter((visualization) => forms.has(visualization));
+    const kind = metric.role === "primary" ? metric.kind ?? null : null;
+    const forms = new Set(responsibilityMetricDisplaysFor(metric).map((display) => responsibilityVisualizationOf({
+        display,
+        kind
+    })));
+    forms.add(responsibilityVisualizationOf({display: metric.display, kind}));
+    return RESPONSIBILITY_VISUALIZATIONS.filter((visualization) => forms.has(visualization));
 }
 
 /**
@@ -440,13 +475,13 @@ export function responsibilityVisualizationsFor(metric: {
  * drawn, among the forms its data allows. Its readings stay as they are.
  */
 export const setResponsibilityMetricDisplaySchema = z
-  .object({ display: z.enum(RESPONSIBILITY_METRIC_DISPLAYS) })
-  .strict();
+    .object({display: z.enum(RESPONSIBILITY_METRIC_DISPLAYS)})
+    .strict();
 export type SetResponsibilityMetricDisplay = z.infer<typeof setResponsibilityMetricDisplaySchema>;
 
 /** Problems with a reading for a supporting metric; null when it is acceptable. */
 export function responsibilityMetricReadingIssue(display: ResponsibilityMetricDisplay, value: number | boolean): string | null {
-  if (typeof value === "boolean") return "A supporting metric's reading is a number";
-  if (display === "percent" && percentIssue(value)) return "A percent reading is a share from 0 to 100";
-  return null;
+    if (typeof value === "boolean") return "A supporting metric's reading is a number";
+    if (display === "percent" && percentIssue(value)) return "A percent reading is a share from 0 to 100";
+    return null;
 }

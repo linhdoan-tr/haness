@@ -1,1 +1,1 @@
-export { printOpenCodeStreamEvent } from "./format-event.js";
+export {printOpenCodeStreamEvent} from "./format-event.js";

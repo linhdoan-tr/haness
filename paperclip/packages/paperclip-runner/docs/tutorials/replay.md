@@ -6,7 +6,8 @@ Replay is a static replay path for a Paperclip Runner Protocol fixture. It uses 
 
 ## What this phase proves
 
-This phase proves that Rust and TypeScript accept the same protocol data. It also proves that duplicate events do not change the result.
+This phase proves that Rust and TypeScript accept the same protocol data. It also proves that duplicate events do not
+change the result.
 
 The tutorial validates one fixture. It reduces the events in the CLI. It then shows the same snapshot in the browser.
 

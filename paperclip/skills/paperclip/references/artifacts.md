@@ -1,8 +1,11 @@
 # Generated Artifacts and Work Products
 
-When work produces a user-inspectable file, upload true deliverables to the current issue before final disposition. Local filesystem paths are not enough because board users, reviewers, and cloud operators may not have access to the agent workspace.
+When work produces a user-inspectable file, upload true deliverables to the current issue before final disposition.
+Local filesystem paths are not enough because board users, reviewers, and cloud operators may not have access to the
+agent workspace.
 
-Use Bash to run the helper bundled with this skill; installed skill files may not retain executable permissions. From an installed `paperclip` skill directory, the helper lives at `scripts/paperclip-upload-artifact.sh`:
+Use Bash to run the helper bundled with this skill; installed skill files may not retain executable permissions. From an
+installed `paperclip` skill directory, the helper lives at `scripts/paperclip-upload-artifact.sh`:
 
 ```bash
 bash scripts/paperclip-upload-artifact.sh path/to/output.webm \
@@ -10,7 +13,9 @@ bash scripts/paperclip-upload-artifact.sh path/to/output.webm \
   --summary "Rendered walkthrough for review"
 ```
 
-The helper uses `PAPERCLIP_API_URL`, `PAPERCLIP_API_KEY`, `PAPERCLIP_COMPANY_ID`, `PAPERCLIP_TASK_ID`, and `PAPERCLIP_RUN_ID`. It uploads the file as an issue attachment, creates an attachment-backed artifact work product by default, and prints issue-safe markdown links for your final comment.
+The helper uses `PAPERCLIP_API_URL`, `PAPERCLIP_API_KEY`, `PAPERCLIP_COMPANY_ID`, `PAPERCLIP_TASK_ID`, and
+`PAPERCLIP_RUN_ID`. It uploads the file as an issue attachment, creates an attachment-backed artifact work product by
+default, and prints issue-safe markdown links for your final comment.
 
 ## Workspace-Only File References
 
@@ -70,7 +75,8 @@ curl -sS -X POST \
   -F 'file=@"path/to/output.webm";type=video/webm'
 ```
 
-Then create a work product when the file is the deliverable. The server canonicalizes attachment-backed artifact metadata from the `attachmentId`:
+Then create a work product when the file is the deliverable. The server canonicalizes attachment-backed artifact
+metadata from the `attachmentId`:
 
 ```bash
 curl -sS -X POST \

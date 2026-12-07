@@ -16,6 +16,6 @@ export type CompanyHomePath = typeof DASHBOARD_HOME_PATH | typeof RESPONSIBILITI
  * callers can wait instead of redirecting to the wrong page and back.
  */
 export function resolveCompanyHomePath(flag: { enabled: boolean; loaded: boolean }): CompanyHomePath | null {
-  if (!flag.loaded) return null;
-  return flag.enabled ? RESPONSIBILITIES_HOME_PATH : DASHBOARD_HOME_PATH;
+    if (!flag.loaded) return null;
+    return flag.enabled ? RESPONSIBILITIES_HOME_PATH : DASHBOARD_HOME_PATH;
 }

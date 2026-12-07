@@ -48,20 +48,20 @@
 // of them present; a helper such as dist/cli/acpx-runtime-sidecar.cjs is
 // opened by path at runtime, so a tree that lost it must not count as current.
 
-import { createHash } from "node:crypto";
+import {createHash} from "node:crypto";
 import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  readlinkSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
+    existsSync,
+    lstatSync,
+    mkdirSync,
+    readdirSync,
+    readFileSync,
+    readlinkSync,
+    renameSync,
+    rmSync,
+    writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import {fileURLToPath} from "node:url";
 
 export const BUILD_INPUTS_SCHEMA = "paperclip.runner-build-inputs.v2";
 
@@ -69,10 +69,10 @@ const RUNNER_PACKAGE_RELATIVE = "packages/paperclip-runner";
 const EVAL_KERNEL_PACKAGE_RELATIVE = "packages/paperclip-eval-kernel";
 const ROOT_INPUT_DIRECTORIES = ["patches"];
 const ROOT_INPUT_FILES = [
-  "package.json",
-  "pnpm-lock.yaml",
-  "pnpm-workspace.yaml",
-  "tsconfig.base.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "tsconfig.base.json",
 ];
 const OUTPUT_DIRECTORY_RELATIVE = "dist";
 const SKIPPED_DIRECTORY_NAMES = new Set(["node_modules", "dist", "dist-browser"]);
@@ -81,29 +81,29 @@ const SKIPPED_DIRECTORY_NAMES = new Set(["node_modules", "dist", "dist-browser"]
 // it as an input made the first build in every fresh checkout see its inputs
 // change while it ran, so that build never recorded a stamp.
 const RUNNER_SKIPPED_DIRECTORIES = new Set([
-  `${RUNNER_PACKAGE_RELATIVE}/runner/target`,
-  `${RUNNER_PACKAGE_RELATIVE}/provider-assets`,
+    `${RUNNER_PACKAGE_RELATIVE}/runner/target`,
+    `${RUNNER_PACKAGE_RELATIVE}/provider-assets`,
 ]);
 
 export function runnerPackageRootFromScripts() {
-  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+    return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 }
 
 export function repoRootFromRunnerPackage(packageRoot) {
-  return path.resolve(packageRoot, "../..");
+    return path.resolve(packageRoot, "../..");
 }
 
 export function buildInputsStampPath(packageRoot) {
-  return path.join(packageRoot, "node_modules", ".cache", "paperclip-runner-build-inputs.json");
+    return path.join(packageRoot, "node_modules", ".cache", "paperclip-runner-build-inputs.json");
 }
 
 /** One record per build in progress, written by `--begin` and consumed by that build's `--finish`. */
 export function buildInputsPendingDirectory(packageRoot) {
-  return path.join(packageRoot, "node_modules", ".cache", "paperclip-runner-build-inputs.pending");
+    return path.join(packageRoot, "node_modules", ".cache", "paperclip-runner-build-inputs.pending");
 }
 
 export function buildInputsPendingPath(packageRoot, buildId) {
-  return path.join(buildInputsPendingDirectory(packageRoot), `${buildId}.json`);
+    return path.join(buildInputsPendingDirectory(packageRoot), `${buildId}.json`);
 }
 
 /**
@@ -122,40 +122,40 @@ export const PENDING_RECORD_MAX_AGE_MS = 24 * 60 * 60 * 1000;
  * named after its own pid.
  */
 export function currentBuildId() {
-  return String(process.ppid);
+    return String(process.ppid);
 }
 
 function finishingBuildIds() {
-  return [String(process.ppid), String(process.pid)];
+    return [String(process.ppid), String(process.pid)];
 }
 
 function readPendingRecord(pendingPath) {
-  const pending = readBuildInputsStamp(pendingPath);
-  if (!pending || pending.schema !== BUILD_INPUTS_SCHEMA || typeof pending.digest !== "string") return null;
-  return pending;
+    const pending = readBuildInputsStamp(pendingPath);
+    if (!pending || pending.schema !== BUILD_INPUTS_SCHEMA || typeof pending.digest !== "string") return null;
+    return pending;
 }
 
 /** Drops pending records of builds that never finished, leaving the one for `buildId`. */
 function prunePendingRecords(packageRoot, buildId, now) {
-  const directory = buildInputsPendingDirectory(packageRoot);
-  let entries;
-  try {
-    entries = readdirSync(directory);
-  } catch {
-    return;
-  }
-  const cutoff = now().getTime() - PENDING_RECORD_MAX_AGE_MS;
-  for (const name of entries) {
-    if (name === `${buildId}.json`) continue;
-    const absolute = path.join(directory, name);
-    let stat;
+    const directory = buildInputsPendingDirectory(packageRoot);
+    let entries;
     try {
-      stat = lstatSync(absolute);
+        entries = readdirSync(directory);
     } catch {
-      continue;
+        return;
     }
-    if (stat.mtimeMs < cutoff) rmSync(absolute, { force: true });
-  }
+    const cutoff = now().getTime() - PENDING_RECORD_MAX_AGE_MS;
+    for (const name of entries) {
+        if (name === `${buildId}.json`) continue;
+        const absolute = path.join(directory, name);
+        let stat;
+        try {
+            stat = lstatSync(absolute);
+        } catch {
+            continue;
+        }
+        if (stat.mtimeMs < cutoff) rmSync(absolute, {force: true});
+    }
 }
 
 /**
@@ -164,75 +164,75 @@ function prunePendingRecords(packageRoot, buildId, now) {
  * current whatever the stamp says.
  */
 export function expectedBuildOutputs(packageRoot, platform = process.platform) {
-  const executable = platform === "win32" ? "paperclip-runnerd.exe" : "paperclip-runnerd";
-  return ["dist/index.js", "dist/live/index.js", "dist/testing.js", `dist/bin/${executable}`]
-    .map((relative) => path.join(packageRoot, ...relative.split("/")));
+    const executable = platform === "win32" ? "paperclip-runnerd.exe" : "paperclip-runnerd";
+    return ["dist/index.js", "dist/live/index.js", "dist/testing.js", `dist/bin/${executable}`]
+        .map((relative) => path.join(packageRoot, ...relative.split("/")));
 }
 
-function walk(root, relativeDirectory, { skipNames, skippedDirectories, skipDotDirectories }, out) {
-  const absolute = path.join(root, ...relativeDirectory.split("/"));
-  if (!existsSync(absolute)) return;
-  const entries = readdirSync(absolute, { withFileTypes: true })
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  for (const entry of entries) {
-    const relative = `${relativeDirectory}/${entry.name}`;
-    if (entry.isDirectory()) {
-      if (skipDotDirectories && entry.name.startsWith(".")) continue;
-      if (skipNames.has(entry.name)) continue;
-      if (skippedDirectories.has(relative)) continue;
-      walk(root, relative, { skipNames, skippedDirectories, skipDotDirectories }, out);
-      continue;
+function walk(root, relativeDirectory, {skipNames, skippedDirectories, skipDotDirectories}, out) {
+    const absolute = path.join(root, ...relativeDirectory.split("/"));
+    if (!existsSync(absolute)) return;
+    const entries = readdirSync(absolute, {withFileTypes: true})
+        .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const entry of entries) {
+        const relative = `${relativeDirectory}/${entry.name}`;
+        if (entry.isDirectory()) {
+            if (skipDotDirectories && entry.name.startsWith(".")) continue;
+            if (skipNames.has(entry.name)) continue;
+            if (skippedDirectories.has(relative)) continue;
+            walk(root, relative, {skipNames, skippedDirectories, skipDotDirectories}, out);
+            continue;
+        }
+        // Files and symlinks; a symlinked directory is hashed as its link target
+        // rather than followed, so a link into node_modules cannot pull a
+        // dependency tree into the input set.
+        out.push(relative);
     }
-    // Files and symlinks; a symlinked directory is hashed as its link target
-    // rather than followed, so a link into node_modules cannot pull a
-    // dependency tree into the input set.
-    out.push(relative);
-  }
 }
 
 const INPUT_WALK = {
-  skipNames: SKIPPED_DIRECTORY_NAMES,
-  skippedDirectories: new Set(),
-  skipDotDirectories: true,
+    skipNames: SKIPPED_DIRECTORY_NAMES,
+    skippedDirectories: new Set(),
+    skipDotDirectories: true,
 };
 
 /** Repo-relative POSIX paths of every build input, sorted. */
 export function collectBuildInputFiles(repoRoot) {
-  const files = [];
-  walk(repoRoot, RUNNER_PACKAGE_RELATIVE, { ...INPUT_WALK, skippedDirectories: RUNNER_SKIPPED_DIRECTORIES }, files);
-  walk(repoRoot, EVAL_KERNEL_PACKAGE_RELATIVE, INPUT_WALK, files);
-  for (const directory of ROOT_INPUT_DIRECTORIES) walk(repoRoot, directory, INPUT_WALK, files);
-  for (const name of ROOT_INPUT_FILES) {
-    if (existsSync(path.join(repoRoot, name))) files.push(name);
-  }
-  return files.sort();
+    const files = [];
+    walk(repoRoot, RUNNER_PACKAGE_RELATIVE, {...INPUT_WALK, skippedDirectories: RUNNER_SKIPPED_DIRECTORIES}, files);
+    walk(repoRoot, EVAL_KERNEL_PACKAGE_RELATIVE, INPUT_WALK, files);
+    for (const directory of ROOT_INPUT_DIRECTORIES) walk(repoRoot, directory, INPUT_WALK, files);
+    for (const name of ROOT_INPUT_FILES) {
+        if (existsSync(path.join(repoRoot, name))) files.push(name);
+    }
+    return files.sort();
 }
 
 export function computeBuildInputsDigest(repoRoot) {
-  const files = collectBuildInputFiles(repoRoot);
-  const hash = createHash("sha256");
-  let byteCount = 0;
-  for (const relative of files) {
-    const absolute = path.join(repoRoot, ...relative.split("/"));
-    hash.update(relative);
-    hash.update("\0");
-    if (lstatSync(absolute).isSymbolicLink()) {
-      hash.update("link\0");
-      hash.update(readlinkSync(absolute));
-    } else {
-      const content = readFileSync(absolute);
-      byteCount += content.length;
-      hash.update(`file ${content.length}\0`);
-      hash.update(content);
+    const files = collectBuildInputFiles(repoRoot);
+    const hash = createHash("sha256");
+    let byteCount = 0;
+    for (const relative of files) {
+        const absolute = path.join(repoRoot, ...relative.split("/"));
+        hash.update(relative);
+        hash.update("\0");
+        if (lstatSync(absolute).isSymbolicLink()) {
+            hash.update("link\0");
+            hash.update(readlinkSync(absolute));
+        } else {
+            const content = readFileSync(absolute);
+            byteCount += content.length;
+            hash.update(`file ${content.length}\0`);
+            hash.update(content);
+        }
+        hash.update("\0");
     }
-    hash.update("\0");
-  }
-  return {
-    schema: BUILD_INPUTS_SCHEMA,
-    digest: hash.digest("hex"),
-    fileCount: files.length,
-    byteCount,
-  };
+    return {
+        schema: BUILD_INPUTS_SCHEMA,
+        digest: hash.digest("hex"),
+        fileCount: files.length,
+        byteCount,
+    };
 }
 
 /**
@@ -241,47 +241,56 @@ export function computeBuildInputsDigest(repoRoot) {
  * under dist is skipped: the server copies all of it.
  */
 export function collectBuildOutputFiles(packageRoot) {
-  const files = [];
-  walk(packageRoot, OUTPUT_DIRECTORY_RELATIVE, { skipNames: new Set(), skippedDirectories: new Set(), skipDotDirectories: false }, files);
-  return files.sort().map((relative) => ({
-    path: relative,
-    size: lstatSync(path.join(packageRoot, ...relative.split("/"))).size,
-  }));
+    const files = [];
+    walk(packageRoot, OUTPUT_DIRECTORY_RELATIVE, {
+        skipNames: new Set(),
+        skippedDirectories: new Set(),
+        skipDotDirectories: false
+    }, files);
+    return files.sort().map((relative) => ({
+        path: relative,
+        size: lstatSync(path.join(packageRoot, ...relative.split("/"))).size,
+    }));
 }
 
 /** The first recorded output that is gone or has changed size, or null when all are intact. */
 export function findChangedBuildOutput(packageRoot, outputs) {
-  for (const output of outputs) {
-    const absolute = path.join(packageRoot, ...output.path.split("/"));
-    let stat;
-    try {
-      stat = lstatSync(absolute);
-    } catch {
-      return { ...output, state: "missing" };
+    for (const output of outputs) {
+        const absolute = path.join(packageRoot, ...output.path.split("/"));
+        let stat;
+        try {
+            stat = lstatSync(absolute);
+        } catch {
+            return {...output, state: "missing"};
+        }
+        if (stat.size !== output.size) return {
+            ...output,
+            state: "changed size",
+            size: stat.size,
+            recordedSize: output.size
+        };
     }
-    if (stat.size !== output.size) return { ...output, state: "changed size", size: stat.size, recordedSize: output.size };
-  }
-  return null;
+    return null;
 }
 
 export function readBuildInputsStamp(stampPath) {
-  try {
-    const parsed = JSON.parse(readFileSync(stampPath, "utf8"));
-    return parsed && typeof parsed === "object" ? parsed : null;
-  } catch {
-    return null;
-  }
+    try {
+        const parsed = JSON.parse(readFileSync(stampPath, "utf8"));
+        return parsed && typeof parsed === "object" ? parsed : null;
+    } catch {
+        return null;
+    }
 }
 
 export function writeBuildInputsStamp(stampPath, record) {
-  mkdirSync(path.dirname(stampPath), { recursive: true });
-  const staged = `${stampPath}.${process.pid}.tmp`;
-  writeFileSync(staged, `${JSON.stringify(record, null, 2)}\n`);
-  renameSync(staged, stampPath);
+    mkdirSync(path.dirname(stampPath), {recursive: true});
+    const staged = `${stampPath}.${process.pid}.tmp`;
+    writeFileSync(staged, `${JSON.stringify(record, null, 2)}\n`);
+    renameSync(staged, stampPath);
 }
 
 export function removeBuildInputsStamp(stampPath) {
-  rmSync(stampPath, { force: true });
+    rmSync(stampPath, {force: true});
 }
 
 /**
@@ -291,20 +300,20 @@ export function removeBuildInputsStamp(stampPath) {
  * changed while it ran.
  */
 export function beginRunnerBuild({
-  repoRoot,
-  packageRoot,
-  platform = process.platform,
-  arch = process.arch,
-  buildId = currentBuildId(),
-  now = () => new Date(),
-}) {
-  removeBuildInputsStamp(buildInputsStampPath(packageRoot));
-  prunePendingRecords(packageRoot, buildId, now);
-  const inputs = computeBuildInputsDigest(repoRoot);
-  const pending = { ...inputs, platform, arch, buildId, startedAt: now().toISOString() };
-  const pendingPath = buildInputsPendingPath(packageRoot, buildId);
-  writeBuildInputsStamp(pendingPath, pending);
-  return { ...pending, pendingPath };
+                                     repoRoot,
+                                     packageRoot,
+                                     platform = process.platform,
+                                     arch = process.arch,
+                                     buildId = currentBuildId(),
+                                     now = () => new Date(),
+                                 }) {
+    removeBuildInputsStamp(buildInputsStampPath(packageRoot));
+    prunePendingRecords(packageRoot, buildId, now);
+    const inputs = computeBuildInputsDigest(repoRoot);
+    const pending = {...inputs, platform, arch, buildId, startedAt: now().toISOString()};
+    const pendingPath = buildInputsPendingPath(packageRoot, buildId);
+    writeBuildInputsStamp(pendingPath, pending);
+    return {...pending, pendingPath};
 }
 
 /**
@@ -317,64 +326,64 @@ export function beginRunnerBuild({
  * a required output missing, is an error.
  */
 export function recordRunnerBuild({
-  repoRoot,
-  packageRoot,
-  platform = process.platform,
-  arch = process.arch,
-  buildId = null,
-  now = () => new Date(),
-}) {
-  const stampPath = buildInputsStampPath(packageRoot);
-  const candidates = buildId === null ? finishingBuildIds() : [String(buildId)];
-  let pending = null;
-  let pendingPath = null;
-  for (const candidate of candidates) {
-    pendingPath = buildInputsPendingPath(packageRoot, candidate);
-    pending = readPendingRecord(pendingPath);
-    if (pending) break;
-  }
-  if (!pending) {
-    removeBuildInputsStamp(stampPath);
-    throw new Error(
-      `no pending build inputs for build ${candidates.join(" or ")} under ` +
-        `${buildInputsPendingDirectory(packageRoot)}: the Runner build must start with ` +
-        "`node scripts/record-build-inputs.mjs --begin` before it can record its result",
-    );
-  }
-  rmSync(pendingPath, { force: true });
+                                      repoRoot,
+                                      packageRoot,
+                                      platform = process.platform,
+                                      arch = process.arch,
+                                      buildId = null,
+                                      now = () => new Date(),
+                                  }) {
+    const stampPath = buildInputsStampPath(packageRoot);
+    const candidates = buildId === null ? finishingBuildIds() : [String(buildId)];
+    let pending = null;
+    let pendingPath = null;
+    for (const candidate of candidates) {
+        pendingPath = buildInputsPendingPath(packageRoot, candidate);
+        pending = readPendingRecord(pendingPath);
+        if (pending) break;
+    }
+    if (!pending) {
+        removeBuildInputsStamp(stampPath);
+        throw new Error(
+            `no pending build inputs for build ${candidates.join(" or ")} under ` +
+            `${buildInputsPendingDirectory(packageRoot)}: the Runner build must start with ` +
+            "`node scripts/record-build-inputs.mjs --begin` before it can record its result",
+        );
+    }
+    rmSync(pendingPath, {force: true});
 
-  const missing = expectedBuildOutputs(packageRoot, platform).filter((file) => !existsSync(file));
-  if (missing.length > 0) {
-    removeBuildInputsStamp(stampPath);
-    throw new Error(`the Runner build finished without producing ${path.relative(packageRoot, missing[0])}`);
-  }
+    const missing = expectedBuildOutputs(packageRoot, platform).filter((file) => !existsSync(file));
+    if (missing.length > 0) {
+        removeBuildInputsStamp(stampPath);
+        throw new Error(`the Runner build finished without producing ${path.relative(packageRoot, missing[0])}`);
+    }
 
-  const inputs = computeBuildInputsDigest(repoRoot);
-  if (inputs.digest !== pending.digest) {
-    removeBuildInputsStamp(stampPath);
-    return {
-      recorded: false,
-      code: "inputs_changed_during_build",
-      detail:
-        `inputs changed while the build ran (digest ${pending.digest.slice(0, 12)} at start, ` +
-        `${inputs.digest.slice(0, 12)} now); the next consumer rebuilds`,
-      startedAt: pending.startedAt,
-      stampPath,
+    const inputs = computeBuildInputsDigest(repoRoot);
+    if (inputs.digest !== pending.digest) {
+        removeBuildInputsStamp(stampPath);
+        return {
+            recorded: false,
+            code: "inputs_changed_during_build",
+            detail:
+                `inputs changed while the build ran (digest ${pending.digest.slice(0, 12)} at start, ` +
+                `${inputs.digest.slice(0, 12)} now); the next consumer rebuilds`,
+            startedAt: pending.startedAt,
+            stampPath,
+        };
+    }
+
+    const outputs = collectBuildOutputFiles(packageRoot);
+    const record = {
+        ...inputs,
+        platform,
+        arch,
+        startedAt: pending.startedAt,
+        recordedAt: now().toISOString(),
+        outputCount: outputs.length,
+        outputs,
     };
-  }
-
-  const outputs = collectBuildOutputFiles(packageRoot);
-  const record = {
-    ...inputs,
-    platform,
-    arch,
-    startedAt: pending.startedAt,
-    recordedAt: now().toISOString(),
-    outputCount: outputs.length,
-    outputs,
-  };
-  writeBuildInputsStamp(stampPath, record);
-  return { recorded: true, code: "recorded", ...record, stampPath };
+    writeBuildInputsStamp(stampPath, record);
+    return {recorded: true, code: "recorded", ...record, stampPath};
 }
 
 /**
@@ -382,70 +391,70 @@ export function recordRunnerBuild({
  * `code` is a stable slug for timing lines; `detail` is for humans.
  */
 export function assessRunnerBuild({
-  repoRoot,
-  packageRoot,
-  platform = process.platform,
-  arch = process.arch,
-}) {
-  const stampPath = buildInputsStampPath(packageRoot);
-  const stamp = readBuildInputsStamp(stampPath);
-  if (!stamp) {
-    return { current: false, code: "no_stamp", detail: `no build stamp at ${stampPath}`, stampPath };
-  }
-  if (stamp.schema !== BUILD_INPUTS_SCHEMA || !Array.isArray(stamp.outputs)) {
+                                      repoRoot,
+                                      packageRoot,
+                                      platform = process.platform,
+                                      arch = process.arch,
+                                  }) {
+    const stampPath = buildInputsStampPath(packageRoot);
+    const stamp = readBuildInputsStamp(stampPath);
+    if (!stamp) {
+        return {current: false, code: "no_stamp", detail: `no build stamp at ${stampPath}`, stampPath};
+    }
+    if (stamp.schema !== BUILD_INPUTS_SCHEMA || !Array.isArray(stamp.outputs)) {
+        return {
+            current: false,
+            code: "schema_mismatch",
+            detail: `stamp schema ${String(stamp.schema)} is not ${BUILD_INPUTS_SCHEMA}`,
+            stampPath,
+        };
+    }
+    if (stamp.platform !== platform || stamp.arch !== arch) {
+        return {
+            current: false,
+            code: "platform_mismatch",
+            detail: `stamp recorded on ${stamp.platform}/${stamp.arch}, this is ${platform}/${arch}`,
+            stampPath,
+        };
+    }
+    const missing = expectedBuildOutputs(packageRoot, platform).filter((file) => !existsSync(file));
+    if (missing.length > 0) {
+        return {
+            current: false,
+            code: "missing_output",
+            detail: `missing build output ${path.relative(packageRoot, missing[0])}`,
+            stampPath,
+        };
+    }
+    const changedOutput = findChangedBuildOutput(packageRoot, stamp.outputs);
+    if (changedOutput) {
+        return {
+            current: false,
+            code: "outputs_changed",
+            detail:
+                `build output ${changedOutput.path} is ${changedOutput.state} since the build recorded at ` +
+                `${stamp.recordedAt}; ${stamp.outputs.length} outputs checked`,
+            stampPath,
+        };
+    }
+    const inputs = computeBuildInputsDigest(repoRoot);
+    if (inputs.digest !== stamp.digest) {
+        return {
+            current: false,
+            code: "inputs_changed",
+            detail: `inputs changed since the recorded build; ${inputs.fileCount} files checked`,
+            stampPath,
+            inputs,
+        };
+    }
     return {
-      current: false,
-      code: "schema_mismatch",
-      detail: `stamp schema ${String(stamp.schema)} is not ${BUILD_INPUTS_SCHEMA}`,
-      stampPath,
+        current: true,
+        code: "inputs_unchanged",
+        detail:
+            `inputs unchanged since the build recorded at ${stamp.recordedAt}; ${inputs.fileCount} files ` +
+            `and ${stamp.outputs.length} outputs checked`,
+        stampPath,
+        inputs,
+        stamp,
     };
-  }
-  if (stamp.platform !== platform || stamp.arch !== arch) {
-    return {
-      current: false,
-      code: "platform_mismatch",
-      detail: `stamp recorded on ${stamp.platform}/${stamp.arch}, this is ${platform}/${arch}`,
-      stampPath,
-    };
-  }
-  const missing = expectedBuildOutputs(packageRoot, platform).filter((file) => !existsSync(file));
-  if (missing.length > 0) {
-    return {
-      current: false,
-      code: "missing_output",
-      detail: `missing build output ${path.relative(packageRoot, missing[0])}`,
-      stampPath,
-    };
-  }
-  const changedOutput = findChangedBuildOutput(packageRoot, stamp.outputs);
-  if (changedOutput) {
-    return {
-      current: false,
-      code: "outputs_changed",
-      detail:
-        `build output ${changedOutput.path} is ${changedOutput.state} since the build recorded at ` +
-        `${stamp.recordedAt}; ${stamp.outputs.length} outputs checked`,
-      stampPath,
-    };
-  }
-  const inputs = computeBuildInputsDigest(repoRoot);
-  if (inputs.digest !== stamp.digest) {
-    return {
-      current: false,
-      code: "inputs_changed",
-      detail: `inputs changed since the recorded build; ${inputs.fileCount} files checked`,
-      stampPath,
-      inputs,
-    };
-  }
-  return {
-    current: true,
-    code: "inputs_unchanged",
-    detail:
-      `inputs unchanged since the build recorded at ${stamp.recordedAt}; ${inputs.fileCount} files ` +
-      `and ${stamp.outputs.length} outputs checked`,
-    stampPath,
-    inputs,
-    stamp,
-  };
 }

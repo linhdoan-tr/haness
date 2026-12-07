@@ -58,14 +58,14 @@ Local settings: 128 MiB shared buffers, 4 MiB work memory, JIT enabled. These ar
 warm local SQL timings, including driver round trips, not deployed HTTP timings.
 
 | Page × history per task | Unrelated runs | JSON noise bytes per field | Before median (range) ms | After median (range) ms | Speedup |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 1 × 1 | 0 | 128 | 0.61 (0.55–0.88) | 1.04 (0.90–1.92) | 0.58× |
-| 100 × 1, mixed | 1,200 | 24,576 | 6.99 (5.89–8.41) | 2.59 (2.49–2.79) | 2.70× |
-| 100 × 12, mixed | 1,200 | 24,576 | 17.17 (16.79–17.48) | 3.00 (2.64–4.28) | 5.72× |
-| 1 × 120, mixed | 1,200 | 24,576 | 5.05 (4.39–5.89) | 2.45 (2.31–2.88) | 2.06× |
-| 100 × 40, mixed | 1,200 | 12,288 | 31.51 (30.68–31.61) | 3.05 (2.50–3.23) | 10.32× |
-| 100 × 40, modern | 1,200 | 12,288 | 26.78 (25.79–27.40) | 3.82 (3.47–4.78) | 7.02× |
-| 1,000 × 1, modern | 1,200 | 12,288 | 9.99 (9.51–10.79) | 14.11 (13.72–16.33) | 0.71× |
+|-------------------------|---------------:|---------------------------:|-------------------------:|------------------------:|--------:|
+| 1 × 1                   |              0 |                        128 |         0.61 (0.55–0.88) |        1.04 (0.90–1.92) |   0.58× |
+| 100 × 1, mixed          |          1,200 |                     24,576 |         6.99 (5.89–8.41) |        2.59 (2.49–2.79) |   2.70× |
+| 100 × 12, mixed         |          1,200 |                     24,576 |      17.17 (16.79–17.48) |        3.00 (2.64–4.28) |   5.72× |
+| 1 × 120, mixed          |          1,200 |                     24,576 |         5.05 (4.39–5.89) |        2.45 (2.31–2.88) |   2.06× |
+| 100 × 40, mixed         |          1,200 |                     12,288 |      31.51 (30.68–31.61) |        3.05 (2.50–3.23) |  10.32× |
+| 100 × 40, modern        |          1,200 |                     12,288 |      26.78 (25.79–27.40) |        3.82 (3.47–4.78) |   7.02× |
+| 1,000 × 1, modern       |          1,200 |                     12,288 |        9.99 (9.51–10.79) |     14.11 (13.72–16.33) |   0.71× |
 
 All seven pairs have exact positional SQL and full service equality. The 100 × 12
 plan drops shared buffer hits from 30,033 to 3,400. The modern dense control drops
@@ -95,12 +95,12 @@ included in this PR.
 
 ## Feedback loop and practical limit
 
-| Question | Environment and loop | Measured elapsed | Result |
-| --- | --- | --- | --- |
-| Does coalesced lookup inspect unrelated history? | Actual service SQL, disposable PostgreSQL | Initial red test 13.55 s | 1,506 inspected rows; semantic oracle passes |
-| Does indexed selection preserve the contract? | Two real PostgreSQL regressions | 5.09 s repeated local test loop | Both pass |
-| Is the first batched union enough? | Pinned source pair, PostgreSQL 18.6 | 3.73 s inside benchmark | 1.62× at 100 × 12; scans remain |
-| Is selective lateral lookup better? | Seven paired PostgreSQL 17.11 cases | 8.39 s full command; 2.68 s database setup | 5.72× representative, 7.02× modern dense |
+| Question                                         | Environment and loop                      | Measured elapsed                           | Result                                       |
+|--------------------------------------------------|-------------------------------------------|--------------------------------------------|----------------------------------------------|
+| Does coalesced lookup inspect unrelated history? | Actual service SQL, disposable PostgreSQL | Initial red test 13.55 s                   | 1,506 inspected rows; semantic oracle passes |
+| Does indexed selection preserve the contract?    | Two real PostgreSQL regressions           | 5.09 s repeated local test loop            | Both pass                                    |
+| Is the first batched union enough?               | Pinned source pair, PostgreSQL 18.6       | 3.73 s inside benchmark                    | 1.62× at 100 × 12; scans remain              |
+| Is selective lateral lookup better?              | Seven paired PostgreSQL 17.11 cases       | 8.39 s full command; 2.68 s database setup | 5.72× representative, 7.02× modern dense     |
 
 Dependency setup took 22.1 s. The baseline's patch configuration did not match its
 committed lockfile, so the isolated install needed a local non-frozen resolution.

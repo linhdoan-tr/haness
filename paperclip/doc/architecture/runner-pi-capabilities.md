@@ -32,8 +32,9 @@ and source controls are separate from those retained provider execution results.
 
 ## Historical integration — 2026-10-08
 
-The experimental Runner admits **Pi profile 22** (`sha256:e92078bee3c23bec4100aa589013a44613d054cd686826534025d8019e9f39a9`) and
-**Cursor profile 15**. Copilot remains pending at **profile 17**. Legacy
+The experimental Runner admits **Pi profile 22**
+(`sha256:e92078bee3c23bec4100aa589013a44613d054cd686826534025d8019e9f39a9`) and **Cursor profile 15**. Copilot remains
+pending at **profile 17**. Legacy
 `pi_local` is unchanged. Pi accepts any explicit caller-selected provider/model
 ID and requires native acknowledgement; qualification models are examples, not
 an allowlist or a fallback.
@@ -66,13 +67,13 @@ Custom models use `PAPERCLIP_PI_PROVIDERS`, an explicit JSON object in Pi's
 `models.json` providers format. The runner writes it into the private Pi home,
 forwards explicitly bound credential references, and includes its digest in
 recovery identity. Credential commands and control-plane credential references
-are rejected. General AWS IAM keys are excluded; Bedrock uses `AWS_BEARER_TOKEN_BEDROCK`. Choose a thinking level supported by the selected model (`off`
+are rejected. General AWS IAM keys are excluded; Bedrock uses `AWS_BEARER_TOKEN_BEDROCK`. Choose a thinking level
+supported by the selected model (`off`
 for a model without reasoning).
 
 The DeepSeek model IDs throughout the historical qualification results below
 identify those attempts; they are not a product allowlist. Those results do not
 qualify this merge or additional models.
-
 
 ## Historical Pi 1.0 candidate (2026-10-02, profile v13)
 
@@ -119,12 +120,12 @@ required interaction; it does not prove the reasoning setting caused the timeout
 The test remains failed. Profile-13 deterministic, local paid, Runner, native
 control, and Daytona results must be established independently.
 
-| Capability | Native / ACP surface | Paperclip surface | Remaining boundary |
-| --- | --- | --- | --- |
-| Supported thinking levels | `get_available_thinking_levels`; ACP available session modes and `thought_level` choices | Pi reasoning-level configuration | Model selection is explicit and unrestricted; historical qualification used the recorded model and level. |
-| Set and verify thinking level | Native `set_thinking_level`, then `get_state`; ACP `session/set_mode` / config option | Saved agent setting, typed runner input, effective-mode admission | Live setting changes during an active turn are not exposed; a new compatible session is required. |
-| Recover selected level | Native restored state plus explicit effective-level verification | Mode-bound durable session identity | Old profiles and missing or mismatched mode identity cannot reuse a warm session. |
-| Provider notice severity and pricing provenance | `paperclip/pi_notice` and canonical `provider.notice.recorded` | Retained run event, usage metadata, and safe summary with severity in the activity row | Summary/severity rendering has deterministic coverage; paid visual verification of the rebuilt UI remains pending. Pricing estimates remain distinct from provider billing receipts. |
+| Capability                                      | Native / ACP surface                                                                     | Paperclip surface                                                                      | Remaining boundary                                                                                                                                                                   |
+|-------------------------------------------------|------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Supported thinking levels                       | `get_available_thinking_levels`; ACP available session modes and `thought_level` choices | Pi reasoning-level configuration                                                       | Model selection is explicit and unrestricted; historical qualification used the recorded model and level.                                                                            |
+| Set and verify thinking level                   | Native `set_thinking_level`, then `get_state`; ACP `session/set_mode` / config option    | Saved agent setting, typed runner input, effective-mode admission                      | Live setting changes during an active turn are not exposed; a new compatible session is required.                                                                                    |
+| Recover selected level                          | Native restored state plus explicit effective-level verification                         | Mode-bound durable session identity                                                    | Old profiles and missing or mismatched mode identity cannot reuse a warm session.                                                                                                    |
+| Provider notice severity and pricing provenance | `paperclip/pi_notice` and canonical `provider.notice.recorded`                           | Retained run event, usage metadata, and safe summary with severity in the activity row | Summary/severity rendering has deterministic coverage; paid visual verification of the rebuilt UI remains pending. Pricing estimates remain distinct from provider billing receipts. |
 
 ## Historical profile-13 qualification checkpoint (2026-10-02)
 
@@ -220,20 +221,19 @@ The upstream [changelog](https://github.com/earendil-works/pi/blob/v1.0.0/packag
 and [RPC interface](https://github.com/earendil-works/pi/blob/v1.0.0/packages/coding-agent/docs/rpc.md)
 add capabilities which must not be confused with wrapper support:
 
-| Priority | Native Pi 1 capability | Runner status and reason |
-| --- | --- | --- |
-| P1 | Codemode, nested calls (`parentToolCallId`, `nestedCalls`), deferred tool search, exposure/annotations/output schema | Available upstream; built-in extensions remain disabled until nested provenance, permission checks, and output projection are qualified. Assigned semantic MCP tools retain direct exposure. |
-| P1 | Native MCP OAuth, provider-auth HTTP MCP, OAuth issuer/scope hardening | Available upstream; arbitrary MCP/auth discovery is outside the closed assigned bridge. Paperclip owns credential and company scope. |
-| P1 | Image generation and classifier calls through `ModelRuntime`/codemode | Available upstream; not exposed because separate model calls need budget attribution and artifact admission. Text/image tool-result transport remains supported. |
-| P1 | `clear_queue`, per-input queued/handled disposition | Disposition is checked now. Queue clearing still needs a durable Runner cancellation contract; Stop continues to abort the owned active process/turn. |
-| P2 | Append-only context edits, actionable `turn_end`/`agent_before_settle`, `context_with_system` | Available upstream; only existing observation hooks are installed. Host-directed edits need durable recovery semantics before exposure. |
-| P2 | Provider stream hooks, virtual models, per-model compaction/image sizing | Available upstream; no arbitrary provider extensions or virtual routing are admitted. Native compaction and existing model configuration remain supported. |
-| P2 | UI prompt lifecycle events and richer startup/fullscreen TUI | Native UI exists; Runner uses RPC and its existing question/wait states. No terminal TUI is advertised. |
-| P2 | Fork/clone/history export | Native RPC capabilities remain available upstream; durable branch lineage and contained exported-artifact handling remain required before Runner controls expose them. |
+| Priority | Native Pi 1 capability                                                                                               | Runner status and reason                                                                                                                                                                     |
+|----------|----------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| P1       | Codemode, nested calls (`parentToolCallId`, `nestedCalls`), deferred tool search, exposure/annotations/output schema | Available upstream; built-in extensions remain disabled until nested provenance, permission checks, and output projection are qualified. Assigned semantic MCP tools retain direct exposure. |
+| P1       | Native MCP OAuth, provider-auth HTTP MCP, OAuth issuer/scope hardening                                               | Available upstream; arbitrary MCP/auth discovery is outside the closed assigned bridge. Paperclip owns credential and company scope.                                                         |
+| P1       | Image generation and classifier calls through `ModelRuntime`/codemode                                                | Available upstream; not exposed because separate model calls need budget attribution and artifact admission. Text/image tool-result transport remains supported.                             |
+| P1       | `clear_queue`, per-input queued/handled disposition                                                                  | Disposition is checked now. Queue clearing still needs a durable Runner cancellation contract; Stop continues to abort the owned active process/turn.                                        |
+| P2       | Append-only context edits, actionable `turn_end`/`agent_before_settle`, `context_with_system`                        | Available upstream; only existing observation hooks are installed. Host-directed edits need durable recovery semantics before exposure.                                                      |
+| P2       | Provider stream hooks, virtual models, per-model compaction/image sizing                                             | Available upstream; no arbitrary provider extensions or virtual routing are admitted. Native compaction and existing model configuration remain supported.                                   |
+| P2       | UI prompt lifecycle events and richer startup/fullscreen TUI                                                         | Native UI exists; Runner uses RPC and its existing question/wait states. No terminal TUI is advertised.                                                                                      |
+| P2       | Fork/clone/history export                                                                                            | Native RPC capabilities remain available upstream; durable branch lineage and contained exported-artifact handling remain required before Runner controls expose them.                       |
 
 Pi's published CLI mode union is `text | json | rpc`; no native ACP mode is
 present in this release. The reviewed `pi-acp` wrapper remains necessary.
-
 
 ## Explicit Linux companion setup for a Mac controller
 
@@ -304,10 +304,19 @@ proof must use the installed public CLI, this import command, and ordinary image
 configuration without E2E remote binary/provider-pack overrides. That installed
 and paid proof remains pending.
 
+Historical v10 qualification checkpoint (2026-09-30): **Pi profile v10 remains unqualified.** The capped-key/login
+prerequisite remains blocked. Native USD is unknown. The optional private budget helper is not integrated; Cursor's
+account-cycle cap does not establish Pi's provider spending bound. V10 keeps the native wrapper and closures unchanged,
+binds the shared ACPX patch under a new digest, and rejects v9 sessions. Fresh exact-runtime admission and final
+controller verification remain pending.
 
-Historical v10 qualification checkpoint (2026-09-30): **Pi profile v10 remains unqualified.** The capped-key/login prerequisite remains blocked. Native USD is unknown. The optional private budget helper is not integrated; Cursor's account-cycle cap does not establish Pi's provider spending bound. V10 keeps the native wrapper and closures unchanged, binds the shared ACPX patch under a new digest, and rejects v9 sessions. Fresh exact-runtime admission and final controller verification remain pending.
-
-Historical v9 checkpoint (2026-09-30): **Pi profile v9 remains unqualified**. Current runtime source is `5b8e4454ef0bf12d0bb068c2e41d8c9df9356a1c`; controller/Product harness source is `40064d28522de25fea85c1297f35b41bb8a8897a`. Runtime builds for macOS ARM64/x64 and Linux x64 are complete. No paid profile-v9 pass is claimed. A credential with a verifiable spend limit is still needed for the remaining paid qualification. The optional transport-budget candidate is frozen on a separate branch and is not integrated or a live spending guarantee. See the [comparative capability report](runner-rich-acp-capabilities.md) for current qualification gates and the field audit. The dated observations below retain their original profile identities.
+Historical v9 checkpoint (2026-09-30): **Pi profile v9 remains unqualified**. Current runtime source is
+`5b8e4454ef0bf12d0bb068c2e41d8c9df9356a1c`; controller/Product harness source is
+`40064d28522de25fea85c1297f35b41bb8a8897a`. Runtime builds for macOS ARM64/x64 and Linux x64 are complete. No paid
+profile-v9 pass is claimed. A credential with a verifiable spend limit is still needed for the remaining paid
+qualification. The optional transport-budget candidate is frozen on a separate branch and is not integrated or a live
+spending guarantee. See the [comparative capability report](runner-rich-acp-capabilities.md) for current qualification
+gates and the field audit. The dated observations below retain their original profile identities.
 
 Historical implementation candidate, 2026-09-29: profile version 8 repairs
 native assistant-message attribution. Real SDK `message_start` and `message_end`
@@ -407,7 +416,8 @@ deadline, and verifies the daemon closes. It does not inherit provider credentia
 
 Historical profile version 5 repairs the
 Undici dependency and bundled Node runtime affected by GHSA-3wwx-pv8p-q78v.
-Full authenticated v5 qualification is pending; its bounded native controls probe passes. Historical version 4 repairs native
+Full authenticated v5 qualification is pending; its bounded native controls probe passes. Historical version 4 repairs
+native
 tool ID reuse across model iterations and warm prompts; its native steering,
 queued follow-up and denied-write probe passes. Historical version 3 passes cover local Product file
 delivery, typed question continuation and native steering, queued follow-up and
@@ -428,24 +438,24 @@ boundaries explicit.
 
 ## Capabilities and differences from Codex app-server
 
-| Surface | Pi implementation and boundary |
-| --- | --- |
-| Sessions | Native Pi JSONL create/load; resume is confined to the execution's private session home and original workspace. Cold `prompt` cannot implicitly load an arbitrary session. |
-| Text and reasoning | Native start/end provenance and occurrence IDs separate pre-tool narration from the last completed assistant message; empty or tool-use terminal messages cannot promote stale text. Loaded history is display-only. The common runner's private reasoning policy still applies. |
-| Native tools | `read`, `grep`, `find`, `ls`, `write`, `edit`, and `bash` pass the immutable extension gate before execution. File roots and read-only mode are checked before and after a permission wait. The host sandbox remains authoritative for shell commands and races. |
-| Permissions | Native tool approval uses ACP `session/request_permission`, with allow once, allow for the session, and deny. Only offered options are accepted. Session grants cover an identical operation and still revalidate paths. Questions never become approvals. |
-| Questions | The owned `paperclip_native_question` tool exposes Pi `select`, `confirm`, `input`, and `editor` through ACP form elicitation. Select is single-choice with stable option IDs. Pi returns `false` for both No and dismissal of confirm, so the tool reports `negative_or_cancelled`; it never invents a confirmed answer. Other methods return explicit cancellation. Permissions and semantic Plan approval remain separate. |
-| Agent files | Only the authenticated execution's registered `agent_files` working copy can become `AGENT_HOME`. The Pi wrapper takes `PAPERCLIP_PI_AGENT_HOME` from the runner's bound launch, ignores ambient `AGENT_HOME`, and admits that canonical directory alongside the task workspace. Protected overlap, directory replacement and symlink escape fail closed. Read-only policy still forbids writes. `PI_CODING_AGENT_DIR` remains private provider state. |
-| Semantic tools | Runner-bound HTTP MCP catalogs (numeric loopback HTTP or assigned HTTPS gateways) register under exact `mcp__<server>__<tool>` names. Calls use an occurrence-scoped delivery ID and preserve the bounded native ID as private ACP-wire provenance, together with the cancellation signal. Common normalized events currently drop that metadata. Authenticated PRP tool handling owns semantic authorization and durable interactions. Only the exact session-assigned gateway URL and credential are used, with redirects disabled. Ambient and unassigned MCP servers are not admitted. |
-| Plans and artifacts | Pi has no native structured plan or artifact channel. Paperclip plan and artifact semantic tools remain available through the MCP bridge; native file edits retain bounded, workspace-confined ACP diff projection. Tool text/image results are preserved, and resource blocks are recorded without following URLs. |
-| Steering | Capability-negotiated `pi/steer` issues native RPC `steer` during an active turn. `pi/follow_up` explicitly queues native RPC `follow_up`. Neither is inferred from a second ACP prompt. Each takes `{sessionId, message}` and returns `{accepted: true, sessionId, kind}` with the matching control kind. |
-| Usage | Prompt results sum actual assistant message usage receipts across continuations. Input, output, cache reads/writes, total tokens and Pi-reported pricing estimates have provenance. Context-window occupancy is not billed usage. No receipt means no usage assertion; absent cache or cost fields remain unknown. Pi calculates cost from its model catalog rates, so this is not an authoritative provider bill. |
-| Retry and compaction | The pinned session notice extension preserves bounded, redacted summaries, severity and known native counters/flags separately from assistant text. `agent_settled`, rather than a transient `agent_end`, settles a prompt. A final provider error remains a failed prompt. |
-| Images | The upstream ACP wrapper accepts image blocks, but `AcpxRuntimeTurnInput` and the common adapter currently forward text only. P1: implement typed image content through the common converter and then qualify the exact model; live testing alone cannot close this implementation gap. |
-| Cancellation and death | Cancellation expires live UI waits and calls native abort. Pi process exit rejects pending RPC requests and all active/queued turns. Partial RPC frames, oversized frames, and malformed JSON fail closed. |
-| Fork and clone | Native Pi RPC exposes `fork(entryId)`, `clone`, and `get_fork_messages`; the ACP wrapper and Paperclip controls do not map them. P2: add explicit admitted session operations and verified lineage before exposing controls. |
-| HTML export | Native `export_html` is available but unused by this integration. P2: add a bounded workspace artifact export with publication policy before exposing it. |
-| Durable goal and native plan | No mapped native surface. Paperclip semantic tools remain the plan path; no Codex parity is claimed. |
+| Surface                      | Pi implementation and boundary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Sessions                     | Native Pi JSONL create/load; resume is confined to the execution's private session home and original workspace. Cold `prompt` cannot implicitly load an arbitrary session.                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Text and reasoning           | Native start/end provenance and occurrence IDs separate pre-tool narration from the last completed assistant message; empty or tool-use terminal messages cannot promote stale text. Loaded history is display-only. The common runner's private reasoning policy still applies.                                                                                                                                                                                                                                                                                                           |
+| Native tools                 | `read`, `grep`, `find`, `ls`, `write`, `edit`, and `bash` pass the immutable extension gate before execution. File roots and read-only mode are checked before and after a permission wait. The host sandbox remains authoritative for shell commands and races.                                                                                                                                                                                                                                                                                                                           |
+| Permissions                  | Native tool approval uses ACP `session/request_permission`, with allow once, allow for the session, and deny. Only offered options are accepted. Session grants cover an identical operation and still revalidate paths. Questions never become approvals.                                                                                                                                                                                                                                                                                                                                 |
+| Questions                    | The owned `paperclip_native_question` tool exposes Pi `select`, `confirm`, `input`, and `editor` through ACP form elicitation. Select is single-choice with stable option IDs. Pi returns `false` for both No and dismissal of confirm, so the tool reports `negative_or_cancelled`; it never invents a confirmed answer. Other methods return explicit cancellation. Permissions and semantic Plan approval remain separate.                                                                                                                                                              |
+| Agent files                  | Only the authenticated execution's registered `agent_files` working copy can become `AGENT_HOME`. The Pi wrapper takes `PAPERCLIP_PI_AGENT_HOME` from the runner's bound launch, ignores ambient `AGENT_HOME`, and admits that canonical directory alongside the task workspace. Protected overlap, directory replacement and symlink escape fail closed. Read-only policy still forbids writes. `PI_CODING_AGENT_DIR` remains private provider state.                                                                                                                                     |
+| Semantic tools               | Runner-bound HTTP MCP catalogs (numeric loopback HTTP or assigned HTTPS gateways) register under exact `mcp__<server>__<tool>` names. Calls use an occurrence-scoped delivery ID and preserve the bounded native ID as private ACP-wire provenance, together with the cancellation signal. Common normalized events currently drop that metadata. Authenticated PRP tool handling owns semantic authorization and durable interactions. Only the exact session-assigned gateway URL and credential are used, with redirects disabled. Ambient and unassigned MCP servers are not admitted. |
+| Plans and artifacts          | Pi has no native structured plan or artifact channel. Paperclip plan and artifact semantic tools remain available through the MCP bridge; native file edits retain bounded, workspace-confined ACP diff projection. Tool text/image results are preserved, and resource blocks are recorded without following URLs.                                                                                                                                                                                                                                                                        |
+| Steering                     | Capability-negotiated `pi/steer` issues native RPC `steer` during an active turn. `pi/follow_up` explicitly queues native RPC `follow_up`. Neither is inferred from a second ACP prompt. Each takes `{sessionId, message}` and returns `{accepted: true, sessionId, kind}` with the matching control kind.                                                                                                                                                                                                                                                                                 |
+| Usage                        | Prompt results sum actual assistant message usage receipts across continuations. Input, output, cache reads/writes, total tokens and Pi-reported pricing estimates have provenance. Context-window occupancy is not billed usage. No receipt means no usage assertion; absent cache or cost fields remain unknown. Pi calculates cost from its model catalog rates, so this is not an authoritative provider bill.                                                                                                                                                                         |
+| Retry and compaction         | The pinned session notice extension preserves bounded, redacted summaries, severity and known native counters/flags separately from assistant text. `agent_settled`, rather than a transient `agent_end`, settles a prompt. A final provider error remains a failed prompt.                                                                                                                                                                                                                                                                                                                |
+| Images                       | The upstream ACP wrapper accepts image blocks, but `AcpxRuntimeTurnInput` and the common adapter currently forward text only. P1: implement typed image content through the common converter and then qualify the exact model; live testing alone cannot close this implementation gap.                                                                                                                                                                                                                                                                                                    |
+| Cancellation and death       | Cancellation expires live UI waits and calls native abort. Pi process exit rejects pending RPC requests and all active/queued turns. Partial RPC frames, oversized frames, and malformed JSON fail closed.                                                                                                                                                                                                                                                                                                                                                                                 |
+| Fork and clone               | Native Pi RPC exposes `fork(entryId)`, `clone`, and `get_fork_messages`; the ACP wrapper and Paperclip controls do not map them. P2: add explicit admitted session operations and verified lineage before exposing controls.                                                                                                                                                                                                                                                                                                                                                               |
+| HTML export                  | Native `export_html` is available but unused by this integration. P2: add a bounded workspace artifact export with publication policy before exposing it.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Durable goal and native plan | No mapped native surface. Paperclip semantic tools remain the plan path; no Codex parity is claimed.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 `initialize` advertises `_meta.paperclipPi.version = 1`, `steering`,
 `queuedFollowUp`, the four question methods, `nativePermissions`, `promptUsage`,
@@ -602,7 +612,8 @@ The published Pi package has a shrinkwrap and a nested dependency graph. Provide
 pack creation must copy the complete installed graph and use the same pinned Pi
 family dependencies, rather than reconstructing the graph from `cli.js` imports.
 The emitted owned extension must be included in every macOS arm64/x64 and Linux
-x64 pack; the candidate materializer emits it at `runtime/extensions/paperclip.js`. The wrapper's `dist/paperclip-runtime.js` is
+x64 pack; the candidate materializer emits it at `runtime/extensions/paperclip.js`. The wrapper's
+`dist/paperclip-runtime.js` is
 part of its verified package and must never be omitted from a copy or hash.
 
 ## Verification and maintenance
@@ -650,7 +661,6 @@ public-registry installation. The helper tests cover poisoned malformed inputs,
 iteration overflow and the 4,096-entry limit; installed tests cover cancellation
 followed by warm native-ID reuse. These checks make no provider inference calls.
 
-
 The four colocated Vitest suites exercise questions, permissions, timeouts,
 framing, usage, file policies, MCP behavior, and graph verification. The Node test
 `test/pi-acp-package-contract.test.mjs` launches the actual patched npm wrapper
@@ -673,7 +683,8 @@ repository check or current-head CI pass.
 `test/pi-native-package-contract.test.mjs` runs the real Pi 0.84.2 CLI without
 credentials. It loads the compiled owned extension, initializes a loopback MCP
 catalog, and returns the exact readiness command. An invalid catalog exits Pi
-before RPC admission. This checks the extension ABI and explicit loading path. It does not prove authenticated inference, native tool
+before RPC admission. This checks the extension ABI and explicit loading path. It does not prove authenticated
+inference, native tool
 execution, MCP model invocation, credential renewal, or remote sandbox behavior.
 Those remain required local and Daytona qualification evidence under the shared
 live-spend cap. No live inference spend was incurred by these deterministic tests.
@@ -765,7 +776,8 @@ packages, missing shrinkwrap entries, resource mutation, escaping links and unsa
 output paths. Linux x64/Daytona and macOS x64 execution remain pending.
 
 Official Node archive and executable pins are recorded in `pi-node-pins.ts`;
-archive hashes were checked against the [official Node release checksums](https://nodejs.org/dist/v24.19.0/SHASUMS256.txt).
+archive hashes were checked against
+the [official Node release checksums](https://nodejs.org/dist/v24.19.0/SHASUMS256.txt).
 The x64 closure pins combine the identical locked package/resource graph with each
 verified official x64 interpreter. They are candidate artifact identity, not proof
 that those targets have executed successfully.
@@ -795,7 +807,8 @@ The first authenticated local Runner snapshot verified the exact configured
 model ID. It did not settle or produce a terminal usage receipt; complete local
 and Linux/Daytona receipt qualification remains outstanding.
 
-Historical profile version 3 declaration digest: `sha256:72cb225288376f733b9ed3afa5e13565eb4152f0de509bc1181382fa44bee472`. Each profile digest hashes its versioned
+Historical profile version 3 declaration digest:
+`sha256:72cb225288376f733b9ed3afa5e13565eb4152f0de509bc1181382fa44bee472`. Each profile digest hashes its versioned
 profile domain, patched wrapper source and platform closure pins. Every native
 closure remains independently checked at launch. Version 1 through 5 warm sessions cannot
 be reused with this integration.
@@ -809,7 +822,8 @@ cannot continue invisibly. Successful compaction reports
 helper discards failed-attempt usage, so any retry or missing compaction receipt
 invalidates complete-turn token/cost totals instead of inventing complete coverage.
 
-The retained [macOS ARM64 provider-pack admission proof](../../packages/paperclip-runner/test-fixtures/pi-acp/offline-provider-pack-proof.darwin-arm64.json)
+The
+retained [macOS ARM64 provider-pack admission proof](../../packages/paperclip-runner/test-fixtures/pi-acp/offline-provider-pack-proof.darwin-arm64.json)
 records source `7710736ca3924c655c5b0efd172cfd3c0173766a`, with version 3
 runtime source `06cf356a8bc94f709fcd15606fe05e17933fe3b2`. The latter differs only
 by the capability report and Pi evidence JSON; all execution tree hashes match.
@@ -838,8 +852,8 @@ invocation, remain historical evidence.
 The [a6167ce3a proof](../../packages/paperclip-runner/test-fixtures/pi-acp/offline-provider-pack-proof.darwin-arm64.a6167ce3a.json)
 and [58511d79d proof](../../packages/paperclip-runner/test-fixtures/pi-acp/offline-provider-pack-proof.darwin-arm64.58511d79d.json)
 remain historical observations. The 128 targeted checks, 31 installation checks
-and 17 package checks remain pinned to `58511d79d`; the full Runner suite
-(2,202 passed, 11 skipped) and 13 native-provider Rust tests remain pinned to
+and 17 package checks remain pinned to `58511d79d`; the full Runner suite (2,202 passed, 11 skipped) and 13
+native-provider Rust tests remain pinned to
 `2e65b64d5`. They are not relabeled as checks of the latest source.
 
 The [pre-launch-boundary proof](../../packages/paperclip-runner/test-fixtures/pi-acp/offline-provider-pack-proof.2e65b64d5.darwin-arm64.json)
@@ -880,7 +894,8 @@ every field in Pi's native event stream. These are explicit follow-ups:
   retry success/failure/unknown and compaction usage; adapter tests cover bounded
   metadata and redaction. Extend field-by-field wrapper/canonical/browser parity
   without giving notices terminal authority or treating deterministic tests as
-  paid qualification. See the [wrapper patch](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/patches/pi-acp%400.0.33.patch#L381),
+  paid qualification. See
+  the [wrapper patch](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/patches/pi-acp%400.0.33.patch#L381),
   [notice adapter](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/packages/paperclip-runner/src/drivers/acpx/pi-extension-adapter.ts#L22),
   [package regressions](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/packages/paperclip-runner/test/pi-acp-package-contract.test.mjs#L225),
   [adapter regressions](https://github.com/paperclipai/paperclip/blob/41503eb38f03c436b1569f9f0204625bb4d58782/packages/paperclip-runner/src/drivers/acpx/pi-extension-adapter.test.ts#L5),
@@ -903,7 +918,8 @@ every field in Pi's native event stream. These are explicit follow-ups:
   reasoning-level override was applied during qualification. Next: define bounded
   status/widget/title dispositions and explicit typed configuration controls;
   require a provider acknowledgement before claiming a setting changed.
-- **P2 — files and artifacts; P1 — image input.** File diffs are bounded text snapshots, not complete binary changes or durable
+- **P2 — files and artifacts; P1 — image input.** File diffs are bounded text snapshots, not complete binary changes or
+  durable
   artifact publication. Semantic artifact tools remain the supported publication
   path. Image prompting, model-triggered tools, approvals, typed questions,
   explicit steering, warm recovery, and live usage need authenticated local and
@@ -929,7 +945,6 @@ reads are retained, not interpreted as free inference. This proves direct native
 controls and denial on the patched profile; it does not qualify Product recovery
 or remote execution.
 
-
 The [v4 native controls proof](../../packages/paperclip-runner/test-fixtures/pi-acp/native-controls-proof.v4.darwin-arm64.json)
 passes on frozen `f556110d5` / pack `4df7e9fa…`: one native write request uses the
 same normalized invocation ID in its persisted decision and failed tool update;
@@ -947,7 +962,8 @@ Undici 7.29.0. Profile v5 fixes both copies as described above. The separately a
 control proof uses that repaired closure; no further paid case is authorized.
 This paid v4 proof remains bound to its original bytes.
 
-The first [v4 plan attempt](../../packages/paperclip-runner/test-fixtures/pi-acp/product-plan-infrastructure-failure.v4.darwin-arm64.json)
+The
+first [v4 plan attempt](../../packages/paperclip-runner/test-fixtures/pi-acp/product-plan-infrastructure-failure.v4.darwin-arm64.json)
 failed before provider startup: embedded PostgreSQL could not initialize the
 Product fixture. Canonical classification is `transient_infrastructure`, with
 zero provider prompts and two unchanged post-attempt key-billing observations.
@@ -962,7 +978,6 @@ or IPC object was changed during that diagnosis. The later user-approved
 fixed-snapshot host cleanup removed 4,892 stale semaphore sets and skipped 11
 whose recorded creator PID was present. Startup and graceful shutdown now pass;
 the current checkpoint above supersedes this historical qualification hold.
-
 
 The [sanitized attempt ledger](../../packages/paperclip-runner/test-fixtures/pi-acp/paid-qualification-progress.darwin-arm64.json)
 retains all twenty attempts, including eight failures before a model prompt. One
@@ -1051,7 +1066,8 @@ retained. This result proves startup admission, not a completed Product journey.
 The explicit retry adds an idle-sleep assertion and a wall-clock supervisor bound
 without changing the provider timeout, canonical oracle or evidence scanner.
 
-The explicit [hello06 Product proof](../../packages/paperclip-runner/test-fixtures/pi-acp/product-hello-proof.darwin-arm64.json)
+The
+explicit [hello06 Product proof](../../packages/paperclip-runner/test-fixtures/pi-acp/product-hello-proof.darwin-arm64.json)
 passes all six canonical matchers, including the exact response once, task `done`,
 run `succeeded`, native runtime and local environment. Pi executes
 `mcp__paperclip__paperclip_finish`, then reports a completed turn and succeeded run.
@@ -1061,7 +1077,8 @@ The catalog notice estimates $0.00384062; measured key billing is $0.000654767.
 Product correctly marks dollar coverage `unpriced` and incomplete. These values
 are not interchangeable.
 
-The separate [authenticated model-selection proof](../../packages/paperclip-runner/test-fixtures/pi-acp/model-admission-proof.darwin-arm64.json)
+The
+separate [authenticated model-selection proof](../../packages/paperclip-runner/test-fixtures/pi-acp/model-admission-proof.darwin-arm64.json)
 sends no prompt and measures zero key billing delta. It reads the actual ACP
 model response, selects the declared model, and observes
 `openrouter/deepseek/deepseek-v4-flash-0731` after Pi's native RPC state refresh.
@@ -1075,20 +1092,18 @@ Runner source, scripts, Rust, protocol, patches, server source and Product E2E.
 Those version 2 observations stay pinned to `dd78df1e` when later commits change only these
 reports and fixtures; an execution-source change requires a fresh build.
 
-| Execution source path | Git tree at `dd78df1e` |
-| --- | --- |
-| `packages/paperclip-runner/src` | `a8123cb4396c77ce0127d5ccf49d3584b63a9a58` |
-| `packages/paperclip-runner/scripts` | `9ede97769bb3f2bbfa8e02be220b5ce06e438a99` |
-| `packages/paperclip-runner/runner` | `2cc84e150aecbd5faf2c8bcecc4b6352c24dbca8` |
+| Execution source path                | Git tree at `dd78df1e`                     |
+|--------------------------------------|--------------------------------------------|
+| `packages/paperclip-runner/src`      | `a8123cb4396c77ce0127d5ccf49d3584b63a9a58` |
+| `packages/paperclip-runner/scripts`  | `9ede97769bb3f2bbfa8e02be220b5ce06e438a99` |
+| `packages/paperclip-runner/runner`   | `2cc84e150aecbd5faf2c8bcecc4b6352c24dbca8` |
 | `packages/paperclip-runner/protocol` | `1d50458fb572d0c75f9a398f419209c52c23ba6f` |
-| `patches` | `1e2f846b8b2dda202b79ee83baeb0860a3b9ab64` |
-| `server/src` | `b267adc1e0ad36955b68314829cfd4256ab88d37` |
-| `tests/runner-e2e` | `5ff4b8a85a14e3e005e3e240c145899c0bc742b5` |
-
+| `patches`                            | `1e2f846b8b2dda202b79ee83baeb0860a3b9ab64` |
+| `server/src`                         | `b267adc1e0ad36955b68314829cfd4256ab88d37` |
+| `tests/runner-e2e`                   | `5ff4b8a85a14e3e005e3e240c145899c0bc742b5` |
 
 Production admission remains qualification-pending until the live matrix and
 spend receipt checks pass.
-
 
 ## Version 3: retain failed tool validation and Bash results
 
@@ -1117,7 +1132,6 @@ proofs remain tied to their version 2 execution source. Version 3 must complete
 fresh paid qualification before those behaviors can be claimed for its bytes;
 the new immutable-pack checks above pass.
 
-
 The [restrictive-denial proof](../../packages/paperclip-runner/test-fixtures/pi-acp/native-denial-proof.darwin-arm64.json)
 retains the version 2 real native write rejection: the original offered decision
 was durably recorded before responding, the matching tool failed, the prompt
@@ -1128,6 +1142,7 @@ The [file-edit failure](../../packages/paperclip-runner/test-fixtures/pi-acp/pro
 retains the candidate timeout, five generic finish errors, missing file oracle,
 unknown terminal usage and successful process cleanup. These failures are kept
 alongside the version 3 corrections rather than overwritten by a future retry.
+
 ## Version 3 live evidence
 
 The [file delivery proof](../../packages/paperclip-runner/test-fixtures/pi-acp/product-file-proof.darwin-arm64.json)
@@ -1182,7 +1197,8 @@ It launches the verified native wrapper, initializes ACP protocol 1 and exits
 cleanly on EOF with network disabled and no credentials or model prompts. This
 proves Linux executable admission; authenticated Daytona behavior remains pending.
 
-The explicit [plan02 follow-up](../../packages/paperclip-runner/test-fixtures/pi-acp/product-plan-resume-failure.darwin-arm64.json)
+The
+explicit [plan02 follow-up](../../packages/paperclip-runner/test-fixtures/pi-acp/product-plan-resume-failure.darwin-arm64.json)
 uses combined pack `0800f101…` from source `7ab463697…` and fresh daemon
 `955d0714…` from `e35b11db2…`. It passes the repaired Plan presentation boundary
 and accepts the exact revision. The resumed run then fails after 120 seconds.
@@ -1199,8 +1215,8 @@ passes. Restart and refreshed hello are held until this defect is repaired.
 For a published local Paperclip installation, run `paperclipai runtime setup pi`
 with the same installed CLI and account that owns the server package. This is an
 explicit download and verification step; npm installation and agent launch never
-perform it automatically. It installs only this host's supported platform
-(macOS ARM64, macOS x64, or Linux x64), using the source-pinned Node archive, npm
+perform it automatically. It installs only this host's supported platform (macOS ARM64, macOS x64, or Linux x64), using
+the source-pinned Node archive, npm
 lock, wrapper patch and complete Pi closure. Node 24, npm, git, tar and the normal
 platform dependency inspector (`otool` or `ldd`) must be available. The server
 package must be writable by the installing account. Explicit setup preserves
@@ -1228,7 +1244,6 @@ local setup does not install or qualify a remote image. Published-tar local and
 Daytona startup evidence must bind the final installation candidate, with no
 candidate qualification flags, before a production-readiness claim.
 
-
 ## Cold process admission budget
 
 Pi cold `session.open`, including process replacement and durable reopen, has a
@@ -1237,8 +1252,8 @@ open/recovery command and provider identity barriers (`session.open`, replacemen
 `run.attach`, and replacement `runner.drain`). A live adopted runner keeps the
 ordinary 30-second waits. Rust gives only Pi's sidecar `session.open` request the
 60-second budget; initialize, attach, turn start and other sidecar commands stay
-at 30 seconds. Inner ACP handshake (30 seconds), post-admission verification
-(8 seconds), cancellation (2 seconds), and close (7 seconds) are unchanged.
+at 30 seconds. Inner ACP handshake (30 seconds), post-admission verification (8 seconds), cancellation (2 seconds), and
+close (7 seconds) are unchanged.
 
 Timeout still poisons and retires the Rust sidecar process group. Closing the
 controller during its startup wait rejects that wait and uses the existing owned

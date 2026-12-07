@@ -152,7 +152,6 @@ those worker implementations are unchanged by the parent repairs. Remote checks
 and reviews are required for the final pushed head. Parent #17580's company
 deletion finding remains unresolved; denial latency finding is resolved.
 
-
 ## Paperclip review: report window index and writer scope
 
 Review findings 4370594150 and 4370594357 identified deployment-contract clarity
@@ -193,7 +192,6 @@ pass all 138 cases after the index repair. Logs:
 /tmp/sleep25-report-review-{types,build,acceptance}.log.
 Publish and propagate through Teams #17590/#17592 after acceptance. Fresh remote
 review/checks and all prior full-stack requirements remain open.
-
 
 ## Current-parent reconstruction and migration acceptance, October 28
 
@@ -305,7 +303,6 @@ lacks current Ponytail acceptance. Retention's earlier 4/5 review was repaired
 in `68b62b6d13`; that new parent still requires its own fresh reviews and CI.
 Neither parent state is a waiver for reports or for remaining stack duties.
 
-
 ## Configuration scope review repair, October 28
 
 The earlier security thread correctly identified another source of repeated
@@ -414,7 +411,6 @@ are stale after this normal merge. A stopped or paused Ponytail turn without a
 verdict does not block under the user's authorization; an actual failing
 verdict must be fixed. No new full local repository suite, live-provider test,
 Cloud wake, host/database suspension, or cost-saving result is claimed.
-
 
 ## Review documentation and preserved remote timeout — October 28
 

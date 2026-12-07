@@ -8,8 +8,8 @@ no external eval repository, and holds no provider credential. Everything the
 default path needs is checked in under `packages/paperclip-runner/`.
 
 This is the canonical Capability tutorial for the final build. It covers both agent
-modes: **scripted (deterministic) fake mode**, which is fully offline, and
-**Codex (bounded) live mode**, which is optional and needs a locally
+modes: **scripted (deterministic) fake mode**, which is fully offline, and **Codex (bounded) live mode**, which is
+optional and needs a locally
 authenticated Codex. The two modes share one mock control plane, one semantic
 tool catalog, one authorization engine, and one view contract. See
 [execution modes and identity](../capability-execution-modes.md) for the rules that
@@ -26,8 +26,8 @@ on the issue-thread surface and the live loop.
 
 - Node.js 20 or newer and pnpm 9 or newer. This tutorial was verified with Node
   22.22.2 and pnpm 9.15.4.
-- No Rust toolchain for the fake-mode steps (steps 1–4). The optional live steps
-  (step 5) build the `paperclip-runnerd` binary and need a Rust toolchain and a
+- No Rust toolchain for the fake-mode steps (steps 1–4). The optional live steps (step 5) build the `paperclip-runnerd`
+  binary and need a Rust toolchain and a
   locally authenticated Codex.
 - No network access after `pnpm install`.
 
@@ -103,8 +103,8 @@ Open <http://127.0.0.1:4184/#/issue/hb-baseline?shot=thread-baseline>.
 
 You are looking at a Paperclip issue thread, not a dashboard. The header carries
 three identity chips that stay visible in every mode — `Fake agent`,
-`In-process runner`, and `Mock Paperclip` — plus the mock issue identifier
-(reserved `MCK-` prefix), status, priority, and the Scenario / Replay / Reset /
+`In-process runner`, and `Mock Paperclip` — plus the mock issue identifier (reserved `MCK-` prefix), status, priority,
+and the Scenario / Replay / Reset /
 Stop controls. The main column is one readable work thread; the Evidence panel is
 collapsed on the right.
 
@@ -112,27 +112,27 @@ Swap the `shot` value to seed any of the twelve contract states — each one is 
 different item type or interaction state from the
 [issue-thread UX contract](../design/capability-issue-thread-ux-contract.md):
 
-| `shot=` | What it shows |
-| --- | --- |
-| `thread-baseline` | User message, model prose, a durable `Recorded to mock thread` comment, and a collapsed tool strip. |
-| `turn-streaming` | A streaming turn with the composer in its `streaming` state (input editable, Stop primary). |
-| `interaction-question-pending` | An inline `ask_user_questions` card that refuses an incomplete submit. |
-| `interaction-confirmation-pending` | A revision-bound confirmation that requires a reject reason. |
-| `interaction-resolved-mixed` | Accepted, rejected, expired, and stale interactions as durable history. |
-| `denial-optional-tool` | A verbatim typed denial with its Evidence badge and no protected data. |
-| `document-revision` | A document revision card bound to the mock document. |
-| `deliverable-registered` | A registered deliverable reporting one size in one unit. |
-| `disposition-terminal` | A terminal disposition that disables the composer. |
-| `debug-panel-open` | The eight-section Evidence panel opened on the authorization records. |
-| `reconnect-banner` | The reconnect banner and its `Reconnected` confirmation. |
-| `replay-mode` | The replay progress strip with `Step back`, `Next turn`, and `Play all`. |
+| `shot=`                            | What it shows                                                                                       |
+|------------------------------------|-----------------------------------------------------------------------------------------------------|
+| `thread-baseline`                  | User message, model prose, a durable `Recorded to mock thread` comment, and a collapsed tool strip. |
+| `turn-streaming`                   | A streaming turn with the composer in its `streaming` state (input editable, Stop primary).         |
+| `interaction-question-pending`     | An inline `ask_user_questions` card that refuses an incomplete submit.                              |
+| `interaction-confirmation-pending` | A revision-bound confirmation that requires a reject reason.                                        |
+| `interaction-resolved-mixed`       | Accepted, rejected, expired, and stale interactions as durable history.                             |
+| `denial-optional-tool`             | A verbatim typed denial with its Evidence badge and no protected data.                              |
+| `document-revision`                | A document revision card bound to the mock document.                                                |
+| `deliverable-registered`           | A registered deliverable reporting one size in one unit.                                            |
+| `disposition-terminal`             | A terminal disposition that disables the composer.                                                  |
+| `debug-panel-open`                 | The eight-section Evidence panel opened on the authorization records.                               |
+| `reconnect-banner`                 | The reconnect banner and its `Reconnected` confirmation.                                            |
+| `replay-mode`                      | The replay progress strip with `Step back`, `Next turn`, and `Play all`.                            |
 
 Open the Evidence panel (or the `Evidence` segment on a phone). Its eight
 sections stay in a fixed order: Tools exposed, Calls & results, Authorization,
 Control plane, Runner & events, State diff, Traceability, Parity. The Tools
 section separates `Agent tool — always`, `Agent tool — granted` (with its
-grant), and a `Control plane (not exposed to the agent)` list — what the model
-*cannot* call is first-class evidence. Every strip, denial, and card deep-links
+grant), and a `Control plane (not exposed to the agent)` list — what the model *cannot* call is first-class evidence.
+Every strip, denial, and card deep-links
 into its record, and each record links back to its thread anchor.
 
 Resize the browser below 768px: the page collapses to a `Thread` / `Evidence`
@@ -178,8 +178,8 @@ Capture the live browser frames (a real browser driving a real Codex turn):
 # Recorded evidence generation is deferred from this release.
 ```
 
-The frames land in `.paperclip-local/evidence/capability/ui-live/`. They are intentionally
-**not** byte-stable — a real provider turn varies — so they are excluded from the
+The frames land in `.paperclip-local/evidence/capability/ui-live/`. They are intentionally **not** byte-stable — a real
+provider turn varies — so they are excluded from the
 determinism gate and are the mode that satisfies the final live acceptance
 criteria. A scripted (`mode=fake`) frame cannot.
 

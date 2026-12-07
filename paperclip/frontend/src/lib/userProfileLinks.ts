@@ -1,17 +1,17 @@
 interface ProfileLinkUser {
-  id?: string | null;
-  name?: string | null;
-  email?: string | null;
+    id?: string | null;
+    name?: string | null;
+    email?: string | null;
 }
 
 function slugifyUserPart(value: string | null | undefined): string | null {
-  const slug = value
-    ?.trim()
-    .toLowerCase()
-    .replace(/['"]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return slug || null;
+    const slug = value
+        ?.trim()
+        .toLowerCase()
+        .replace(/['"]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    return slug || null;
 }
 
 /**
@@ -25,10 +25,10 @@ function slugifyUserPart(value: string | null | undefined): string | null {
  * it; name and email slugs are only a fallback for sessions with no user id.
  */
 export function userProfilePath(user: ProfileLinkUser | null | undefined): string {
-  const candidates = [user?.id, user?.name, user?.email?.split("@")[0], user?.email];
-  for (const candidate of candidates) {
-    const slug = slugifyUserPart(candidate);
-    if (slug) return `/u/${slug}`;
-  }
-  return "/u/me";
+    const candidates = [user?.id, user?.name, user?.email?.split("@")[0], user?.email];
+    for (const candidate of candidates) {
+        const slug = slugifyUserPart(candidate);
+        if (slug) return `/u/${slug}`;
+    }
+    return "/u/me";
 }

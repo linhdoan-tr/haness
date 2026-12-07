@@ -16,7 +16,8 @@ permissions and run pins. A bounded, verified disk cache supplies execution and 
 
 New Git packages retain an immutable recipe with repository identity, exact commit,
 included-file manifest and packager version. Authored and unproven legacy packages
-retain independent durable bytes. Also retain the installed package's content hash: the package can exclude unsafe, oversized or unsupported files and can be
+retain independent durable bytes. Also retain the installed package's content hash: the package can exclude unsafe,
+oversized or unsupported files and can be
 a reduced repository subset. A commit SHA alone does not identify that transformation,
 provide the bytes when upstream disappears, or represent an edited local copy.
 
@@ -77,15 +78,15 @@ Source pointers: [project attachment](../../server/src/services/projects.ts),
 then `repositorySkillProjection` builds a generated discovery wrapper plus the full
 original tree under `.paperclip-repository/`.
 
-| Consumer | Current unnecessary or amplified work | Replacement |
-| --- | --- | --- |
-| Runtime preparation | Loads JSONB before checking the materialized directory and before entering the per-version shared promise | Resolve a small package descriptor; coalesce package loading before I/O; validate disk files against hashes |
-| Skill audit | Materialization loads the repository; audit requests the inventory again | Reuse the verified package handle and manifest; audit actual delivered bytes |
-| Skill detail/file tree | Loads contents, then discards them to keep paths and kinds | Read the package manifest only |
-| One supporting file | Falls back to loading the whole repository inventory | Read the requested file from the verified local package cache |
-| Fork, create-from-existing, disconnect-and-keep | Projects repository files; editable versions can persist a full projected tree inline | Copy from a package handle; save resulting snapshots to the same external package store |
-| Cache retention | `hasRestorableSnapshot` reads repository JSONB on a process-cache miss to validate entrypoints | Verify external durability before eviction; never evict the last usable copy on storage failure |
-| Version API / Studio test context | Version objects and one heartbeat join directly consume inline version inventories | Metadata-only internal queries plus explicit package hydration where content is required |
+| Consumer                                        | Current unnecessary or amplified work                                                                     | Replacement                                                                                                 |
+|-------------------------------------------------|-----------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
+| Runtime preparation                             | Loads JSONB before checking the materialized directory and before entering the per-version shared promise | Resolve a small package descriptor; coalesce package loading before I/O; validate disk files against hashes |
+| Skill audit                                     | Materialization loads the repository; audit requests the inventory again                                  | Reuse the verified package handle and manifest; audit actual delivered bytes                                |
+| Skill detail/file tree                          | Loads contents, then discards them to keep paths and kinds                                                | Read the package manifest only                                                                              |
+| One supporting file                             | Falls back to loading the whole repository inventory                                                      | Read the requested file from the verified local package cache                                               |
+| Fork, create-from-existing, disconnect-and-keep | Projects repository files; editable versions can persist a full projected tree inline                     | Copy from a package handle; save resulting snapshots to the same external package store                     |
+| Cache retention                                 | `hasRestorableSnapshot` reads repository JSONB on a process-cache miss to validate entrypoints            | Verify external durability before eviction; never evict the last usable copy on storage failure             |
+| Version API / Studio test context               | Version objects and one heartbeat join directly consume inline version inventories                        | Metadata-only internal queries plus explicit package hydration where content is required                    |
 
 The existing per-version disk cache does **not** prevent the initial database read.
 Existing cache locks serialize publication, pinning and eviction, but do not turn
@@ -293,15 +294,15 @@ for moving bytes out of PostgreSQL.
 
 ## Alternatives considered
 
-| Alternative | Assessment |
-| --- | --- |
-| Store SHA; clone from upstream on use | Small database, but loses offline/deleted/revoked-upstream recovery and adds execution-time network work; does not reproduce filtered packages by itself |
-| Durable bare Git mirror with retained refs | Useful for acquisition deduplication; requires durable backup, pruning/GC rules, isolation and a filtered-export contract; does not naturally cover edited/generated skills |
-| Self-contained Git bundles in object storage | Viable for raw Git retention; Git distinguishes self-contained bundles from incremental bundles with prerequisites. More Git state than the installed-package contract needs |
-| Compress JSONB or add a large RAM cache | Can reduce a symptom; keeps database payload storage and cold-read cost, and adds heap pressure |
-| Always keep only a skill directory | Reintroduces known missing shared-file dependencies |
-| Per-file content-addressed storage | Better cross-version dedup and single-file access; adds object count, manifest graph and garbage-collection complexity before that benefit is measured |
-| Immutable package archive + manifest + disk cache | Recommended first implementation: existing providers, bounded bulk I/O, exact installed bytes, stable version references |
+| Alternative                                       | Assessment                                                                                                                                                                   |
+|---------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Store SHA; clone from upstream on use             | Small database, but loses offline/deleted/revoked-upstream recovery and adds execution-time network work; does not reproduce filtered packages by itself                     |
+| Durable bare Git mirror with retained refs        | Useful for acquisition deduplication; requires durable backup, pruning/GC rules, isolation and a filtered-export contract; does not naturally cover edited/generated skills  |
+| Self-contained Git bundles in object storage      | Viable for raw Git retention; Git distinguishes self-contained bundles from incremental bundles with prerequisites. More Git state than the installed-package contract needs |
+| Compress JSONB or add a large RAM cache           | Can reduce a symptom; keeps database payload storage and cold-read cost, and adds heap pressure                                                                              |
+| Always keep only a skill directory                | Reintroduces known missing shared-file dependencies                                                                                                                          |
+| Per-file content-addressed storage                | Better cross-version dedup and single-file access; adds object count, manifest graph and garbage-collection complexity before that benefit is measured                       |
+| Immutable package archive + manifest + disk cache | Recommended first implementation: existing providers, bounded bulk I/O, exact installed bytes, stable version references                                                     |
 
 The [Git bundle documentation](https://git-scm.com/docs/git-bundle) describes prerequisite
 verification. A bundle or mirror is a real retained copy; a remote SHA is only a reference.
@@ -343,16 +344,17 @@ Lifecycle ownership remains in the package/native asset services. `index.ts` onl
 registers them with the existing coordinator. `migration_at`/`maintenance_at` and the
 existing deletion receipts are durable truth; no additional worker queue table was
 introduced. Conversion retains the original bytes and may wait for ingress without
-blocking idle sleep. Optional retention may wait for the next ingress wake. This does not establish deployed sleep or a Cloud alarm contract.
+blocking idle sleep. Optional retention may wait for the next ingress wake. This does not establish deployed sleep or a
+Cloud alarm contract.
 
 ## Delivery slices and proof
 
-| Slice | Owning files/area | Exit condition |
-| --- | --- | --- |
-| A. Storage boundary and compatibility | New `skill-package-store.ts`; storage facade; DB/shared version descriptors; `company-skills.ts` readers | Real local and S3-compatible upload/restore round trips; old rows work; metadata reads contain no file bytes; no behavior change yet |
-| B. Publisher and runtime | `skill-sources.ts`, scanner, version/fork/copy writers, package cache, cache retention | New package bytes never enter SQL; two or more selected skills share one cold package load; warm preparation does not reload it; zero-skill scan persists no package |
-| C. Consumers and migration | Version routes/client contracts, Studio context, export/disconnect, bounded migration command | Old API content behavior preserved; historical pins and copies restore; full current/legacy consumer matrix passes; backfill can restart safely |
-| D. Qualification and rollout | Existing skill suites and runner journey; operational docs/maps | Byte/performance evidence, fault injection, staged backfill, rollback boundary and cold recovery demonstrated |
+| Slice                                 | Owning files/area                                                                                        | Exit condition                                                                                                                                                       |
+|---------------------------------------|----------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| A. Storage boundary and compatibility | New `skill-package-store.ts`; storage facade; DB/shared version descriptors; `company-skills.ts` readers | Real local and S3-compatible upload/restore round trips; old rows work; metadata reads contain no file bytes; no behavior change yet                                 |
+| B. Publisher and runtime              | `skill-sources.ts`, scanner, version/fork/copy writers, package cache, cache retention                   | New package bytes never enter SQL; two or more selected skills share one cold package load; warm preparation does not reload it; zero-skill scan persists no package |
+| C. Consumers and migration            | Version routes/client contracts, Studio context, export/disconnect, bounded migration command            | Old API content behavior preserved; historical pins and copies restore; full current/legacy consumer matrix passes; backfill can restart safely                      |
+| D. Qualification and rollout          | Existing skill suites and runner journey; operational docs/maps                                          | Byte/performance evidence, fault injection, staged backfill, rollback boundary and cold recovery demonstrated                                                        |
 
 Slices A–D form the complete database-storage change. Keep runtime transport deduplication
 separate: add a shared package bundle plus entrypoint descriptors to the runtime context,
@@ -366,18 +368,18 @@ Use the existing `skill-sources`, `skill-version-cache`, `skill-version-retentio
 skills and native runner suites. Add a representative large synthetic package and an
 assembled PostgreSQL/storage benchmark, not mocks that eliminate serialization and I/O.
 
-| Scenario | Required evidence |
-| --- | --- |
+| Scenario                                                             | Required evidence                                                                                                                                                                |
+|----------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 1,349 files / approximately 22.6 MB JSON / 1, 2 and many entrypoints | Record exact fixture size, actual PostgreSQL DataRow bytes, object GET count/bytes, CPU, peak RSS, disk bytes and preparation duration; sizes need not reproduce private content |
-| One cold preparation using several skills from one package | Zero repository file-content bytes in SQL; at most one payload download per package per shared cache scope; equal delivered bytes/modes |
-| Warm preparation, audit and restart with intact disk cache | Zero repository payload bytes from SQL; zero payload GETs while cache is valid; actual integrity checks retained |
-| File tree and one-file read | Tree reads manifest only; first file read may fetch one archive, repeated reads reuse it; unrelated package contents never pass through SQL |
-| Unchanged refresh and no-skill repository | No new package/version payload; empty scan remains discoverable on a later commit; existing installed content survives removal/failure |
-| Storage failure, corrupt archive/manifest/cache, cancellation | No partially published version; old installation remains; no silent SHA refetch; unrelated requests remain responsive |
-| Concurrent import, uncertain commit, process crash, deletion | No winner object deleted; persisted attempt reconciliation; stable IDs and source lease/revision fencing |
-| Private project, revoked access, detached/forked content | Fresh application authorization on cache hits; no company/project boundary widening |
-| Pins, cold restore, Studio, forks, disconnect, export, retention | Equivalent supported files, binaries/modes and discovery policy; historical semantics preserved without upstream |
-| Backfill interrupted at each boundary | Retry changes no version IDs or contents; no early payload clearing; dual-reader rollback works |
+| One cold preparation using several skills from one package           | Zero repository file-content bytes in SQL; at most one payload download per package per shared cache scope; equal delivered bytes/modes                                          |
+| Warm preparation, audit and restart with intact disk cache           | Zero repository payload bytes from SQL; zero payload GETs while cache is valid; actual integrity checks retained                                                                 |
+| File tree and one-file read                                          | Tree reads manifest only; first file read may fetch one archive, repeated reads reuse it; unrelated package contents never pass through SQL                                      |
+| Unchanged refresh and no-skill repository                            | No new package/version payload; empty scan remains discoverable on a later commit; existing installed content survives removal/failure                                           |
+| Storage failure, corrupt archive/manifest/cache, cancellation        | No partially published version; old installation remains; no silent SHA refetch; unrelated requests remain responsive                                                            |
+| Concurrent import, uncertain commit, process crash, deletion         | No winner object deleted; persisted attempt reconciliation; stable IDs and source lease/revision fencing                                                                         |
+| Private project, revoked access, detached/forked content             | Fresh application authorization on cache hits; no company/project boundary widening                                                                                              |
+| Pins, cold restore, Studio, forks, disconnect, export, retention     | Equivalent supported files, binaries/modes and discovery policy; historical semantics preserved without upstream                                                                 |
+| Backfill interrupted at each boundary                                | Retry changes no version IDs or contents; no early payload clearing; dual-reader rollback works                                                                                  |
 
 Report SQL byte reduction separately from object-store traffic and execution latency.
 The target is **zero package file-content bytes in PostgreSQL responses for migrated
@@ -392,7 +394,6 @@ migrations with `pnpm db:generate` and follow migration snapshot rules. Run focu
 first; before a PR-ready implementation handoff run `pnpm -r typecheck`, `pnpm test:run`
 and `pnpm build`, plus the affected real runner journey. See the operational contract
 and verification record below for the checks actually completed in this checkout.
-
 
 ## Implementation verification record
 

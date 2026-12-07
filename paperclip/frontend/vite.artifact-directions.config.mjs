@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "path";
-import { fileURLToPath } from "url";
-import { defineConfig } from "vite";
+import {fileURLToPath} from "url";
+import {defineConfig} from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -42,18 +42,18 @@ const DEFAULT_PORT = 5180;
 
 /** A config cannot see the resolved CLI options, so the flag is read from argv. */
 function portFromArgv() {
-  const argv = process.argv;
-  for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === "--port" && argv[i + 1]) return Number(argv[i + 1]);
-    if (argv[i].startsWith("--port=")) return Number(argv[i].slice("--port=".length));
-  }
-  return null;
+    const argv = process.argv;
+    for (let i = 0; i < argv.length; i += 1) {
+        if (argv[i] === "--port" && argv[i + 1]) return Number(argv[i + 1]);
+        if (argv[i].startsWith("--port=")) return Number(argv[i].slice("--port=".length));
+    }
+    return null;
 }
 
 const PORT = portFromArgv() || Number(process.env.ARTIFACT_DIRECTIONS_PORT) || DEFAULT_PORT;
 const OUT_DIR = process.env.ARTIFACT_DIRECTIONS_OUT_DIR
-  ? path.resolve(process.env.ARTIFACT_DIRECTIONS_OUT_DIR)
-  : path.resolve(__dirname, "dist-artifact-directions");
+    ? path.resolve(process.env.ARTIFACT_DIRECTIONS_OUT_DIR)
+    : path.resolve(__dirname, "dist-artifact-directions");
 
 /**
  * Live reload polls the lab's own files instead of waiting for native file
@@ -64,29 +64,29 @@ const OUT_DIR = process.env.ARTIFACT_DIRECTIONS_OUT_DIR
  * lab (a few hundred files) keeps the cost negligible.
  */
 const LAB_WATCH_PATHS = [
-  path.resolve(__dirname, "src/artifact-directions"),
-  path.resolve(__dirname, "src/index.css"),
-  path.resolve(__dirname, ENTRY),
+    path.resolve(__dirname, "src/artifact-directions"),
+    path.resolve(__dirname, "src/index.css"),
+    path.resolve(__dirname, ENTRY),
 ];
 
 function outsideLab(watchedPath) {
-  const target = path.resolve(__dirname, String(watchedPath));
-  if (LAB_WATCH_PATHS.some((lab) => target === lab || target.startsWith(lab + path.sep))) return false;
-  // Keep the directories on the way down to the lab, or the watcher never reaches it.
-  return !LAB_WATCH_PATHS.some((lab) => lab.startsWith(target + path.sep));
+    const target = path.resolve(__dirname, String(watchedPath));
+    if (LAB_WATCH_PATHS.some((lab) => target === lab || target.startsWith(lab + path.sep))) return false;
+    // Keep the directories on the way down to the lab, or the watcher never reaches it.
+    return !LAB_WATCH_PATHS.some((lab) => lab.startsWith(target + path.sep));
 }
 
 const entryAsRoot = {
-  name: "artifact-directions-entry-as-root",
-  configureServer(server) {
-    server.middlewares.use((req, _res, next) => {
-      const [pathname, query] = (req.url || "").split("?");
-      if (pathname === "/" || pathname === "/index.html") {
-        req.url = `/${ENTRY}${query ? `?${query}` : ""}`;
-      }
-      next();
-    });
-  },
+    name: "artifact-directions-entry-as-root",
+    configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+            const [pathname, query] = (req.url || "").split("?");
+            if (pathname === "/" || pathname === "/index.html") {
+                req.url = `/${ENTRY}${query ? `?${query}` : ""}`;
+            }
+            next();
+        });
+    },
 };
 
 /**
@@ -94,36 +94,36 @@ const entryAsRoot = {
  * HTML plugin emits the document after user plugins have had that turn.
  */
 const htmlAsIndex = {
-  name: "artifact-directions-html-as-index",
-  closeBundle() {
-    const built = path.resolve(OUT_DIR, ENTRY);
-    if (!fs.existsSync(built)) return;
-    fs.renameSync(built, path.resolve(OUT_DIR, "index.html"));
-  },
+    name: "artifact-directions-html-as-index",
+    closeBundle() {
+        const built = path.resolve(OUT_DIR, ENTRY);
+        if (!fs.existsSync(built)) return;
+        fs.renameSync(built, path.resolve(OUT_DIR, "index.html"));
+    },
 };
 
 export default defineConfig({
-  appType: "mpa",
-  plugins: [react(), tailwindcss(), entryAsRoot, htmlAsIndex],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-      lexical: path.resolve(__dirname, "./node_modules/lexical/dist/Lexical.mjs"),
+    appType: "mpa",
+    plugins: [react(), tailwindcss(), entryAsRoot, htmlAsIndex],
+    resolve: {
+        alias: {
+            "@": path.resolve(__dirname, "./src"),
+            lexical: path.resolve(__dirname, "./node_modules/lexical/dist/Lexical.mjs"),
+        },
     },
-  },
-  cacheDir: path.resolve(__dirname, `node_modules/.vite-artifact-directions-${PORT}`),
-  server: {
-    host: "127.0.0.1",
-    port: PORT,
-    strictPort: true,
-    watch: { usePolling: true, interval: 250, ignored: outsideLab },
-  },
-  build: {
-    outDir: OUT_DIR,
-    emptyOutDir: true,
-    minify: "esbuild",
-    rollupOptions: {
-      input: path.resolve(__dirname, ENTRY),
+    cacheDir: path.resolve(__dirname, `node_modules/.vite-artifact-directions-${PORT}`),
+    server: {
+        host: "127.0.0.1",
+        port: PORT,
+        strictPort: true,
+        watch: {usePolling: true, interval: 250, ignored: outsideLab},
     },
-  },
+    build: {
+        outDir: OUT_DIR,
+        emptyOutDir: true,
+        minify: "esbuild",
+        rollupOptions: {
+            input: path.resolve(__dirname, ENTRY),
+        },
+    },
 });

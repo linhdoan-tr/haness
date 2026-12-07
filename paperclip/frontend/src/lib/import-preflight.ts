@@ -1,4 +1,4 @@
-import type { CompanyPortabilityFileEntry } from "@paperclipai/shared";
+import type {CompanyPortabilityFileEntry} from "@paperclipai/shared";
 
 // Inline imports post the whole parsed package as one JSON body, so oversized
 // packages must be blocked before the request is built. Packages past this
@@ -7,7 +7,7 @@ import type { CompanyPortabilityFileEntry } from "@paperclipai/shared";
 export const INLINE_IMPORT_MAX_BYTES = 56 * 1024 * 1024;
 
 export function isBlobStoreFilePath(filePath: string): boolean {
-  return /(^|\/)blobs\/[^/]+$/.test(filePath);
+    return /(^|\/)blobs\/[^/]+$/.test(filePath);
 }
 
 const utf8 = new TextEncoder();
@@ -27,8 +27,8 @@ export const REQUEST_ENVELOPE_ALLOWANCE_BYTES = 256 * 1024;
 // base64 payload plus its object structure for blobs (base64 and MIME types
 // are ASCII, one byte per character).
 function fileEntryInlineBytes(entry: CompanyPortabilityFileEntry): number {
-  if (typeof entry === "string") return utf8.encode(JSON.stringify(entry)).length;
-  return BASE64_ENTRY_STRUCTURE_BYTES + entry.data.length + (entry.contentType?.length ?? 0);
+    if (typeof entry === "string") return utf8.encode(JSON.stringify(entry)).length;
+    return BASE64_ENTRY_STRUCTURE_BYTES + entry.data.length + (entry.contentType?.length ?? 0);
 }
 
 /**
@@ -41,44 +41,44 @@ function fileEntryInlineBytes(entry: CompanyPortabilityFileEntry): number {
  * (the CLI cannot import from ui/) — keep the math on both sides in sync.
  */
 export function estimateInlineImportBytes(files: Record<string, CompanyPortabilityFileEntry>): number {
-  let total = REQUEST_ENVELOPE_ALLOWANCE_BYTES;
-  for (const [filePath, entry] of Object.entries(files)) {
-    // "path": entry,  → key bytes + colon + comma.
-    total += utf8.encode(JSON.stringify(filePath)).length + 2 + fileEntryInlineBytes(entry);
-  }
-  return total;
+    let total = REQUEST_ENVELOPE_ALLOWANCE_BYTES;
+    for (const [filePath, entry] of Object.entries(files)) {
+        // "path": entry,  → key bytes + colon + comma.
+        total += utf8.encode(JSON.stringify(filePath)).length + 2 + fileEntryInlineBytes(entry);
+    }
+    return total;
 }
 
 export function stripBlobFiles(
-  files: Record<string, CompanyPortabilityFileEntry>,
+    files: Record<string, CompanyPortabilityFileEntry>,
 ): Record<string, CompanyPortabilityFileEntry> {
-  return Object.fromEntries(
-    Object.entries(files).filter(([filePath]) => !isBlobStoreFilePath(filePath)),
-  );
+    return Object.fromEntries(
+        Object.entries(files).filter(([filePath]) => !isBlobStoreFilePath(filePath)),
+    );
 }
 
 export interface InlineImportPreflight {
-  estimatedBytes: number;
-  tooLarge: boolean;
-  /** Dropping blobs/** attachment payloads would bring the package under the limit. */
-  canDropAttachments: boolean;
+    estimatedBytes: number;
+    tooLarge: boolean;
+    /** Dropping blobs/** attachment payloads would bring the package under the limit. */
+    canDropAttachments: boolean;
 }
 
 export function buildInlineImportPreflight(
-  files: Record<string, CompanyPortabilityFileEntry>,
+    files: Record<string, CompanyPortabilityFileEntry>,
 ): InlineImportPreflight {
-  const estimatedBytes = estimateInlineImportBytes(files);
-  if (estimatedBytes <= INLINE_IMPORT_MAX_BYTES) {
-    return { estimatedBytes, tooLarge: false, canDropAttachments: false };
-  }
-  const bytesWithoutBlobs = estimateInlineImportBytes(stripBlobFiles(files));
-  return {
-    estimatedBytes,
-    tooLarge: true,
-    canDropAttachments: bytesWithoutBlobs < estimatedBytes && bytesWithoutBlobs <= INLINE_IMPORT_MAX_BYTES,
-  };
+    const estimatedBytes = estimateInlineImportBytes(files);
+    if (estimatedBytes <= INLINE_IMPORT_MAX_BYTES) {
+        return {estimatedBytes, tooLarge: false, canDropAttachments: false};
+    }
+    const bytesWithoutBlobs = estimateInlineImportBytes(stripBlobFiles(files));
+    return {
+        estimatedBytes,
+        tooLarge: true,
+        canDropAttachments: bytesWithoutBlobs < estimatedBytes && bytesWithoutBlobs <= INLINE_IMPORT_MAX_BYTES,
+    };
 }
 
 export function formatMegabytes(bytes: number): string {
-  return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
+    return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
 }

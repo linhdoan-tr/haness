@@ -172,8 +172,8 @@ requires a completed turn. Reads and cleanup leave a prepared provider unopened.
 **Who owns the session?** Core matches A’s Runner instance, environment lease,
 run, normalized session, turn and item. History reads require A’s thread. A
 resume request returns saved state without asking Codex to resume twice. Retained events and usage
-belong to A. The authenticated `authorityRunId` identifies the current owner
-(A for same-run recovery). Losing that owner blocks new commands and dispatch.
+belong to A. The authenticated `authorityRunId` identifies the current owner (A for same-run recovery). Losing that
+owner blocks new commands and dispatch.
 Only a transport that starts under a later owner sends A's events to recovery
 accounting, and only while its event identity is still A. After recovery moves
 the transport to B, a later warm attachment treats B like any live owner. A
@@ -343,7 +343,8 @@ still applies. Mount ownership stays with Launcher.
 It resumes authenticated PRP under the retained authority; ordinary `run.attach`
 must still establish the next authority before new work. Pending reconnect and
 live commands both reject execution before that attachment; snapshots, drain,
-and cleanup remain available. Replaying the same claim returns its acknowledgement without consuming another ticket. A parked
+and cleanup remain available. Replaying the same claim returns its acknowledgement without consuming another ticket. A
+parked
 retirement names the park request. Cancelling a claim additionally requires its
 claim ID, the unchanged authority and sequence cut, and provider quiescence.
 Retirement, parked host-channel loss, or process-lifetime expiry uses the existing
@@ -361,7 +362,6 @@ This native loop does not advertise hosted parking support: Launcher retention,
 Core orchestration, provider-specific qualification, and live VM sleep/wake
 verification are required before rollout. Providers without an eligibility
 implementation remain ineligible.
-
 
 ### Optional controller release and resume
 

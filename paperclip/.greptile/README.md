@@ -11,17 +11,17 @@ on 2026-10-13. No dashboard settings or custom context were changed.
 
 ## Settings migrated to Git
 
-| Dashboard setting | Repository configuration |
-| --- | --- |
-| Automatic reviews on all events | `autoReview: ["open", "push", "rebase"]` |
-| Exclude `dependabot[bot]`; remaining reviews use Base | `excludeAuthors`, `effort: "base"` |
-| High strictness (dashboard says it does not comment on P2s) | `strictness: 3` |
-| Do not replace the PR description | `shouldUpdateDescription: false` |
-| Include PR summary, confidence score, and findings; no sequence diagram | The four section settings in `config.json` |
-| Summary is not collapsible; default-open option is off | `summarySection.collapsible` and `defaultOpen` are `false` |
-| Include a prompt to fix findings | `fixWithAI: true` |
-| Status checks and status comments enabled | `statusCheck` and `statusCommentsEnabled` are `true` |
-| Auto-approval disabled; stored risk ceiling is Low | `autoApprove.enabled: false`, `riskCeiling: "low"` |
+| Dashboard setting                                                       | Repository configuration                                   |
+|-------------------------------------------------------------------------|------------------------------------------------------------|
+| Automatic reviews on all events                                         | `autoReview: ["open", "push", "rebase"]`                   |
+| Exclude `dependabot[bot]`; remaining reviews use Base                   | `excludeAuthors`, `effort: "base"`                         |
+| High strictness (dashboard says it does not comment on P2s)             | `strictness: 3`                                            |
+| Do not replace the PR description                                       | `shouldUpdateDescription: false`                           |
+| Include PR summary, confidence score, and findings; no sequence diagram | The four section settings in `config.json`                 |
+| Summary is not collapsible; default-open option is off                  | `summarySection.collapsible` and `defaultOpen` are `false` |
+| Include a prompt to fix findings                                        | `fixWithAI: true`                                          |
+| Status checks and status comments enabled                               | `statusCheck` and `statusCommentsEnabled` are `true`       |
+| Auto-approval disabled; stored risk ceiling is Low                      | `autoApprove.enabled: false`, `riskCeiling: "low"`         |
 
 The existing PR-description and 1,000-line growth guidance is in
 `rules/pull-request-review.mdc`. That file also preserves the active,

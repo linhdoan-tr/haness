@@ -9,22 +9,22 @@
 //
 // Returns a cleanup function that removes the listener.
 export function pinDocumentScrollToZero(
-  doc: Document = document,
-  win: Window = window,
+    doc: Document = document,
+    win: Window = window,
 ): () => void {
-  const onScroll = () => {
-    if (doc.documentElement.scrollTop !== 0) {
-      doc.documentElement.scrollTop = 0;
-    }
-    if (doc.body.scrollTop !== 0) {
-      doc.body.scrollTop = 0;
-    }
-  };
-  // Intentionally NOT `passive: true` — a passive listener lets the browser
-  // paint the scrolled frame before this handler runs, producing a one-frame
-  // flash of the shifted shell. The handler doesn't call `preventDefault()`
-  // and `scroll` events aren't cancelable, so dropping the passive flag has
-  // no performance downside and runs the reset synchronously with dispatch.
-  win.addEventListener("scroll", onScroll, { capture: true });
-  return () => win.removeEventListener("scroll", onScroll, { capture: true });
+    const onScroll = () => {
+        if (doc.documentElement.scrollTop !== 0) {
+            doc.documentElement.scrollTop = 0;
+        }
+        if (doc.body.scrollTop !== 0) {
+            doc.body.scrollTop = 0;
+        }
+    };
+    // Intentionally NOT `passive: true` — a passive listener lets the browser
+    // paint the scrolled frame before this handler runs, producing a one-frame
+    // flash of the shifted shell. The handler doesn't call `preventDefault()`
+    // and `scroll` events aren't cancelable, so dropping the passive flag has
+    // no performance downside and runs the reset synchronously with dispatch.
+    win.addEventListener("scroll", onScroll, {capture: true});
+    return () => win.removeEventListener("scroll", onScroll, {capture: true});
 }

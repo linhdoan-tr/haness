@@ -1,4 +1,4 @@
-import type { SecretAccessEvent } from "@paperclipai/shared";
+import type {SecretAccessEvent} from "@paperclipai/shared";
 
 /**
  * Delivery mode for an agent secret binding, derived from its `configPath`.
@@ -22,46 +22,46 @@ export const AGENT_ACCESS_CONFIG_PATH_PREFIX = "access.";
 export const SECRET_ALIAS_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 export function deliveryModeForConfigPath(configPath: string | null | undefined): SecretDeliveryMode {
-  if (!configPath) return "config";
-  if (configPath.startsWith(AGENT_ACCESS_CONFIG_PATH_PREFIX)) return "api";
-  if (configPath.startsWith(ENV_CONFIG_PATH_PREFIX)) return "env";
-  return "config";
+    if (!configPath) return "config";
+    if (configPath.startsWith(AGENT_ACCESS_CONFIG_PATH_PREFIX)) return "api";
+    if (configPath.startsWith(ENV_CONFIG_PATH_PREFIX)) return "env";
+    return "config";
 }
 
 /** Short human label for a delivery mode. */
 export function deliveryModeLabel(mode: SecretDeliveryMode): string {
-  switch (mode) {
-    case "env":
-      return "Env var";
-    case "api":
-      return "API access";
-    default:
-      return "Config";
-  }
+    switch (mode) {
+        case "env":
+            return "Env var";
+        case "api":
+            return "API access";
+        default:
+            return "Config";
+    }
 }
 
 /** One-line explanation of a delivery mode, for tooltips/hints. */
 export function deliveryModeDescription(mode: SecretDeliveryMode): string {
-  switch (mode) {
-    case "env":
-      return "Injected as an environment variable at run start.";
-    case "api":
-      return "Fetched on demand via the run-bound agent API. Not injected as a $NAME environment variable.";
-    default:
-      return "Provided through adapter configuration.";
-  }
+    switch (mode) {
+        case "env":
+            return "Injected as an environment variable at run start.";
+        case "api":
+            return "Fetched on demand via the run-bound agent API. Not injected as a $NAME environment variable.";
+        default:
+            return "Provided through adapter configuration.";
+    }
 }
 
 /** The env KEY / access ALIAS carried by a config path (the part after the prefix). */
 export function aliasFromConfigPath(configPath: string | null | undefined): string {
-  if (!configPath) return "";
-  if (configPath.startsWith(AGENT_ACCESS_CONFIG_PATH_PREFIX)) {
-    return configPath.slice(AGENT_ACCESS_CONFIG_PATH_PREFIX.length);
-  }
-  if (configPath.startsWith(ENV_CONFIG_PATH_PREFIX)) {
-    return configPath.slice(ENV_CONFIG_PATH_PREFIX.length);
-  }
-  return configPath;
+    if (!configPath) return "";
+    if (configPath.startsWith(AGENT_ACCESS_CONFIG_PATH_PREFIX)) {
+        return configPath.slice(AGENT_ACCESS_CONFIG_PATH_PREFIX.length);
+    }
+    if (configPath.startsWith(ENV_CONFIG_PATH_PREFIX)) {
+        return configPath.slice(ENV_CONFIG_PATH_PREFIX.length);
+    }
+    return configPath;
 }
 
 /**
@@ -70,14 +70,14 @@ export function aliasFromConfigPath(configPath: string | null | undefined): stri
  * poorly when merely capitalized; map the ones that need help explicitly.
  */
 export function consumerTypeLabel(consumerType: SecretAccessEvent["consumerType"]): string {
-  switch (consumerType) {
-    case "agent_api":
-      return "Agent API";
-    case "plugin_worker":
-      return "Plugin worker";
-    case "tool_connection":
-      return "Tool connection";
-    default:
-      return consumerType.charAt(0).toUpperCase() + consumerType.slice(1);
-  }
+    switch (consumerType) {
+        case "agent_api":
+            return "Agent API";
+        case "plugin_worker":
+            return "Plugin worker";
+        case "tool_connection":
+            return "Tool connection";
+        default:
+            return consumerType.charAt(0).toUpperCase() + consumerType.slice(1);
+    }
 }

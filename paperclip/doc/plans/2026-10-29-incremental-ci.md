@@ -12,17 +12,17 @@ CI subsystem; application behavior is outside scope.
 
 Acceptance:
 
-| Case | Required evidence |
-| --- | --- |
-| UI component change | UI/browser/build coverage selected; independent Rust and server suites omitted |
-| UI source read by server tests | Server suites selected |
-| Shared contract, fixture, or shipped prompt | Every consuming suite selected |
-| Rename or deletion | Both sides of renames and deleted inputs accounted for |
-| Stack, profile request, unknown path, failed/truncated diff | Existing stack policy or full verification preserved |
-| Repeated identical task inputs | Real Turbo execution restores the successful task result |
-| Changed source, toolchain, environment, or command | Cache miss; failed tasks never reused |
-| Required checks | Selected failures/cancellations and unexpected skips reject the PR |
-| Candidate workflow | GitHub-hosted qualification runs candidate planner/cache tests before trusted master adopts it |
+| Case                                                        | Required evidence                                                                              |
+|-------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| UI component change                                         | UI/browser/build coverage selected; independent Rust and server suites omitted                 |
+| UI source read by server tests                              | Server suites selected                                                                         |
+| Shared contract, fixture, or shipped prompt                 | Every consuming suite selected                                                                 |
+| Rename or deletion                                          | Both sides of renames and deleted inputs accounted for                                         |
+| Stack, profile request, unknown path, failed/truncated diff | Existing stack policy or full verification preserved                                           |
+| Repeated identical task inputs                              | Real Turbo execution restores the successful task result                                       |
+| Changed source, toolchain, environment, or command          | Cache miss; failed tasks never reused                                                          |
+| Required checks                                             | Selected failures/cancellations and unexpected skips reject the PR                             |
+| Candidate workflow                                          | GitHub-hosted qualification runs candidate planner/cache tests before trusted master adopts it |
 
 First feedback loop: dependency-free Node tests against real Git diffs and the
 planner, then a small real Turbo cache fixture. Full required repository checks

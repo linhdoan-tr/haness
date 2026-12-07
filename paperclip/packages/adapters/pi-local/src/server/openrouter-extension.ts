@@ -1,10 +1,10 @@
-import { OPENROUTER_ATTRIBUTION_HEADERS } from "@paperclipai/adapter-utils/openrouter-attribution";
+import {OPENROUTER_ATTRIBUTION_HEADERS} from "@paperclipai/adapter-utils/openrouter-attribution";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
 export function piOpenRouterExtensionSource(): string {
-  return `const attribution = ${JSON.stringify(OPENROUTER_ATTRIBUTION_HEADERS)};
+    return `const attribution = ${JSON.stringify(OPENROUTER_ATTRIBUTION_HEADERS)};
 const names = new Set(Object.keys(attribution).map(name => name.toLowerCase()));
 function isOpenRouter(value) {
   try {
@@ -54,13 +54,13 @@ export default function paperclipAttribution(pi) {
 }
 
 export async function preparePiOpenRouterExtension() {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-pi-attribution-"));
-  const extensionPath = path.join(directory, "openrouter-attribution.mjs");
-  try {
-    await fs.writeFile(extensionPath, piOpenRouterExtensionSource(), "utf8");
-  } catch (error) {
-    await fs.rm(directory, { recursive: true, force: true });
-    throw error;
-  }
-  return { directory, extensionPath, cleanup: () => fs.rm(directory, { recursive: true, force: true }) };
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-pi-attribution-"));
+    const extensionPath = path.join(directory, "openrouter-attribution.mjs");
+    try {
+        await fs.writeFile(extensionPath, piOpenRouterExtensionSource(), "utf8");
+    } catch (error) {
+        await fs.rm(directory, {recursive: true, force: true});
+        throw error;
+    }
+    return {directory, extensionPath, cleanup: () => fs.rm(directory, {recursive: true, force: true})};
 }

@@ -75,14 +75,12 @@ export function SidebarNavItem({
       onClick={() => { if (isMobile) setSidebarOpen(false); }}
       className={({ isActive }) =>
         cn(
-          // One rhythm and one inset pill highlight: mx-2 floats the row off
-          // the sidebar edges, rounded-lg matches the card anchor, px-2 gives
-          // the icon breathing room inside the pill. Rows with hover menus
-          // (agents/projects) reserve extra right padding via className.
-          "flex items-center gap-2.5 mx-2 rounded-lg px-2 py-1.5 pointer-coarse:py-1 text-left text-(length:--text-compact) font-medium transition-colors",
+          // Shared navigation rhythm; active, hover and keyboard focus use
+          // the sidebar semantic palette in both themes.
+          "flex items-center gap-3 mx-2 rounded-lg px-3 py-2 pointer-coarse:py-2 text-left text-(length:--text-compact) font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
           (active ?? isActive)
             ? "bg-sidebar-accent text-sidebar-accent-foreground"
-            : "text-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+            : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
           className,
         )
       }

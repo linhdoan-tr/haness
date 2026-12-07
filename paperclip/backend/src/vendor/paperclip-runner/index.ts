@@ -10,87 +10,87 @@
 type RunnerModule = typeof import("@paperclipai/paperclip-runner");
 
 export type {
-  AntigravityBrowserLoginFailureReason,
-  AntigravityBrowserLoginState,
-  GeneratedAntigravitySwarmChannel,
-  GeneratedAntigravitySwarmCredentialFacts,
-  NativeCursorCloudConfig,
-  AcpxCandidateAdmission,
-  DotHarnessDriver,
-  DotAssignment,
-  PaperclipJsonValue,
-  PaperclipQuestionResponse,
-  PaperclipSemanticActionBinding,
-  PaperclipSemanticActionId,
-  PaperclipSemanticAuthorizationRecord,
-  PaperclipSemanticRunContext,
-  PaperclipSemanticToolCall,
-  PaperclipSemanticToolDefinition,
-  PaperclipSemanticToolResult,
-  PaperclipRunnerAuthorizedToolSet,
-  PaperclipQuestionSet,
-  PaperclipRuntimeInputRequest,
-  CompleteControlPlaneRunInput,
-  ControlPlanePort,
-  HarnessRuntimeRequestKind,
-  HarnessRuntimeRequestResolution,
-  LinuxProcessStartOptions,
-  NativeAcpxAgent,
-  NativeAcpxPermissionMode,
-  NativeCodexApprovalPolicy,
-  NativeExecutionInput,
-  NativeExecutionInputV4,
-  NativeExecutionInputV5,
-  NativeExecutionInputV6,
-  NativeExecutionInputV8,
-  NativeExecutionInputV9,
-  NativeExecutionInputV10,
-  MuseBindingSnapshot,
-  DotBindingSnapshot,
-  ExternalProviderPort,
-  ExternalProviderOperation,
-  NativeExecutionInputV7,
-  NativeCompletionSource,
-  NativeCompletionSources,
-  NativeInteractionResponseEnvelope,
-  NativeOpenCodePermissionMode,
-  NativePlanningContext,
-  NativeRunEvent,
-  NativeRunResult,
-  NativeRuntimeAssetReference,
-  NativeRuntimeContextSnapshot,
-  NativeSession,
-  NativeSessionBackend,
-  NativeSessionGoalControl,
-  OpenControlPlaneRunInput,
-  PersistedNativeSession,
-  PrpEvent,
-  PrpIgnoredAttentionRequest,
-  PrpNormalizedAttentionRequest,
-  PrpStructuredRunResult,
-  PrpTerminalState,
-  PrpVerificationReasonCode,
-  PrpWireConnection,
-  ProviderTurnWaitOptions,
-  ReplayControlPlaneEventsInput,
-  RunnerExecutionDriver,
-  RunnerReleaseResumeOutcome,
-  RunnerLaunchPreparer,
-  DurableRecoveryIdentity,
-  DurablePrpCheckpoint,
-  RunnerProcessHandle,
-  RunnerProcessLaunchSpec,
-  StrictCompletionContractInput,
-  TransportCloseReason,
+    AntigravityBrowserLoginFailureReason,
+    AntigravityBrowserLoginState,
+    GeneratedAntigravitySwarmChannel,
+    GeneratedAntigravitySwarmCredentialFacts,
+    NativeCursorCloudConfig,
+    AcpxCandidateAdmission,
+    DotHarnessDriver,
+    DotAssignment,
+    PaperclipJsonValue,
+    PaperclipQuestionResponse,
+    PaperclipSemanticActionBinding,
+    PaperclipSemanticActionId,
+    PaperclipSemanticAuthorizationRecord,
+    PaperclipSemanticRunContext,
+    PaperclipSemanticToolCall,
+    PaperclipSemanticToolDefinition,
+    PaperclipSemanticToolResult,
+    PaperclipRunnerAuthorizedToolSet,
+    PaperclipQuestionSet,
+    PaperclipRuntimeInputRequest,
+    CompleteControlPlaneRunInput,
+    ControlPlanePort,
+    HarnessRuntimeRequestKind,
+    HarnessRuntimeRequestResolution,
+    LinuxProcessStartOptions,
+    NativeAcpxAgent,
+    NativeAcpxPermissionMode,
+    NativeCodexApprovalPolicy,
+    NativeExecutionInput,
+    NativeExecutionInputV4,
+    NativeExecutionInputV5,
+    NativeExecutionInputV6,
+    NativeExecutionInputV8,
+    NativeExecutionInputV9,
+    NativeExecutionInputV10,
+    MuseBindingSnapshot,
+    DotBindingSnapshot,
+    ExternalProviderPort,
+    ExternalProviderOperation,
+    NativeExecutionInputV7,
+    NativeCompletionSource,
+    NativeCompletionSources,
+    NativeInteractionResponseEnvelope,
+    NativeOpenCodePermissionMode,
+    NativePlanningContext,
+    NativeRunEvent,
+    NativeRunResult,
+    NativeRuntimeAssetReference,
+    NativeRuntimeContextSnapshot,
+    NativeSession,
+    NativeSessionBackend,
+    NativeSessionGoalControl,
+    OpenControlPlaneRunInput,
+    PersistedNativeSession,
+    PrpEvent,
+    PrpIgnoredAttentionRequest,
+    PrpNormalizedAttentionRequest,
+    PrpStructuredRunResult,
+    PrpTerminalState,
+    PrpVerificationReasonCode,
+    PrpWireConnection,
+    ProviderTurnWaitOptions,
+    ReplayControlPlaneEventsInput,
+    RunnerExecutionDriver,
+    RunnerReleaseResumeOutcome,
+    RunnerLaunchPreparer,
+    DurableRecoveryIdentity,
+    DurablePrpCheckpoint,
+    RunnerProcessHandle,
+    RunnerProcessLaunchSpec,
+    StrictCompletionContractInput,
+    TransportCloseReason,
 } from "@paperclipai/paperclip-runner";
 export type DurablePrpControlPlane =
-  import("@paperclipai/paperclip-runner").DurablePrpControlPlane;
+    import("@paperclipai/paperclip-runner").DurablePrpControlPlane;
 export type PaperclipSemanticDispatcher =
-  import("@paperclipai/paperclip-runner").PaperclipSemanticDispatcher;
+    import("@paperclipai/paperclip-runner").PaperclipSemanticDispatcher;
 
 const sourceUrl = new URL(
-  "../../../../packages/paperclip-runner/src/index.ts",
-  import.meta.url,
+    "../../../../packages/paperclip-runner/src/index.ts",
+    import.meta.url,
 );
 const runner = (await import(sourceUrl.href)) as RunnerModule;
 export const taskDocumentKeySchema = runner.taskDocumentKeySchema;
@@ -126,11 +126,11 @@ export type StagedRunAttachment = import("@paperclipai/paperclip-runner").Staged
 export const readRunnerdArtifactBinding = runner.readRunnerdArtifactBinding;
 export const readLinuxProcessStartedAt = runner.readLinuxProcessStartedAt;
 export const NativeSessionCloseUnrecoverableError =
-  runner.NativeSessionCloseUnrecoverableError;
+    runner.NativeSessionCloseUnrecoverableError;
 export const NativeSessionCleanupQuarantinedError =
-  runner.NativeSessionCleanupQuarantinedError;
+    runner.NativeSessionCleanupQuarantinedError;
 export const NativeSessionProtocolIntegrityError =
-  runner.NativeSessionProtocolIntegrityError;
+    runner.NativeSessionProtocolIntegrityError;
 export const NativeEnvironmentProbeCleanupError = runner.NativeEnvironmentProbeCleanupError;
 export const SemanticToolOutcomeUnknownError = runner.SemanticToolOutcomeUnknownError;
 export const dispatchToolCallback = runner.dispatchToolCallback;
@@ -138,54 +138,54 @@ export const recoverToolCallback = runner.recoverToolCallback;
 export type SemanticInputAdmission = import("@paperclipai/paperclip-runner").SemanticInputAdmission;
 export const PaperclipSemanticDispatcher = runner.PaperclipSemanticDispatcher;
 export const CAPABILITY_SEMANTIC_TOOL_CATALOG =
-  runner.CAPABILITY_SEMANTIC_TOOL_CATALOG;
+    runner.CAPABILITY_SEMANTIC_TOOL_CATALOG;
 export const toolInputVariantError = runner.toolInputVariantError;
 export const providerToolSchemaShapeIssues = runner.providerToolSchemaShapeIssues;
 export const CAPABILITY_CANONICAL_OPERATIONS = runner.CAPABILITY_CANONICAL_OPERATIONS;
 export const HarnessRuntimeRequestResolutionError =
-  runner.HarnessRuntimeRequestResolutionError;
+    runner.HarnessRuntimeRequestResolutionError;
 export const NATIVE_RUNTIME_ASSET_SCHEMA = runner.NATIVE_RUNTIME_ASSET_SCHEMA;
 export const PAPERCLIP_EXECUTION_PROMPT = runner.PAPERCLIP_EXECUTION_PROMPT;
 export const PAPERCLIP_EXECUTION_PROMPT_REVISION =
-  runner.PAPERCLIP_EXECUTION_PROMPT_REVISION;
+    runner.PAPERCLIP_EXECUTION_PROMPT_REVISION;
 export const acpxRuntimeSessionDirectoryName =
-  runner.acpxRuntimeSessionDirectoryName;
+    runner.acpxRuntimeSessionDirectoryName;
 export const resolveAcpxRuntimeRoot = runner.resolveAcpxRuntimeRoot;
 export const OPENCODE_ISOLATED_HOMES_DIRECTORY =
-  runner.OPENCODE_ISOLATED_HOMES_DIRECTORY;
+    runner.OPENCODE_ISOLATED_HOMES_DIRECTORY;
 export const opencodeRuntimeSessionDirectoryName =
-  runner.opencodeRuntimeSessionDirectoryName;
+    runner.opencodeRuntimeSessionDirectoryName;
 export const canonicalNativeRuntimeContextDigest =
-  runner.canonicalNativeRuntimeContextDigest;
+    runner.canonicalNativeRuntimeContextDigest;
 export const createNativeSessionBackend = runner.createNativeSessionBackend;
 export const describeRunnerdNativeSessionBackend = runner.describeRunnerdNativeSessionBackend;
 export const createPaperclipRunnerAuthorizedToolSet =
-  runner.createPaperclipRunnerAuthorizedToolSet;
+    runner.createPaperclipRunnerAuthorizedToolSet;
 export const createRunnerdCodexTransport: (
-  options?: import("@paperclipai/paperclip-runner").RunnerdCodexTransportOptions,
+    options?: import("@paperclipai/paperclip-runner").RunnerdCodexTransportOptions,
 ) => import("@paperclipai/paperclip-runner").RunnerdCodexTransport =
-  runner.createRunnerdCodexTransport;
+    runner.createRunnerdCodexTransport;
 export const defaultCapabilityRunnerdBinary =
-  runner.defaultCapabilityRunnerdBinary;
+    runner.defaultCapabilityRunnerdBinary;
 export const defaultCapabilityRunnerdBinaryAsync =
-  runner.defaultCapabilityRunnerdBinaryAsync;
+    runner.defaultCapabilityRunnerdBinaryAsync;
 export const runnerBinaryTarget = runner.runnerBinaryTarget;
 export const coldAdmissionTimeoutMs = runner.coldAdmissionTimeoutMs;
 export const unreadSteeredMessageIds = runner.unreadSteeredMessageIds;
 export const executeNativeSession = runner.executeNativeSession;
 export const applyNativeSessionGoalControl =
-  runner.applyNativeSessionGoalControl;
+    runner.applyNativeSessionGoalControl;
 export const completeRetainedNativeSessionCleanup = runner.completeRetainedNativeSessionCleanup;
 export const settleRetainedRunnerdSession = runner.settleRetainedRunnerdSession;
 export const retainedRunnerdMaintenanceIsIdle =
-  runner.retainedRunnerdMaintenanceIsIdle;
+    runner.retainedRunnerdMaintenanceIsIdle;
 export const drainRetainedRunnerdMaintenanceOperations =
-  runner.drainRetainedRunnerdMaintenanceOperations;
+    runner.drainRetainedRunnerdMaintenanceOperations;
 export const nativeRuntimePromptDigest = runner.nativeRuntimePromptDigest;
 export const normalizePrpResultSignals = runner.normalizePrpResultSignals;
 export const parseCodexTurnDiff = runner.parseCodexTurnDiff;
 export const parseHarnessRuntimeRequestResolution =
-  runner.parseHarnessRuntimeRequestResolution;
+    runner.parseHarnessRuntimeRequestResolution;
 export const parseNativeExecutionInput = runner.parseNativeExecutionInput;
 export const buildNativeModelEnvelope = runner.buildNativeModelEnvelope;
 export const isProviderMode = runner.isProviderMode;
@@ -193,7 +193,7 @@ export const codexUsageBaselineForNextRun = runner.codexUsageBaselineForNextRun;
 export const parseNativeRuntimeContext = runner.parseNativeRuntimeContext;
 export const parsePaperclipQuestionSet = runner.parsePaperclipQuestionSet;
 export const parsePaperclipQuestionResponse =
-  runner.parsePaperclipQuestionResponse;
+    runner.parsePaperclipQuestionResponse;
 export const resolveQualifiedAcpxProfile = runner.resolveQualifiedAcpxProfile;
 export const runnerProviderLaunchRequirements = runner.runnerProviderLaunchRequirements;
 export const createRunnerProviderLaunch = runner.createRunnerProviderLaunch;
@@ -215,7 +215,7 @@ export const resolvePinnedCodexCommand = runner.resolvePinnedCodexCommand;
 export const validatePrpEvent = runner.validatePrpEvent;
 export const parseProviderPerformanceSpans = runner.parseProviderPerformanceSpans;
 export const validatePrpStructuredRunResult =
-  runner.validatePrpStructuredRunResult;
+    runner.validatePrpStructuredRunResult;
 
 export const NativeProviderTerminalFailure = runner.NativeProviderTerminalFailure;
 export const NativeGovernedWaitSettlementPendingError = runner.NativeGovernedWaitSettlementPendingError;

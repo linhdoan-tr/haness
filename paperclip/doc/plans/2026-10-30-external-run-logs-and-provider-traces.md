@@ -60,15 +60,15 @@ provider protocol traces here are a separate, restricted diagnostic store.
 
 ## Current implementation and implications
 
-| Owner | Current behavior | Required change |
-| --- | --- | --- |
-| `server/src/services/run-log-store.ts` | Only `local_file`; local NDJSON append; best-effort final/in-flight S3 mirroring; local-first reads | Add an explicit external store with shared durable append and reads |
-| `server/src/services/heartbeat/run-output.ts` | Redacts/compacts before append; process-local output sequence; progress persisted on a 60-second cadence | Preserve stable source identities; batch output to S3; distinguish live delivery from durable receipts |
-| `server/src/services/heartbeat-run-events.ts` | Structured events already use atomic DB sequence allocation and native source deduplication | Preserve this authority; do not turn its event table into a duplicate blob store |
-| `server/src/services/provider-trace-store.ts` | DB metadata points to local native and `.rehydration` sidecars; 24-hour retention and 64 MiB capture limit | Remote payload storage, recoverable capture cursors, durable expiry/deletion obligations |
-| Runner trace sinks and `runnerd-codex-transport.ts` | Rust/TypeScript capture and interpretation producers use paths; TypeScript capture is bounded and fire-and-forget | Introduce a durable capture delivery boundary and preserve channel/frame lineage |
-| `doc/testing-native-remote-continuity.md` | Sparse checkpoints deliberately omit streaming output; acknowledged display output may be lost before app projection | Qualify replay/retention through web replacement without restoring per-token DB checkpoint writes |
-| Run readers | Heartbeat, issues, feedback, and customer-success inspection assume `local_file` | Resolve each persisted backend, including historical records, through one reader |
+| Owner                                               | Current behavior                                                                                                     | Required change                                                                                        |
+|-----------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| `server/src/services/run-log-store.ts`              | Only `local_file`; local NDJSON append; best-effort final/in-flight S3 mirroring; local-first reads                  | Add an explicit external store with shared durable append and reads                                    |
+| `server/src/services/heartbeat/run-output.ts`       | Redacts/compacts before append; process-local output sequence; progress persisted on a 60-second cadence             | Preserve stable source identities; batch output to S3; distinguish live delivery from durable receipts |
+| `server/src/services/heartbeat-run-events.ts`       | Structured events already use atomic DB sequence allocation and native source deduplication                          | Preserve this authority; do not turn its event table into a duplicate blob store                       |
+| `server/src/services/provider-trace-store.ts`       | DB metadata points to local native and `.rehydration` sidecars; 24-hour retention and 64 MiB capture limit           | Remote payload storage, recoverable capture cursors, durable expiry/deletion obligations               |
+| Runner trace sinks and `runnerd-codex-transport.ts` | Rust/TypeScript capture and interpretation producers use paths; TypeScript capture is bounded and fire-and-forget    | Introduce a durable capture delivery boundary and preserve channel/frame lineage                       |
+| `doc/testing-native-remote-continuity.md`           | Sparse checkpoints deliberately omit streaming output; acknowledged display output may be lost before app projection | Qualify replay/retention through web replacement without restoring per-token DB checkpoint writes      |
+| Run readers                                         | Heartbeat, issues, feedback, and customer-success inspection assume `local_file`                                     | Resolve each persisted backend, including historical records, through one reader                       |
 
 Do not infer cloud durability from `RunLogStore.append()` succeeding today, or
 from a trace's local `acknowledgedDebugSequence`. Neither proves remote commit.
@@ -93,13 +93,13 @@ cannot be their only acknowledged durable home. Existing S3 mirroring is a usefu
 starting point, but repeatedly uploading the entire growing file amplifies
 network and storage work. Upload each newly sealed segment once instead.
 
-| Location | Responsibility |
-| --- | --- |
-| Browser live stream / bounded server memory | Immediate progress display; not a durable receipt |
-| Existing native control event source / Runner outbox | Existing committed native records survive ACK; unacknowledged events remain replayable at the Runner |
-| S3-compatible storage | Immutable log/trace segments and bounded manifest/index pages |
-| Postgres | Existing company/run ownership, backend/reference, final status and expiry/deletion state; no per-batch writes |
-| Disposable web disk | Optional bounded buffer/read cache; never the only acknowledged copy |
+| Location                                             | Responsibility                                                                                                 |
+|------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| Browser live stream / bounded server memory          | Immediate progress display; not a durable receipt                                                              |
+| Existing native control event source / Runner outbox | Existing committed native records survive ACK; unacknowledged events remain replayable at the Runner           |
+| S3-compatible storage                                | Immutable log/trace segments and bounded manifest/index pages                                                  |
+| Postgres                                             | Existing company/run ownership, backend/reference, final status and expiry/deletion state; no per-batch writes |
+| Disposable web disk                                  | Optional bounded buffer/read cache; never the only acknowledged copy                                           |
 
 Existing structured `heartbeat_run_events`, task results, usage, and controller
 checkpoints retain their contracts. This is not a rewrite of those data paths.
@@ -332,12 +332,12 @@ supported wake/blocker contract.
 
 ## Delivery slices
 
-| Slice | Useful result and owned surfaces | Evidence/dependency |
-| --- | --- | --- |
-| 1. Operational and durability prototype | Workload measurement, S3 segments, publication/cost model, actual Runner pending-tail/ACK experiment | Select batching and one publication scheme; demonstrate acceptable cost and control responsiveness before schema commitment |
-| 2. S3-backed run logs | Store/readers, bounded buffering/indexes, small metadata schema, replay/ownership, cleanup and local compatibility | Slice 1; two-process replacement, ambiguous PUT/commit, stale-writer and backlog tests |
-| 3. S3-backed provider traces | Producer sinks/rehydration, trace store/routes, expiry/deletion | Slice 2 primitives; actual capture integrity, access and cleanup races |
-| 4. History migration and qualification | Resumable importer, compatibility/authority switch, documentation and staging evidence | All retained inventory accounted for; empty-disk reads and supported rollback after new writes |
+| Slice                                   | Useful result and owned surfaces                                                                                   | Evidence/dependency                                                                                                         |
+|-----------------------------------------|--------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| 1. Operational and durability prototype | Workload measurement, S3 segments, publication/cost model, actual Runner pending-tail/ACK experiment               | Select batching and one publication scheme; demonstrate acceptable cost and control responsiveness before schema commitment |
+| 2. S3-backed run logs                   | Store/readers, bounded buffering/indexes, small metadata schema, replay/ownership, cleanup and local compatibility | Slice 1; two-process replacement, ambiguous PUT/commit, stale-writer and backlog tests                                      |
+| 3. S3-backed provider traces            | Producer sinks/rehydration, trace store/routes, expiry/deletion                                                    | Slice 2 primitives; actual capture integrity, access and cleanup races                                                      |
+| 4. History migration and qualification  | Resumable importer, compatibility/authority switch, documentation and staging evidence                             | All retained inventory accounted for; empty-disk reads and supported rollback after new writes                              |
 
 These are reviewable boundaries, not a fixed PR count. Keep each usable with the
 existing instance storage profile. Raw trace capture remains opt-in. Keep storage
@@ -386,21 +386,21 @@ changes; keep incidental storage mechanics out of normal product controls.
 
 ## Acceptance matrix
 
-| Case | Observable finish condition | Evidence |
-| --- | --- | --- |
+| Case                 | Observable finish condition                                                          | Evidence                                                                                         |
+|----------------------|--------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
 | Operational envelope | No new payload/per-token SQL; batch metadata and object traffic fit measured budgets | Real workload baseline, WAL/transactions, request/storage/transfer model and app/control latency |
-| Active/completed run | B retrieves every durable receipt exactly once after A and its disk disappear | Separate processes/directories; normal authorized reader; byte/digest comparison |
-| Pending tail | Web replacement retains/replays required output without duplicating provider work | Actual Runner spool/ACK experiment; kill between generation, upload and publication |
-| Existing history | All retained inventory preserved under original retention | Full checksums, resumable manifest; missing/conflicting data blocks cutover |
-| Ambiguous PUT/commit | Retry reconciles publication and never duplicates bytes | Fault after object PUT or DB commit but before response |
-| Ownership | Stale A cannot publish/finalize after B takes over | Concurrent server and manifest-generation tests |
-| Reads | Stable offsets/digests across segments, compression, caches and replacement | UTF-8/boundary/EOF/cancellation; bounded memory and GET counts |
-| Storage failure | No unbounded queues or SQL-payload fallback; Stop/API remain usable | Slow/failed S3, queue capacity, recovery and source cleanup hold |
-| Traces | Accepted frames survive; completeness and privacy remain truthful | All producer families, channel hashes, disabled capture and denied actors |
-| Downstream consumers | Issue previews, feedback, inspection and reprojection keep working | Normal routes and current authorization checks |
-| Expiry/delete | Deny after tombstone; clean payloads; no late-upload resurrection | Capture/upload/delete races, restart, actual bucket version behavior |
-| Rollback/local mode | Compatible release reads post-cutover writes; local defaults unchanged | Adjacent-version and local-store tests |
-| Idle | No recurring SQL/network work after settlement; real work wakes owners | Configured idle, completed history, retry/drain/resume observations |
+| Active/completed run | B retrieves every durable receipt exactly once after A and its disk disappear        | Separate processes/directories; normal authorized reader; byte/digest comparison                 |
+| Pending tail         | Web replacement retains/replays required output without duplicating provider work    | Actual Runner spool/ACK experiment; kill between generation, upload and publication              |
+| Existing history     | All retained inventory preserved under original retention                            | Full checksums, resumable manifest; missing/conflicting data blocks cutover                      |
+| Ambiguous PUT/commit | Retry reconciles publication and never duplicates bytes                              | Fault after object PUT or DB commit but before response                                          |
+| Ownership            | Stale A cannot publish/finalize after B takes over                                   | Concurrent server and manifest-generation tests                                                  |
+| Reads                | Stable offsets/digests across segments, compression, caches and replacement          | UTF-8/boundary/EOF/cancellation; bounded memory and GET counts                                   |
+| Storage failure      | No unbounded queues or SQL-payload fallback; Stop/API remain usable                  | Slow/failed S3, queue capacity, recovery and source cleanup hold                                 |
+| Traces               | Accepted frames survive; completeness and privacy remain truthful                    | All producer families, channel hashes, disabled capture and denied actors                        |
+| Downstream consumers | Issue previews, feedback, inspection and reprojection keep working                   | Normal routes and current authorization checks                                                   |
+| Expiry/delete        | Deny after tombstone; clean payloads; no late-upload resurrection                    | Capture/upload/delete races, restart, actual bucket version behavior                             |
+| Rollback/local mode  | Compatible release reads post-cutover writes; local defaults unchanged               | Adjacent-version and local-store tests                                                           |
+| Idle                 | No recurring SQL/network work after settlement; real work wakes owners               | Configured idle, completed history, retry/drain/resume observations                              |
 
 ## First useful experiment and qualification order
 

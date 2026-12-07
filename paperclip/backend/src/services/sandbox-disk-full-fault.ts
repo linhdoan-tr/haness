@@ -23,8 +23,8 @@
  * This is test instrumentation, not Telemetry or Observability: nothing is recorded or sent
  * anywhere unless a test arms a save.
  */
-import { appendFileSync, readFileSync } from "node:fs";
-import { REMOTE_WORKSPACE_SANDBOX_DISK_FULL, type RemoteWorkspaceTarget } from "./remote-workspace-transport.js";
+import {appendFileSync, readFileSync} from "node:fs";
+import {REMOTE_WORKSPACE_SANDBOX_DISK_FULL, type RemoteWorkspaceTarget} from "./remote-workspace-transport.js";
 
 export const DISK_FULL_FAULT_CONTROL_ENV = "PAPERCLIP_DISK_FULL_FAULT_CONTROL";
 export const DISK_FULL_FAULT_RECEIPT_ENV = "PAPERCLIP_DISK_FULL_FAULT_RECEIPT";
@@ -36,20 +36,24 @@ export type DiskFullFaultReceipt = { issueId: string | null; runId: string; boun
 type Gate = { controlPath: string; receiptPath: string | null };
 
 export function readDiskFullFaultGate(env: NodeJS.ProcessEnv | undefined): Gate | null {
-  if (!env || env.NODE_ENV === "production") return null;
-  const controlPath = env[DISK_FULL_FAULT_CONTROL_ENV]?.trim();
-  if (!controlPath) return null;
-  return { controlPath, receiptPath: env[DISK_FULL_FAULT_RECEIPT_ENV]?.trim() || null };
+    if (!env || env.NODE_ENV === "production") return null;
+    const controlPath = env[DISK_FULL_FAULT_CONTROL_ENV]?.trim();
+    if (!controlPath) return null;
+    return {controlPath, receiptPath: env[DISK_FULL_FAULT_RECEIPT_ENV]?.trim() || null};
 }
 
 let gate: Gate | null = readDiskFullFaultGate(typeof process === "undefined" ? undefined : process.env);
 if (gate) process.stderr.write(`[disk-full-fault] armed from ${gate.controlPath} pid=${process.pid}\n`);
 
 function armed(current: Gate, ids: readonly string[]): boolean {
-  let text: string;
-  try { text = readFileSync(current.controlPath, "utf8"); } catch { return false; }
-  const lines = new Set(text.split("\n").map(line => line.trim()).filter(Boolean));
-  return ids.some(id => lines.has(id));
+    let text: string;
+    try {
+        text = readFileSync(current.controlPath, "utf8");
+    } catch {
+        return false;
+    }
+    const lines = new Set(text.split("\n").map(line => line.trim()).filter(Boolean));
+    return ids.some(id => lines.has(id));
 }
 
 /**
@@ -57,26 +61,41 @@ function armed(current: Gate, ids: readonly string[]): boolean {
  * final copy-back, it is `target` itself.
  */
 export function sandboxDiskFullFaultTarget<T extends RemoteWorkspaceTarget>(target: T,
-  save: { boundary: string; issueId: string | null; runId: string }): T {
-  if (gate === null) return target;
-  if (save.boundary !== "final" || !armed(gate, [save.runId, ...(save.issueId ? [save.issueId] : [])])) return target;
-  const receipt: DiskFullFaultReceipt = { issueId: save.issueId, runId: save.runId, boundary: save.boundary,
-    pid: process.pid, at: new Date().toISOString() };
-  if (gate.receiptPath) {
-    try { appendFileSync(gate.receiptPath, `${JSON.stringify(receipt)}\n`); } catch { /* the log line still records it */ }
-  }
-  process.stderr.write(`[disk-full-fault] save ${JSON.stringify(receipt)}\n`);
-  const runner = target.runner!;
-  const full = Object.create(runner) as typeof runner;
-  full.execute = async () => ({ exitCode: 1, signal: null, timedOut: false, stdout: "",
-    stderr: REMOTE_WORKSPACE_SANDBOX_DISK_FULL, pid: null, startedAt: null });
-  if (runner.syncOut) full.syncOut = async () => { throw new Error(DISK_FULL_FAULT_SYNC_OUT_MESSAGE); };
-  return { ...target, runner: full };
+                                                                            save: {
+                                                                                boundary: string;
+                                                                                issueId: string | null;
+                                                                                runId: string
+                                                                            }): T {
+    if (gate === null) return target;
+    if (save.boundary !== "final" || !armed(gate, [save.runId, ...(save.issueId ? [save.issueId] : [])])) return target;
+    const receipt: DiskFullFaultReceipt = {
+        issueId: save.issueId, runId: save.runId, boundary: save.boundary,
+        pid: process.pid, at: new Date().toISOString()
+    };
+    if (gate.receiptPath) {
+        try {
+            appendFileSync(gate.receiptPath, `${JSON.stringify(receipt)}\n`);
+        } catch { /* the log line still records it */
+        }
+    }
+    process.stderr.write(`[disk-full-fault] save ${JSON.stringify(receipt)}\n`);
+    const runner = target.runner!;
+    const full = Object.create(runner) as typeof runner;
+    full.execute = async () => ({
+        exitCode: 1, signal: null, timedOut: false, stdout: "",
+        stderr: REMOTE_WORKSPACE_SANDBOX_DISK_FULL, pid: null, startedAt: null
+    });
+    if (runner.syncOut) full.syncOut = async () => {
+        throw new Error(DISK_FULL_FAULT_SYNC_OUT_MESSAGE);
+    };
+    return {...target, runner: full};
 }
 
 /** Replaces the gate inside a test process; returns a function that restores the previous one. */
 export function setDiskFullFaultGateForTest(next: Gate | null): () => void {
-  const previous = gate;
-  gate = next;
-  return () => { gate = previous; };
+    const previous = gate;
+    gate = next;
+    return () => {
+        gate = previous;
+    };
 }

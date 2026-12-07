@@ -16,8 +16,8 @@ node integrations/assistant-plugins/build.mjs https://YOUR-PAPERCLIP-HOST/mcp/pa
 
 The builder accepts a fixed HTTPS endpoint (HTTP loopback is allowed for local
 work). It never adds credentials to packages. It does not install plugins,
-register a store listing or create a team. The checked-in localhost outputs are
-**development packages**, not public-store submissions.
+register a store listing or create a team. The checked-in localhost outputs are **development packages**, not
+public-store submissions.
 
 Edit workflows in `shared/skills/`, then rebuild both packages. OpenAI output has
 portable `plugin.json` / `mcp.json` plus a Codex compatibility manifest. Claude

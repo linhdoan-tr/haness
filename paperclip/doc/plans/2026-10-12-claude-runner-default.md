@@ -6,12 +6,12 @@ Current work starts from master `56e09cd19f1757f44e4000cada1f3f2f6b4892a4`,
 including the merged startup transport fix. All three original PR tips are saved
 under `archive/claude-*-pre-refresh-20261019` before integration.
 
-| Required outcome | Current evidence | Remaining gap / next action |
-| --- | --- | --- |
-| Protocol prerequisite #15994 | 369 focused tests plus 72 catalog tests; Runner TypeScript checks/build pass | Fresh cloud CI/review; retain v7 home modes and v8 Muse, carry Claude effort in v9 |
-| Apple Silicon default #15993 | 285 server and 323 UI tests; UI typecheck pass | Fresh cloud CI/review; preserve all current-master behaviors |
-| Remaining defaults #15997 | Historical qualified builds and task pairs remain source-bound below | Integrate the updated prerequisite/default branches; rerun affected controls |
-| Local preview for the user | Existing installed Mac daemon and API-key access are available | Start an isolated current-source test drive, verify a native Claude task and revision, and leave its URL running |
+| Required outcome             | Current evidence                                                             | Remaining gap / next action                                                                                      |
+|------------------------------|------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| Protocol prerequisite #15994 | 369 focused tests plus 72 catalog tests; Runner TypeScript checks/build pass | Fresh cloud CI/review; retain v7 home modes and v8 Muse, carry Claude effort in v9                               |
+| Apple Silicon default #15993 | 285 server and 323 UI tests; UI typecheck pass                               | Fresh cloud CI/review; preserve all current-master behaviors                                                     |
+| Remaining defaults #15997    | Historical qualified builds and task pairs remain source-bound below         | Integrate the updated prerequisite/default branches; rerun affected controls                                     |
+| Local preview for the user   | Existing installed Mac daemon and API-key access are available               | Start an isolated current-source test drive, verify a native Claude task and revision, and leave its URL running |
 
 The integrated branch passes 243 focused UI cases, UI/server TypeScript checks,
 and token gates. The workflow-security regression was reproduced and all 12
@@ -29,212 +29,456 @@ will not relabel earlier platform or subscription results. All Docker/Rust build
 remain in cloud infrastructure. Use the existing API key and preserve the $50
 aggregate qualification ceiling, unknown-charge reservations, and disabled paid retries.
 
-
-This section supersedes the sequencing and baseline in the historical record below. Implementation is underway on the existing three-PR stack. The progress section below records current evidence; older entries are historical.
+This section supersedes the sequencing and baseline in the historical record below. Implementation is underway on the
+existing three-PR stack. The progress section below records current evidence; older entries are historical.
 
 ## Historical October 15 delivery evidence
 
-Installed-target implementation and API-key qualification are complete on the existing three-PR stack. The subsequent hosted test below found a Cloud default-selection gap. Hosted acceptance is failed and must not be inferred from the installed-target evidence. Earlier attempts remain preserved below.
+Installed-target implementation and API-key qualification are complete on the existing three-PR stack. The subsequent
+hosted test below found a Cloud default-selection gap. Hosted acceptance is failed and must not be inferred from the
+installed-target evidence. Earlier attempts remain preserved below.
 
 ## Hosted user acceptance — 2026-10-15
 
-A dedicated test organization served exact candidate `49f99e130aff317cb270c367523755910f20d080` after a successful single-organization deployment. The supported Core-only branch preview excluded private Cloud UI plugins; it does not qualify the full private distribution. [Cloud image build](https://github.com/paperclipai/paperclip/actions/runs/38778601920) completed remotely. No local Docker or Rust build ran.
+A dedicated test organization served exact candidate `49f99e130aff317cb270c367523755910f20d080` after a successful
+single-organization deployment. The supported Core-only branch preview excluded private Cloud UI plugins; it does not
+qualify the full private
+distribution. [Cloud image build](https://github.com/paperclipai/paperclip/actions/runs/38778601920) completed remotely.
+No local Docker or Rust build ran.
 
-The strict user-only journey started at the supplied management entry, entered the fresh organization, created Claude Staging Writer, connected the authorized API key through the normal masked field, and completed onboarding without any runner/model override. The saved runtime form displayed `Default (claude-opus-5-5)` but **`Legacy runner (default)`** in Advanced. Acceptance failed at that point. No task or follow-up was submitted, so native execution, downloaded artifacts and session continuity remain unverified on this hosted deployment. The failure is preserved in 33 chronological screenshots and the structured journal; later engineering diagnosis is separate.
+The strict user-only journey started at the supplied management entry, entered the fresh organization, created Claude
+Staging Writer, connected the authorized API key through the normal masked field, and completed onboarding without any
+runner/model override. The saved runtime form displayed `Default (claude-opus-5-5)` but **`Legacy runner (default)`** in
+Advanced. Acceptance failed at that point. No task or follow-up was submitted, so native execution, downloaded artifacts
+and session continuity remain unverified on this hosted deployment. The failure is preserved in 33 chronological
+screenshots and the structured journal; later engineering diagnosis is separate.
 
-The managed test fleet uses a named sandbox snapshot. Candidate `needsClaudeSetupQualification` only probes explicit immutable OCI image digests, and `readSandboxPlatformQualification` rejects named snapshots. The same target gate therefore keeps this Cloud path Legacy. A correct follow-up must establish an immutable provider snapshot identity, bind measured OS/architecture/libc facts to the selected environment and company, and invalidate stale/replaced bindings. It must then repeat fresh ordinary onboarding and the useful-task/revision acceptance. Forcing the agent to native, changing the fleet default image, or treating a CLI version probe as native task proof would not resolve this failure.
+The managed test fleet uses a named sandbox snapshot. Candidate `needsClaudeSetupQualification` only probes explicit
+immutable OCI image digests, and `readSandboxPlatformQualification` rejects named snapshots. The same target gate
+therefore keeps this Cloud path Legacy. A correct follow-up must establish an immutable provider snapshot identity, bind
+measured OS/architecture/libc facts to the selected environment and company, and invalidate stale/replaced bindings. It
+must then repeat fresh ordinary onboarding and the useful-task/revision acceptance. Forcing the agent to native,
+changing the fleet default image, or treating a CLI version probe as native task proof would not resolve this failure.
 
-The QA agent was paused with no runs or sessions. An unused $2 allowance was reserved within the existing $50 ceiling by lowering an inactive local fixture cap; its unknown-charge hold and blocking policy remain intact. Report: `/private/tmp/claude-test-user-20261015/report.html`; structured log: `/private/tmp/claude-test-user-20261015/journey.json`; deployment and diagnosis receipt: `/private/tmp/claude-test-deployment-20261015/deployment.json`. The offline renderer validated all 33 screenshots. Host file preview was queued; report-gallery rendering was not visually verified. Individual product screenshots were inspected during the journey.
+The QA agent was paused with no runs or sessions. An unused $2 allowance was reserved within the existing $50 ceiling by
+lowering an inactive local fixture cap; its unknown-charge hold and blocking policy remain intact. Report:
+`/private/tmp/claude-test-user-20261015/report.html`; structured log:
+`/private/tmp/claude-test-user-20261015/journey.json`; deployment and diagnosis receipt:
+`/private/tmp/claude-test-deployment-20261015/deployment.json`. The offline renderer validated all 33 screenshots. Host
+file preview was queued; report-gallery rendering was not visually verified. Individual product screenshots were
+inspected during the journey.
 
-Experience findings: the Connectors announcement covered part of the first-task screen until dismissed; budget navigation required several detours and did not expose a clear policy-creation action. These do not cancel the successful API-key connection, and connection success does not establish native execution.
+Experience findings: the Connectors announcement covered part of the first-task screen until dismissed; budget
+navigation required several detours and did not expose a clear policy-creation action. These do not cancel the
+successful API-key connection, and connection success does not establish native execution.
 
 ## Delivery checkpoint — 2026-10-15
 
-New Claude agents use Paperclip Runner and ordinary Opus 5.5 defaults on the four qualified installed targets. Saved Legacy/native choices, explicit models, provider routing, and the latest Codex defaults remain intact. Runtime source is `0670b85392a0be51745f1ba7ca84f998bf122c07`, integrated with master through `7420af26fc9a80d6252ababd879e2fc991eebd07`. Required source CI passed, with exact-source Greptile 5/5 and zero unresolved threads. The final record changes evidence only; the linked PRs show current-head checks.
+New Claude agents use Paperclip Runner and ordinary Opus 5.5 defaults on the four qualified installed targets. Saved
+Legacy/native choices, explicit models, provider routing, and the latest Codex defaults remain intact. Runtime source is
+`0670b85392a0be51745f1ba7ca84f998bf122c07`, integrated with master through `7420af26fc9a80d6252ababd879e2fc991eebd07`.
+Required source CI passed, with exact-source Greptile 5/5 and zero unresolved threads. The final record changes evidence
+only; the linked PRs show current-head checks.
 
-| Target | Completed evidence |
-| --- | --- |
+| Target        | Completed evidence                                                                                                                                                                                                                                                                  |
+|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Apple Silicon | Ordinary UI defaults, API task/revision, controller restart, independent files and session continuity on packaged `bd74bf5059`; final `0670b85392` clean consumer passes and its daemon/runner payload remains unchanged. The later execution fix affects remote directory staging. |
-| Linux ARM64 | Native build, clean installed consumer, standard provider-pack discovery on an unprivileged SSH host, final-source API task/revision, exact files, effort/permission acknowledgment, session continuity and released leases. |
-| Linux x64 | Clean installed consumer, exact-artifact immutable cloud image, final-source API task/revision across fresh Daytona sandboxes, exact files, effort/permission acknowledgment, session continuity and successful cleanup. |
-| Intel Mac | Native cloud build and clean installed consumer pass. Attended provider execution was not required. |
+| Linux ARM64   | Native build, clean installed consumer, standard provider-pack discovery on an unprivileged SSH host, final-source API task/revision, exact files, effort/permission acknowledgment, session continuity and released leases.                                                        |
+| Linux x64     | Clean installed consumer, exact-artifact immutable cloud image, final-source API task/revision across fresh Daytona sandboxes, exact files, effort/permission acknowledgment, session continuity and successful cleanup.                                                            |
+| Intel Mac     | Native cloud build and clean installed consumer pass. Attended provider execution was not required.                                                                                                                                                                                 |
 
-Delivery order: [protocol prerequisite #15994](https://github.com/paperclipai/paperclip/pull/15994), [Apple Silicon behavior #15993](https://github.com/paperclipai/paperclip/pull/15993), then [remaining platforms #15997](https://github.com/paperclipai/paperclip/pull/15997). None is merged or deployed to production.
+Delivery
+order: [protocol prerequisite #15994](https://github.com/paperclipai/paperclip/pull/15994), [Apple Silicon behavior #15993](https://github.com/paperclipai/paperclip/pull/15993),
+then [remaining platforms #15997](https://github.com/paperclipai/paperclip/pull/15997). None is merged or deployed to
+production.
 
-Reviewable previews: [Mac task and revision](http://127.0.0.1:3105/CLA/issues/CLA-3), [ARM task and revision](http://127.0.0.1:3105/CLAAA/issues/CLAAA-1), and [x64 task and revision](http://127.0.0.1:3105/CLAAA/issues/CLAAA-2). Acceptance reports and screenshots are attached to those tasks and independently checked after upload. The earlier 3115 preview is retained separately.
+Reviewable
+previews: [Mac task and revision](http://127.0.0.1:3105/CLA/issues/CLA-3), [ARM task and revision](http://127.0.0.1:3105/CLAAA/issues/CLAAA-1),
+and [x64 task and revision](http://127.0.0.1:3105/CLAAA/issues/CLAAA-2). Acceptance reports and screenshots are attached
+to those tasks and independently checked after upload. The earlier 3115 preview is retained separately.
 
-Known rate-card estimates total **$4.810616600**, excluding unknown charges. Aggregate qualification caps remain **$50**, with all prior holds and the separate $1 setup reserve retained. There are no active qualification runs. No automatic paid retry ran. All Docker and Rust builds ran in cloud infrastructure. Live subscription execution remains unverified under the user's API-key direction; built-in connection/authentication flows are preserved. ARM64 cloud-image production remains deferred.
+Known rate-card estimates total **$4.810616600**, excluding unknown charges. Aggregate qualification caps remain **$
+50**, with all prior holds and the separate $1 setup reserve retained. There are no active qualification runs. No
+automatic paid retry ran. All Docker and Rust builds ran in cloud infrastructure. Live subscription execution remains
+unverified under the user's API-key direction; built-in connection/authentication flows are preserved. ARM64 cloud-image
+production remains deferred.
 
 ## Finish line and baseline
 
-New Claude agents created through ordinary product entry points select Paperclip Runner automatically, use `claude-opus-5-5` unless an explicit model/provider override exists, and complete a useful task plus revision. Saved Legacy/native choices remain stable. Deliver tested, reviewable PRs; merge and production rollout remain separate.
+New Claude agents created through ordinary product entry points select Paperclip Runner automatically, use
+`claude-opus-5-5` unless an explicit model/provider override exists, and complete a useful task plus revision. Saved
+Legacy/native choices remain stable. Deliver tested, reviewable PRs; merge and production rollout remain separate.
 
-Planning baseline fetched from origin/master: `7fc2dc8b3236e1149ae32756b6153a503623404b`. Implementation later integrated master through `7420af26fc9a80d6252ababd879e2fc991eebd07`; see the current evidence below.
-Clean baseline checkout: `/private/tmp/claude-default-master-plan`, branch `codex/claude-default-master-plan`. Existing three PR branches and installed preview are preserved. This planning checkout is current master plus this record; it does not yet contain the Claude implementation.
+Planning baseline fetched from origin/master: `7fc2dc8b3236e1149ae32756b6153a503623404b`. Implementation later
+integrated master through `7420af26fc9a80d6252ababd879e2fc991eebd07`; see the current evidence below.
+Clean baseline checkout: `/private/tmp/claude-default-master-plan`, branch `codex/claude-default-master-plan`. Existing
+three PR branches and installed preview are preserved. This planning checkout is current master plus this record; it
+does not yet contain the Claude implementation.
 
 ## What current master already supplies
 
-- Codex default on macOS ARM64/x64 and Linux ARM64/x64 via #15683 (`adb69e8f09`). Keep its current platform/libc checks, including the glibc 2.39 minimum and sandbox target qualification.
-- Existing native Claude ACPX profile: Claude ACP 0.73.0, SDK 0.3.286. Native Claude is not a new adapter implementation.
-- Pinned Claude Linux ARM64 executable admission, including actual digest `0292fa22ac2fd43e16be9d0e511ddd8347280d6e0ebaca744ef5b27e05d8d0f8`, landed in #16372 (`854ab294cc`). Reuse this implementation.
-- Network-safe libc detection and asynchronous startup probing (#16333/#16335), plus newer task recovery, repository admission, workspace retention, and snapshot isolation. These must survive integration.
-- Claude still has no automatic runner mapping: `paperclipRunnerProfileForHarness` and `agentRunnerAvailability` select Codex only. Legacy Claude defaults to Opus 5; generic ACPX defaults to Sonnet 5. Native Claude remains subject to the experimental gate.
-- Native setup's SSH architecture whitelist still excludes Linux ARM64. Executable admission alone does not prove onboarding/remote selection works.
+- Codex default on macOS ARM64/x64 and Linux ARM64/x64 via #15683 (`adb69e8f09`). Keep its current platform/libc checks,
+  including the glibc 2.39 minimum and sandbox target qualification.
+- Existing native Claude ACPX profile: Claude ACP 0.73.0, SDK 0.3.286. Native Claude is not a new adapter
+  implementation.
+- Pinned Claude Linux ARM64 executable admission, including actual digest
+  `0292fa22ac2fd43e16be9d0e511ddd8347280d6e0ebaca744ef5b27e05d8d0f8`, landed in #16372 (`854ab294cc`). Reuse this
+  implementation.
+- Network-safe libc detection and asynchronous startup probing (#16333/#16335), plus newer task recovery, repository
+  admission, workspace retention, and snapshot isolation. These must survive integration.
+- Claude still has no automatic runner mapping: `paperclipRunnerProfileForHarness` and `agentRunnerAvailability` select
+  Codex only. Legacy Claude defaults to Opus 5; generic ACPX defaults to Sonnet 5. Native Claude remains subject to the
+  experimental gate.
+- Native setup's SSH architecture whitelist still excludes Linux ARM64. Executable admission alone does not prove
+  onboarding/remote selection works.
 
 ## Existing work and evidence at the planning checkpoint
 
-| Work | Current state | Reuse / remaining gap |
-| --- | --- | --- |
-| Protocol prerequisite #15994 | Open, head dd82936c1d | Reconcile with master; retain only shared changes required for Claude and historical readers. |
-| Claude behavior #15993 | Open, head 4ee0d1d444 | Existing selection, UI, auth, effort and resume work; previous CI and review passed, but integration needs fresh verification. |
-| Platform qualification #15997 | Open, published bddff3c5e9; local 84426fef60 | ARM/package work and unpublished image artifact consumer. Preserve the work, remove duplicate landed ARM admission changes. |
-| Packaged Mac API task/revision | Passed on frozen source 2646b94533, including controller restart and independent files | Historical proof. Repeat relevant acceptance on the master-integrated candidate. |
-| Packaged ARM SSH API task/revision | Passed on the same frozen source | Historical proof. Revalidate final remote runtime and selection after integration. |
-| Linux x64 API acceptance | Failed before model startup due to image/npm pack mismatch | Build an image from the exact package producer artifacts, then run a fresh task/revision. |
-| Subscription | Existing flow retained; complete follow-up acceptance unverified | User redirected this work to API keys. Preserve flow and auth-routing controls; do not claim live subscription acceptance or request another CAPTCHA. |
+| Work                               | Current state                                                                          | Reuse / remaining gap                                                                                                                                 |
+|------------------------------------|----------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Protocol prerequisite #15994       | Open, head dd82936c1d                                                                  | Reconcile with master; retain only shared changes required for Claude and historical readers.                                                         |
+| Claude behavior #15993             | Open, head 4ee0d1d444                                                                  | Existing selection, UI, auth, effort and resume work; previous CI and review passed, but integration needs fresh verification.                        |
+| Platform qualification #15997      | Open, published bddff3c5e9; local 84426fef60                                           | ARM/package work and unpublished image artifact consumer. Preserve the work, remove duplicate landed ARM admission changes.                           |
+| Packaged Mac API task/revision     | Passed on frozen source 2646b94533, including controller restart and independent files | Historical proof. Repeat relevant acceptance on the master-integrated candidate.                                                                      |
+| Packaged ARM SSH API task/revision | Passed on the same frozen source                                                       | Historical proof. Revalidate final remote runtime and selection after integration.                                                                    |
+| Linux x64 API acceptance           | Failed before model startup due to image/npm pack mismatch                             | Build an image from the exact package producer artifacts, then run a fresh task/revision.                                                             |
+| Subscription                       | Existing flow retained; complete follow-up acceptance unverified                       | User redirected this work to API keys. Preserve flow and auth-routing controls; do not claim live subscription acceptance or request another CAPTCHA. |
 
-The two successful historical journeys remain at http://127.0.0.1:3115/CLAAAAAA/issues/CLAAAAAA-2 and /CLAAAAAA/issues/CLAAAAAA-3. They are not evidence for current master or a new candidate. Do not upgrade their data in place for the new verification run.
+The two successful historical journeys remain at http://127.0.0.1:3115/CLAAAAAA/issues/CLAAAAAA-2 and
+/CLAAAAAA/issues/CLAAAAAA-3. They are not evidence for current master or a new candidate. Do not upgrade their data in
+place for the new verification run.
 
 ## 1. Reconcile the existing implementation onto current master
 
-Use the existing PR stack; integrate master forward into its prerequisite, then cascade to behavior and platforms. The fresh checkout above provides the reference baseline. Preserve published history and the image fix. Do not wholesale replace current runtime files with old versions.
+Use the existing PR stack; integrate master forward into its prerequisite, then cascade to behavior and platforms. The
+fresh checkout above provides the reference baseline. Preserve published history and the image fix. Do not wholesale
+replace current runtime files with old versions.
 
-An index-free merge rehearsal against the complete local stack found 25 overlapping changed files and six textual conflicts:
+An index-free merge rehearsal against the complete local stack found 25 overlapping changed files and six textual
+conflicts:
 
 - packages/paperclip-runner/README.md
 - packages/paperclip-runner/src/drivers/acpx/installation-integrity.ts
-- server/src/__tests__/agent-skills-routes.test.ts
-- server/src/__tests__/issue-update-comment-wakeup-routes.test.ts
+- server/src/ __tests__/agent-skills-routes.test.ts
+- server/src/ __tests__/issue-update-comment-wakeup-routes.test.ts
 - ui/src/components/AgentConfigForm.render.test.tsx
 - ui/src/components/AgentConfigForm.tsx
 
-Resolve executable admission using master's landed ARM64 support; preserve newer UI and consolidated test structures while adding Claude cases. Independently review clean merges in native-session-executor, runner transport, heartbeat selection, agents routes, onboarding, and imports: textually clean does not establish correct recovery behavior.
+Resolve executable admission using master's landed ARM64 support; preserve newer UI and consolidated test structures
+while adding Claude cases. Independently review clean merges in native-session-executor, runner transport, heartbeat
+selection, agents routes, onboarding, and imports: textually clean does not establish correct recovery behavior.
 
-Review prerequisite scope before carrying it forward: the old branch advances Pi profile 22 to 25 as part of shared config admission. Keep changes demonstrably required for Claude transport and historical compatibility; isolate unrelated provider changes instead of making their qualification a new Claude gate. Do not drop required historical readers merely to reduce the diff.
+Review prerequisite scope before carrying it forward: the old branch advances Pi profile 22 to 25 as part of shared
+config admission. Keep changes demonstrably required for Claude transport and historical compatibility; isolate
+unrelated provider changes instead of making their qualification a new Claude gate. Do not drop required historical
+readers merely to reduce the diff.
 
-Exit: focused selection/UI/protocol/resume checks pass with current Codex behavior preserved; each remaining diff has a clear reason tied to Claude delivery.
+Exit: focused selection/UI/protocol/resume checks pass with current Codex behavior preserved; each remaining diff has a
+clear reason tied to Claude delivery.
 
 ## 2. Prove the local default first
 
-First implementation delivery enables Apple Silicon only. Other Claude targets retain their current default until their package/execution gates pass.
+First implementation delivery enables Apple Silicon only. Other Claude targets retain their current default until their
+package/execution gates pass.
 
-- Extend existing centralized resolution to `claude_local` -> `paperclip_runner`, `provider: acpx`, `acpxAgent: claude`. Graduate this profile only from the experimental gate.
-- Preserve request-level `runner: auto | paperclip | legacy`, discovery fields, and resolved stored configuration. No migration or bulk rewrite of saved agents.
-- Reuse Claude connections, secret storage, selected account, subscription actions, and built-in setup probes. Use the API key from ~/.secrets through the existing connection flow without exposing it.
-- Reuse the shared Advanced runner selector with Claude branding. Omit legacy-only defaults from native forms; incompatible custom execution settings require explicit Legacy with a useful error.
+- Extend existing centralized resolution to `claude_local` -> `paperclip_runner`, `provider: acpx`, `acpxAgent: claude`.
+  Graduate this profile only from the experimental gate.
+- Preserve request-level `runner: auto | paperclip | legacy`, discovery fields, and resolved stored configuration. No
+  migration or bulk rewrite of saved agents.
+- Reuse Claude connections, secret storage, selected account, subscription actions, and built-in setup probes. Use the
+  API key from ~/.secrets through the existing connection flow without exposing it.
+- Reuse the shared Advanced runner selector with Claude branding. Omit legacy-only defaults from native forms;
+  incompatible custom execution settings require explicit Legacy with a useful error.
 - Apply ordinary Opus 5.5 defaults consistently while preserving explicit models, ANTHROPIC_MODEL, and provider routing.
-- Preserve effort admission before prompt/resume, permission semantics, instructions, skills, timeouts, workspace settings, cancellation and session continuity.
+- Preserve effort admission before prompt/resume, permission semantics, instructions, skills, timeouts, workspace
+  settings, cancellation and session continuity.
 
-Run the smallest faithful isolated local Product E2E case on the integrated candidate. Reuse a compatible verified daemon only if its protocol identity is compatible; any necessary Rust build runs in cloud and only the Mac target is needed initially. Do not begin a four-target packaging campaign to answer a local behavior question.
+Run the smallest faithful isolated local Product E2E case on the integrated candidate. Reuse a compatible verified
+daemon only if its protocol identity is compatible; any necessary Rust build runs in cloud and only the Mac target is
+needed initially. Do not begin a four-target packaging campaign to answer a local behavior question.
 
-Acceptance: ordinary New Agent/onboarding -> Claude Code -> existing API-key connection -> submit with no runner/model override. Inspect saved native/Opus 5.5 config directly, with enableNativeRunner=false. Produce a useful file, independently download it, restart the isolated controller, request a revision, download both versions and compare bytes, then reload task/agent and confirm the same session and persisted settings. The E2E fixture must not patch the runner after onboarding.
+Acceptance: ordinary New Agent/onboarding -> Claude Code -> existing API-key connection -> submit with no runner/model
+override. Inspect saved native/Opus 5.5 config directly, with enableNativeRunner=false. Produce a useful file,
+independently download it, restart the isolated controller, request a revision, download both versions and compare
+bytes, then reload task/agent and confirm the same session and persisted settings. The E2E fixture must not patch the
+runner after onboarding.
 
-Exit: two successful paid turns, independently verified artifacts, persisted settings, effort acknowledgment, exact controller/runtime identities, and a usable new preview. Failures are diagnosed locally before platform work proceeds.
+Exit: two successful paid turns, independently verified artifacts, persisted settings, effort acknowledgment, exact
+controller/runtime identities, and a usable new preview. Failures are diagnosed locally before platform work proceeds.
 
 ## 3. Close compatibility and creation-path gaps
 
 Use focused controls for:
 
-| Contract | Required evidence |
-| --- | --- |
-| All creation boundaries | UI, API/CLI, onboarding, hires/approval snapshots, built-ins, plugins and imports call the resolver. |
-| Saved configuration | Ordinary edits, restart, activation, export/import preserve saved Legacy/native and explicit model/provider values. Explicit changes invalidate sessions through existing revisions. |
-| Target/adapters | Disabled adapters, external overrides, unsupported OS/libc, qualified sandbox target, remote ARM setup, and unchanged Codex defaults. |
-| Auth and isolation | Selected account, company boundaries, secret forwarding, API billing attribution; existing subscription actions still route to Claude. |
-| Settings and failures | Effort before prompt/resume; permissions, instructions/skills, timeout, cancellation/cleanup; clear model/auth/package/incompatible-setting errors with no runner fallback. |
-| Protocol compatibility | Historical input readers and existing provider controls; no silent effort loss on resume. |
-| UI | Shared components, light/dark, narrow viewport and keyboard operation. |
+| Contract                | Required evidence                                                                                                                                                                    |
+|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| All creation boundaries | UI, API/CLI, onboarding, hires/approval snapshots, built-ins, plugins and imports call the resolver.                                                                                 |
+| Saved configuration     | Ordinary edits, restart, activation, export/import preserve saved Legacy/native and explicit model/provider values. Explicit changes invalidate sessions through existing revisions. |
+| Target/adapters         | Disabled adapters, external overrides, unsupported OS/libc, qualified sandbox target, remote ARM setup, and unchanged Codex defaults.                                                |
+| Auth and isolation      | Selected account, company boundaries, secret forwarding, API billing attribution; existing subscription actions still route to Claude.                                               |
+| Settings and failures   | Effort before prompt/resume; permissions, instructions/skills, timeout, cancellation/cleanup; clear model/auth/package/incompatible-setting errors with no runner fallback.          |
+| Protocol compatibility  | Historical input readers and existing provider controls; no silent effort loss on resume.                                                                                            |
+| UI                      | Shared components, light/dark, narrow viewport and keyboard operation.                                                                                                               |
 
-Update configuration docs, bundled agent-creation skill, feature maps and E2E documentation. Re-run only affected passing cases during iteration; final required checks remain mandatory.
+Update configuration docs, bundled agent-creation skill, feature maps and E2E documentation. Re-run only affected
+passing cases during iteration; final required checks remain mandatory.
 
 ## 4. Qualify the remaining platforms
 
-After the local integrated candidate passes, freeze its runtime/package source and build in cloud. Reuse the prior four-target release mechanisms and the image artifact consumer where applicable.
+After the local integrated candidate passes, freeze its runtime/package source and build in cloud. Reuse the prior
+four-target release mechanisms and the image artifact consumer where applicable.
 
-The observed x64 failure was real: its independently rebuilt image had a different lock/provider-pack manifest than npm. Preserve the rejection guard. The cloud image must consume the same exact-source, digest-verified daemon and provider pack as the public package, then verify both identities inside the resulting image. Do not rerun the old 2646 campaign merely because its command is available; qualify the newly integrated candidate.
+The observed x64 failure was real: its independently rebuilt image had a different lock/provider-pack manifest than npm.
+Preserve the rejection guard. The cloud image must consume the same exact-source, digest-verified daemon and provider
+pack as the public package, then verify both identities inside the resulting image. Do not rerun the old 2646 campaign
+merely because its command is available; qualify the newly integrated candidate.
 
-Before dispatch, verify current GitHub workflow publishing access. The previous OAuth token lacked workflow scope and SSH signing failed. If unchanged, this blocks publishing the prepared workflow only; local behavior/reconciliation can proceed. Inspect a successful push before dispatching the updated workflow.
+Before dispatch, verify current GitHub workflow publishing access. The previous OAuth token lacked workflow scope and
+SSH signing failed. If unchanged, this blocks publishing the prepared workflow only; local behavior/reconciliation can
+proceed. Inspect a successful push before dispatching the updated workflow.
 
-| Target | Required before enabling its automatic default |
-| --- | --- |
-| Apple Silicon | Local API pair above, then final packaged runtime verification. |
-| Linux x64 | Clean install, matching immutable image and package authority, ordinary selection, API task/revision, independent downloads and continuity. |
-| Linux ARM64 | Native cloud build, clean install, standard installed-host/SSH package selection, API task/revision and continuity. No ARM cloud-image production. |
-| Intel Mac | Cloud build and clean install/package admission. Attended provider execution is not required. |
+| Target        | Required before enabling its automatic default                                                                                                     |
+|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| Apple Silicon | Local API pair above, then final packaged runtime verification.                                                                                    |
+| Linux x64     | Clean install, matching immutable image and package authority, ordinary selection, API task/revision, independent downloads and continuity.        |
+| Linux ARM64   | Native cloud build, clean install, standard installed-host/SSH package selection, API task/revision and continuity. No ARM cloud-image production. |
+| Intel Mac     | Cloud build and clean install/package admission. Attended provider execution is not required.                                                      |
 
-Preserve existing Linux x64 pack behavior and other providers' qualification boundaries. Additional defaults are enabled only after the corresponding evidence passes. Live subscription task/follow-up qualification remains explicitly unverified under the user's API-key steering.
+Preserve existing Linux x64 pack behavior and other providers' qualification boundaries. Additional defaults are enabled
+only after the corresponding evidence passes. Live subscription task/follow-up qualification remains explicitly
+unverified under the user's API-key steering.
 
 ## 5. Delivery and operating limits
 
-Keep the approved prerequisite + two delivery boundaries: protocol compatibility, Claude behavior/Apple Silicon, remaining platforms. Reuse existing PRs where their scope still fits. Refresh exact-head CI and review after reconciliation; historical green checks are not current approval.
+Keep the approved prerequisite + two delivery boundaries: protocol compatibility, Claude behavior/Apple Silicon,
+remaining platforms. Reuse existing PRs where their scope still fits. Refresh exact-head CI and review after
+reconciliation; historical green checks are not current approval.
 
-Required before PR-ready handoff: pnpm -r typecheck, pnpm test:run, pnpm build, pnpm check:token-gates, applicable cloud package checks, current review 5/5 and resolved findings. Keep expensive builds and all Docker work in cloud. No paid retries run automatically.
+Required before PR-ready handoff: pnpm -r typecheck, pnpm test:run, pnpm build, pnpm check:token-gates, applicable cloud
+package checks, current review 5/5 and resolved findings. Keep expensive builds and all Docker work in cloud. No paid
+retries run automatically.
 
-Retain the separate $50 Claude ceiling. The last recorded known rate-card estimate was $3.054638600, excluding unknown charges, with a $1 setup reservation. Reconcile actual current policies/usage before any paid work; unknown charges and failed holds stay reserved. Use fresh bounded fixtures within existing available allocation, never clear old holds to make acceptance proceed.
+Retain the separate $50 Claude ceiling. The last recorded known rate-card estimate was $3.054638600, excluding unknown
+charges, with a $1 setup reservation. Reconcile actual current policies/usage before any paid work; unknown charges and
+failed holds stay reserved. Use fresh bounded fixtures within existing available allocation, never clear old holds to
+make acceptance proceed.
 
-Update this record with the integrated source, package/image digests, preview, artifact comparisons, reports, costs and PR checks. Finish with usable previews and reviewable PRs. No merge or production deployment is included.
-
+Update this record with the integrated source, package/image digests, preview, artifact comparisons, reports, costs and
+PR checks. Finish with usable previews and reviewable PRs. No merge or production deployment is included.
 
 ## Integrated implementation progress — 2026-10-15
 
-Current source checkpoint: master through `7420af26fc9a80d6252ababd879e2fc991eebd07` is integrated through the stack. Protocol is `bffac456ddb2ea6c340a8f598af10c6b98135625`, Apple Silicon behavior is `f0ed0bdefaeb363e5ab2d4018d9cd13656df7137`, and frozen platform runtime source is `0670b85392a0be51745f1ba7ca84f998bf122c07`. Each has passing required source CI, exact-head Greptile 5/5, and zero unresolved review threads. The protocol and behavior PRs are ready; platform acceptance remains gated below. GitHub workflow access is restored and the image consumer is published.
+Current source checkpoint: master through `7420af26fc9a80d6252ababd879e2fc991eebd07` is integrated through the stack.
+Protocol is `bffac456ddb2ea6c340a8f598af10c6b98135625`, Apple Silicon behavior is
+`f0ed0bdefaeb363e5ab2d4018d9cd13656df7137`, and frozen platform runtime source is
+`0670b85392a0be51745f1ba7ca84f998bf122c07`. Each has passing required source CI, exact-head Greptile 5/5, and zero
+unresolved review threads. The protocol and behavior PRs are ready; platform acceptance remains gated below. GitHub
+workflow access is restored and the image consumer is published.
 
-Master's retained-reader authorization batching and CI profile export are preserved. Their 267 authorization/selection controls and 15 CI profile tests pass. The Darwin SSH automatic-Legacy safeguard is included in the behavior boundary, so Apple Silicon SSH creation is safe before the platform PR; its 142 selection tests pass. Existing Codex behavior and master's landed ARM SDK admission remain intact.
+Master's retained-reader authorization batching and CI profile export are preserved. Their 267 authorization/selection
+controls and 15 CI profile tests pass. The Darwin SSH automatic-Legacy safeguard is included in the behavior boundary,
+so Apple Silicon SSH creation is safe before the platform PR; its 142 selection tests pass. Existing Codex behavior and
+master's landed ARM SDK admission remain intact.
 
-Review corrections are committed and covered by failing-before/passing-after controls. Discovery changes invalidate stale onboarding probes. Finish setup now saves the exact configuration admitted during qualification rather than rebuilding Legacy defaults from an older render. V7 native input retains prepared transport, constraints, and completion-only second turns. The latter regression reproduces `session cannot start another turn` before the fix. All 160 focused protocol/session tests, all 71 New Agent tests, 148 onboarding tests, UI typecheck, and runner TypeScript build pass. Earlier focused verification also passed 343 selection/configuration checks, 849 skills/comment/native-session checks, 320 latest-master lifecycle/selection/snapshot checks, 148 platform-selection controls, 114 release controls, 16 image-consumer controls and token gates. Master's subsequently landed snapshot-worker test fix replaces the earlier local timeout change. All three heads have fresh 5/5 reviews with zero unresolved findings and passing required CI. One earlier platform shard hit an ephemeral HTTP/2 EADDRINUSE test-port collision in unchanged code; a single provider-free rerun passed, preserving the original failure log at `/private/tmp/claude-v7-platform-workspaces-b-failure-20261015.log`. The final packaged Mac pair subsequently passed; current remote execution gates are recorded below.
+Review corrections are committed and covered by failing-before/passing-after controls. Discovery changes invalidate
+stale onboarding probes. Finish setup now saves the exact configuration admitted during qualification rather than
+rebuilding Legacy defaults from an older render. V7 native input retains prepared transport, constraints, and
+completion-only second turns. The latter regression reproduces `session cannot start another turn` before the fix. All
+160 focused protocol/session tests, all 71 New Agent tests, 148 onboarding tests, UI typecheck, and runner TypeScript
+build pass. Earlier focused verification also passed 343 selection/configuration checks, 849
+skills/comment/native-session checks, 320 latest-master lifecycle/selection/snapshot checks, 148 platform-selection
+controls, 114 release controls, 16 image-consumer controls and token gates. Master's subsequently landed snapshot-worker
+test fix replaces the earlier local timeout change. All three heads have fresh 5/5 reviews with zero unresolved findings
+and passing required CI. One earlier platform shard hit an ephemeral HTTP/2 EADDRINUSE test-port collision in unchanged
+code; a single provider-free rerun passed, preserving the original failure log at
+`/private/tmp/claude-v7-platform-workspaces-b-failure-20261015.log`. The final packaged Mac pair subsequently passed;
+current remote execution gates are recorded below.
 
-Preview: http://127.0.0.1:3105/CLA/issues/CLA-2, data `/private/tmp/claude-master-local-20261015`. Historical preview 3115 is separate. Ordinary New Agent -> Claude Code -> saved Anthropic API key -> Model Default -> high effort -> Finish setup originally saved agent `5339638d-b41d-4a6f-a041-4e5d1698a8de` as `paperclip_runner`/`acpx`/`claude`/`claude-opus-5-5`. No runner/model was patched after creation. Only timeout (180 seconds) and concurrency (one) were bounded. Experimental native runner remains false. The isolated PATH uses the already-qualified Claude 2.1.286 executable, preserving the user's system CLI.
+Preview: http://127.0.0.1:3105/CLA/issues/CLA-2, data `/private/tmp/claude-master-local-20261015`. Historical preview
+3115 is separate. Ordinary New Agent -> Claude Code -> saved Anthropic API key -> Model Default -> high effort -> Finish
+setup originally saved agent `5339638d-b41d-4a6f-a041-4e5d1698a8de` as `paperclip_runner`/`acpx`/`claude`/
+`claude-opus-5-5`. No runner/model was patched after creation. Only timeout (180 seconds) and concurrency (one) were
+bounded. Experimental native runner remains false. The isolated PATH uses the already-qualified Claude 2.1.286
+executable, preserving the user's system CLI.
 
-The first integrated local pair passed on `77936b2973`: runs `58291208-459e-4de4-8b3e-5eff25d4e98c` and `37e6164e-98e3-42fe-8847-2ee061629055`, independent 160/217-byte artifacts, high effort, unchanged task/provider/backend session across controller restart, estimate $0.336505200. Its report remains `/private/tmp/claude-master-local-proof-20261015/acceptance.json` and attached to CLA-1. This is preserved historical evidence for that runtime.
+The first integrated local pair passed on `77936b2973`: runs `58291208-459e-4de4-8b3e-5eff25d4e98c` and
+`37e6164e-98e3-42fe-8847-2ee061629055`, independent 160/217-byte artifacts, high effort, unchanged task/provider/backend
+session across controller restart, estimate $0.336505200. Its report remains
+`/private/tmp/claude-master-local-proof-20261015/acceptance.json` and attached to CLA-1. This is preserved historical
+evidence for that runtime.
 
-After rebuilding the corrected TypeScript runtime, the new pair passed on `f1dfde5a09`: runs `6bfd4019-4d7e-4be7-948e-b56f56d8ee3e` and `c761ac19-3e5f-4301-bf13-22a1f9ec0d32`. Independently downloaded `claude-v7-checklist-v1.md` is 134 bytes, SHA256 `3161571692c5d08dd80e91ce83f7ff42fb69f70d8f349084114707e27b8b8b82`; v2 is 180 bytes, SHA256 `3fe1b7f05f1f320246691d007576d0d25a40a1e91fd649c2496a8e56d1ddd299`. V1 is preserved. Task/provider/backend identity survived another controller restart; both turns admitted high effort, billed as metered API, and settled without pending/unpriced usage. Estimate $0.351676000. Report `/private/tmp/claude-v7-local-proof-20261015/acceptance.json`, also attached to CLA-2 as `56c7acb8-7079-4b46-a73f-b0b49e21c0e3`; screenshot attachment `615e3de4-38dd-4c0f-be94-0bb05f7b6757`. Task and agent settings survive reload. A fresh read-only browser check also passes light/dark desktop, 390-pixel mobile, and keyboard open/Escape/focus restoration for the shared Runner control. No horizontal overflow or mutations occurred. Screenshots and receipt: `/private/tmp/claude-v7-local-ui-20261015`.
+After rebuilding the corrected TypeScript runtime, the new pair passed on `f1dfde5a09`: runs
+`6bfd4019-4d7e-4be7-948e-b56f56d8ee3e` and `c761ac19-3e5f-4301-bf13-22a1f9ec0d32`. Independently downloaded
+`claude-v7-checklist-v1.md` is 134 bytes, SHA256 `3161571692c5d08dd80e91ce83f7ff42fb69f70d8f349084114707e27b8b8b82`; v2
+is 180 bytes, SHA256 `3fe1b7f05f1f320246691d007576d0d25a40a1e91fd649c2496a8e56d1ddd299`. V1 is preserved.
+Task/provider/backend identity survived another controller restart; both turns admitted high effort, billed as metered
+API, and settled without pending/unpriced usage. Estimate $0.351676000. Report
+`/private/tmp/claude-v7-local-proof-20261015/acceptance.json`, also attached to CLA-2 as
+`56c7acb8-7079-4b46-a73f-b0b49e21c0e3`; screenshot attachment `615e3de4-38dd-4c0f-be94-0bb05f7b6757`. Task and agent
+settings survive reload. A fresh read-only browser check also passes light/dark desktop, 390-pixel mobile, and keyboard
+open/Escape/focus restoration for the shared Runner control. No horizontal overflow or mutations occurred. Screenshots
+and receipt: `/private/tmp/claude-v7-local-ui-20261015`.
 
-The local daemon retains verified source `2646b94533bac1eae0d30b11d3774b104eeaf981` and its original manifest. Rust/protocol trees are unchanged; Darwin ARM64 daemon SHA256 is `094e5e809843efc3d16c796ee4271ff11fcb550afb927b3fa0e745d964bcba2d`. Current-source JS was rebuilt locally. No local Docker or Rust builds ran. Local source acceptance is passed; final installed-package proof remains separate.
+The local daemon retains verified source `2646b94533bac1eae0d30b11d3774b104eeaf981` and its original manifest.
+Rust/protocol trees are unchanged; Darwin ARM64 daemon SHA256 is
+`094e5e809843efc3d16c796ee4271ff11fcb550afb927b3fa0e745d964bcba2d`. Current-source JS was rebuilt locally. No local
+Docker or Rust builds ran. Local source acceptance is passed; final installed-package proof remains separate.
 
-The first new cloud campaign [38734513491](https://github.com/paperclipai/paperclip/actions/runs/38734513491), source `64e721e5f5`, was cancelled after review identified the v7 session defect. Its ARM64 Linux, ARM64 Mac and x64 Linux daemon jobs succeeded; Intel and package assembly were cancelled. Those artifacts are preserved and are not final qualification. Following the corrected local pair, [campaign 38738177651](https://github.com/paperclipai/paperclip/actions/runs/38738177651) builds frozen source `bd74bf5059` in cloud workers. The exact-artifact image consumer and final installed Mac/Linux execution follow that successful producer. Live subscription acceptance remains unverified under the user's API-key direction.
+The first new cloud campaign [38734513491](https://github.com/paperclipai/paperclip/actions/runs/38734513491), source
+`64e721e5f5`, was cancelled after review identified the v7 session defect. Its ARM64 Linux, ARM64 Mac and x64 Linux
+daemon jobs succeeded; Intel and package assembly were cancelled. Those artifacts are preserved and are not final
+qualification. Following the corrected local
+pair, [campaign 38738177651](https://github.com/paperclipai/paperclip/actions/runs/38738177651) builds frozen source
+`bd74bf5059` in cloud workers. The exact-artifact image consumer and final installed Mac/Linux execution follow that
+successful producer. Live subscription acceptance remains unverified under the user's API-key direction.
 
-Budget remains $50 total with historical holds intact. The fresh fixture cap is now $2.30: $0.80 from the original safe reallocation, then $1.50 from unused allowance in held fixture `16cc3ada` while retaining its $1 pending reservation and $1 setup reserve. Donor remains hard-stopped and its agents paused. Receipts: `/private/tmp/claude-master-local-allocation-20261015.json` and `/private/tmp/claude-master-platform-allocation-20261015.json`. Fresh fixture observed usage is $0.688181200, pending/unpriced zero, leaving $1.611818800. Historical known rate-card estimate plus these runs is $3.742819800, excluding unknown charges. Per-run reservation remains $0.50; automatic paid retries and timer heartbeats remain disabled.
-
+Budget remains $50 total with historical holds intact. The fresh fixture cap is now $
+2.30: $0.80 from the original safe reallocation, then $1.50 from unused allowance in held fixture `16cc3ada` while
+retaining its $1 pending reservation and $1 setup reserve. Donor remains hard-stopped and its agents paused. Receipts:
+`/private/tmp/claude-master-local-allocation-20261015.json` and
+`/private/tmp/claude-master-platform-allocation-20261015.json`. Fresh fixture observed usage
+is $0.688181200, pending/unpriced zero, leaving $1.611818800. Historical known rate-card estimate plus these runs
+is $3.742819800, excluding unknown charges. Per-run reservation remains $0.50; automatic paid retries and timer
+heartbeats remain disabled.
 
 ## Packaged acceptance and remote staging repair — 2026-10-15
 
-Cloud producer [38738177651](https://github.com/paperclipai/paperclip/actions/runs/38738177651) passed all four native daemon builds and clean package consumers on source `bd74bf50596d099e138bc6824cf0230f1026bfe1`. Public package artifact 11976635617 has ZIP SHA256 `079a0e5277ce978ccbe8464e4413ddb7f9a537a76fd71da931e3ee355bbe4198`; all 18 package archives were independently verified and installed into `/private/tmp/claude-installed-bd74bf50-preview/consumer`. The [cloud image consumer](https://github.com/paperclipai/paperclip/actions/runs/38744991246) also passed. Image `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:41cde6894c649ff76a06ddb925f1be1945d5efc901b13a7e43d371427a205235` contains the exact producer's Linux x64 daemon and provider pack. No Docker or Rust build ran locally.
+Cloud producer [38738177651](https://github.com/paperclipai/paperclip/actions/runs/38738177651) passed all four native
+daemon builds and clean package consumers on source `bd74bf50596d099e138bc6824cf0230f1026bfe1`. Public package artifact
+11976635617 has ZIP SHA256 `079a0e5277ce978ccbe8464e4413ddb7f9a537a76fd71da931e3ee355bbe4198`; all 18 package archives
+were independently verified and installed into `/private/tmp/claude-installed-bd74bf50-preview/consumer`.
+The [cloud image consumer](https://github.com/paperclipai/paperclip/actions/runs/38744991246) also passed. Image
+`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:41cde6894c649ff76a06ddb925f1be1945d5efc901b13a7e43d371427a205235`
+contains the exact producer's Linux x64 daemon and provider pack. No Docker or Rust build ran locally.
 
-The installed Mac task/revision passed in ordinary New Agent UI with saved API key, Default model, high effort, and no runner override. Agent `766dddf5-1178-4cdf-81ee-ec542cfe0673` saved native ACPX Claude/Opus 5.5 with the experimental gate disabled. Preview http://127.0.0.1:3105/CLA/issues/CLA-3. Runs `ae8386b6-6a41-493c-a35c-a34bcd5feb7c` and `f79a151e-2267-4acd-ad81-6a34be25e1ff` succeeded across a controller restart with the same task/provider/backend session and high-effort acknowledgment. Independently downloaded v1 (114 bytes) SHA256 `f1da81caf11f90e80c3fe008adf3c1d6e180d38188f929dc8244edd64e4ff41a`; v2 (157 bytes) SHA256 `cae638f5f239806842b9ef1fa9694097e142035f803a89ff743696e558f5b3b2`. V1 remained unchanged. Settled API estimate $0.347345000. Report `/private/tmp/claude-v7-installed-mac-proof-20261015/acceptance.json` retains the state at acceptance; later company holds do not invalidate those settled runs.
+The installed Mac task/revision passed in ordinary New Agent UI with saved API key, Default model, high effort, and no
+runner override. Agent `766dddf5-1178-4cdf-81ee-ec542cfe0673` saved native ACPX Claude/Opus 5.5 with the experimental
+gate disabled. Preview http://127.0.0.1:3105/CLA/issues/CLA-3. Runs `ae8386b6-6a41-493c-a35c-a34bcd5feb7c` and
+`f79a151e-2267-4acd-ad81-6a34be25e1ff` succeeded across a controller restart with the same task/provider/backend session
+and high-effort acknowledgment. Independently downloaded v1 (114 bytes) SHA256
+`f1da81caf11f90e80c3fe008adf3c1d6e180d38188f929dc8244edd64e4ff41a`; v2 (157 bytes) SHA256
+`cae638f5f239806842b9ef1fa9694097e142035f803a89ff743696e558f5b3b2`. V1 remained unchanged. Settled API estimate $
+0.347345000. Report `/private/tmp/claude-v7-installed-mac-proof-20261015/acceptance.json` retains the state at
+acceptance; later company holds do not invalidate those settled runs.
 
-The two subsequent ARM attempts failed before provider startup and remain pending accounting: `c2d8f460-381c-4764-ae04-4974b30739eb` (test-drive stripped inherited callback configuration) and `a6979058-b3d0-49ed-8c6d-159f507e3443` (read-only directory staging). Each retains a $0.50 hold. Callback configuration is now persisted through the instance's normal environment file. ARM uses a dedicated unprivileged account and private SSH listener, with the verified standard provider-pack installation; the system CLI and existing root listener are untouched. Root execution was rejected by Claude's ordinary permission check, reproduced without credentials or prompts.
+The two subsequent ARM attempts failed before provider startup and remain pending accounting:
+`c2d8f460-381c-4764-ae04-4974b30739eb` (test-drive stripped inherited callback configuration) and
+`a6979058-b3d0-49ed-8c6d-159f507e3443` (read-only directory staging). Each retains a $0.50 hold. Callback configuration
+is now persisted through the instance's normal environment file. ARM uses a dedicated unprivileged account and private
+SSH listener, with the verified standard provider-pack installation; the system CLI and existing root listener are
+untouched. Root execution was rejected by Claude's ordinary permission check, reproduced without credentials or prompts.
 
-Credential-free reproduction proved that BSD tar emits non-contiguous directory entries. GNU tar restored read-only directory permissions before later children arrived. The staging fix delays GNU directory restoration, omits macOS metadata, and verifies existing immutable context bytes and modes before reuse on follow-up. It keeps native provider sync behavior and durable checkpoint handling. Corrupt or symlinked targets do not become accepted cache hits. The regression failed before the fix; all 15 focused controls now pass with both GNU and BSD tar, including repeat staging and corrupt/symlink rejection. The actual patched function also passes twice on the unprivileged ARM host with zero provider calls; receipt `/private/tmp/claude-v7-arm-staging-fixed-20261015.json`. Remote live acceptance remains incomplete; no paid retry runs automatically.
+Credential-free reproduction proved that BSD tar emits non-contiguous directory entries. GNU tar restored read-only
+directory permissions before later children arrived. The staging fix delays GNU directory restoration, omits macOS
+metadata, and verifies existing immutable context bytes and modes before reuse on follow-up. It keeps native provider
+sync behavior and durable checkpoint handling. Corrupt or symlinked targets do not become accepted cache hits. The
+regression failed before the fix; all 15 focused controls now pass with both GNU and BSD tar, including repeat staging
+and corrupt/symlink rejection. The actual patched function also passes twice on the unprivileged ARM host with zero
+provider calls; receipt `/private/tmp/claude-v7-arm-staging-fixed-20261015.json`. Remote live acceptance remains
+incomplete; no paid retry runs automatically.
 
-Earlier allocation receipt `/private/tmp/claude-v7-remote-allocation-20261015.json` preserves the $50 aggregate ceiling and all historical holds. Known rate-card estimates total $4.090164800, excluding pending/unpriced charges and setup reservations. The current remote fixture has a $1.22 cap with its new $0.50 pending hold. Live subscription acceptance remains explicitly unverified under the user's API-key direction.
+Earlier allocation receipt `/private/tmp/claude-v7-remote-allocation-20261015.json` preserves
+the $50 aggregate ceiling and all historical holds. Known rate-card estimates total $4.090164800, excluding
+pending/unpriced charges and setup reservations. The current remote fixture has a $1.22 cap with its new $0.50 pending
+hold. Live subscription acceptance remains explicitly unverified under the user's API-key direction.
 
+The staging repair is frozen at `0670b85392a0be51745f1ba7ca84f998bf122c07`. Its source CI passed; Greptile reviewed this
+exact commit at 5/5 with zero unresolved
+threads. [Package campaign 38751544488](https://github.com/paperclipai/paperclip/actions/runs/38751544488) passed the
+Linux and Apple Silicon producers, then was cancelled after the Intel worker stalled in checkout for 17 minutes. Its
+artifacts and checkout log remain preserved. A single infrastructure
+retry, [38756070238](https://github.com/paperclipai/paperclip/actions/runs/38756070238), uses the same frozen source and
+one consistent producer attempt. Its Intel checkout completed normally; all three other producers passed. All four
+producers subsequently passed; package assembly is queued for a hosted Linux worker, followed by clean consumers. No
+provider retry occurred. The new ARM pack differs from the previous payload only in `runnerSourceRevision`; its new
+manifest digest is `sha256:9b4dfddca028ac8befcc84b9cbe724553531d991386f80329b4bdcab3890874d`. Daemon bytes remain SHA256
+`4720c6a23784d3b4535329ecf852d38af8c14ae920447a662a00c4657711387a`, and the pinned Claude executable remains SHA256
+`0292fa22ac2fd43e16be9d0e511ddd8347280d6e0ebaca744ef5b27e05d8d0f8`. The verified new pack is installed in the dedicated
+QA user's standard location; receipt `/private/tmp/claude-staging-arm-activation-20261015.json`. The previous user pack
+and the system/root installations remain preserved.
 
-The staging repair is frozen at `0670b85392a0be51745f1ba7ca84f998bf122c07`. Its source CI passed; Greptile reviewed this exact commit at 5/5 with zero unresolved threads. [Package campaign 38751544488](https://github.com/paperclipai/paperclip/actions/runs/38751544488) passed the Linux and Apple Silicon producers, then was cancelled after the Intel worker stalled in checkout for 17 minutes. Its artifacts and checkout log remain preserved. A single infrastructure retry, [38756070238](https://github.com/paperclipai/paperclip/actions/runs/38756070238), uses the same frozen source and one consistent producer attempt. Its Intel checkout completed normally; all three other producers passed. All four producers subsequently passed; package assembly is queued for a hosted Linux worker, followed by clean consumers. No provider retry occurred. The new ARM pack differs from the previous payload only in `runnerSourceRevision`; its new manifest digest is `sha256:9b4dfddca028ac8befcc84b9cbe724553531d991386f80329b4bdcab3890874d`. Daemon bytes remain SHA256 `4720c6a23784d3b4535329ecf852d38af8c14ae920447a662a00c4657711387a`, and the pinned Claude executable remains SHA256 `0292fa22ac2fd43e16be9d0e511ddd8347280d6e0ebaca744ef5b27e05d8d0f8`. The verified new pack is installed in the dedicated QA user's standard location; receipt `/private/tmp/claude-staging-arm-activation-20261015.json`. The previous user pack and the system/root installations remain preserved.
+The prerequisite [#15994](https://github.com/paperclipai/paperclip/pull/15994) and Apple Silicon
+default [#15993](https://github.com/paperclipai/paperclip/pull/15993) are ready for review, with final packaged Mac
+evidence in their bodies. Neither is merged. The platform
+PR [#15997](https://github.com/paperclipai/paperclip/pull/15997) remains draft until its final remote task/revision
+acceptance passes. The installed Mac acceptance report and screenshot are attached to the completed preview task as
+`beec99dd-a9b3-40bb-84f5-6cae7c867562` and `fa8f2a00-d18b-444b-802e-11ad25166055`; both were downloaded again and
+verified after upload.
 
-The prerequisite [#15994](https://github.com/paperclipai/paperclip/pull/15994) and Apple Silicon default [#15993](https://github.com/paperclipai/paperclip/pull/15993) are ready for review, with final packaged Mac evidence in their bodies. Neither is merged. The platform PR [#15997](https://github.com/paperclipai/paperclip/pull/15997) remains draft until its final remote task/revision acceptance passes. The installed Mac acceptance report and screenshot are attached to the completed preview task as `beec99dd-a9b3-40bb-84f5-6cae7c867562` and `fa8f2a00-d18b-444b-802e-11ad25166055`; both were downloaded again and verified after upload.
+The fresh remote fixture `99824208-435b-4c44-8f63-829fc79faad9` (CLAAA) has a $1.40 shared cap. It receives $0.72 of
+unused allowance from held fixture `4389d6ab` (retaining its $0.50 hold) and $0.68 from original QA `f1dd89ef`
+(retaining its known spend plus two conservative $8 unknown-charge reserves). Aggregate caps remain $50; every prior
+hold and the separate $1 setup reserve remain. Receipt `/private/tmp/claude-staging-fixture-allocation-20261015.json`
+verifies paused donors before and after the reduction. No hold was released and no task retry was submitted. Ordinary UI
+creation on the unchanged `bd74bf50` UI saved native Claude/Opus 5.5/high effort for ARM agent
+`7233d811-41f0-4059-9084-5eeea09da7dd` and x64 agent `3ba4cef6-bca9-4341-b9f2-88696e892dba`. Both existing CLI API-key
+checks succeeded in the selected environments; this is connection evidence, not native execution acceptance. Both agents
+are bounded to 180 seconds and one concurrent run. UI journal `/private/tmp/claude-staging-ui-20261015`; no runner/model
+switch occurred after onboarding.
 
-The fresh remote fixture `99824208-435b-4c44-8f63-829fc79faad9` (CLAAA) has a $1.40 shared cap. It receives $0.72 of unused allowance from held fixture `4389d6ab` (retaining its $0.50 hold) and $0.68 from original QA `f1dd89ef` (retaining its known spend plus two conservative $8 unknown-charge reserves). Aggregate caps remain $50; every prior hold and the separate $1 setup reserve remain. Receipt `/private/tmp/claude-staging-fixture-allocation-20261015.json` verifies paused donors before and after the reduction. No hold was released and no task retry was submitted. Ordinary UI creation on the unchanged `bd74bf50` UI saved native Claude/Opus 5.5/high effort for ARM agent `7233d811-41f0-4059-9084-5eeea09da7dd` and x64 agent `3ba4cef6-bca9-4341-b9f2-88696e892dba`. Both existing CLI API-key checks succeeded in the selected environments; this is connection evidence, not native execution acceptance. Both agents are bounded to 180 seconds and one concurrent run. UI journal `/private/tmp/claude-staging-ui-20261015`; no runner/model switch occurred after onboarding.
-
-The isolated database is backed up before package replacement at `/private/tmp/claude-master-local-20261015/instances/default/data/backups/claude-before-staging-0670b853-20261015-094815.sql.gz`, SHA256 `8620dc98360032f48767c0d273d98c4926f355bb7bde6ff802a82451f2fe80cc`. The first backup attempt used the configured default port and timed out; the successful backup binds the actual instance data directory and allocated port 54334. No existing instance or backup was replaced.
-
+The isolated database is backed up before package replacement at
+`/private/tmp/claude-master-local-20261015/instances/default/data/backups/claude-before-staging-0670b853-20261015-094815.sql.gz`,
+SHA256 `8620dc98360032f48767c0d273d98c4926f355bb7bde6ff802a82451f2fe80cc`. The first backup attempt used the configured
+default port and timed out; the successful backup binds the actual instance data directory and allocated port 54334. No
+existing instance or backup was replaced.
 
 ### Final installed ARM acceptance — 2026-10-15
 
-The replacement campaign's public package assembly passed. Artifact `11985673906` is 109691616 bytes, ZIP SHA256 `de6810dca086f2320a52bc4dc3d06e6e07374a0e9246add568f017b56b1bef89`. All 18 archive digests were verified before installing into `/private/tmp/claude-installed-0670b853-preview/consumer`. The controller preview now reports frozen source `0670b85392a0be51745f1ba7ca84f998bf122c07`, with the native experiment disabled. All four installed daemon hashes match the release manifest and are unchanged from the prior packaged Mac proof. The installed ARM provider-pack authority exactly matches the dedicated host's standard installation. All four native builds and all clean consumers have now passed in [campaign 38756070238](https://github.com/paperclipai/paperclip/actions/runs/38756070238). The matching x64 image is building in cloud via [38764436597](https://github.com/paperclipai/paperclip/actions/runs/38764436597); no local Docker build runs.
+The replacement campaign's public package assembly passed. Artifact `11985673906` is 109691616 bytes, ZIP SHA256
+`de6810dca086f2320a52bc4dc3d06e6e07374a0e9246add568f017b56b1bef89`. All 18 archive digests were verified before
+installing into `/private/tmp/claude-installed-0670b853-preview/consumer`. The controller preview now reports frozen
+source `0670b85392a0be51745f1ba7ca84f998bf122c07`, with the native experiment disabled. All four installed daemon hashes
+match the release manifest and are unchanged from the prior packaged Mac proof. The installed ARM provider-pack
+authority exactly matches the dedicated host's standard installation. All four native builds and all clean consumers
+have now passed in [campaign 38756070238](https://github.com/paperclipai/paperclip/actions/runs/38756070238). The
+matching x64 image is building in cloud
+via [38764436597](https://github.com/paperclipai/paperclip/actions/runs/38764436597); no local Docker build runs.
 
-The ARM task and revision both succeeded on the final installed source: `47cf1e62-2023-4198-ba04-65564b56ecf8` and `3f07e836-acc0-4141-9daa-bd74013317ac`. Preview http://127.0.0.1:3105/CLAAA/issues/CLAAA-1. Independent downloads match the 114/157-byte oracles and SHA256 values recorded for the packaged Mac pair; the original remains unchanged. Task/provider/backend session identity is the same across turns, and high effort is requested and acknowledged on both. API accounting settled at $0.216398000 and $0.163966600 ($0.380364600 combined), with no pending or unpriced usage in this fresh company. Report `/private/tmp/claude-staging-installed-arm-proof-20261015/acceptance.json`; runtime identities `/private/tmp/claude-0670b853-installed-runtime-identity.json`. The earlier read-only staging failure is preserved and is not counted as passing evidence. The report and reloaded completed-task screenshot were attached and independently downloaded again (`13602319-1f90-4176-94c6-4789df9c630a`, `10c4c7fe-d745-4034-b356-b15565304a8e`). Reloading the agent also retained Claude/Opus 5.5/High settings; UI journal step 51. No runner or provider processes remained in the dedicated ARM account after both turns.
+The ARM task and revision both succeeded on the final installed source: `47cf1e62-2023-4198-ba04-65564b56ecf8` and
+`3f07e836-acc0-4141-9daa-bd74013317ac`. Preview http://127.0.0.1:3105/CLAAA/issues/CLAAA-1. Independent downloads match
+the 114/157-byte oracles and SHA256 values recorded for the packaged Mac pair; the original remains unchanged.
+Task/provider/backend session identity is the same across turns, and high effort is requested and acknowledged on both.
+API accounting settled at $0.216398000 and $0.163966600 ($0.380364600 combined), with no pending or unpriced usage in
+this fresh company. Report `/private/tmp/claude-staging-installed-arm-proof-20261015/acceptance.json`; runtime
+identities `/private/tmp/claude-0670b853-installed-runtime-identity.json`. The earlier read-only staging failure is
+preserved and is not counted as passing evidence. The report and reloaded completed-task screenshot were attached and
+independently downloaded again (`13602319-1f90-4176-94c6-4789df9c630a`, `10c4c7fe-d745-4034-b356-b15565304a8e`).
+Reloading the agent also retained Claude/Opus 5.5/High settings; UI journal step 51. No runner or provider processes
+remained in the dedicated ARM account after both turns.
 
-
-The [cloud image consumer](https://github.com/paperclipai/paperclip/actions/runs/38764436597) passed. Immutable image `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:d241ab13d48297a0fe85b04acf70980a427a5fbcd4a95ca2284c7022cd29d03c` contains the exact installed Linux x64 pack `sha256:6adcfdf1a90d922fb65d647e13936eafff7d9cc5f0142ebdfbc11d9470b00c55` and daemon SHA256 `cd46aa8e809f4f3a4f705bfdc93b17b1466c010235f37b0b2f71572f927b5f8f`. Evidence artifact `11989266220` ZIP SHA256 `f6878e2c8e97d0f9d0dc8bfc8af9ea4b255d1f5b92ea6323cd5a983c6e003f34` was independently verified, as were source and inner-image identities. The dedicated x64 environment now uses this image with its saved credential reference preserved. No local Docker or Rust build ran.
-
+The [cloud image consumer](https://github.com/paperclipai/paperclip/actions/runs/38764436597) passed. Immutable image
+`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:d241ab13d48297a0fe85b04acf70980a427a5fbcd4a95ca2284c7022cd29d03c`
+contains the exact installed Linux x64 pack `sha256:6adcfdf1a90d922fb65d647e13936eafff7d9cc5f0142ebdfbc11d9470b00c55`
+and daemon SHA256 `cd46aa8e809f4f3a4f705bfdc93b17b1466c010235f37b0b2f71572f927b5f8f`. Evidence artifact `11989266220`
+ZIP SHA256 `f6878e2c8e97d0f9d0dc8bfc8af9ea4b255d1f5b92ea6323cd5a983c6e003f34` was independently verified, as were source
+and inner-image identities. The dedicated x64 environment now uses this image with its saved credential reference
+preserved. No local Docker or Rust build ran.
 
 ### Final installed x64 acceptance and accounting — 2026-10-15
 
-The final x64 pair succeeded: `65f04a06-c2a4-4c3c-af4a-2f6026563623` and `9c22a214-c9f3-436c-a509-0ddf763c66e6`, using native Claude/Opus 5.5/high effort with the experimental gate off and no runner/model override. Preview http://127.0.0.1:3105/CLAAA/issues/CLAAA-2. Independent downloads match 114/157 bytes and the exact SHA256 values above; the original is unchanged. Task/provider/backend identity persists across two distinct Daytona sandboxes. Both runtime records confirm provider ingress, the selected environment, approve-all permissions, and high-effort acknowledgment. Both leases bind the verified immutable image and report successful cleanup. API accounting settled at $0.212391400 and $0.127695800 ($0.340087200 combined).
+The final x64 pair succeeded: `65f04a06-c2a4-4c3c-af4a-2f6026563623` and `9c22a214-c9f3-436c-a509-0ddf763c66e6`, using
+native Claude/Opus 5.5/high effort with the experimental gate off and no runner/model override.
+Preview http://127.0.0.1:3105/CLAAA/issues/CLAAA-2. Independent downloads match 114/157 bytes and the exact SHA256
+values above; the original is unchanged. Task/provider/backend identity persists across two distinct Daytona sandboxes.
+Both runtime records confirm provider ingress, the selected environment, approve-all permissions, and high-effort
+acknowledgment. Both leases bind the verified immutable image and report successful cleanup. API accounting settled
+at $0.212391400 and $0.127695800 ($0.340087200 combined).
 
-Report `/private/tmp/claude-staging-installed-x64-proof-20261015/acceptance.json` includes actual environment leases, immutable image identity, and cleanup evidence. The report and reloaded completed-task screenshot are attached as `7276f35e-aad9-4be0-8e51-330cd9ad0904` and `20b33105-1229-47ec-b50f-ce88745b3fcf`; both passed independent download comparison. Reloading agent settings retains Claude/Opus 5.5/High; UI journal step 61. The ARM transport addendum `/private/tmp/claude-staging-installed-arm-proof-20261015/execution-targets.json` verifies both actual SSH leases, selected account, standard pack reuse, and permissions from retained runtime records; both leases are released and no provider/runner processes remain in that account.
+Report `/private/tmp/claude-staging-installed-x64-proof-20261015/acceptance.json` includes actual environment leases,
+immutable image identity, and cleanup evidence. The report and reloaded completed-task screenshot are attached as
+`7276f35e-aad9-4be0-8e51-330cd9ad0904` and `20b33105-1229-47ec-b50f-ce88745b3fcf`; both passed independent download
+comparison. Reloading agent settings retains Claude/Opus 5.5/High; UI journal step 61. The ARM transport addendum
+`/private/tmp/claude-staging-installed-arm-proof-20261015/execution-targets.json` verifies both actual SSH leases,
+selected account, standard pack reuse, and permissions from retained runtime records; both leases are released and no
+provider/runner processes remain in that account.
 
-Final read-only accounting receipt `/private/tmp/claude-staging-accounting-current-20261015.json` records $4.810616600 known rate-card estimates, $50 aggregate caps, zero active runs, retained unknown charges and setup reserve, and no released holds. The fresh remote company has $0.720451800 observed usage, no pending/unpriced usage, and a $1.40 cap. One older retired fixture retains its prior policy evidence because its current instance is unavailable; its entire $9 allowance remains reserved. The original failed records, unknown-charge holds, previous package attempts and source identities remain intact. No additional paid turns are required for this handoff.
+Final read-only accounting receipt `/private/tmp/claude-staging-accounting-current-20261015.json`
+records $4.810616600 known rate-card estimates, $50 aggregate caps, zero active runs, retained unknown charges and setup
+reserve, and no released holds. The fresh remote company
+has $0.720451800 observed usage, no pending/unpriced usage, and a $1.40 cap. One older retired fixture retains its prior
+policy evidence because its current instance is unavailable; its entire $9 allowance remains reserved. The original
+failed records, unknown-charge holds, previous package attempts and source identities remain intact. No additional paid
+turns are required for this handoff.
 
 ---
 
@@ -246,97 +490,229 @@ Updated 2026-10-12.
 
 ## Outcome and constraints
 
-Start from `058af8f1b69c5fa3d9bc974b9eab73c141b52823`; branch `codex/claude-runner-default`, checkout `/Users/dotta/.codex/worktrees/670b/paperclip`. New Claude agents eventually default to native ACPX Claude on Apple Silicon, Intel Mac, Linux x64 and Linux ARM64. Codex selection remains owned by the dependency branch. On 2026-10-12 the user explicitly approved preserving its latest Linux ARM64 default from `dcdf09a0f33536fa2b6daaf6e731d921d5711282` during reconciliation. Ordinary Claude defaults become Opus 5.5; explicit models and existing runner selections remain intact.
+Start from `058af8f1b69c5fa3d9bc974b9eab73c141b52823`; branch `codex/claude-runner-default`, checkout
+`/Users/dotta/.codex/worktrees/670b/paperclip`. New Claude agents eventually default to native ACPX Claude on Apple
+Silicon, Intel Mac, Linux x64 and Linux ARM64. Codex selection remains owned by the dependency branch. On 2026-10-12 the
+user explicitly approved preserving its latest Linux ARM64 default from `dcdf09a0f33536fa2b6daaf6e731d921d5711282`
+during reconciliation. Ordinary Claude defaults become Opus 5.5; explicit models and existing runner selections remain
+intact.
 
-Local Apple Silicon API-key task and follow-up are the first gate. Keep existing connection/login tools. Complete core settings and local subscription next, then package/qualify other targets. Two behavior/platform delivery boundaries plus the user-approved protocol prerequisite PR; no merge or deployment. Linux ARM64 covers installed hosts and SSH, not ARM cloud images. Separate $50 Claude ceiling including setup probes, unknown-charge holds and task turns. No automatic paid retry loops. Docker and expensive Rust builds run in cloud infrastructure; never build Docker images on this Mac.
+Local Apple Silicon API-key task and follow-up are the first gate. Keep existing connection/login tools. Complete core
+settings and local subscription next, then package/qualify other targets. Two behavior/platform delivery boundaries plus
+the user-approved protocol prerequisite PR; no merge or deployment. Linux ARM64 covers installed hosts and SSH, not ARM
+cloud images. Separate $50 Claude ceiling including setup probes, unknown-charge holds and task turns. No automatic paid
+retry loops. Docker and expensive Rust builds run in cloud infrastructure; never build Docker images on this Mac.
 
 ## Current state
 
-- Review boundaries: the user approved a separate shared-protocol prerequisite to keep each PR below the repository's 100-file limit. The behavior PR is [#15993](https://github.com/paperclipai/paperclip/pull/15993); the platform branch is `codex/claude-runner-platforms` and remains gated. Protocol prerequisite [#15994](https://github.com/paperclipai/paperclip/pull/15994), initial candidate `2e8d5e906e`, has 44 source files and preserves latest Codex startup changes from `a200495cc7`. Behavior candidate `12f30702d7` includes that prerequisite.
-- Review corrections preserve legacy ACP permission aliases, retained native import settings and fixed Claude OAuth claims through native creation. Unknown inherited-property model names stay unpriced. Legacy onboarding cases now explicitly select Legacy; ordinary native Claude onboarding skips unqualified controller targets before provisioning. Focused import52, selection/pricing117, OAuth54, CLI fixture104, shared Pi92, Copilot28 and Pi evidence72 controls passed; final CI/review remains required.
-- Shared source attestations are versioned rather than rewriting historical identities: Pi v23 and pending Copilot v18 bind the changed Claude effort sources. Prior declarations remain. Executable closures and platform qualification are unchanged; prior mismatched profiles require session reopening. These new generated bindings require a current-source daemon/package build.
-- Local ordinary API-key onboarding, useful task, revision, cold resume with high effort, independent artifact downloads and persistence passed. The active preview is `http://127.0.0.1:3105/CLAA/issues/CLAA-1`.
-- The user redirected the remaining live checks to API keys. Subscription login remains supported, but no further attended subscription qualification is required; subscription follow-up is not claimed.
-- Shared runner controls passed light/dark, 390-pixel mobile and keyboard opening/closing checks. The walkthrough found native Command/Extra args controls; they are now hidden for native execution. The saved Claude preservation test covers this path. Agent form 111 tests, UI TypeScript and token gates passed.
-- Four-target cloud producers and required source checks are running on 9788c05; clean-install consumers are still pending. The existing authorized SSH development host is Linux ARM64 with GNU libc 2.39; qualification will use an isolated directory and preserve its other services.
+- Review boundaries: the user approved a separate shared-protocol prerequisite to keep each PR below the repository's
+  100-file limit. The behavior PR is [#15993](https://github.com/paperclipai/paperclip/pull/15993); the platform branch
+  is `codex/claude-runner-platforms` and remains gated. Protocol
+  prerequisite [#15994](https://github.com/paperclipai/paperclip/pull/15994), initial candidate `2e8d5e906e`, has 44
+  source files and preserves latest Codex startup changes from `a200495cc7`. Behavior candidate `12f30702d7` includes
+  that prerequisite.
+- Review corrections preserve legacy ACP permission aliases, retained native import settings and fixed Claude OAuth
+  claims through native creation. Unknown inherited-property model names stay unpriced. Legacy onboarding cases now
+  explicitly select Legacy; ordinary native Claude onboarding skips unqualified controller targets before provisioning.
+  Focused import52, selection/pricing117, OAuth54, CLI fixture104, shared Pi92, Copilot28 and Pi evidence72 controls
+  passed; final CI/review remains required.
+- Shared source attestations are versioned rather than rewriting historical identities: Pi v23 and pending Copilot v18
+  bind the changed Claude effort sources. Prior declarations remain. Executable closures and platform qualification are
+  unchanged; prior mismatched profiles require session reopening. These new generated bindings require a current-source
+  daemon/package build.
+- Local ordinary API-key onboarding, useful task, revision, cold resume with high effort, independent artifact downloads
+  and persistence passed. The active preview is `http://127.0.0.1:3105/CLAA/issues/CLAA-1`.
+- The user redirected the remaining live checks to API keys. Subscription login remains supported, but no further
+  attended subscription qualification is required; subscription follow-up is not claimed.
+- Shared runner controls passed light/dark, 390-pixel mobile and keyboard opening/closing checks. The walkthrough found
+  native Command/Extra args controls; they are now hidden for native execution. The saved Claude preservation test
+  covers this path. Agent form 111 tests, UI TypeScript and token gates passed.
+- Four-target cloud producers and required source checks are running on 9788c05; clean-install consumers are still
+  pending. The existing authorized SSH development host is Linux ARM64 with GNU libc 2.39; qualification will use an
+  isolated directory and preserve its other services.
 - Reviewed source chat “Make Paperclip Runner the default”; source worktree remains separate and active.
 - Isolated feature branch starts at the exact requested SHA.
 - Workspace dependencies installed with pinned pnpm 9.15.4 and lifecycle scripts disabled.
 - Local key source exists; no credentials retained here.
-- Verified baseline Apple Silicon daemon is available at `/private/tmp/pr2-d522-mac-remote-daemon/darwin-arm64/paperclip-runnerd`; use its receipt and digest for phase 1.
-- Local default selection, narrow experimental-gate graduation, Opus defaults, and shared runner UI are being implemented. Claude effort transport and acknowledgment are being implemented; the live milestone used default effort on the unchanged baseline daemon.
+- Verified baseline Apple Silicon daemon is available at
+  `/private/tmp/pr2-d522-mac-remote-daemon/darwin-arm64/paperclip-runnerd`; use its receipt and digest for phase 1.
+- Local default selection, narrow experimental-gate graduation, Opus defaults, and shared runner UI are being
+  implemented. Claude effort transport and acknowledgment are being implemented; the live milestone used default effort
+  on the unchanged baseline daemon.
 
 ## Remaining gates
 
 1. Local API-key onboarding/task/follow-up passed; retain evidence while runtime components change.
-2. Core settings propagation and preservation paths. The user redirected the remaining subscription acceptance to API-key qualification; subscription follow-up remains unverified.
+2. Core settings propagation and preservation paths. The user redirected the remaining subscription acceptance to
+   API-key qualification; subscription follow-up remains unverified.
 3. Four-target package and remote proof; enable additional defaults only after qualification.
 4. Required checks, final-source review, PRs, inspectable evidence and working preview.
 
 ## Budget
 
-Ceiling: $50. Two successful API-key task turns and one successful built-in setup probe. Retain $8 for the initial unpriced receipt/setup uncertainty, plus an $8 additional billed-spend allowance with hard stops and no automatic paid retries; total conservative hold/allowance $16. The follow-up estimate consumes $0.269886 of that additional allowance. These are qualification estimates/reservations, not provider invoices.
+Ceiling: $50. Two successful API-key task turns and one successful built-in setup probe. Retain $8 for the initial
+unpriced receipt/setup uncertainty, plus
+an $8 additional billed-spend allowance with hard stops and no automatic paid retries; total conservative hold/allowance $
+16. The follow-up estimate consumes $0.269886 of that additional allowance. These are qualification
+estimates/reservations, not provider invoices.
 
 ## Local API checkpoint
 
-Source base plus uncommitted feature changes; preview `http://127.0.0.1:3105`, isolated home `/private/tmp/claude-runner-default-qa`. Initial CLI seed and ordinary UI creation both saved native Claude / Opus 5.5. Native experiment was disabled before UI setup and task. Existing setup tools succeeded using the verified SDK CLI 2.1.286 in this instance-only PATH; global CLI 2.1.245 was insufficient for Opus 5.5 and was not modified. PostgreSQL install required local postinstall links/signature repair after lifecycle-disabled installation.
+Source base plus uncommitted feature changes; preview `http://127.0.0.1:3105`, isolated home
+`/private/tmp/claude-runner-default-qa`. Initial CLI seed and ordinary UI creation both saved native Claude / Opus 5.5.
+Native experiment was disabled before UI setup and task. Existing setup tools succeeded using the verified SDK CLI
+2.1.286 in this instance-only PATH; global CLI 2.1.245 was insufficient for Opus 5.5 and was not modified. PostgreSQL
+install required local postinstall links/signature repair after lifecycle-disabled installation.
 
-UI agent `a0e75080-86de-427a-8ac3-3743c6d076ae`; task `CLA-1`, `6ddff45d-9974-4bd6-976a-f586393ed8f5`. First native run `42773dcb-cbb2-4deb-a495-ca5b3f451780` succeeded with `acpx_runtime` and observed model `claude-opus-5-5`. Independent attachment download: 125 bytes, sha256 `839680679537dfcc8700661347623f0fc1eef7a35e4593dd851a1389bbdc14fc`, three requested checklist items.
+UI agent `a0e75080-86de-427a-8ac3-3743c6d076ae`; task `CLA-1`, `6ddff45d-9974-4bd6-976a-f586393ed8f5`. First native run
+`42773dcb-cbb2-4deb-a495-ca5b3f451780` succeeded with `acpx_runtime` and observed model `claude-opus-5-5`. Independent
+attachment download: 125 bytes, sha256 `839680679537dfcc8700661347623f0fc1eef7a35e4593dd851a1389bbdc14fc`, three
+requested checklist items.
 
-The run exposed missing Opus 5.5 pricing. Its immutable receipt remains unpriced, with reported input 15611, cache-write 15599, cached-input 135871 and output 2194 tokens. Preserve an $8 hold. A narrow rate-card addition uses official standard rates 4 / 0.2 / 8 (one-hour cache-write upper bound) / 20 USD per million; first-run independent upper-rate estimate is $0.1958942, not an invoice. Both QA policies blocked unpriced usage and paused after completion. Before the follow-up, retain the $8 hold as explicit policy reservation, allow the known historical unpriced receipt only in these disposable QA policies, keep the $8 additional billed-spend hard stop and no automatic paid retries. Total conservative hold/allowance $16 of the $50 ceiling. No historical receipt is rewritten.
+The run exposed missing Opus 5.5 pricing. Its immutable receipt remains unpriced, with reported input 15611, cache-write
+15599, cached-input 135871 and output 2194 tokens. Preserve
+an $8 hold. A narrow rate-card addition uses official standard rates 4 / 0.2 / 8 (one-hour cache-write upper bound) / 20 USD per million; first-run independent upper-rate estimate is $
+0.1958942, not an invoice. Both QA policies blocked unpriced usage and paused after completion. Before the follow-up,
+retain
+the $8 hold as explicit policy reservation, allow the known historical unpriced receipt only in these disposable QA policies, keep the $
+8 additional billed-spend hard stop and no automatic paid retries. Total conservative hold/allowance $16 of the $50
+ceiling. No historical receipt is rewritten.
 
-Checks: 66 selection/model tests, 111 agent form tests, 78 other affected UI tests, UI/server noemit and token gates passed. Native eligibility regression passes; Opus pricing check passes after the provenance formatting correction. The mocked route suite subsequently passed 47 tests with localhost access enabled; the initial timeouts came from sandbox listener restrictions.
+Checks: 66 selection/model tests, 111 agent form tests, 78 other affected UI tests, UI/server noemit and token gates
+passed. Native eligibility regression passes; Opus pricing check passes after the provenance formatting correction. The
+mocked route suite subsequently passed 47 tests with localhost access enabled; the initial timeouts came from sandbox
+listener restrictions.
 
+Follow-up run `60e7f9a2-aff3-40b3-8493-2ede6c59da72` succeeded after a controller restart. The task session was reused
+and the observed model remained Opus 5.5. Estimated Anthropic API usage: `$0.269886000`. Second attachment is 178 bytes,
+sha256 `ae6fad75dfa46c4c444ad203dff8029359721e19249c04ec1faba9eb6c3d3341`, preserving the first three items and adding
+the requested revision. Independently re-downloaded the original after the follow-up and confirmed it remained
+unchanged. Both runs reached Done; saved agent configuration and native experiment=false persisted across restart.
 
-Follow-up run `60e7f9a2-aff3-40b3-8493-2ede6c59da72` succeeded after a controller restart. The task session was reused and the observed model remained Opus 5.5. Estimated Anthropic API usage: `$0.269886000`. Second attachment is 178 bytes, sha256 `ae6fad75dfa46c4c444ad203dff8029359721e19249c04ec1faba9eb6c3d3341`, preserving the first three items and adding the requested revision. Independently re-downloaded the original after the follow-up and confirmed it remained unchanged. Both runs reached Done; saved agent configuration and native experiment=false persisted across restart.
+Product
+evidence: [task and both downloadable artifacts](http://127.0.0.1:3105/CLA/issues/CLA-1), [first artifact](http://127.0.0.1:3105/api/attachments/3b1b6033-78b4-4a0b-99ae-de363d7f5071/content?download=1), [revision](http://127.0.0.1:3105/api/attachments/857add4a-ef8c-4146-b9c5-be9affc32565/content?download=1).
+Sanitized receipt: `/private/tmp/claude-local-api-acceptance.json`.
 
-Product evidence: [task and both downloadable artifacts](http://127.0.0.1:3105/CLA/issues/CLA-1), [first artifact](http://127.0.0.1:3105/api/attachments/3b1b6033-78b4-4a0b-99ae-de363d7f5071/content?download=1), [revision](http://127.0.0.1:3105/api/attachments/857add4a-ef8c-4146-b9c5-be9affc32565/content?download=1). Sanitized receipt: `/private/tmp/claude-local-api-acceptance.json`.
-
-Runtime: daemon source `d522822a5daeb72d124360b576b82a8bb52b43f4`, executable sha256 `d0656673f7b6dfa6f2554fac18f3e0b42e2eb10f444b06f6063255335d71aa14`; SDK CLI 2.1.286 sha256 `75e3016e9d2570767b08e43a7467d4817a4f149232c169ca295f2c95fef21433`. The planned effort transport changes require a new remotely built daemon and affected acceptance reruns; they are not covered by this baseline-runtime evidence.
-
+Runtime: daemon source `d522822a5daeb72d124360b576b82a8bb52b43f4`, executable sha256
+`d0656673f7b6dfa6f2554fac18f3e0b42e2eb10f444b06f6063255335d71aa14`; SDK CLI 2.1.286 sha256
+`75e3016e9d2570767b08e43a7467d4817a4f149232c169ca295f2c95fef21433`. The planned effort transport changes require a new
+remotely built daemon and affected acceptance reruns; they are not covered by this baseline-runtime evidence.
 
 ## Behavior candidate and cloud checks
 
-Implementation commit `6fd56c445d` adds the Apple Silicon default, native-input v7 effort admission, compatible settings/preservation, existing authentication routing, and Opus API pricing. Historical v1-v6 readers and Codex/Pi admission remain covered. Focused runner tests passed (197 tests before the additional three admission/recovery tests; the new focused admission/recovery suite also passed 111 tests). Focused server selection/provider projection, UI/import, routing and token gates passed; two stale experimental-gate fixtures were corrected and the New Agent suite then passed 60 tests. Updated server/runner/UI TypeScript checks passed. Required broad checks and the updated daemon run in cloud CI.
+Implementation commit `6fd56c445d` adds the Apple Silicon default, native-input v7 effort admission, compatible
+settings/preservation, existing authentication routing, and Opus API pricing. Historical v1-v6 readers and Codex/Pi
+admission remain covered. Focused runner tests passed (197 tests before the additional three admission/recovery tests;
+the new focused admission/recovery suite also passed 111 tests). Focused server selection/provider projection,
+UI/import, routing and token gates passed; two stale experimental-gate fixtures were corrected and the New Agent suite
+then passed 60 tests. Updated server/runner/UI TypeScript checks passed. Required broad checks and the updated daemon
+run in cloud CI.
 
-Reconcile the latest Codex dependency (`dcdf09a0f3`, direct descendant of the requested baseline), preserve its newly supplied four-target producer/consumer work, and keep Claude automatic selection restricted to Apple Silicon. No Docker build ran locally. The baseline local API proof remains tied to its original runtime; new effort acceptance requires the cloud-built candidate.
+Reconcile the latest Codex dependency (`dcdf09a0f3`, direct descendant of the requested baseline), preserve its newly
+supplied four-target producer/consumer work, and keep Claude automatic selection restricted to Apple Silicon. No Docker
+build ran locally. The baseline local API proof remains tied to its original runtime; new effort acceptance requires the
+cloud-built candidate.
 
+Frozen runtime candidate:
+`5f0b898e9ecef77afefe309a230e04d7fef66cde`. [Cloud daemon and clean-install qualification](https://github.com/paperclipai/paperclip/actions/runs/38273229107)
+uses the reconciled source's four-target release
+matrix. [Cloud required-source verification](https://github.com/paperclipai/paperclip/actions/runs/38273238920) resolves
+the branch to an immutable target under the trusted master workflow. Both are in progress; no passing claim yet. Image
+publication is disabled. All Docker/Rust compilation is remote.
 
-Frozen runtime candidate: `5f0b898e9ecef77afefe309a230e04d7fef66cde`. [Cloud daemon and clean-install qualification](https://github.com/paperclipai/paperclip/actions/runs/38273229107) uses the reconciled source's four-target release matrix. [Cloud required-source verification](https://github.com/paperclipai/paperclip/actions/runs/38273238920) resolves the branch to an immutable target under the trusted master workflow. Both are in progress; no passing claim yet. Image publication is disabled. All Docker/Rust compilation is remote.
-
-Subscription setup is prepared through the ordinary Claude Code wizard. The existing host CLI account is Paperclip Team (`claude.ai`, Team subscription), but the provider browser requires fresh reauthentication after selecting that organization. The user has been asked to complete that sign-in; no credential was extracted from the host or pasted into chat. The API-key preview/artifacts remain available while the subscription draft is pending.
+Subscription setup is prepared through the ordinary Claude Code wizard. The existing host CLI account is Paperclip Team
+(`claude.ai`, Team subscription), but the provider browser requires fresh reauthentication after selecting that
+organization. The user has been asked to complete that sign-in; no credential was extracted from the host or pasted into
+chat. The API-key preview/artifacts remain available while the subscription draft is pending.
 
 ## Cold-resume diagnosis and corrective candidate
 
-The remotely built candidate daemon passed all four producer builds, but package assembly failed on a TypeScript error in Claude task-effort projection: runtime selection profiles expose a backend, not provider/agent properties. The projection now reads the persisted adapter configuration. No daemon Rust change is needed for this correction.
+The remotely built candidate daemon passed all four producer builds, but package assembly failed on a TypeScript error
+in Claude task-effort projection: runtime selection profiles expose a backend, not provider/agent properties. The
+projection now reads the persisted adapter configuration. No daemon Rust change is needed for this correction.
 
-Actual high-effort first tasks succeeded for API-key and subscription agents. Their cold follow-ups rejected session admission before a task prompt. A bounded existing-runtime diagnostic submitted zero prompts/tools and captured only static admission errors and effort options. It identified `session/resume`, newly used by the pinned ACP library, as missing from the configuration acknowledgment guard. The guard now correlates resume acknowledgments just as it does load acknowledgments. Bound effort also persists in the private Claude settings used by cold connections. The corrected diagnostic admitted high effort with `providerTurns: 0`. Focused Claude/Pi/sandbox tests passed 68 tests; focused Product E2E fixture checks passed 91 tests. Server TypeScript passed after the projection correction.
+Actual high-effort first tasks succeeded for API-key and subscription agents. Their cold follow-ups rejected session
+admission before a task prompt. A bounded existing-runtime diagnostic submitted zero prompts/tools and captured only
+static admission errors and effort options. It identified `session/resume`, newly used by the pinned ACP library, as
+missing from the configuration acknowledgment guard. The guard now correlates resume acknowledgments just as it does
+load acknowledgments. Bound effort also persists in the private Claude settings used by cold connections. The corrected
+diagnostic admitted high effort with `providerTurns: 0`. Focused Claude/Pi/sandbox tests passed 68 tests; focused
+Product E2E fixture checks passed 91 tests. Server TypeScript passed after the projection correction.
 
-Failed qualification records remain intact, including their pending-accounting/recovery fences. No historical receipt was overwritten or invented. Automatic approval review rejected a budget-resume action as potentially restarting paid work; the user then explicitly approved bounded resume plus one manual retry. The product refused resume while accounting remained pending, and no provider retry occurred. New disposable fixtures preserve those failures while proving the corrected execution path. This recovery/accounting condition remains a recorded acceptance limitation until resolved.
+Failed qualification records remain intact, including their pending-accounting/recovery fences. No historical receipt
+was overwritten or invented. Automatic approval review rejected a budget-resume action as potentially restarting paid
+work; the user then explicitly approved bounded resume plus one manual retry. The product refused resume while
+accounting remained pending, and no provider retry occurred. New disposable fixtures preserve those failures while
+proving the corrected execution path. This recovery/accounting condition remains a recorded acceptance limitation until
+resolved.
 
-Current aggregate company policy caps: original QA $17 (including an $8 unknown-charge reservation), old candidate $9 (retaining its failed-start reservation and known spend), API-effort acceptance $16, fresh subscription acceptance $8; total $50. Agent policies share their company allocations. Timer heartbeats are disabled, no automatic paid retry campaign is enabled, and only the explicit small acceptance turns are authorized. Reservations and estimates are not invoices. Known API estimates before the final pair: original follow-up $0.269886 and candidate first task $0.1906868; the original first receipt remains unpriced.
+Current aggregate company policy caps: original QA $17 (including an $8 unknown-charge reservation), old
+candidate $9 (retaining its failed-start reservation and known spend), API-effort acceptance $16, fresh subscription
+acceptance $8; total $50. Agent policies share their company allocations. Timer heartbeats are disabled, no automatic
+paid retry campaign is enabled, and only the explicit small acceptance turns are authorized. Reservations and estimates
+are not invoices. Known API estimates before the final pair: original follow-up $0.269886 and candidate first task $
+0.1906868; the original first receipt remains unpriced.
 
-The first subscription artifact was independently downloaded and matched the exact 153-byte oracle, sha256 `ef76358a83a31dcb5759ee4384b92fa7a0ce1801b093352e5e6a548e0fbb7512`. Its run used `acpx_runtime`, observed Opus 5.5, and recorded `subscription_included`. The new API wizard saved native Claude, Opus 5.5, and high effort without a runner override; its 137-byte first artifact matched sha256 `fe24122962056946d5d01f693342c86fd83e22dbb21d6d0bc20d35f220f7952c`. Updated-runtime follow-up acceptance is still in progress.
+The first subscription artifact was independently downloaded and matched the exact 153-byte oracle, sha256
+`ef76358a83a31dcb5759ee4384b92fa7a0ce1801b093352e5e6a548e0fbb7512`. Its run used `acpx_runtime`, observed Opus 5.5, and
+recorded `subscription_included`. The new API wizard saved native Claude, Opus 5.5, and high effort without a runner
+override; its 137-byte first artifact matched sha256 `fe24122962056946d5d01f693342c86fd83e22dbb21d6d0bc20d35f220f7952c`.
+Updated-runtime follow-up acceptance is still in progress.
 
-Cloud source verification retained failures rather than claiming a pass: the projection TypeScript error; a 15-minute full-suite timeout; stale Pi catalog identities inherited from the dependency branch; installed-startup fixtures exposed to pnpm's NODE_PATH; and absent historical Git objects in the shallow checkout. The corrected fixture expectations preserve current Pi qualification boundaries and explicitly test rejection of ambient Node injection. The cloud source-check step now fetches only the two exact historical fixture trees and gives the full test command a bounded 60-minute slot inside an 80-minute check step. Required checks and clean-install consumers must be rerun on the corrected source before PR-ready handoff. Docker and Rust builds remain cloud-only.
+Cloud source verification retained failures rather than claiming a pass: the projection TypeScript error; a 15-minute
+full-suite timeout; stale Pi catalog identities inherited from the dependency branch; installed-startup fixtures exposed
+to pnpm's NODE_PATH; and absent historical Git objects in the shallow checkout. The corrected fixture expectations
+preserve current Pi qualification boundaries and explicitly test rejection of ambient Node injection. The cloud
+source-check step now fetches only the two exact historical fixture trees and gives the full test command a bounded
+60-minute slot inside an 80-minute check step. Required checks and clean-install consumers must be rerun on the
+corrected source before PR-ready handoff. Docker and Rust builds remain cloud-only.
 
 ## API-key acceptance after the resume correction
 
-The user redirected remaining live execution checks to the API key in `~/.secrets`; the fresh subscription sign-in was closed and its unused company archived. Do not require more attended subscription sign-in for this delivery. Preserve existing connection tools and the prior successful subscription first-task evidence; subscription follow-up qualification is not claimed.
+The user redirected remaining live execution checks to the API key in `~/.secrets`; the fresh subscription sign-in was
+closed and its unused company archived. Do not require more attended subscription sign-in for this delivery. Preserve
+existing connection tools and the prior successful subscription first-task evidence; subscription follow-up
+qualification is not claimed.
 
-Ordinary API-key wizard agent `688ff15d-eb48-4cb5-9f31-2d394ab3fbbb` saved `paperclip_runner` / `acpx` / `claude`, model `claude-opus-5-5`, effort `high`, and the existing responsible-user API-key connection. Preview: [successful API task and revision](http://127.0.0.1:3105/CLAA/issues/CLAA-1). Runs `271e0877-c60c-4ac7-aa1a-7b075481872b` and `eb95ed4d-c219-463e-b04a-1bc4ac83c012` both succeeded with `acpx_runtime`, acknowledged high effort, and metered Anthropic API attribution. Estimated costs: $0.194798400 and $0.342168800. The task, provider, and backend session identities all matched across the controller restart; private provider IDs are omitted from the report. Both runs finished accounting. Saved settings and `enableNativeRunner=false` persisted after reload.
+Ordinary API-key wizard agent `688ff15d-eb48-4cb5-9f31-2d394ab3fbbb` saved `paperclip_runner` / `acpx` / `claude`, model
+`claude-opus-5-5`, effort `high`, and the existing responsible-user API-key connection.
+Preview: [successful API task and revision](http://127.0.0.1:3105/CLAA/issues/CLAA-1). Runs
+`271e0877-c60c-4ac7-aa1a-7b075481872b` and `eb95ed4d-c219-463e-b04a-1bc4ac83c012` both succeeded with `acpx_runtime`,
+acknowledged high effort, and metered Anthropic API attribution. Estimated costs: $0.194798400 and $0.342168800. The
+task, provider, and backend session identities all matched across the controller restart; private provider IDs are
+omitted from the report. Both runs finished accounting. Saved settings and `enableNativeRunner=false` persisted after
+reload.
 
-Independent downloads matched both byte oracles, and the original remained unchanged after the revision: v1 137 bytes, sha256 `fe24122962056946d5d01f693342c86fd83e22dbb21d6d0bc20d35f220f7952c`; v2 194 bytes, sha256 `0232a93ccc4da44fd156907b22a64b14487a981fdf12ab9cf73b4ef20d755816`. [First download](http://127.0.0.1:3105/api/attachments/fe58953d-7d1d-4b33-9548-c7611a2e82c6/content?download=1), [revision download](http://127.0.0.1:3105/api/attachments/3a0b5877-5afc-4088-b958-daa3c0b61f61/content?download=1). Sanitized report: `/private/tmp/claude-final-api-acceptance.json`.
+Independent downloads matched both byte oracles, and the original remained unchanged after the revision: v1 137 bytes,
+sha256 `fe24122962056946d5d01f693342c86fd83e22dbb21d6d0bc20d35f220f7952c`; v2 194 bytes, sha256
+`0232a93ccc4da44fd156907b22a64b14487a981fdf12ab9cf73b4ef20d755816`. [First download](http://127.0.0.1:3105/api/attachments/fe58953d-7d1d-4b33-9548-c7611a2e82c6/content?download=1), [revision download](http://127.0.0.1:3105/api/attachments/3a0b5877-5afc-4088-b958-daa3c0b61f61/content?download=1).
+Sanitized report: `/private/tmp/claude-final-api-acceptance.json`.
 
-Executable identities: daemon source `5f0b898e9ecef77afefe309a230e04d7fef66cde`, sha256 `228c7814c4786614c8358b205da01cf43df822ca5e6f6b74d5a1e8304d03a6de`; sidecar sha256 `daabddfc1373e6b6d2a754cb60bc4c33d7a8b6d6d5c3564ce511ebfaeb8a463d`; Claude SDK 0.3.286 executable sha256 `75e3016e9d2570767b08e43a7467d4817a4f149232c169ca295f2c95fef21433`. Behavior source is `9788c05d0a9825d825c0461eab3191da6a6dcad7`. Reconciled source `966b3d5bc294442f71c1def9406ed2027f41d191` merges Codex dependency `123a18837478d8cd0e2aff23f7e7aa86c9107de3`, retaining its GNU libc 2.39 gate and Linux ARM64 selection. Claude admission/sandbox/input and daemon Rust sources did not change during that reconciliation; the rebuilt sidecar digest is identical. Updated runner TypeScript build, server TypeScript, 95 selection controls and 15 installed-startup controls passed after reconciliation.
+Executable identities: daemon source `5f0b898e9ecef77afefe309a230e04d7fef66cde`, sha256
+`228c7814c4786614c8358b205da01cf43df822ca5e6f6b74d5a1e8304d03a6de`; sidecar sha256
+`daabddfc1373e6b6d2a754cb60bc4c33d7a8b6d6d5c3564ce511ebfaeb8a463d`; Claude SDK 0.3.286 executable sha256
+`75e3016e9d2570767b08e43a7467d4817a4f149232c169ca295f2c95fef21433`. Behavior source is
+`9788c05d0a9825d825c0461eab3191da6a6dcad7`. Reconciled source `966b3d5bc294442f71c1def9406ed2027f41d191` merges Codex
+dependency `123a18837478d8cd0e2aff23f7e7aa86c9107de3`, retaining its GNU libc 2.39 gate and Linux ARM64 selection.
+Claude admission/sandbox/input and daemon Rust sources did not change during that reconciliation; the rebuilt sidecar
+digest is identical. Updated runner TypeScript build, server TypeScript, 95 selection controls and 15 installed-startup
+controls passed after reconciliation.
 
-[Corrected cloud source checks](https://github.com/paperclipai/paperclip/actions/runs/38279356267) and [corrected four-target packaging](https://github.com/paperclipai/paperclip/actions/runs/38279359427) run on frozen behavior source 9788c05. Carry forward only unchanged evidence; final source and package consumers still require passing checks. Active company caps after archiving the unused subscription-only fixture total $42: original $17, failed candidate $9, API acceptance $16. Agent limits share these allocations, and unknown-charge holds remain in place. Known API estimates now total $0.9975406; this excludes the original unpriced receipt and is not a provider invoice.
-
+[Corrected cloud source checks](https://github.com/paperclipai/paperclip/actions/runs/38279356267)
+and [corrected four-target packaging](https://github.com/paperclipai/paperclip/actions/runs/38279359427) run on frozen
+behavior source 9788c05. Carry forward only unchanged evidence; final source and package consumers still require passing
+checks. Active company caps after archiving the unused subscription-only fixture total $42: original $17, failed
+candidate $9, API acceptance $16. Agent limits share these allocations, and unknown-charge holds remain in place. Known
+API estimates now total $0.9975406; this excludes the original unpriced receipt and is not a provider invoice.
 
 ## Approved prerequisite split and current CI
 
-The behavior PR now targets the protocol branch and has 64 changed files. Protocol #15994 targets the latest Codex dependency and adds the shared v7 effort/resume contract with historical readers. Cloud Docker-context verification found that `.dockerignore` omitted the new Pi v23 and Copilot v18 identity inputs; explicit exceptions retain them without broadening the fixture context. The old 9788c05 package campaign passed all four daemon producers and Apple Silicon clean install, but the Linux ARM64 consumer failed durable-suspend settlement. Retain that failure; current-source package qualification and ARM diagnosis remain required. No local Docker or Rust compilation occurred.
-
+The behavior PR now targets the protocol branch and has 64 changed files. Protocol #15994 targets the latest Codex
+dependency and adds the shared v7 effort/resume contract with historical readers. Cloud Docker-context verification
+found that `.dockerignore` omitted the new Pi v23 and Copilot v18 identity inputs; explicit exceptions retain them
+without broadening the fixture context. The old 9788c05 package campaign passed all four daemon producers and Apple
+Silicon clean install, but the Linux ARM64 consumer failed durable-suspend settlement. Retain that failure;
+current-source package qualification and ARM diagnosis remain required. No local Docker or Rust compilation occurred.
 
 ## Platform candidate implementation
 
@@ -436,7 +812,8 @@ Independent downloads matched v1 (168 bytes, SHA256
 `858f0438f048937dcd2e357a77f77e058582968215d33d5857637cd37fcfdb94`) and
 v2 (222 bytes, SHA256
 `4efd87a1f3a9d946d4278906bb779c4e3c0c83ec92faafdc29b9d6da28cada6d`);
-v1 remained unchanged. [v1 download](http://127.0.0.1:3105/api/attachments/4fa30ccf-f6bd-47a5-83f3-564c1b16a138/content?download=1),
+v1 remained
+unchanged. [v1 download](http://127.0.0.1:3105/api/attachments/4fa30ccf-f6bd-47a5-83f3-564c1b16a138/content?download=1),
 [v2 download](http://127.0.0.1:3105/api/attachments/af0f2c2e-a0f1-4138-980e-f93f5b48d2cf/content?download=1).
 Installed daemon SHA256:
 `36bbf4d878bfaa23e2fcec443e117cf04f46006ff8815c64855491b7bd3e440f`;
@@ -493,6 +870,7 @@ with artifact work products on CLAA-2. The actual native SDK is the server's
 nested 0.3.286 package, executable SHA256
 `75e3016e9d2570767b08e43a7467d4817a4f149232c169ca295f2c95fef21433`;
 the top-level Legacy SDK is a separate dependency and was not this runtime.
+
 ## Four-target packages and SSH launch repair — 2026-10-12
 
 The frozen `557c3064a30779e86e1ae312eab3d1d42c3a8b8d` four-target
@@ -566,8 +944,8 @@ and final package qualification remain gates. No local Docker or Rust build.
 ## SSH cold-controller acceptance — 2026-10-12
 
 The first repaired SSH task `9a6c3417-b961-47fb-bd25-06847d82e2e6`
-succeeded with a checked file, admitted high effort, and completed API accounting
-($0.195194600 estimate). Its follow-up failed before provider startup with
+succeeded with a checked file, admitted high effort, and completed API accounting ($0.195194600 estimate). Its follow-up
+failed before provider startup with
 `prior_owner_terminal_state_indeterminate`; accounting completed without a
 pending charge. The successful remote turn had already persisted a suspended
 verified backup, but two controller migration callers allowed that backup only
@@ -653,7 +1031,6 @@ runtime, current-source required checks and exact-head reviews remain handoff
 gates. Subscription follow-up remains unverified under the user's API-key
 steering; Intel Mac requires clean installation, not attended provider turns.
 
-
 ## Current dependency and review reconciliation — 2026-10-12
 
 Reconciled source-owner prerequisite `d16eccf109b524778ceb896f79ccb3881bc61a9b`
@@ -702,7 +1079,6 @@ state is unconfirmed rather than asserted stopped or reverified. No accounting
 hold was cleared by this audit. Timer heartbeats and automatic paid retries remain
 disabled. No local Docker or Rust builds occurred.
 
-
 ## Complete CI fixture corrections — 2026-10-12
 
 The first current-head matrix exposed stale fixture assumptions after graduation:
@@ -719,7 +1095,6 @@ that expected blank effort to restore saved values. The historical missing-form
 fixture now deletes the property instead of assigning an invalid typed undefined;
 Codex package noemit passes. These corrections make no provider calls and change
 no runtime artifact identities.
-
 
 ## Final shared source freeze and corrective matrix — 2026-10-12
 
@@ -748,7 +1123,6 @@ full cloud execution must validate them. Custom ACP Stop/recovery browser fixtur
 explicitly select Legacy for their custom commands/state paths; latest cloud
 browser execution remains required. No provider turns or local native/Docker
 builds were added by these corrections.
-
 
 ## Lifetime ownership and resolved Legacy limit — 2026-10-12
 
@@ -955,8 +1329,8 @@ required CI and the provider-free cloud packaging campaign remain pending.
 ## Serialized route fixture initialization — 2026-10-12
 
 The failing inherited-pause cloud case timed out at its 15000 ms outer test bound.
-Temporary local phase instrumentation measured cold route imports at 9741 ms
-(and 11920 ms in a separate diagnostic attempt), followed by a POST 409 response
+Temporary local phase instrumentation measured cold route imports at 9741 ms (and 11920 ms in a separate diagnostic
+attempt), followed by a POST 409 response
 in 11 ms and PATCH 409 in 4 ms. The subsequent full mocked suite passed 36 cases;
 these measurements do not establish the exact unrecorded cloud latency. Route
 module loading now runs in beforeEach after the same per-case module reset,
@@ -1087,11 +1461,11 @@ The source owner published canonical prerequisite
 `f329b24ee12496e710ad17377ec7716e0eee22ef`. This chat composed it through
 additive merges, retaining the Claude settings and immutable profile changes:
 
-| Review slice | Local code identity | Files against local dependency |
-| --- | --- | --- |
-| Protocol prerequisite, PR #15994 | `12113e431e37379901f2a39103816c8f2afec14a` | 678 against the older Codex branch; publication held |
-| Claude behavior, PR #15993 | `cf1fa2e98285cf80d25b0681ab45761389b22a9d` | 88 |
-| Platform qualification, PR #15997 | `4ba521823f8a92ba3fffcb5d6f578144466d848f` | 42 |
+| Review slice                      | Local code identity                        | Files against local dependency                       |
+|-----------------------------------|--------------------------------------------|------------------------------------------------------|
+| Protocol prerequisite, PR #15994  | `12113e431e37379901f2a39103816c8f2afec14a` | 678 against the older Codex branch; publication held |
+| Claude behavior, PR #15993        | `cf1fa2e98285cf80d25b0681ab45761389b22a9d` | 88                                                   |
+| Platform qualification, PR #15997 | `4ba521823f8a92ba3fffcb5d6f578144466d848f` | 42                                                   |
 
 The existing published PR heads remain unchanged. The root-owned Codex branch
 still needs the same current-master dependency before the protocol can meet its
@@ -1189,12 +1563,12 @@ pending at this checkpoint. Independent no-follow reads verified all downloaded
 daemon hashes, source bindings and executable architectures without executing
 them locally. Receipt: `/private/tmp/claude-ad5875-daemon-identities.json`.
 
-| Target | Verified daemon SHA-256 |
-| --- | --- |
+| Target        | Verified daemon SHA-256                                            |
+|---------------|--------------------------------------------------------------------|
 | Apple Silicon | `bd55bd6f1868415fb6d0e3d402f469c310a35f34b96ca830216212e95fc77dd3` |
-| Intel Mac | `37fe6575758600312ce13870d5471d464e6421ad9103db81f03b3451d0eabed6` |
-| Linux ARM64 | `2b8f13c311cc33de809ba97718fd6f79e9f184658a2fe316dfc6c1f3251fdddc` |
-| Linux x64 | `e55a45705095558110592fa38a7bf6e5ae52da5199c6051298e6db3c27ca3a78` |
+| Intel Mac     | `37fe6575758600312ce13870d5471d464e6421ad9103db81f03b3451d0eabed6` |
+| Linux ARM64   | `2b8f13c311cc33de809ba97718fd6f79e9f184658a2fe316dfc6c1f3251fdddc` |
+| Linux x64     | `e55a45705095558110592fa38a7bf6e5ae52da5199c6051298e6db3c27ca3a78` |
 
 The [Linux x64 image build](https://github.com/paperclipai/paperclip/actions/runs/38342885632)
 passed on the same source. Its recorded immutable image is
@@ -1290,7 +1664,6 @@ as work product `38b9e957-df5c-416f-b370-d51405a755ed`, attachment
 [Download checkpoint](http://127.0.0.1:3105/api/attachments/194e1903-5bd3-45b3-af94-af6821a6bf13/content?download=1).
 Upload receipt: `/private/tmp/claude-checkpoint-20261013-upload.json`.
 
-
 ## Claude managed Connect qualification — 2026-10-13
 
 The root private patch 665a4bda8dd09ef82911e8b384004c29cbe72da9d534781c548a1bc223f159ef
@@ -1336,7 +1709,6 @@ lookup repair and this UI change still need a new cloud-qualified package and
 real API task/revision acceptance. Full repository checks and PR review must run
 on the reconciled delivery heads before a PR-ready claim.
 
-
 The managed setup checkpoint is attached to the same isolated acceptance task
 as work product `894e1e67-ba80-40e0-80b3-e5e0723788dc`, attachment
 `df4dde66-0c0a-4553-a3a2-170ded6663e9`. Independent download verifies
@@ -1347,7 +1719,6 @@ It records behavior commit `6ea47e5480ca17e8e634c203964e99d5614db1dc`
 and the platform composition at attachment time; it does not claim a final
 packaged runtime or completed live managed acceptance. Receipt:
 `/private/tmp/claude-managed-checkpoint-20261013-upload.json`.
-
 
 ## JavaScript-only local treatment and startup collision — 2026-10-13
 
@@ -1389,7 +1760,6 @@ $1 run reservation and a conservative $1 reserve for unknown setup charges.
 Local checkpoint: /private/tmp/claude-local-startup-checkpoint-20261013.json.
 Further paid work waits on the recorded accounting state and a safe startup
 path; final cloud package and PR qualification also remain outstanding.
-
 
 ## Actual prerequisite merge reconciliation — 2026-10-13
 
@@ -1433,7 +1803,6 @@ check failed to execute after approval-review timeout and then model-capacity
 failure. No approval bypass, foreign listener cleanup, hold clearing, paid retry,
 local Docker/Rust build or production promotion was performed.
 
-
 The reconciliation report is attached to the existing completed QA task as
 work product `ebb8457c-6a9c-40ee-bfaf-690538702feb`, attachment
 `a42cc0c7-f253-4242-98ca-2d671e5cd5a9`. Independent download verifies
@@ -1453,7 +1822,6 @@ The served controller is ad5875fa with the recorded 52486d6b lookup repair and
 Full workspace typecheck/tests/build and final packaged acceptance remain
 unrun on the reconciled head; they belong to the still pending cloud/full-check
 handoff after dependency and local acceptance gates are satisfied.
-
 
 ## Published prerequisite evidence remains separate — 2026-10-13
 
@@ -1484,7 +1852,6 @@ was performed. Current-source broad checks, final packages, local useful-task
 and revision proof and fresh PR review remain gates. The old source merge timer
 was canceled by its human; this chat has no authority to recreate it or promote
 production defaults.
-
 
 ## Actual Codex merge composition — 2026-10-14
 
@@ -1540,7 +1907,6 @@ paid model turn, budget read/resume, hold release or local native build ran.
 The local preview remains its separately recorded older treatment; this source
 composition is not a claim of current installed/runtime or task/revision proof.
 
-
 ### Hosted clean-install correction — 2026-10-14
 
 The first reconciled hosted Build jobs (38605177149 and 38605182039)
@@ -1551,13 +1917,12 @@ public-install sandbox controls and profile generation checks pass locally.
 The daemon, profile, admission checks and paid-provider behavior are unchanged.
 The full clean consumer will rerun in hosted CI; no local Docker build ran.
 
-The earlier port3105 preview has been replaced by another test-drive
-(source a6d81b67cb, separate github-review data directory). The report uploader
+The earlier port3105 preview has been replaced by another test-drive (source a6d81b67cb, separate github-review data
+directory). The report uploader
 stopped on its404 target check before creating an attachment or work product.
 That foreign instance is left untouched. Claude preview recovery must select
 a separate port and the existing Claude data directory; the historical3105
 link is no longer a usable Claude preview.
-
 
 ### Fresh review and cancellation correction — 2026-10-14
 
@@ -1593,7 +1958,6 @@ The prior reconciliation report was uploaded to its original completed QA task
 and independently byte-checked: attachment aabe2e7e-a8a0-4408-bc7e-a013e0f7485b,
 5916 bytes, SHA256 3bd9bcfa64db6a3a7968952122b1a5c2ae27e24f0e4ff336fd47ae374bae8ff1.
 Paid acceptance and budget/hold changes remain stopped pending human approval.
-
 
 ### Frozen runtime and comment-only review cleanup — 2026-10-14
 
@@ -1744,7 +2108,6 @@ Docker context/native compilation control:
 The behavior PR checklist now reflects those completed gates. This does not
 qualify or publish the still-local platform image consumer.
 
-
 ### Hosted named-snapshot repair — 2026-10-15
 
 The failed UI journey is retained unchanged. The correction extends explicit
@@ -1761,7 +2124,6 @@ Receipt: `/private/tmp/claude-test-deployment-20261015/snapshot-id-live-probe.js
 This is provider identity/architecture evidence, not native Claude task proof.
 The new candidate still needs cloud checks, deployment, and a fresh ordinary UI
 journey through creation, useful task, revision and downloaded artifacts.
-
 
 ### Warm snapshot review correction — 2026-10-15
 
@@ -1780,7 +2142,6 @@ cloud build and fresh hosted acceptance are pending for the corrected source.
 The disposable acceptance project has a UI-configured $2 lifetime cap, a $1
 per-run reservation, and unpriced usage blocking; all survive reload. This uses
 the previously reserved allowance within the $50 ceiling.
-
 
 ### Hosted API-key acceptance passed — 2026-10-15
 
@@ -1802,10 +2163,10 @@ Prior interface familiarity and the preconfigured $2 project are disclosed.
 
 The useful task and same-task follow-up both succeeded:
 
-| Turn | Run | Result | Duration | Displayed API estimate |
-| --- | --- | --- | --- | --- |
-| Create checklist | `000105db-4244-48f2-8b7e-a2bd207b2311` | succeeded | 3m 07s | $0.2083 |
-| Add rollback section | `c68e858f-09f2-4aea-9c21-fbc57a1585a2` | succeeded | 3m 11s | $0.1468 |
+| Turn                 | Run                                    | Result    | Duration | Displayed API estimate |
+|----------------------|----------------------------------------|-----------|----------|------------------------|
+| Create checklist     | `000105db-4244-48f2-8b7e-a2bd207b2311` | succeeded | 3m 07s   | $0.2083                |
+| Add rollback section | `c68e858f-09f2-4aea-9c21-fbc57a1585a2` | succeeded | 3m 11s   | $0.1468                |
 
 Independent checks read browser-downloaded files after the strict journey ended.
 The 655-byte v1 has three headings and six checkboxes; the 906-byte v2 preserves
@@ -1851,12 +2212,11 @@ bytes or invalidate these serving-source results. PRs remain
 [#15997](https://github.com/paperclipai/paperclip/pull/15997).
 No merge or production rollout occurred.
 
-
 ## Refreshed local API acceptance — 2026-10-19
 
 The stack includes origin/master through `016e40d53286a34647fc564411b7a712c46a9594`,
-including the merged cold-start fix #16493. Current delivery remains #15994
-(protocol), #15993 (Apple Silicon behavior), and #15997 (other platforms).
+including the merged cold-start fix #16493. Current delivery remains #15994 (protocol), #15993 (Apple Silicon behavior),
+and #15997 (other platforms).
 These three remain open for the requested local test drive.
 
 The fresh isolated preview is `http://127.0.0.1:3104/CLAA/issues/CLAA-1`, with
@@ -1894,10 +2254,10 @@ engineering setup used the existing API rather than putting secrets in the
 browser transcript. This is general product acceptance, not a blind user-only
 journey. Task creation and the follow-up used ordinary browser controls.
 
-| Turn | Run | Outcome | Duration | API estimate |
-| --- | --- | --- | --- | --- |
-| Create checklist | `63fad59f-617b-4a0f-8548-a14582abed63` | succeeded | 53.925s | $0.209689200 |
-| Add Rollback | `5861d089-7774-400d-a7c6-e3b65b70177f` | succeeded | 77.575s | $0.308743600 |
+| Turn             | Run                                    | Outcome   | Duration | API estimate |
+|------------------|----------------------------------------|-----------|----------|--------------|
+| Create checklist | `63fad59f-617b-4a0f-8548-a14582abed63` | succeeded | 53.925s  | $0.209689200 |
+| Add Rollback     | `5861d089-7774-400d-a7c6-e3b65b70177f` | succeeded | 77.575s  | $0.308743600 |
 
 The follow-up records `session.resumed` and reuses provider session
 `d46b728c-1b32-44cb-a406-118baf287ab4` and normalized session
@@ -1933,12 +2293,12 @@ master CI batch experienced simultaneous runner shutdowns; the independent
 short UUID fixture-prefix collision and all failed job logs were preserved
 before retrying. Security review also identified native hire credential routing;
 the existing host-setting guard now covers native runners and retains the saved
-harness for partial credential-reference edits. The first local route-test attempt hit a 30-second hook timeout. A resource-
+harness for partial credential-reference edits. The first local route-test attempt hit a 30-second hook timeout. A
+resource-
 pressure hypothesis was disproved by the system memory check. Serial reruns with
 a longer hook budget passed all 122 credential/permission cases; another 232
 snapshot/environment cases and direct server TypeScript checking passed.
 Cloud CI remains the final verification gate.
-
 
 ### Final master reconciliation — 2026-10-19
 
@@ -1957,7 +2317,6 @@ identities above. They are not relabeled as results for this final merge. A new
 cloud package qualification covers the changed shared runtime, with the final
 preview/runtime/check identities recorded in the PR bodies and dated handoff.
 
-
 The final platform review found that revoking a successful snapshot proof could
 fall back to its mutable name. Failed probes and target edits now preserve a
 company-scoped invalidation marker. Native lease acquisition requires renewed
@@ -1966,7 +2325,6 @@ Codex environments retain their previous behavior. DB-backed snapshot/environmen
 verification passed all 232 cases, including the final metadata-preservation
 implementation. Cloud CI remains the final complete-suite gate. This remote-only change does not
 replace the source identity of the local API task pair above.
-
 
 ## Local reply latency profile — 2026-10-19
 

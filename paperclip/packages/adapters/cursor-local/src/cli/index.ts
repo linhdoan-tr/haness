@@ -1,1 +1,1 @@
-export { printCursorStreamEvent } from "./format-event.js";
+export {printCursorStreamEvent} from "./format-event.js";

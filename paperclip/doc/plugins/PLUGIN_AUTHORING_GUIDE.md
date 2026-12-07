@@ -2,9 +2,12 @@
 
 This guide describes the current, implemented way to create a Paperclip plugin in this repo.
 
-It is intentionally narrower than [PLUGIN_SPEC.md](./PLUGIN_SPEC.md). The spec includes future ideas; this guide only covers the alpha surface that exists now.
+It is intentionally narrower than [PLUGIN_SPEC.md](./PLUGIN_SPEC.md). The spec includes future ideas; this guide only
+covers the alpha surface that exists now.
 
-> **New to plugins?** Start with the short [Local Plugin Development guide](./LOCAL_PLUGIN_DEVELOPMENT.md) — it walks the CLI happy path (`plugin init` → `pnpm dev` → `plugin install <path>`) end to end. Come back here for the full manifest surface, worker capabilities, and UI components.
+> **New to plugins?** Start with the short [Local Plugin Development guide](./LOCAL_PLUGIN_DEVELOPMENT.md) — it walks
+> the CLI happy path (`plugin init` → `pnpm dev` → `plugin install <path>`) end to end. Come back here for the full
+> manifest surface, worker capabilities, and UI components.
 
 ## Current reality
 
@@ -88,14 +91,14 @@ Use `companyId` and `agentId` from the request to scope resources.
 Request `agents.read` separately if the handler needs `ctx.agents.get`.
 Lifecycle authority does not grant agent configuration writes or secret access.
 
-| Phase | Resource action |
-| --- | --- |
-| `preparing` | Create or reconcile the agent's resources and wait for readiness. |
-| `verifying` | Complete any remaining checks after the host tests the saved harness. |
-| `pausing` | Stop resources after the host confirms execution has stopped. |
-| `resuming` | Start resources and wait for readiness. |
+| Phase         | Resource action                                                                |
+|---------------|--------------------------------------------------------------------------------|
+| `preparing`   | Create or reconcile the agent's resources and wait for readiness.              |
+| `verifying`   | Complete any remaining checks after the host tests the saved harness.          |
+| `pausing`     | Stop resources after the host confirms execution has stopped.                  |
+| `resuming`    | Start resources and wait for readiness.                                        |
 | `terminating` | Stop resources after the host revokes keys and confirms execution has stopped. |
-| `cleaning_up` | Remove owned resources and wait until removal completes. |
+| `cleaning_up` | Remove owned resources and wait until removal completes.                       |
 
 Return `pending` while an external operation continues. Return `complete` only
 when its effect is confirmed; accepting a deletion request is not completion.
@@ -223,11 +226,14 @@ That creates `<output>/plugin-name/` with:
 
 Inside this monorepo, the scaffold uses `workspace:*` for `@paperclipai/plugin-sdk`.
 
-Outside this monorepo, the scaffold snapshots `@paperclipai/plugin-sdk` from the local Paperclip checkout into a `.paperclip-sdk/` tarball so you can build and test a plugin without publishing anything to npm first. Pass `--sdk-path /absolute/path/to/paperclip/packages/plugins/sdk` if you have more than one Paperclip checkout.
+Outside this monorepo, the scaffold snapshots `@paperclipai/plugin-sdk` from the local Paperclip checkout into a
+`.paperclip-sdk/` tarball so you can build and test a plugin without publishing anything to npm first. Pass
+`--sdk-path /absolute/path/to/paperclip/packages/plugins/sdk` if you have more than one Paperclip checkout.
 
 ## Local development workflow
 
-See the short [Local Plugin Development guide](./LOCAL_PLUGIN_DEVELOPMENT.md) for the full happy path (`pnpm dev` → `paperclipai plugin install <absolute-path>` → `paperclipai plugin list`) and reload semantics.
+See the short [Local Plugin Development guide](./LOCAL_PLUGIN_DEVELOPMENT.md) for the full happy path (`pnpm dev` →
+`paperclipai plugin install <absolute-path>` → `paperclipai plugin list`) and reload semantics.
 
 Minimum verification from the generated plugin folder:
 
@@ -278,7 +284,8 @@ Worker:
 - entities
 - projects, project workspaces, and plugin-managed projects
 - companies
-- issues, comments, namespaced `plugin:<pluginKey>` origins, blocker relations, checkout assertions, assignment wakeups, and orchestration summaries
+- issues, comments, namespaced `plugin:<pluginKey>` origins, blocker relations, checkout assertions, assignment wakeups,
+  and orchestration summaries
 - agents, plugin-managed agents, and agent sessions
 - plugin-managed routines
 - plugin-managed skills
@@ -547,8 +554,8 @@ Mount surfaces currently wired in the host include:
 
 A `routeSidebar` slot gives a plugin page route its own contextual navigation.
 It **coexists** with the main app sidebar rather than replacing it: while your
-route is active the host collapses the app `<Sidebar/>` to its 64px icon rail
-(still hover/peek-able) and renders your sidebar in a second pane, yielding
+route is active the host collapses the app `<Sidebar/>` to its 64px icon rail (still hover/peek-able) and renders your
+sidebar in a second pane, yielding
 `[ app rail ][ your sidebar ][ content ]`.
 
 Because the host drives this collapse, a plugin should **not** mount
@@ -775,7 +782,8 @@ Rules:
 - Treat repo-local example installs as a development workflow only.
 - Prefer keeping plugin UI self-contained inside the package.
 - Do not rely on host design-system components or undocumented app internals.
-- GitHub repository installs are not a first-class workflow today. For local development, use a checked-out local path. For production, publish to npm or a private npm-compatible registry.
+- GitHub repository installs are not a first-class workflow today. For local development, use a checked-out local path.
+  For production, publish to npm or a private npm-compatible registry.
 
 ## Verification before handoff
 

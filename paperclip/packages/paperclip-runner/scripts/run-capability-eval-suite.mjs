@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import {resolve} from "node:path";
 
 const packageRoot = resolve(import.meta.dirname, "..");
 const suite = await import(resolve(packageRoot, "dist/conformance/capability-eval-suite.js"));

@@ -10,6 +10,7 @@ export interface AgentsToolbarProps {
   view: "list" | "org";
   onViewChange: (value: "list" | "org") => void;
   hideViewToggle?: boolean;
+  hideNewAgent?: boolean;
   onNewAgent: () => void;
   filters?: ReactNode;
   orgControlsRef?: Ref<HTMLDivElement>;
@@ -17,7 +18,7 @@ export interface AgentsToolbarProps {
 }
 
 /** Shared roster search, view controls and actions for the page and stories. */
-export function AgentsToolbar({ query, onQueryChange, view, onViewChange, hideViewToggle, onNewAgent, filters, orgControlsRef, orgActions }: AgentsToolbarProps) {
+export function AgentsToolbar({ query, onQueryChange, view, onViewChange, hideViewToggle, hideNewAgent, onNewAgent, filters, orgControlsRef, orgActions }: AgentsToolbarProps) {
   return <div data-canonical-toolbar="agents" role="toolbar" aria-label="Agents controls" className="flex flex-wrap items-center gap-3">
     <div className="design-toolbar-controls flex w-full flex-wrap items-center gap-4">
       <ToolbarSearch query={query} onQueryChange={onQueryChange} label="Search agents" placeholder="Search agents…" />
@@ -33,7 +34,7 @@ export function AgentsToolbar({ query, onQueryChange, view, onViewChange, hideVi
             <div className="min-w-0 overflow-hidden"><OrgChartControls {...orgActions} /></div>
           </div>
         )}
-        <Button size="sm" variant="outline" data-toolbar-primary onClick={onNewAgent}><Plus aria-hidden />New Agent</Button>
+        {!hideNewAgent && <Button size="sm" variant="outline" data-toolbar-primary onClick={onNewAgent}><Plus aria-hidden />New Agent</Button>}
       </div>
     </div>
   </div>;

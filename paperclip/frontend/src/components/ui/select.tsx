@@ -23,6 +23,7 @@ export interface SelectPopoverOption {
 }
 
 export function SelectPopover({
+  id,
   value,
   onValueChange,
   options = [],
@@ -37,6 +38,7 @@ export function SelectPopover({
   onCloseAutoFocus,
   children,
 }: {
+  id?: string;
   value: string;
   onValueChange?: (value: string) => void;
   options?: readonly SelectPopoverOption[];
@@ -63,7 +65,7 @@ export function SelectPopover({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={ariaLabel} aria-haspopup="listbox"
+        <button id={id} type="button" aria-label={ariaLabel} aria-haspopup="listbox"
           aria-busy={ariaBusy}
           disabled={disabled} data-size="default"
           onKeyDown={event => {

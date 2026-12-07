@@ -1,1 +1,1 @@
-export { updateAgentConfiguration } from "./adapters/configuration.js";
+export {updateAgentConfiguration} from "./adapters/configuration.js";

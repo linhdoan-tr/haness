@@ -1,10 +1,10 @@
 export type CompanySelectionSource = "manual" | "route_sync" | "bootstrap";
 
 interface BounceCandidateCompany {
-  id: string;
-  name: string;
-  issuePrefix: string;
-  status: string;
+    id: string;
+    name: string;
+    issuePrefix: string;
+    status: string;
 }
 
 /**
@@ -24,24 +24,24 @@ interface BounceCandidateCompany {
  * renders rather than bouncing into a dead end.
  */
 export function resolveArchivedCompanyBounce(params: {
-  matchedCompany: BounceCandidateCompany | null;
-  selectedCompanyId: string | null;
-  companies: BounceCandidateCompany[];
+    matchedCompany: BounceCandidateCompany | null;
+    selectedCompanyId: string | null;
+    companies: BounceCandidateCompany[];
 }): BounceCandidateCompany | null {
-  const { matchedCompany, selectedCompanyId, companies } = params;
-  if (!matchedCompany || matchedCompany.status !== "archived") return null;
-  if (selectedCompanyId === matchedCompany.id) return null;
+    const {matchedCompany, selectedCompanyId, companies} = params;
+    if (!matchedCompany || matchedCompany.status !== "archived") return null;
+    if (selectedCompanyId === matchedCompany.id) return null;
 
-  const selectedActive = companies.find(
-    (company) => company.id === selectedCompanyId && company.status !== "archived",
-  );
-  return selectedActive ?? companies.find((company) => company.status !== "archived") ?? null;
+    const selectedActive = companies.find(
+        (company) => company.id === selectedCompanyId && company.status !== "archived",
+    );
+    return selectedActive ?? companies.find((company) => company.status !== "archived") ?? null;
 }
 
 export type CompanyArchiveDeparture =
-  | { kind: "company"; company: BounceCandidateCompany }
-  | { kind: "cloud_portfolio"; url: string }
-  | { kind: "companies_list" };
+    | { kind: "company"; company: BounceCandidateCompany }
+    | { kind: "cloud_portfolio"; url: string }
+    | { kind: "companies_list" };
 
 /**
  * Decides where the app should take the user after they archive a company
@@ -57,32 +57,32 @@ export type CompanyArchiveDeparture =
  * list, which shows the archived state and owns the unarchive affordance.
  */
 export function resolveCompanyArchiveDeparture(params: {
-  archivedCompanyId: string;
-  companies: BounceCandidateCompany[];
-  cloudPortfolioUrl: string | null;
+    archivedCompanyId: string;
+    companies: BounceCandidateCompany[];
+    cloudPortfolioUrl: string | null;
 }): CompanyArchiveDeparture {
-  const { archivedCompanyId, companies, cloudPortfolioUrl } = params;
-  const nextCompany = companies.find(
-    (company) => company.id !== archivedCompanyId && company.status !== "archived",
-  );
-  if (nextCompany) return { kind: "company", company: nextCompany };
-  if (cloudPortfolioUrl) return { kind: "cloud_portfolio", url: cloudPortfolioUrl };
-  return { kind: "companies_list" };
+    const {archivedCompanyId, companies, cloudPortfolioUrl} = params;
+    const nextCompany = companies.find(
+        (company) => company.id !== archivedCompanyId && company.status !== "archived",
+    );
+    if (nextCompany) return {kind: "company", company: nextCompany};
+    if (cloudPortfolioUrl) return {kind: "cloud_portfolio", url: cloudPortfolioUrl};
+    return {kind: "companies_list"};
 }
 
 export function shouldSyncCompanySelectionFromRoute(params: {
-  selectionSource: CompanySelectionSource;
-  selectedCompanyId: string | null;
-  routeCompanyId: string;
+    selectionSource: CompanySelectionSource;
+    selectedCompanyId: string | null;
+    routeCompanyId: string;
 }): boolean {
-  const { selectionSource, selectedCompanyId, routeCompanyId } = params;
+    const {selectionSource, selectedCompanyId, routeCompanyId} = params;
 
-  if (selectedCompanyId === routeCompanyId) return false;
+    if (selectedCompanyId === routeCompanyId) return false;
 
-  // Let manual company switches finish their remembered-path navigation first.
-  if (selectionSource === "manual" && selectedCompanyId) {
-    return false;
-  }
+    // Let manual company switches finish their remembered-path navigation first.
+    if (selectionSource === "manual" && selectedCompanyId) {
+        return false;
+    }
 
-  return true;
+    return true;
 }

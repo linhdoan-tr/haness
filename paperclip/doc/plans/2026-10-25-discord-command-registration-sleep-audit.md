@@ -2,7 +2,8 @@
 
 Parent: tool-health PR #17554, head `da4089960619d3da2112a4eed3cc7a3d97dbebf8`.
 The parent has 771 selected passing local tests, passing workspace typecheck and
-build, passing Actions checks, and fresh Greptile 5/5. Paperclip Review completed neutral with a 4/5 assessment and follow-ups for
+build, passing Actions checks, and fresh Greptile 5/5. Paperclip Review completed neutral with a 4/5 assessment and
+follow-ups for
 company fairness and real-producer coverage. It is not accepted or merged. This branch owns
 one newly separated reason from the existing chat-runtime inventory.
 
@@ -69,7 +70,6 @@ The worker is now wired into application startup, and runtime reconciliation no
 longer initiates registration. Runtime discovery and receipt projection remain
 separate. Publication and remote acceptance gates are still pending.
 
-
 ## Implemented scheduling foundation, October 25
 
 The store now exposes a normalized next deadline. A genuinely unowned namespace
@@ -129,7 +129,6 @@ must be reconciled before an instance can become quiet. Final evidence is in
 - Continue every remaining original inventory item and unresolved earlier PR gate.
   This foundation does not finish this slice or the full goal.
 
-
 ## Integrated owner and verification
 
 The production wiring and producer audit are complete for this slice; see
@@ -151,6 +150,7 @@ gives each due company a turn, with a rotating cursor across bounded passes.
 The isolated fairness helper commit is `e77979d4fc` for application to the parent.
 
 Local final evidence:
+
 - `/tmp/sleep19-fairness-after.log`: 41 tests pass (38 protocol/worker + 3 selection).
 - `/tmp/sleep19-discord-isolated.log`: 91 selected Discord integrations pass;
   1,327 deselected cases are not counted as passes.
@@ -174,7 +174,6 @@ Next gates: publish the stacked PR, complete all remote checks
 and reviews, repair the health parent's fairness and producer-coverage findings,
 and propagate its changes. Full original inventory and earlier unresolved CI
 remain required. No merge is authorized.
-
 
 Review at 58a1ac7595 identified a failed-item capacity regression in the shared
 coordinator and a quiet-window test that leaked spies on assertion failure. The
@@ -205,7 +204,6 @@ See [updated parent acceptance](../idle-discord-command-registration.md#updated-
 for normal integration of the repaired health and company-cleanup parents,
 127 targeted cases, corrected test selection, and the remaining remote gates.
 The source duty and its 26-file scope are unchanged.
-
 
 ## Acceptance after the company-deletion parent landed, October 27
 

@@ -1,72 +1,80 @@
 # Paperclip Chat Adapters UI Surfaces — v6
 
-> Historical revision. The current review is [`2026-09-04-chat-adapters-ui-surfaces-v8.md`](./2026-09-04-chat-adapters-ui-surfaces-v8.md). Managed-install and helper-first concepts below are not shipped requirements.
+> Historical revision. The current review is [
+`2026-09-04-chat-adapters-ui-surfaces-v8.md`](./2026-09-04-chat-adapters-ui-surfaces-v8.md). Managed-install and
+> helper-first concepts below are not shipped requirements.
 
 Date: 2026-09-04
 Paperclip base: `7b094724e65c04949706df638d497afb02c84b62`
 Historical review viewer: [Git archive](./wireframes-archive.md).
-Archived wireframes: [v6 SVG snapshot](https://github.com/paperclipai/paperclip/tree/1c4a45f0ef7d627aa98e4f3ae3116d4507386d1a/doc/plans/chat-adapters/wireframes-v6) ([archive and regeneration notes](./wireframes-archive.md))
-Minimum-setup specification: [`2026-09-04-chat-adapters-minimum-setup-v6.md`](./2026-09-04-chat-adapters-minimum-setup-v6.md)
+Archived
+wireframes: [v6 SVG snapshot](https://github.com/paperclipai/paperclip/tree/1c4a45f0ef7d627aa98e4f3ae3116d4507386d1a/doc/plans/chat-adapters/wireframes-v6)
+([archive and regeneration notes](./wireframes-archive.md))
+Minimum-setup specification: [
+`2026-09-04-chat-adapters-minimum-setup-v6.md`](./2026-09-04-chat-adapters-minimum-setup-v6.md)
 
 ## Relevance rule
 
-A setup screen may show only something the operator must click, copy, paste, upload, choose, or perform at the provider during that step. Do not repeat the selected agent, describe automatic Paperclip work, list capabilities, or show successful checks. Errors and unmet prerequisites appear only when they occur.
+A setup screen may show only something the operator must click, copy, paste, upload, choose, or perform at the provider
+during that step. Do not repeat the selected agent, describe automatic Paperclip work, list capabilities, or show
+successful checks. Errors and unmet prerequisites appear only when they occur.
 
 ## Current setup inventory
 
 - Slack: Add to Slack and a three-step customer-owned-App fallback converge on one test screen.
 - GitHub: App Manifest creation, repository installation, and test; existing App is an advanced fallback.
-- Microsoft Teams: one guided command, one install link, and test; manual Microsoft registration is an advanced fallback.
+- Microsoft Teams: one guided command, one install link, and test; manual Microsoft registration is an advanced
+  fallback.
 - Telegram: BotFather token and one private-message test.
 - Capabilities and health remain on Overview and the interaction walkthroughs, never in setup.
 
 ## Inventory
 
-| ID  | Group           | Surface                  | Title                                  | Desktop   | Mobile   |
-| --- | --------------- | ------------------------ | -------------------------------------- | --------- | -------- |
-| 01  | Start           | Shared                   | Connectors                             | 1280×800  | 375×812  |
-| 02  | Start           | Shared                   | Choose how to connect                  | 1280×800  | 375×812  |
-| 03  | Start           | Shared                   | Which agent do you want to chat with?  | 1280×800  | 375×812  |
-| 13  | Slack           | Setup                    | Add Maya to Slack                      | 1280×800  | 375×812  |
-| 42  | Slack           | Custom setup             | Create and install the Slack app       | 1280×800  | 375×1064 |
-| 43  | Slack           | Custom setup             | Connect the Slack app                  | 1280×800  | 375×1176 |
-| 41  | Slack           | Setup                    | Try Maya in Slack                      | 1280×800  | 375×944  |
-| 25  | Slack           | Overview                 | Slack overview                         | 1280×1472 | 375×1928 |
-| 14  | Slack           | Settings                 | Slack settings                         | 1280×1250 | 375×1676 |
-| 26  | Slack           | Access                   | Slack access                           | 1280×1256 | 375×1592 |
-| 27  | Slack           | Conversations            | Slack conversations                    | 1280×1160 | 375×1600 |
-| 28  | Slack           | Activity                 | Slack activity                         | 1280×1200 | 375×1640 |
-| 15  | Slack           | Conversation walkthrough | How Slack conversations work           | 1280×960  | 375×1320 |
-| 16  | GitHub          | Setup                    | Create Maya in GitHub                  | 1280×800  | 375×952  |
-| 45  | GitHub          | Setup                    | Choose GitHub repositories             | 1280×800  | 375×1000 |
-| 46  | GitHub          | Setup                    | Try Maya in GitHub                     | 1280×800  | 375×1000 |
-| 47  | GitHub          | Custom setup             | Connect an existing GitHub App         | 1280×960  | 375×1392 |
-| 29  | GitHub          | Overview                 | GitHub overview                        | 1280×1472 | 375×1928 |
-| 17  | GitHub          | Settings                 | GitHub settings                        | 1280×1178 | 375×1564 |
-| 30  | GitHub          | Access                   | GitHub access                          | 1280×1256 | 375×1592 |
-| 31  | GitHub          | Conversations            | GitHub conversations                   | 1280×1160 | 375×1600 |
-| 32  | GitHub          | Activity                 | GitHub activity                        | 1280×1200 | 375×1640 |
-| 18  | GitHub          | Conversation walkthrough | How GitHub conversations work          | 1280×960  | 375×1320 |
-| 19  | Microsoft Teams | Setup                    | Create Maya for Microsoft Teams        | 1280×800  | 375×1080 |
-| 49  | Microsoft Teams | Setup                    | Install Maya in Microsoft Teams        | 1280×800  | 375×888  |
-| 50  | Microsoft Teams | Setup                    | Try Maya in Microsoft Teams            | 1280×800  | 375×1000 |
-| 48  | Microsoft Teams | Custom setup             | Set up Microsoft manually              | 1280×1064 | 375×1496 |
-| 33  | Microsoft Teams | Overview                 | Microsoft Teams overview               | 1280×1472 | 375×1928 |
-| 20  | Microsoft Teams | Settings                 | Microsoft Teams settings               | 1280×1322 | 375×1788 |
-| 34  | Microsoft Teams | Access                   | Microsoft Teams access                 | 1280×1256 | 375×1592 |
-| 35  | Microsoft Teams | Conversations            | Microsoft Teams conversations          | 1280×1160 | 375×1600 |
-| 36  | Microsoft Teams | Activity                 | Microsoft Teams activity               | 1280×1200 | 375×1640 |
-| 21  | Microsoft Teams | Conversation walkthrough | How Microsoft Teams conversations work | 1280×960  | 375×1320 |
-| 22  | Telegram        | Setup                    | Create Maya in Telegram                | 1280×800  | 375×1128 |
-| 51  | Telegram        | Setup                    | Try Maya in Telegram                   | 1280×800  | 375×832  |
-| 37  | Telegram        | Overview                 | Telegram overview                      | 1280×1472 | 375×1928 |
-| 23  | Telegram        | Settings                 | Telegram settings                      | 1280×1322 | 375×1788 |
-| 38  | Telegram        | Access                   | Telegram access                        | 1280×1256 | 375×1592 |
-| 39  | Telegram        | Conversations            | Telegram conversations                 | 1280×1160 | 375×1600 |
-| 40  | Telegram        | Activity                 | Telegram activity                      | 1280×1200 | 375×1640 |
-| 24  | Telegram        | Conversation walkthrough | How Telegram conversations work        | 1280×960  | 375×1320 |
-| 11  | Paperclip       | Task                     | Externally bound task                  | 1280×800  | 375×812  |
-| 12  | Paperclip       | Agent                    | Agent Channels                         | 1280×800  | 375×812  |
+| ID | Group           | Surface                  | Title                                  | Desktop   | Mobile   |
+|----|-----------------|--------------------------|----------------------------------------|-----------|----------|
+| 01 | Start           | Shared                   | Connectors                             | 1280×800  | 375×812  |
+| 02 | Start           | Shared                   | Choose how to connect                  | 1280×800  | 375×812  |
+| 03 | Start           | Shared                   | Which agent do you want to chat with?  | 1280×800  | 375×812  |
+| 13 | Slack           | Setup                    | Add Maya to Slack                      | 1280×800  | 375×812  |
+| 42 | Slack           | Custom setup             | Create and install the Slack app       | 1280×800  | 375×1064 |
+| 43 | Slack           | Custom setup             | Connect the Slack app                  | 1280×800  | 375×1176 |
+| 41 | Slack           | Setup                    | Try Maya in Slack                      | 1280×800  | 375×944  |
+| 25 | Slack           | Overview                 | Slack overview                         | 1280×1472 | 375×1928 |
+| 14 | Slack           | Settings                 | Slack settings                         | 1280×1250 | 375×1676 |
+| 26 | Slack           | Access                   | Slack access                           | 1280×1256 | 375×1592 |
+| 27 | Slack           | Conversations            | Slack conversations                    | 1280×1160 | 375×1600 |
+| 28 | Slack           | Activity                 | Slack activity                         | 1280×1200 | 375×1640 |
+| 15 | Slack           | Conversation walkthrough | How Slack conversations work           | 1280×960  | 375×1320 |
+| 16 | GitHub          | Setup                    | Create Maya in GitHub                  | 1280×800  | 375×952  |
+| 45 | GitHub          | Setup                    | Choose GitHub repositories             | 1280×800  | 375×1000 |
+| 46 | GitHub          | Setup                    | Try Maya in GitHub                     | 1280×800  | 375×1000 |
+| 47 | GitHub          | Custom setup             | Connect an existing GitHub App         | 1280×960  | 375×1392 |
+| 29 | GitHub          | Overview                 | GitHub overview                        | 1280×1472 | 375×1928 |
+| 17 | GitHub          | Settings                 | GitHub settings                        | 1280×1178 | 375×1564 |
+| 30 | GitHub          | Access                   | GitHub access                          | 1280×1256 | 375×1592 |
+| 31 | GitHub          | Conversations            | GitHub conversations                   | 1280×1160 | 375×1600 |
+| 32 | GitHub          | Activity                 | GitHub activity                        | 1280×1200 | 375×1640 |
+| 18 | GitHub          | Conversation walkthrough | How GitHub conversations work          | 1280×960  | 375×1320 |
+| 19 | Microsoft Teams | Setup                    | Create Maya for Microsoft Teams        | 1280×800  | 375×1080 |
+| 49 | Microsoft Teams | Setup                    | Install Maya in Microsoft Teams        | 1280×800  | 375×888  |
+| 50 | Microsoft Teams | Setup                    | Try Maya in Microsoft Teams            | 1280×800  | 375×1000 |
+| 48 | Microsoft Teams | Custom setup             | Set up Microsoft manually              | 1280×1064 | 375×1496 |
+| 33 | Microsoft Teams | Overview                 | Microsoft Teams overview               | 1280×1472 | 375×1928 |
+| 20 | Microsoft Teams | Settings                 | Microsoft Teams settings               | 1280×1322 | 375×1788 |
+| 34 | Microsoft Teams | Access                   | Microsoft Teams access                 | 1280×1256 | 375×1592 |
+| 35 | Microsoft Teams | Conversations            | Microsoft Teams conversations          | 1280×1160 | 375×1600 |
+| 36 | Microsoft Teams | Activity                 | Microsoft Teams activity               | 1280×1200 | 375×1640 |
+| 21 | Microsoft Teams | Conversation walkthrough | How Microsoft Teams conversations work | 1280×960  | 375×1320 |
+| 22 | Telegram        | Setup                    | Create Maya in Telegram                | 1280×800  | 375×1128 |
+| 51 | Telegram        | Setup                    | Try Maya in Telegram                   | 1280×800  | 375×832  |
+| 37 | Telegram        | Overview                 | Telegram overview                      | 1280×1472 | 375×1928 |
+| 23 | Telegram        | Settings                 | Telegram settings                      | 1280×1322 | 375×1788 |
+| 38 | Telegram        | Access                   | Telegram access                        | 1280×1256 | 375×1592 |
+| 39 | Telegram        | Conversations            | Telegram conversations                 | 1280×1160 | 375×1600 |
+| 40 | Telegram        | Activity                 | Telegram activity                      | 1280×1200 | 375×1640 |
+| 24 | Telegram        | Conversation walkthrough | How Telegram conversations work        | 1280×960  | 375×1320 |
+| 11 | Paperclip       | Task                     | Externally bound task                  | 1280×800  | 375×812  |
+| 12 | Paperclip       | Agent                    | Agent Channels                         | 1280×800  | 375×812  |
 
 ## Annotation and action notes
 
@@ -112,8 +120,10 @@ Purpose: Install Maya in your Slack workspace.
 
 Actions:
 
-- **Add Maya to Slack:** Opens Slack's Add to Slack flow. The operator chooses a workspace and approves the installation; Slack then returns to the Try Maya step.
-- **Set up a custom Slack app:** Opens the customer-owned Slack App instructions for self-hosted deployments or organizations that cannot use Add to Slack.
+- **Add Maya to Slack:** Opens Slack's Add to Slack flow. The operator chooses a workspace and approves the
+  installation; Slack then returns to the Try Maya step.
+- **Set up a custom Slack app:** Opens the customer-owned Slack App instructions for self-hosted deployments or
+  organizations that cannot use Add to Slack.
 
 Rationale: Nothing else on this page requires operator attention.
 
@@ -127,8 +137,10 @@ Purpose: Paperclip prepared a Slack App Manifest for Maya.
 
 Actions:
 
-- **Open Slack app setup:** Opens Slack's official app-from-manifest URL with Paperclip's generated manifest encoded in the link.
-- **Continue after installing:** Advances to the two credential fields after the operator has installed the new app in Slack.
+- **Open Slack app setup:** Opens Slack's official app-from-manifest URL with Paperclip's generated manifest encoded in
+  the link.
+- **Continue after installing:** Advances to the two credential fields after the operator has installed the new app in
+  Slack.
 
 Rationale: The custom path gives exact provider instructions without exposing Paperclip's automatic configuration.
 
@@ -142,7 +154,8 @@ Purpose: Copy two values from the Slack app settings.
 
 Actions:
 
-- **Connect Slack app:** Stores both values write-only and verifies the Slack bot identity and required scopes before continuing.
+- **Connect Slack app:** Stores both values write-only and verifies the Slack bot identity and required scopes before
+  continuing.
 - **Back:** Returns to the Slack creation instructions without saving partially entered values.
 
 Rationale: A customer-owned Slack App cannot return these values to Paperclip, so both fields are necessary.
@@ -157,7 +170,8 @@ Purpose: Start one task and reply to it once.
 
 Actions:
 
-- **Open Slack:** Opens the installed workspace while Paperclip waits for the root mention and thread reply to complete setup.
+- **Open Slack:** Opens the installed workspace while Paperclip waits for the root mention and thread reply to complete
+  setup.
 
 Rationale: Installation health and automatic verification do not belong on an instruction screen.
 
@@ -178,7 +192,8 @@ Purpose: Scope, task boundaries, and necessary provider operations.
 
 1. Reach is an operator choice and is always bounded by the Slack installation and actual bot membership.
 2. Root mention, native thread creation, subscribed replies, and DM task boundaries are explicit.
-3. Delivery is read-only status; only credential rotation and installation repair require operator action here. Slack capabilities are reported on Overview and demonstrated in the walkthrough, never configured here.
+3. Delivery is read-only status; only credential rotation and installation repair require operator action here. Slack
+   capabilities are reported on Overview and demonstrated in the walkthrough, never configured here.
 
 Rationale: Settings remains provider-specific and outside onboarding.
 
@@ -237,7 +252,8 @@ Purpose: Create a dedicated GitHub App from Paperclip's prepared manifest.
 
 Actions:
 
-- **Create in GitHub:** Posts Paperclip's App Manifest to GitHub. GitHub returns to Paperclip after creation, and Paperclip stores the returned App credentials.
+- **Create in GitHub:** Posts Paperclip's App Manifest to GitHub. GitHub returns to Paperclip after creation, and
+  Paperclip stores the returned App credentials.
 - **Use an existing GitHub App:** Opens the advanced path for an App the organization already owns.
 
 Rationale: The manifest already fixes permissions, events, and webhook configuration.
@@ -252,7 +268,8 @@ Purpose: Install Maya where people should be able to mention it.
 
 Actions:
 
-- **Install in GitHub:** Opens GitHub's App installation page and returns the installation and selected repository IDs to Paperclip.
+- **Install in GitHub:** Opens GitHub's App installation page and returns the installation and selected repository IDs
+  to Paperclip.
 
 Rationale: There is no Paperclip form to duplicate GitHub's repository picker.
 
@@ -281,11 +298,14 @@ Purpose: Update the App in GitHub, then provide its identity credentials.
 
 Actions:
 
-- **Copy Paperclip webhook settings:** Copies the endpoint URL and generated webhook secret needed in the existing GitHub App settings.
-- **Connect and verify:** Stores the PEM file write-only, authenticates as the App, and verifies webhook, events, and least-privilege permissions.
+- **Copy Paperclip webhook settings:** Copies the endpoint URL and generated webhook secret needed in the existing
+  GitHub App settings.
+- **Connect and verify:** Stores the PEM file write-only, authenticates as the App, and verifies webhook, events, and
+  least-privilege permissions.
 - **Back:** Returns to the credential-free App Manifest path.
 
-Rationale: Existing Apps lack the manifest callback, so this advanced page contains the complete minimum manual configuration.
+Rationale: Existing Apps lack the manifest callback, so this advanced page contains the complete minimum manual
+configuration.
 
 ### 29 · GitHub overview
 
@@ -303,8 +323,10 @@ Rationale: Overview remains provider-specific and outside onboarding.
 Purpose: Scope, task boundaries, and necessary provider operations.
 
 1. Repository and conversation-surface reach are the only content-scope choices.
-2. Existing GitHub objects supply the issue boundary; optional non-mention activation remains an explicit workflow choice.
-3. Host, private-key rotation, and installation drift are operational settings. GitHub response capabilities are reported on Overview and demonstrated in the walkthrough, never configured here.
+2. Existing GitHub objects supply the issue boundary; optional non-mention activation remains an explicit workflow
+   choice.
+3. Host, private-key rotation, and installation drift are operational settings. GitHub response capabilities are
+   reported on Overview and demonstrated in the walkthrough, never configured here.
 
 Rationale: Settings remains provider-specific and outside onboarding.
 
@@ -347,7 +369,8 @@ Purpose: The provider-native interaction and fallback model.
 
 1. Ari mentions the bot in an existing GitHub issue, PR conversation, or inline review thread.
 2. Maya acknowledges with a reaction and one GitHub-Flavored Markdown comment rather than opening another thread.
-3. Paperclip binds that exact GitHub object or review thread to one assigned issue; PR conversation and inline review stay distinct.
+3. Paperclip binds that exact GitHub object or review thread to one assigned issue; PR conversation and inline review
+   stay distinct.
 4. Later comments continue the same issue, while bot-authored comments and duplicate deliveries are ignored.
 5. Progress edits the existing comment; files and governed actions use authenticated Paperclip links.
 
@@ -363,10 +386,12 @@ Purpose: Run one command to register Maya with Microsoft.
 
 Actions:
 
-- **Copy setup command:** Copies a one-time Paperclip command that invokes Microsoft's Teams Developer CLI, signs the operator in, creates the Teams App and bot registration, and sends the resulting identity to this setup draft.
+- **Copy setup command:** Copies a one-time Paperclip command that invokes Microsoft's Teams Developer CLI, signs the
+  operator in, creates the Teams App and bot registration, and sends the resulting identity to this setup draft.
 - **Set up Microsoft manually:** Opens the Azure/Teams manual fallback for tenants that cannot run the guided command.
 
-Rationale: The helper collapses Microsoft registration into one attended command while Microsoft remains the authority for sign-in and tenant policy.
+Rationale: The helper collapses Microsoft registration into one attended command while Microsoft remains the authority
+for sign-in and tenant policy.
 
 ### 49 · Install Maya in Microsoft Teams
 
@@ -378,7 +403,8 @@ Purpose: Open the Microsoft install page and add the app.
 
 Actions:
 
-- **Install Maya in Teams:** Opens the install link returned by Microsoft. Tenant policy may route the same request to an administrator for approval.
+- **Install Maya in Teams:** Opens the install link returned by Microsoft. Tenant policy may route the same request to
+  an administrator for approval.
 
 Rationale: Microsoft's CLI returns an install link, so normal setup should use it directly.
 
@@ -392,7 +418,8 @@ Purpose: Start one task in a channel post.
 
 Actions:
 
-- **Open Microsoft Teams:** Opens Teams while Paperclip waits for the first authenticated mention and reply to complete setup.
+- **Open Microsoft Teams:** Opens Teams while Paperclip waits for the first authenticated mention and reply to complete
+  setup.
 
 Rationale: The final provider event is the verification; no installation report is shown first.
 
@@ -408,10 +435,12 @@ Purpose: Create the bot in Microsoft, then paste the three identity values.
 Actions:
 
 - **Copy Paperclip endpoint:** Copies the public messaging endpoint that must be entered on the Azure Bot resource.
-- **Connect and create Teams app:** Stores the client secret write-only, verifies Microsoft bot authentication, and creates the installable Teams app and install link.
+- **Connect and create Teams app:** Stores the client secret write-only, verifies Microsoft bot authentication, and
+  creates the installable Teams app and install link.
 - **Back:** Returns to the guided one-command setup.
 
-Rationale: The manual fallback is longer because Microsoft has no manifest callback equivalent; no optional Azure choices are exposed.
+Rationale: The manual fallback is longer because Microsoft has no manifest callback equivalent; no optional Azure
+choices are exposed.
 
 ### 33 · Microsoft Teams overview
 
@@ -430,7 +459,8 @@ Purpose: Scope, task boundaries, and necessary provider operations.
 
 1. Tenant, installed team/channel, personal, and group-chat reach are explicit scope choices.
 2. Channel threads and linear-conversation active tasks are different, visible issue boundaries.
-3. Bot identity, RSC, Graph consent, and installation drift are the only provider-level operations. Teams capabilities are reported on Overview and demonstrated in the walkthrough, never configured here.
+3. Bot identity, RSC, Graph consent, and installation drift are the only provider-level operations. Teams capabilities
+   are reported on Overview and demonstrated in the walkthrough, never configured here.
 
 Rationale: Settings remains provider-specific and outside onboarding.
 
@@ -472,9 +502,11 @@ Rationale: Activity remains provider-specific and outside onboarding.
 Purpose: The provider-native interaction and fallback model.
 
 1. Ari mentions Maya in a new Teams channel post; that post and its replies are the native thread.
-2. Maya acknowledges under the post. If the installed permissions cannot deliver unmentioned replies, the bot says to mention Maya again.
+2. Maya acknowledges under the post. If the installed permissions cannot deliver unmentioned replies, the bot says to
+   mention Maya again.
 3. Paperclip creates one assigned issue and records tenant, team/channel, thread, and external participant attribution.
-4. Replies, files, and Adaptive Card or task-module actions continue only when current Teams delivery and Paperclip permissions allow.
+4. Replies, files, and Adaptive Card or task-module actions continue only when current Teams delivery and Paperclip
+   permissions allow.
 5. DMs may stream natively; channel and group output buffers or edits, with targeted-message, DM, or text-link fallback.
 
 Rationale: Capabilities are demonstrated here, not configured during setup.
@@ -504,7 +536,8 @@ Purpose: Send the bot its first message.
 
 Actions:
 
-- **Open Maya in Telegram:** Opens the bot's t.me link while Paperclip waits for the first verified private message to complete setup.
+- **Open Maya in Telegram:** Opens the bot's t.me link while Paperclip waits for the first verified private message to
+  complete setup.
 
 Rationale: A private chat is Telegram's shortest path from BotFather token to a working Paperclip conversation.
 
@@ -525,7 +558,8 @@ Purpose: Scope, task boundaries, and necessary provider operations.
 
 1. Chat, topic, DM, and optional user reach are real scope choices.
 2. DM/group active tasks and forum-topic bindings make Telegram's non-Slack boundaries explicit.
-3. Delivery is read-only status; privacy mode and token rotation are the only provider operations exposed here. Telegram capabilities are reported on Overview and demonstrated in the walkthrough, never configured here.
+3. Delivery is read-only status; privacy mode and token rotation are the only provider operations exposed here. Telegram
+   capabilities are reported on Overview and demonstrated in the walkthrough, never configured here.
 
 Rationale: Settings remains provider-specific and outside onboarding.
 
@@ -569,8 +603,10 @@ Purpose: The provider-native interaction and fallback model.
 1. In a DM, Ari's first message creates the active issue; New task or /new deliberately starts another.
 2. In a privacy-on group, @maya starts work and replying to Maya continues; unrelated group traffic is not consumed.
 3. A forum topic can bind one issue through message_thread_id when the bot is present and allowed.
-4. Paperclip shows the active issue and makes the linear-chat boundary explicit instead of implying a Slack-style native thread.
-5. Maya uses throttled post/edit and inline buttons; unsupported or governed actions return text or DM with a Paperclip link.
+4. Paperclip shows the active issue and makes the linear-chat boundary explicit instead of implying a Slack-style native
+   thread.
+5. Maya uses throttled post/edit and inline buttons; unsupported or governed actions return text or DM with a Paperclip
+   link.
 
 Rationale: Capabilities are demonstrated here, not configured during setup.
 

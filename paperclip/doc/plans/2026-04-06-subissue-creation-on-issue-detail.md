@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-04-06
 Audience: Product and engineering
 Related:
+
 - `ui/src/pages/IssueDetail.tsx`
 - `ui/src/components/IssueProperties.tsx`
 - `ui/src/components/NewIssueDialog.tsx`
@@ -28,7 +29,8 @@ This is a UI-first change. The backend already supports child issue creation wit
 
 ### 2.1 Existing child issue display
 
-`ui/src/pages/IssueDetail.tsx` already derives `childIssues` by filtering the company issue list on `parentId === issue.id`.
+`ui/src/pages/IssueDetail.tsx` already derives `childIssues` by filtering the company issue list on
+`parentId === issue.id`.
 
 Current limitation:
 
@@ -37,11 +39,13 @@ Current limitation:
 
 ### 2.2 Existing properties pane
 
-`ui/src/components/IssueProperties.tsx` shows `Blocked by`, `Blocking`, and `Parent`, but it has no sub-issue section or child issue affordance.
+`ui/src/components/IssueProperties.tsx` shows `Blocked by`, `Blocking`, and `Parent`, but it has no sub-issue section or
+child issue affordance.
 
 ### 2.3 Existing dialog state
 
-`ui/src/context/DialogContext.tsx` can open the global new-issue dialog with defaults such as status, priority, project, assignee, title, and description.
+`ui/src/context/DialogContext.tsx` can open the global new-issue dialog with defaults such as status, priority, project,
+assignee, title, and description.
 
 Current limitation:
 
@@ -57,7 +61,8 @@ The create-issue validator already accepts `parentId`.
 - `parentId` for parent-child issue relationships
 - `parentId` as the default workspace inheritance source when `inheritExecutionWorkspaceFromIssueId` is not provided
 
-That means the required API and workspace inheritance behavior already exist. No server or schema change is required for the first pass.
+That means the required API and workspace inheritance behavior already exist. No server or schema change is required for
+the first pass.
 
 ## 3. Proposed Implementation
 
@@ -67,8 +72,8 @@ Extend `NewIssueDefaults` in `ui/src/context/DialogContext.tsx` with:
 
 - `parentId?: string`
 - optional parent display metadata for the dialog header, for example:
-  - `parentIdentifier?: string`
-  - `parentTitle?: string`
+    - `parentIdentifier?: string`
+    - `parentTitle?: string`
 
 This keeps the dialog self-contained and avoids re-fetching parent context purely for presentation.
 
@@ -86,7 +91,8 @@ Both entry points should pass:
 - `parentTitle: issue.title`
 - `projectId: issue.projectId ?? undefined`
 
-Using the current issue's `projectId` preserves the common expectation that sub-issues stay inside the same project unless the operator changes it in the dialog.
+Using the current issue's `projectId` preserves the common expectation that sub-issues stay inside the same project
+unless the operator changes it in the dialog.
 
 No special assignee default should be forced in V1.
 
@@ -127,7 +133,8 @@ Important constraint:
 - this parent context row should only render when the dialog was opened with sub-issue defaults
 - opening the dialog from global create actions should remain unchanged and should not expose a generic parent control
 
-That preserves the requested UX boundary: sub-issue creation is intentional, not part of the default create-issue surface.
+That preserves the requested UX boundary: sub-issue creation is intentional, not part of the default create-issue
+surface.
 
 ## 3.6 Query invalidation and refresh behavior
 
@@ -138,9 +145,11 @@ The existing create success handler in `NewIssueDialog` already invalidates:
 - `queryKeys.issues.list(companyId)`
 - issue-related list badges
 
-That should be enough for the parent `IssueDetail` view to recompute `childIssues` after creation because it derives children from the company issue list query.
+That should be enough for the parent `IssueDetail` view to recompute `childIssues` after creation because it derives
+children from the company issue list query.
 
-If the detail page ever moves away from the full company issue list, this should be revisited, but it does not require additional work for the current architecture.
+If the detail page ever moves away from the full company issue list, this should be revisited, but it does not require
+additional work for the current architecture.
 
 ## 4. Implementation Order
 
@@ -155,17 +164,17 @@ If the detail page ever moves away from the full company issue list, this should
 Add focused UI tests covering:
 
 1. `IssueDetail`
-   - `Sub-issues` tab shows `Add sub-issue` when there are zero children
-   - clicking the action opens the dialog with parent defaults
+    - `Sub-issues` tab shows `Add sub-issue` when there are zero children
+    - clicking the action opens the dialog with parent defaults
 
 2. `IssueProperties`
-   - the properties pane renders the sub-issue section
-   - `Add sub-issue` remains available when there are no child issues
+    - the properties pane renders the sub-issue section
+    - `Add sub-issue` remains available when there are no child issues
 
 3. `NewIssueDialog`
-   - when opened with `parentId`, submit payload includes `parentId`
-   - sub-issue-specific copy appears only in that mode
-   - when opened normally, no parent UI is shown and payload is unchanged
+    - when opened with `parentId`, submit payload includes `parentId`
+    - sub-issue-specific copy appears only in that mode
+    - when opened normally, no parent UI is shown and payload is unchanged
 
 No backend test expansion is required unless implementation discovers a client/server contract gap.
 

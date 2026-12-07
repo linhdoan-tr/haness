@@ -45,15 +45,14 @@ tooltips, never invented synonyms ("system tool", "built-in", etc. are forbidden
 The page must answer, at all times and on every viewport, four questions: who is the agent,
 what runs it, what control plane it talks to, and whether this session is live.
 
-1. **Three identity chips**, rendered in the issue header and never hidden by scroll
-   (header is sticky):
-   - `Real Codex` — cyan chip, only when the active session mode is `live`. In `fake` mode the
-     chip reads `Fake agent`; in `replay` it reads `Replay`.
-   - `Real runnerd` — neutral chip with a live process dot (pulse while a runnerd session is
-     attached; static gray when detached). Shown in `live` mode only; `fake`/`replay` show
-     `In-process runner`.
-   - `Mock Paperclip` — amber chip, shown in **all** modes. Tooltip: "All issue records are
-     mock. No real Paperclip API is reachable."
+1. **Three identity chips**, rendered in the issue header and never hidden by scroll (header is sticky):
+    - `Real Codex` — cyan chip, only when the active session mode is `live`. In `fake` mode the
+      chip reads `Fake agent`; in `replay` it reads `Replay`.
+    - `Real runnerd` — neutral chip with a live process dot (pulse while a runnerd session is
+      attached; static gray when detached). Shown in `live` mode only; `fake`/`replay` show
+      `In-process runner`.
+    - `Mock Paperclip` — amber chip, shown in **all** modes. Tooltip: "All issue records are
+      mock. No real Paperclip API is reachable."
 2. **Mode is data, not styling**: the root element carries `data-session-mode="live|fake|replay"`
    and the chips render from the server-reported session record. A session artifact with
    `mode=fake` must be visually distinguishable from `live` in every screenshot (Revision 4
@@ -88,12 +87,12 @@ what runs it, what control plane it talks to, and whether this session is live.
 ```
 
 - The **thread is the primary readable surface**. Default panel state is **collapsed**; the
-  user's open/width choice persists per browser (`localStorage`), and deep links may force it
-  (§10). The page never leads with raw protocol events.
+  user's open/width choice persists per browser (`localStorage`), and deep links may force it (§10). The page never
+  leads with raw protocol events.
 - Thread column measure: max-width 760px, centered in the remaining space; `text-sm` body
   scale per the Paperclip type ramp.
-- Debug panel: right side, resizable 320–640px with a keyboard-operable splitter
-  (`role="separator"`, `aria-valuenow`), collapse toggle in the header (`Evidence` button with
+- Debug panel: right side, resizable 320–640px with a keyboard-operable splitter (`role="separator"`, `aria-valuenow`),
+  collapse toggle in the header (`Evidence` button with
   open/closed state).
 - Below 1100px viewport width the panel switches from side-by-side to an overlay sheet from
   the right (same content, same tab order), so the thread column never drops below ~600px.
@@ -108,13 +107,12 @@ what runs it, what control plane it talks to, and whether this session is live.
   header (pattern validated in the Scenario chat mobile review; a drawer was rejected there and
   stays rejected). Thread is default. Badge on `Evidence` shows the current turn's
   authorization-denial count when nonzero.
-- Composer is fixed to the bottom of the `Thread` segment, above the keyboard inset
-  (`env(safe-area-inset-bottom)`).
+- Composer is fixed to the bottom of the `Thread` segment, above the keyboard inset (`env(safe-area-inset-bottom)`).
 - **No horizontal page scroll at 390px** (`document.scrollingElement.scrollWidth <=
   clientWidth` is an automated acceptance check). `pre`/code/diff blocks wrap or scroll inside
   their own container only.
-- Touch targets ≥ 44×44 CSS px for every actionable element, including chip tooltips
-  (tap-to-toggle on touch), accordion headers, and interaction-card controls.
+- Touch targets ≥ 44×44 CSS px for every actionable element, including chip tooltips (tap-to-toggle on touch), accordion
+  headers, and interaction-card controls.
 
 ## 3. Thread item taxonomy
 
@@ -122,37 +120,37 @@ Every thread item renders from a **mock-core record or canonical event** — the
 no state authority, computes no claim/policy/parity result, and never mutates mock state
 outside an interaction response (§5). Items in chronological order, grouped by turn:
 
-| # | Item | Source | Anatomy |
-|---|------|--------|---------|
-| T1 | **User message** | thread record | Right-aligned bubble style is **not** used; Paperclip comment card with author "You (board user)", timestamp, markdown body. |
-| T2 | **Agent response** | model output items | Comment card, author = agent identity chip (`Fake agent` / `Real Codex`), streaming state per §6. Model prose only — never confused with durable records (see T3). |
-| T3 | **Durable progress comment** | `report_progress` / `answer_status_question` `operation_result` | Distinct comment card with a `Recorded to mock thread` marker (filled corner tag + tooltip naming the semantic operation). This is the visual boundary between ephemeral model text (T2) and durable mock records. |
-| T4 | **Tool activity strip** | semantic call + typed result | One line per call inside the turn group: status glyph (`✓ ok`, `✕ denied`, `⏳ running`), operation id (`write_document`), one-line human summary, `›` expander. Expanded: request args (redacted per rules), typed result, and a `View in Evidence` link that opens the debug panel pre-filtered to that call. Strips are collapsed by default; a turn shows at most 3 strips + `N more…` expander (progressive disclosure). |
-| T5 | **Interaction card** | `request_human_input` record | §5. Rendered at its chronological position. |
-| T6 | **Document card** | `write_document` result | Document key + title, revision chain (`r3 → r4`), author, `View diff` (opens Evidence → State), and stale marker when a later revision exists. |
-| T7 | **Deliverable card** | `register_deliverable` result | File/ref name, kind (attachment bytes / external ref / workspace file), size, registered-by, download affordance for attachment-backed deliverables. |
-| T8 | **Dependency / delegation card** | optional-op results (`create_task`, `set_dependencies`, …) | Created mock child issues with identifiers and blocker edges (`MCK-32 blocks MCK-31`). |
-| T9 | **Disposition card** | `finish_task` / `block_task` / `request_review` result | Terminal banner card: new status via StatusBadge, explanation body, named blocker owner where applicable. After a terminal disposition the composer enters `disabled` (§6). |
-| T10 | **Denial notice** | typed policy denial (`operation_result` with deny) | Inline red-bordered strip variant of T4: `✕ create_task — denied: missing grant su:read_or_write`. Shows deny reason **from the authorization record verbatim**; never leaks protected state or credentials. |
-| T11 | **System notice** | `runtime_decision_record` (wake, checkout, reconciliation, budget stop, session events) | One-line, muted, icon + text (e.g. `⚙ Wake: issue_blockers_resolved → turn 3 started`). Progressive disclosure into Evidence → Control plane. Never a card; system notices must read quieter than work content. |
+| #   | Item                             | Source                                                                                  | Anatomy                                                                                                                                                                                                                                                                                                                                                                                                                         |
+|-----|----------------------------------|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| T1  | **User message**                 | thread record                                                                           | Right-aligned bubble style is **not** used; Paperclip comment card with author "You (board user)", timestamp, markdown body.                                                                                                                                                                                                                                                                                                    |
+| T2  | **Agent response**               | model output items                                                                      | Comment card, author = agent identity chip (`Fake agent` / `Real Codex`), streaming state per §6. Model prose only — never confused with durable records (see T3).                                                                                                                                                                                                                                                              |
+| T3  | **Durable progress comment**     | `report_progress` / `answer_status_question` `operation_result`                         | Distinct comment card with a `Recorded to mock thread` marker (filled corner tag + tooltip naming the semantic operation). This is the visual boundary between ephemeral model text (T2) and durable mock records.                                                                                                                                                                                                              |
+| T4  | **Tool activity strip**          | semantic call + typed result                                                            | One line per call inside the turn group: status glyph (`✓ ok`, `✕ denied`, `⏳ running`), operation id (`write_document`), one-line human summary, `›` expander. Expanded: request args (redacted per rules), typed result, and a `View in Evidence` link that opens the debug panel pre-filtered to that call. Strips are collapsed by default; a turn shows at most 3 strips + `N more…` expander (progressive disclosure). |
+| T5  | **Interaction card**             | `request_human_input` record                                                            | §5. Rendered at its chronological position.                                                                                                                                                                                                                                                                                                                                                                                     |
+| T6  | **Document card**                | `write_document` result                                                                 | Document key + title, revision chain (`r3 → r4`), author, `View diff` (opens Evidence → State), and stale marker when a later revision exists.                                                                                                                                                                                                                                                                                  |
+| T7  | **Deliverable card**             | `register_deliverable` result                                                           | File/ref name, kind (attachment bytes / external ref / workspace file), size, registered-by, download affordance for attachment-backed deliverables.                                                                                                                                                                                                                                                                            |
+| T8  | **Dependency / delegation card** | optional-op results (`create_task`, `set_dependencies`, …)                              | Created mock child issues with identifiers and blocker edges (`MCK-32 blocks MCK-31`).                                                                                                                                                                                                                                                                                                                                          |
+| T9  | **Disposition card**             | `finish_task` / `block_task` / `request_review` result                                  | Terminal banner card: new status via StatusBadge, explanation body, named blocker owner where applicable. After a terminal disposition the composer enters `disabled` (§6).                                                                                                                                                                                                                                                     |
+| T10 | **Denial notice**                | typed policy denial (`operation_result` with deny)                                      | Inline red-bordered strip variant of T4: `✕ create_task — denied: missing grant su:read_or_write`. Shows deny reason **from the authorization record verbatim**; never leaks protected state or credentials.                                                                                                                                                                                                                   |
+| T11 | **System notice**                | `runtime_decision_record` (wake, checkout, reconciliation, budget stop, session events) | One-line, muted, icon + text (e.g. `⚙ Wake: issue_blockers_resolved → turn 3 started`). Progressive disclosure into Evidence → Control plane. Never a card; system notices must read quieter than work content.                                                                                                                                                                                                                |
 
 Turn grouping: each turn renders a hairline group header `Turn N · <mode> · <n> tool calls ·
 <hh:mm:ss>` binding T2/T4/T5-T10 items produced within it. Thread auto-follows the newest item
-only while the user is at the bottom; a `Jump to latest` pill appears when scrolled up
-(≥ 300px) or when new items arrive off-screen.
+only while the user is at the bottom; a `Jump to latest` pill appears when scrolled up (≥ 300px) or when new items
+arrive off-screen.
 
 ## 4. Composer contract
 
 States (mutually exclusive; `data-composer-state` attribute is the test/screenshot hook):
 
-| State | Trigger | Visual | Controls |
-|-------|---------|--------|----------|
-| `ready` | session attached, no active turn, issue non-terminal | normal input, `Send` primary | Send (Cmd/Ctrl+Enter), attach disabled in Capability |
-| `sending` | message posted, turn not yet streaming | input cleared, inline spinner on Send | Send disabled |
-| `streaming` | active turn | input stays **editable** (steer), primary button becomes `Stop` (destructive-outline), helper text `Codex is working — send to steer, or stop the turn.` | Send = steer (queued as next user input), Stop |
-| `waiting` | pending interaction card requires the user | input disabled, helper `Answer the pending request above to continue.` with an anchor link that scrolls to and focuses the pending card | none |
-| `reconnecting` | transport lost | input disabled, helper `Reconnecting… your session is preserved.` | Retry now |
-| `disabled` | terminal disposition, replay mode, or budget stop | input disabled with reason line (`Issue is done`, `Replay is read-only`, `Budget limit reached`) | New scenario / Reset |
+| State          | Trigger                                              | Visual                                                                                                                                                   | Controls                                             |
+|----------------|------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| `ready`        | session attached, no active turn, issue non-terminal | normal input, `Send` primary                                                                                                                             | Send (Cmd/Ctrl+Enter), attach disabled in Capability |
+| `sending`      | message posted, turn not yet streaming               | input cleared, inline spinner on Send                                                                                                                    | Send disabled                                        |
+| `streaming`    | active turn                                          | input stays **editable** (steer), primary button becomes `Stop` (destructive-outline), helper text `Codex is working — send to steer, or stop the turn.` | Send = steer (queued as next user input), Stop       |
+| `waiting`      | pending interaction card requires the user           | input disabled, helper `Answer the pending request above to continue.` with an anchor link that scrolls to and focuses the pending card                  | none                                                 |
+| `reconnecting` | transport lost                                       | input disabled, helper `Reconnecting… your session is preserved.`                                                                                        | Retry now                                            |
+| `disabled`     | terminal disposition, replay mode, or budget stop    | input disabled with reason line (`Issue is done`, `Replay is read-only`, `Budget limit reached`)                                                         | New scenario / Reset                                 |
 
 Draft text survives refresh (localStorage per session id). Stop never discards the transcript;
 a stopped turn's partial output stays in the thread with a `Stopped by user` marker on the
@@ -168,8 +166,8 @@ Kinds and their answer controls:
 - `questions` (ask_user_questions): typed form — per-question control (radio/select/short
   text), one submit.
 - `confirmation` (request_confirmation): target summary + Accept / Reject buttons; reject
-  reason textarea when the payload requires it. **Revision-bound**: the card shows the target
-  (`plan · r4`) and links the exact revision.
+  reason textarea when the payload requires it. **Revision-bound**: the card shows the target (`plan · r4`) and links
+  the exact revision.
 - `checkbox` (request_checkbox_confirmation): checkbox list with min/max enforcement,
   default-selected ids, Accept label / Reject label from payload.
 - `suggest_tasks`: proposed-task list (title + description); board accepts a subset; accepted
@@ -187,18 +185,18 @@ from the page.
 
 **State matrix (all states are required and visually distinct):**
 
-| State | Store shape | Card treatment |
-|-------|------------|----------------|
-| `pending` | status `pending` | Accent left border (violet), controls enabled, `Waiting for you` chip, focus lands on first control when the card is the reason the composer is `waiting`. |
-| `submitting` | in flight | Controls disabled, inline spinner. |
-| `accepted` | status `accepted` | Green check chip `Accepted`, chosen values summarized inline, controls collapse to read-only summary. |
-| `answered` | status `answered` | Same as accepted with `Answered` chip (questions / verdicts complete). |
-| `rejected` | status `rejected` | Red chip `Changes requested`, reason quoted in the card. |
-| `stale_target` | status `expired`, `result.outcome=stale_target` | Gray chip `Stale — plan moved to r5`, link to the superseding revision, controls removed, body dimmed (see revision 2). |
-| `superseded_by_comment` | status `expired`, `result.outcome=superseded_by_comment` | Gray chip `Superseded by a later comment`, link to that comment. |
-| `expired` | status `expired`, no outcome | Gray chip `Expired <relative time>`. |
-| `withdrawn` | status `cancelled`, `result.outcome=withdrawn` | Gray chip `Withdrawn`, optional reason. |
-| `issue_closed` | status `cancelled`/`expired`, `result.outcome=issue_closed` | Gray chip `Issue closed`. |
+| State                   | Store shape                                                 | Card treatment                                                                                                                                             |
+|-------------------------|-------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `pending`               | status `pending`                                            | Accent left border (violet), controls enabled, `Waiting for you` chip, focus lands on first control when the card is the reason the composer is `waiting`. |
+| `submitting`            | in flight                                                   | Controls disabled, inline spinner.                                                                                                                         |
+| `accepted`              | status `accepted`                                           | Green check chip `Accepted`, chosen values summarized inline, controls collapse to read-only summary.                                                      |
+| `answered`              | status `answered`                                           | Same as accepted with `Answered` chip (questions / verdicts complete).                                                                                     |
+| `rejected`              | status `rejected`                                           | Red chip `Changes requested`, reason quoted in the card.                                                                                                   |
+| `stale_target`          | status `expired`, `result.outcome=stale_target`             | Gray chip `Stale — plan moved to r5`, link to the superseding revision, controls removed, body dimmed (see revision 2).                                    |
+| `superseded_by_comment` | status `expired`, `result.outcome=superseded_by_comment`    | Gray chip `Superseded by a later comment`, link to that comment.                                                                                           |
+| `expired`               | status `expired`, no outcome                                | Gray chip `Expired <relative time>`.                                                                                                                       |
+| `withdrawn`             | status `cancelled`, `result.outcome=withdrawn`              | Gray chip `Withdrawn`, optional reason.                                                                                                                    |
+| `issue_closed`          | status `cancelled`/`expired`, `result.outcome=issue_closed` | Gray chip `Issue closed`.                                                                                                                                  |
 
 Resolved/expired cards are durable history: they stay in the thread at their chronological
 position, are keyboard-reachable, and expose `View request evidence` linking the debug panel
@@ -229,8 +227,8 @@ mock state, not from browser memory.
 - **Replay**: mode `replay` re-renders a recorded run from canonical events. Composer
   `disabled` (`Replay is read-only`), identity chip row shows `Replay` + `Mock Paperclip`,
   and a top progress strip allows step/next-turn/play-all with a deterministic `?at=<ordinal>`
-  deep-link parameter. Replay of a `fake` recording must still be labeled as fake-derived
-  (chip `Replay · fake source`) so replay evidence can never satisfy a live criterion.
+  deep-link parameter. Replay of a `fake` recording must still be labeled as fake-derived (chip `Replay · fake source`)
+  so replay evidence can never satisfy a live criterion.
 - **Stop/Reset/Replay/Scenario controls** live in the header on desktop; on mobile
   Replay/Reset/Scenario collapse into `⋯`, Stop stays exposed while a turn is active (§2.2).
 
@@ -321,8 +319,8 @@ Follow the Paperclip design language without importing the product `ui/` package
 ### 10.1 Route scheme
 
 - Base route: `#/issue/<fixtureProfile>` (e.g. `#/issue/hb-baseline`). Scenario/fixture ids
-  come from 7A `fixtureProfile`; per-case evidence uses the 7A `browserEvidenceRecipe` path
-  (`<group>/<case-id>`) as the canonical evidence id.
+  come from 7A `fixtureProfile`; per-case evidence uses the 7A `browserEvidenceRecipe` path (`<group>/<case-id>`) as the
+  canonical evidence id.
 - Screenshot state param: `?shot=<slug>` seeds the named deterministic state below in `fake`
   mode with: fixed clock (all timestamps render from fixture time), animations/caret/pulse
   disabled, network idle, fonts loaded.
@@ -337,20 +335,20 @@ Viewports: desktop `1440×900`, mobile `390×844`. Output path:
 `.paperclip-local/evidence/capability/ui/<slug>--<desktop|mobile>.png` (package-local). Every capture
 also asserts `scrollWidth <= clientWidth` on the scrolling element at 390×844.
 
-| Slug | Seeded state | Must be visible |
-|------|--------------|-----------------|
-| `thread-baseline` | settled 3-turn fake run on `hb-baseline` | header w/ 3 identity chips + mode; T1/T2/T3/T4 items; turn headers; composer `ready` |
-| `turn-streaming` | mid-turn stream | streaming indicator, composer `streaming` w/ Stop, editable steer input |
-| `interaction-question-pending` | `ix-questions-01` pending card | typed question form, `Waiting for you` chip, composer `waiting` w/ anchor helper |
-| `interaction-confirmation-pending` | `ix-confirmation-plan-01` pending | revision-bound target (`plan · r4`) on card, Accept/Reject, reject-reason affordance |
-| `interaction-resolved-mixed` | history incl. accepted + rejected + `stale_target` + `superseded_by_comment` | four visually distinct resolved/expired treatments per §5 |
-| `denial-optional-tool` | denied `create_task` (missing `su:read_or_write`) | T10 denial strip w/ verbatim deny reason; Evidence badge increment |
-| `document-revision` | `dp-plan-doc-01` after `write_document` | T6 card w/ revision chain `r3 → r4` + View diff |
-| `deliverable-registered` | `ar-upload-before-done-01` | T7 deliverable card w/ kind + registered-by |
-| `disposition-terminal` | `st-done-comment-01` finished | T9 terminal card, StatusBadge `done`, composer `disabled` w/ reason |
-| `debug-panel-open` | baseline + `?panel=authorization` | desktop: panel open at 384px w/ 8 sections, authorization records; mobile: `Evidence` segment active |
-| `reconnect-banner` | forced transport drop | amber reconnect banner, composer `reconnecting`, frozen stream glyph |
-| `replay-mode` | replay of recorded fake run `?at=12` | `Replay · fake source` chip, read-only composer, progress strip |
+| Slug                               | Seeded state                                                                 | Must be visible                                                                                      |
+|------------------------------------|------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| `thread-baseline`                  | settled 3-turn fake run on `hb-baseline`                                     | header w/ 3 identity chips + mode; T1/T2/T3/T4 items; turn headers; composer `ready`                 |
+| `turn-streaming`                   | mid-turn stream                                                              | streaming indicator, composer `streaming` w/ Stop, editable steer input                              |
+| `interaction-question-pending`     | `ix-questions-01` pending card                                               | typed question form, `Waiting for you` chip, composer `waiting` w/ anchor helper                     |
+| `interaction-confirmation-pending` | `ix-confirmation-plan-01` pending                                            | revision-bound target (`plan · r4`) on card, Accept/Reject, reject-reason affordance                 |
+| `interaction-resolved-mixed`       | history incl. accepted + rejected + `stale_target` + `superseded_by_comment` | four visually distinct resolved/expired treatments per §5                                            |
+| `denial-optional-tool`             | denied `create_task` (missing `su:read_or_write`)                            | T10 denial strip w/ verbatim deny reason; Evidence badge increment                                   |
+| `document-revision`                | `dp-plan-doc-01` after `write_document`                                      | T6 card w/ revision chain `r3 → r4` + View diff                                                      |
+| `deliverable-registered`           | `ar-upload-before-done-01`                                                   | T7 deliverable card w/ kind + registered-by                                                          |
+| `disposition-terminal`             | `st-done-comment-01` finished                                                | T9 terminal card, StatusBadge `done`, composer `disabled` w/ reason                                  |
+| `debug-panel-open`                 | baseline + `?panel=authorization`                                            | desktop: panel open at 384px w/ 8 sections, authorization records; mobile: `Evidence` segment active |
+| `reconnect-banner`                 | forced transport drop                                                        | amber reconnect banner, composer `reconnecting`, frozen stream glyph                                 |
+| `replay-mode`                      | replay of recorded fake run `?at=12`                                         | `Replay · fake source` chip, read-only composer, progress strip                                      |
 
 Determinism rule: two captures of the same slug/viewport from a clean checkout must be
 pixel-identical (the Scenario chat byte-identical bar). Anything time-, random-, or
@@ -401,8 +399,8 @@ other expired-family cards (§5). Measured against the card surface in the dark
 theme, that renders the card's text at ~3.16:1, which fails §9.5's 4.5:1 bar and
 the blocking axe gate in §9.7 — the two rules cannot both hold.
 
-§9 wins because it is the blocking gate. "Dimmed" is now specified as a
-**recessed treatment**: the card drops to the sunken surface token and its
+§9 wins because it is the blocking gate. "Dimmed" is now specified as a **recessed treatment**: the card drops to the
+sunken surface token and its
 secondary text drops to the muted-foreground token, both of which clear 4.5:1.
 The gray state chip, removed controls, and neutral left border are unchanged, so
 the card still reads as history at a glance.
@@ -410,20 +408,21 @@ the card still reads as history at a glance.
 Implemented in `devtools/issue-thread/src/issue-thread.css` and covered by the
 axe gate on the `interaction-resolved-mixed` slug at both viewports.
 
-### Revision 3 — `interaction-resolved-mixed` capture framing (2026-08-10, written by the contract owner during the 7G gate)
+### Revision 3 —
+`interaction-resolved-mixed` capture framing (2026-08-10, written by the contract owner during the 7G gate)
 
 Revision 1's §10.2 row required four resolved/expired card treatments visible
 in the `interaction-resolved-mixed` frame. Two of this contract's own rules
 make that impossible in one capture: §10.1's settle signal ends with
 auto-scroll to the latest thread item, and the §5/§8 card anatomy makes four
-resolved cards ~1100px tall — taller than either viewport. The seeded history
-(answered + accepted + rejected + `stale_target` + `superseded_by_comment`)
+resolved cards ~1100px tall — taller than either viewport. The seeded history (answered + accepted + rejected +
+`stale_target` + `superseded_by_comment`)
 cannot fit one auto-scrolled frame.
 
-The row now reads: the seeded state must contain **all five** treatments
-(answered, accepted, rejected, `stale_target`, `superseded_by_comment`), the
-frame shows the latest-scrolled portion with the expired-family chips
-(`Stale …`, `Superseded …`) fully visible, and the visual distinctness of all
+The row now reads: the seeded state must contain **all five** treatments (answered, accepted, rejected, `stale_target`,
+`superseded_by_comment`), the
+frame shows the latest-scrolled portion with the expired-family chips (`Stale …`, `Superseded …`) fully visible, and the
+visual distinctness of all
 five treatments is asserted by the browser suite plus a scrolled review pass
 at the gate. Splitting the slug into two frames was rejected because the
 24-PNG matrix count is referenced by the 7F/7K evidence and the §9.7 axe gate.

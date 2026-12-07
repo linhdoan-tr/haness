@@ -48,6 +48,8 @@ type SidebarShellProps = {
   children: ReactNode;
   /** Whether the sidebar occupies space at all (mobile back-compat / hidden). */
   open: boolean;
+  /** Optional persistent icon navigation when the expanded panel is collapsed. */
+  collapsedContent?: ReactNode;
   resizable?: boolean;
   storageKey?: string;
   className?: string;
@@ -56,6 +58,7 @@ type SidebarShellProps = {
 export function SidebarShell({
   children,
   open,
+  collapsedContent,
   resizable = false,
   storageKey = "paperclip.sidebar.width",
   className,
@@ -77,7 +80,7 @@ export function SidebarShell({
   useEffect(() => { cancelReset(); }, [open, cancelReset]);
 
   const canResize = resizable && open;
-  const sidebarStyle = useMemo(() => ({ width: open ? `${width}px` : "0px" }), [open, width]);
+  const sidebarStyle = useMemo(() => ({ width: open ? `${width}px` : collapsedContent ? "var(--sidebar-rail-width)" : "0px" }), [open, width, collapsedContent]);
 
   const commitWidth = useCallback(
     (nextWidth: number, animate = false) => {
@@ -150,13 +153,13 @@ export function SidebarShell({
   );
 
   return (
-    <div ref={shellRef} className={cn("sidebar-shell relative h-full shrink-0", className)} style={sidebarStyle}
+    <div ref={shellRef} inert={!open && !collapsedContent} className={cn("sidebar-shell relative h-full shrink-0", className)} style={sidebarStyle}
       data-width-resetting={resetting && canResize && !isResizing || undefined} onTransitionEnd={onResetTransitionEnd}>
       <div
         className="sidebar-shell-panel absolute inset-y-0 left-0 flex flex-col overflow-hidden z-0"
         style={sidebarStyle}
       >
-        {children}
+        {open ? children : collapsedContent ?? children}
       </div>
       {canResize ? (
         <div

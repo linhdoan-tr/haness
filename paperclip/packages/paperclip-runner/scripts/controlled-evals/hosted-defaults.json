@@ -39,14 +39,35 @@
     "reference": "committed-hosted-defaults",
     "runner": "github-hosted",
     "components": [
-      { "component": "ci_compute", "maxUsd": "1", "reference": "operator-github-hosted-reservation-not-invoice" },
-      { "component": "artifact_storage", "maxUsd": "1", "reference": "operator-private-history-reservation-not-invoice" },
-      { "component": "observability", "maxUsd": "9", "reference": "operator-reservation-pending-vendor-reconciliation" },
-      { "component": "shared_subscription", "maxUsd": "0", "reference": "existing-subscription-shown-separately" }
+      {
+        "component": "ci_compute",
+        "maxUsd": "1",
+        "reference": "operator-github-hosted-reservation-not-invoice"
+      },
+      {
+        "component": "artifact_storage",
+        "maxUsd": "1",
+        "reference": "operator-private-history-reservation-not-invoice"
+      },
+      {
+        "component": "observability",
+        "maxUsd": "9",
+        "reference": "operator-reservation-pending-vendor-reconciliation"
+      },
+      {
+        "component": "shared_subscription",
+        "maxUsd": "0",
+        "reference": "existing-subscription-shown-separately"
+      }
     ]
   },
   "observability": {
-    "capture": { "assistantResponses": false, "toolContent": false, "toolDetails": false, "userPrompts": false },
+    "capture": {
+      "assistantResponses": false,
+      "toolContent": false,
+      "toolDetails": false,
+      "userPrompts": false
+    },
     "nativeLimits": {
       "maxConcurrent": 1,
       "maxExpandedBytes": 16777216,

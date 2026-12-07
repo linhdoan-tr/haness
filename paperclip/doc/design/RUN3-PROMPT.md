@@ -1,6 +1,8 @@
 # Run 3 — Component convergence: guide + /goal prompt
 
-Executes the approved component-convergence scope from `DECISION-SHEET.md`: C5 (hand-rolled cards → `Card`, pills → `Badge`), C11 (sidebar agents rows → `SidebarNavItem`), C2/C3 (investigate-first items), plus the AgentDetail story coverage gap.
+Executes the approved component-convergence scope from `DECISION-SHEET.md`: C5 (hand-rolled cards → `Card`, pills →
+`Badge`), C11 (sidebar agents rows → `SidebarNavItem`), C2/C3 (investigate-first items), plus the AgentDetail story
+coverage gap.
 
 ## Which directory?
 
@@ -12,19 +14,23 @@ git fetch origin && git worktree add ../paperclip-run3 -b design/component-conve
 cd ../paperclip-run3 && pnpm install
 ```
 
-**If #9134 is still open:** reuse the existing worktree (it has everything installed and the baselines present) on a stacked branch —
+**If #9134 is still open:** reuse the existing worktree (it has everything installed and the baselines present) on a
+stacked branch —
 
 ```bash
 cd ~/Projects/DEV/paperclip-design-simplify
 git checkout -b design/component-convergence
 ```
 
-Either way: launch `claude` from inside that directory, type `/goal`, paste the block below. The session inherits DESIGN.md and these docs automatically.
+Either way: launch `claude` from inside that directory, type `/goal`, paste the block below. The session inherits
+DESIGN.md and these docs automatically.
 
 ## What to expect
 
-- Mostly unattended, roughly a day. Unlike Run 1, small visible deltas are *expected* (a border tone here, 1px of padding there) — the guardrails force every one to be exported for your review and individually revertable.
-- After the goal clears: open `doc/design/run3-review/` (before/after images for every story the run changed), skim, and revert any commit whose look you reject. Each conversion is its own commit.
+- Mostly unattended, roughly a day. Unlike Run 1, small visible deltas are *expected* (a border tone here, 1px of
+  padding there) — the guardrails force every one to be exported for your review and individually revertable.
+- After the goal clears: open `doc/design/run3-review/` (before/after images for every story the run changed), skim, and
+  revert any commit whose look you reject. Each conversion is its own commit.
 
 ## The /goal paste block
 

@@ -37,15 +37,15 @@ The earlier [Explore zero-downtime Railway deploy](codex://threads/01a1836e-8c8e
 plan included remotely persisted native controller checkpoints. Much of that work
 has since landed. Build on it instead of introducing another checkpoint store.
 
-| Existing capability | Owner / evidence inspected |
-| --- | --- |
-| Encrypted, company/task/run-bound PRP checkpoints in Postgres | [`native-runner-checkpoint.ts`](../../server/src/services/native-runtime/native-runner-checkpoint.ts), [`native_runner_checkpoints`](../../packages/db/src/schema/native_runner_checkpoints.ts); landed in `09ad9adce2` / PR #17439 |
-| Opaque checkpoint codec, restore, authenticated replay cursor and persistence-before-effect barriers | [`durable-prp-control-plane.ts`](../../packages/paperclip-runner/src/control-plane/durable-prp-control-plane.ts) |
-| Expiring ownership, controller generations, stale-writer fencing and isolated renewal/checkpoint pools | [`native-restart-recovery.ts`](../../server/src/services/native-runtime/native-restart-recovery.ts), [`native-execution-lease.ts`](../../server/src/services/native-runtime/native-execution-lease.ts) |
-| Active remote reattachment from DB state and the admitted Runner artifact | [`native-session-executor.ts`](../../server/src/services/native-runtime/native-session-executor.ts), `executePaperclipNativeSessionWithinScope` |
-| Bounded database discovery of prior task/session checkpoints | [`native-session-resume.ts`](../../server/src/services/native-runtime/native-session-resume.ts) |
-| Empty-controller-directory, receipt-recovery, concurrency, retention and SQL-cost tests | [`native-runner-restart-recovery.integration.test.ts`](../../server/src/services/native-runtime/native-runner-restart-recovery.integration.test.ts), [continuity runbook](../testing-native-remote-continuity.md) |
-| Read-only active-run upgrade eligibility | [`heartbeat/upgrade-readiness.ts`](../../server/src/services/heartbeat/upgrade-readiness.ts); landed in `567c043b17` / PR #18037 |
+| Existing capability                                                                                    | Owner / evidence inspected                                                                                                                                                                                                          |
+|--------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Encrypted, company/task/run-bound PRP checkpoints in Postgres                                          | [`native-runner-checkpoint.ts`](../../server/src/services/native-runtime/native-runner-checkpoint.ts), [`native_runner_checkpoints`](../../packages/db/src/schema/native_runner_checkpoints.ts); landed in `09ad9adce2` / PR #17439 |
+| Opaque checkpoint codec, restore, authenticated replay cursor and persistence-before-effect barriers   | [`durable-prp-control-plane.ts`](../../packages/paperclip-runner/src/control-plane/durable-prp-control-plane.ts)                                                                                                                    |
+| Expiring ownership, controller generations, stale-writer fencing and isolated renewal/checkpoint pools | [`native-restart-recovery.ts`](../../server/src/services/native-runtime/native-restart-recovery.ts), [`native-execution-lease.ts`](../../server/src/services/native-runtime/native-execution-lease.ts)                              |
+| Active remote reattachment from DB state and the admitted Runner artifact                              | [`native-session-executor.ts`](../../server/src/services/native-runtime/native-session-executor.ts), `executePaperclipNativeSessionWithinScope`                                                                                     |
+| Bounded database discovery of prior task/session checkpoints                                           | [`native-session-resume.ts`](../../server/src/services/native-runtime/native-session-resume.ts)                                                                                                                                     |
+| Empty-controller-directory, receipt-recovery, concurrency, retention and SQL-cost tests                | [`native-runner-restart-recovery.integration.test.ts`](../../server/src/services/native-runtime/native-runner-restart-recovery.integration.test.ts), [continuity runbook](../testing-native-remote-continuity.md)                   |
+| Read-only active-run upgrade eligibility                                                               | [`heartbeat/upgrade-readiness.ts`](../../server/src/services/heartbeat/upgrade-readiness.ts); landed in `567c043b17` / PR #18037                                                                                                    |
 
 The related [Enable uninterrupted agent upgrades](codex://threads/01a15e84-545f-7023-a854-9a642cbc76e1)
 chat reports actual PAP staging replacements preserving active executions. It is
@@ -89,14 +89,14 @@ already reconstruct sufficient state through their callers.
 
 ### One durable source for each kind of state
 
-| State | Durable owner | Local treatment |
-| --- | --- | --- |
-| PRP authentication, command receipts, control events and replay state | Existing encrypted `native_runner_checkpoints` | Reconstructed cache/marker |
-| Run authority and finalization | Existing `native_run_finalizations`, run and issue locks | No local substitute |
-| Provider/session snapshot and native reuse compatibility | Existing run profile plus a versioned native recovery envelope where fields are missing | Reconstructed supervisor projection |
-| Session lookup | Existing task-session pointer and bounded prior-run selection | Never depends on directory enumeration or a marker |
-| Provider process, provider history and unacknowledged outbox | Surviving remote Runner/sandbox | Never copied from an older controller cache over live state |
-| Workspace descriptors, manifests, archives and provider backup blobs | Their existing workspace/backup owners, with remote durability supplied by that workstream | Logical references; independent eligibility requirement |
+| State                                                                 | Durable owner                                                                              | Local treatment                                             |
+|-----------------------------------------------------------------------|--------------------------------------------------------------------------------------------|-------------------------------------------------------------|
+| PRP authentication, command receipts, control events and replay state | Existing encrypted `native_runner_checkpoints`                                             | Reconstructed cache/marker                                  |
+| Run authority and finalization                                        | Existing `native_run_finalizations`, run and issue locks                                   | No local substitute                                         |
+| Provider/session snapshot and native reuse compatibility              | Existing run profile plus a versioned native recovery envelope where fields are missing    | Reconstructed supervisor projection                         |
+| Session lookup                                                        | Existing task-session pointer and bounded prior-run selection                              | Never depends on directory enumeration or a marker          |
+| Provider process, provider history and unacknowledged outbox          | Surviving remote Runner/sandbox                                                            | Never copied from an older controller cache over live state |
+| Workspace descriptors, manifests, archives and provider backup blobs  | Their existing workspace/backup owners, with remote durability supplied by that workstream | Logical references; independent eligibility requirement     |
 
 Keep Runner's codec and opaque record contract in the Runner package. Native
 runtime owns session selection, compatibility, and the server-side recovery
@@ -266,11 +266,11 @@ relax persistence-before-effect guarantees to meet a performance target.
 
 ## Implementation slices
 
-| Slice | Owned surfaces and useful result | Dependency / review evidence |
-| --- | --- | --- |
-| 1. Complete native recovery state | Native checkpoint adapter, executor persistence/lookup, session-resume owner and focused tests. Normal active, warm and per-turn paths reconstruct with no local marker or supervisor file. | Reuse landed checkpoint work; first reproduce the exact missing path. Test current local mode and incompatible-session barriers. Add only demonstrated missing envelope fields. |
-| 2. Replacement ownership and compatibility | Native lifecycle, shared recovery scheduling, shutdown wiring, retention and internal upgrade diagnostics. Competing servers hand off safely, and historical sessions have an honest eligibility path. | Slice 1; real Postgres ownership races, natural expiry, stale callbacks, Stop, migration/read compatibility and rollback tests. Keep heartbeat wiring small. |
-| 3. Application and hosted qualification | Existing restart supervisor/Product E2E suites, continuity docs and acceptance evidence. Two replacements preserve execution and later continuation. | Slices 1–2; workspace durability dependency for full-home cases. Real immutable A/B releases and compatible rollback; no synthetic claims of Daytona qualification. |
+| Slice                                      | Owned surfaces and useful result                                                                                                                                                                       | Dependency / review evidence                                                                                                                                                    |
+|--------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1. Complete native recovery state          | Native checkpoint adapter, executor persistence/lookup, session-resume owner and focused tests. Normal active, warm and per-turn paths reconstruct with no local marker or supervisor file.            | Reuse landed checkpoint work; first reproduce the exact missing path. Test current local mode and incompatible-session barriers. Add only demonstrated missing envelope fields. |
+| 2. Replacement ownership and compatibility | Native lifecycle, shared recovery scheduling, shutdown wiring, retention and internal upgrade diagnostics. Competing servers hand off safely, and historical sessions have an honest eligibility path. | Slice 1; real Postgres ownership races, natural expiry, stale callbacks, Stop, migration/read compatibility and rollback tests. Keep heartbeat wiring small.                    |
+| 3. Application and hosted qualification    | Existing restart supervisor/Product E2E suites, continuity docs and acceptance evidence. Two replacements preserve execution and later continuation.                                                   | Slices 1–2; workspace durability dependency for full-home cases. Real immutable A/B releases and compatible rollback; no synthetic claims of Daytona qualification.             |
 
 Tests and documentation travel with the behavior they verify. These are review
 boundaries, not a fixed PR count. Combine tightly coupled implementation where
@@ -279,20 +279,20 @@ default branch and reconcile the active upgrades chat before writing source.
 
 ## Acceptance matrix
 
-| Scenario | Required result and independently inspectable evidence |
-| --- | --- |
-| Fresh active remote run; graceful replacement | Same run, Runner process/start identity, provider session and active turn; one provider start, one final result |
-| SIGKILL and absent controller storage | Normal startup claims after natural expiry; no manually edited lease, injected recovery marker or manual restore call |
-| Output-only gap and pending tool/decision | Authenticated cursor recovers; pending input settles once; independent business receipt/effect count confirms no duplicate mutation |
-| Completion while disconnected or during shutdown | Accepted result, accounting and finalization survive; incomplete persistence resumes without another provider turn |
-| Completed warm and per-turn sessions | B can discover the correct source from DB; a later C continues it after B's controller storage is removed; no new provider session solely because a marker was missing |
-| Warm config changes | Verified close/suspend and permitted saved-history resume; never incorrectly reuse changed credentials, tool contract or workspace |
-| Old and new server overlap | B respects A's live lease; only one successor wins; delayed A cannot checkpoint, ACK, dispatch or finalize after losing ownership |
-| Stop, revoked access, pause and cross-company attempts | Saved intent and current authorization prevail; no recovery bypass or delayed mutation |
-| Corrupt/missing checkpoint, key or unsupported version | Precise ineligibility/hold; no silent fallback, replay, key generation or destruction of the last recoverable copy |
-| Existing records and rollback | Valid local state can be imported under authority; unsupported state stays explicit; compatible prior release reads newly written records |
-| Cleanup and idle | Selected checkpoints survive cleanup races; settled/idle states issue no new recurring SQL or network work; next legitimate producer reactivates recovery |
-| Full application with empty homes | A → B → C uses the normal API/admission path and independently verifies the saved result; blocked until required workspace/backup dependencies are remotely durable |
+| Scenario                                               | Required result and independently inspectable evidence                                                                                                                 |
+|--------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Fresh active remote run; graceful replacement          | Same run, Runner process/start identity, provider session and active turn; one provider start, one final result                                                        |
+| SIGKILL and absent controller storage                  | Normal startup claims after natural expiry; no manually edited lease, injected recovery marker or manual restore call                                                  |
+| Output-only gap and pending tool/decision              | Authenticated cursor recovers; pending input settles once; independent business receipt/effect count confirms no duplicate mutation                                    |
+| Completion while disconnected or during shutdown       | Accepted result, accounting and finalization survive; incomplete persistence resumes without another provider turn                                                     |
+| Completed warm and per-turn sessions                   | B can discover the correct source from DB; a later C continues it after B's controller storage is removed; no new provider session solely because a marker was missing |
+| Warm config changes                                    | Verified close/suspend and permitted saved-history resume; never incorrectly reuse changed credentials, tool contract or workspace                                     |
+| Old and new server overlap                             | B respects A's live lease; only one successor wins; delayed A cannot checkpoint, ACK, dispatch or finalize after losing ownership                                      |
+| Stop, revoked access, pause and cross-company attempts | Saved intent and current authorization prevail; no recovery bypass or delayed mutation                                                                                 |
+| Corrupt/missing checkpoint, key or unsupported version | Precise ineligibility/hold; no silent fallback, replay, key generation or destruction of the last recoverable copy                                                     |
+| Existing records and rollback                          | Valid local state can be imported under authority; unsupported state stays explicit; compatible prior release reads newly written records                              |
+| Cleanup and idle                                       | Selected checkpoints survive cleanup races; settled/idle states issue no new recurring SQL or network work; next legitimate producer reactivates recovery              |
+| Full application with empty homes                      | A → B → C uses the normal API/admission path and independently verifies the saved result; blocked until required workspace/backup dependencies are remotely durable    |
 
 ## Feedback path and verification
 
@@ -399,10 +399,16 @@ candidate; the later check dispositions are recorded below. The paired
 300-controller/10,000-task workload now includes actual snapshot persistence.
 Its initial host pilot missed throughput gates; the subsequent isolated Linux
 measurements are recorded below. Database cost acceptance, distinct-release application startup,
-compatible rollback, and native Daytona qualification remain open. The published Daytona qualification image was independently resolved from successful
+compatible rollback, and native Daytona qualification remain open. The published Daytona qualification image was
+independently resolved from successful
 workflow 40709784515 to `sha256:b38ed051d00fed409092d354eea9ae1b01fb232bcb7d5a187ed763382dda2d0b`
 (source `8fe5d5defcdfb55a1b9049a801cfa5498629cebc`). The exact Linux Runner was
-extracted from that image. The local attempt failed during the environment probe before agent creation. A read-only lookup independently returned `DaytonaAuthenticationError: Invalid credentials`. The private database and cleanup obligation remain preserved. The protected single-cell workflow [41093316372](https://github.com/paperclipai/paperclip/actions/runs/41093316372), targeting `512cc6d6dc`, was cancelled during image/artifact builds before provider allocation so acceptance can use the rebased candidate. Its protected secret is separate from the invalid local fixture.
+extracted from that image. The local attempt failed during the environment probe before agent creation. A read-only
+lookup independently returned `DaytonaAuthenticationError: Invalid credentials`. The private database and cleanup
+obligation remain preserved. The protected single-cell
+workflow [41093316372](https://github.com/paperclipai/paperclip/actions/runs/41093316372), targeting `512cc6d6dc`, was
+cancelled during image/artifact builds before provider allocation so acceptance can use the rebased candidate. Its
+protected secret is separate from the invalid local fixture.
 No production deployment or complete zero-downtime acceptance is claimed.
 
 Failures retained in the implementation record: sandbox listener denial and host
@@ -439,7 +445,6 @@ columns it actually needs. The initial paired 300-controller ABBA comparison
 completed every offered operation with no ownership losses, but candidate latency
 and CPU increased above the investigation threshold. It is not performance
 acceptance. A new paired run will measure the narrower snapshot projection.
-
 
 Qualification update at `512cc6d6dc`: the snapshot port now combines coordinator
 and run locks into one statement, with a database-clock check after both waits.
@@ -478,7 +483,6 @@ qualify distinct installed A/B/A artifacts; then resolve review on the draft
 PR. Current server startup smoke and three-controller component tests are useful
 layer-specific evidence, not substitutes for those remaining gates.
 
-
 The full local `pnpm test:run` attempt was stopped after roughly 45 minutes while
 still progressing through the general chat suite. Its output is retained at
 `/tmp/native-controller-full-tests.log`; it is incomplete, not a pass. Broad
@@ -486,7 +490,6 @@ checks will run on hosted Linux for the rebased candidate. The broad E2E support
 rerun with two workers was also stopped before rebasing; focused support checks
 remain the completed evidence. A separate `server-config.test.ts` diagnostic
 confirmed the original restricted run's `listen EPERM` cause.
-
 
 ### Rebased review and qualification follow-up
 
@@ -526,7 +529,6 @@ the next replacement still continues the same provider history. Prepared-task
 resumed and failed-read/retry cases also pass for Codex and Claude fixtures.
 These are scripted-provider component results with remote workspace storage
 available, not live Daytona or distinct-release acceptance.
-
 
 ### Bounded qualification campaign on October 30
 

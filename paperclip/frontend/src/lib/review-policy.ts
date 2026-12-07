@@ -1,5 +1,5 @@
-import { UserCheck, UserMinus, type LucideIcon } from "lucide-react";
-import { ISSUE_REVIEW_POLICIES, type IssueReviewPolicy } from "@paperclipai/shared";
+import {type LucideIcon, UserCheck, UserMinus} from "lucide-react";
+import {ISSUE_REVIEW_POLICIES, type IssueReviewPolicy} from "@paperclipai/shared";
 
 /**
  * Copy for an issue's `reviewPolicy` (PAP-16506 P4).
@@ -20,35 +20,35 @@ import { ISSUE_REVIEW_POLICIES, type IssueReviewPolicy } from "@paperclipai/shar
  */
 
 export interface IssueReviewPolicyBadge {
-  value: IssueReviewPolicy;
-  /** Badge text. */
-  label: string;
-  /** Tooltip — the rule the server enforces, spelled out. */
-  description: string;
-  Icon: LucideIcon;
+    value: IssueReviewPolicy;
+    /** Badge text. */
+    label: string;
+    /** Tooltip — the rule the server enforces, spelled out. */
+    description: string;
+    Icon: LucideIcon;
 }
 
 /** Only the constrained policies are shown; `anyone` is the silent default. */
 const BADGES: Partial<Record<IssueReviewPolicy, IssueReviewPolicyBadge>> = {
-  not_creator: {
-    value: "not_creator",
-    label: "Anyone else",
-    description: "Anyone except whoever asked for the review can approve it.",
-    Icon: UserMinus,
-  },
-  human_only: {
-    value: "human_only",
-    label: "Human only",
-    description: "Only a person can approve this review. Agents cannot give the verdict.",
-    Icon: UserCheck,
-  },
+    not_creator: {
+        value: "not_creator",
+        label: "Anyone else",
+        description: "Anyone except whoever asked for the review can approve it.",
+        Icon: UserMinus,
+    },
+    human_only: {
+        value: "human_only",
+        label: "Human only",
+        description: "Only a person can approve this review. Agents cannot give the verdict.",
+        Icon: UserCheck,
+    },
 };
 
 /** Mid-sentence wording for activity lines and field-change receipts. */
 const VALUE_LABELS: Record<IssueReviewPolicy, string> = {
-  anyone: "anyone",
-  not_creator: "anyone else",
-  human_only: "human only",
+    anyone: "anyone",
+    not_creator: "anyone else",
+    human_only: "human only",
 };
 
 /**
@@ -56,10 +56,10 @@ const VALUE_LABELS: Record<IssueReviewPolicy, string> = {
  * common case, since an unset column means the default "anyone can approve".
  */
 export function issueReviewPolicyBadge(
-  policy: IssueReviewPolicy | null | undefined,
+    policy: IssueReviewPolicy | null | undefined,
 ): IssueReviewPolicyBadge | null {
-  if (typeof policy !== "string") return null;
-  return BADGES[policy as IssueReviewPolicy] ?? null;
+    if (typeof policy !== "string") return null;
+    return BADGES[policy as IssueReviewPolicy] ?? null;
 }
 
 /**
@@ -67,10 +67,10 @@ export function issueReviewPolicyBadge(
  * cleared column must read "anyone" rather than "none".
  */
 export function formatReviewPolicyValue(value: unknown): string {
-  if (value === null || value === undefined) return VALUE_LABELS.anyone;
-  if (typeof value !== "string") return VALUE_LABELS.anyone;
-  // Forward-compatible: a policy this build does not know reads as itself.
-  return VALUE_LABELS[value as IssueReviewPolicy] ?? value.replace(/_/g, " ");
+    if (value === null || value === undefined) return VALUE_LABELS.anyone;
+    if (typeof value !== "string") return VALUE_LABELS.anyone;
+    // Forward-compatible: a policy this build does not know reads as itself.
+    return VALUE_LABELS[value as IssueReviewPolicy] ?? value.replace(/_/g, " ");
 }
 
 /**
@@ -78,11 +78,11 @@ export function formatReviewPolicyValue(value: unknown): string {
  * unrecognised → `null`, which every consumer treats as the default.
  */
 export function readIssueReviewPolicyMetadata(
-  metadata: Record<string, unknown> | null | undefined,
+    metadata: Record<string, unknown> | null | undefined,
 ): IssueReviewPolicy | null {
-  const raw = metadata?.reviewPolicy;
-  if (typeof raw !== "string") return null;
-  return (ISSUE_REVIEW_POLICIES as readonly string[]).includes(raw)
-    ? (raw as IssueReviewPolicy)
-    : null;
+    const raw = metadata?.reviewPolicy;
+    if (typeof raw !== "string") return null;
+    return (ISSUE_REVIEW_POLICIES as readonly string[]).includes(raw)
+        ? (raw as IssueReviewPolicy)
+        : null;
 }

@@ -16,7 +16,7 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
   push:
-    branches: [master]
+    branches: [ master ]
 permissions:
   contents: read
 jobs:
@@ -30,7 +30,7 @@ jobs:
           POSTGRES_USER: paperclip
           POSTGRES_PASSWORD: backup-qualification-fixture
           POSTGRES_DB: backup_source_test
-        ports: ['5432:5432']
+        ports: [ '5432:5432' ]
         options: >-
           --health-cmd "pg_isready -U paperclip -d backup_source_test"
           --health-interval 5s --health-timeout 5s --health-retries 12

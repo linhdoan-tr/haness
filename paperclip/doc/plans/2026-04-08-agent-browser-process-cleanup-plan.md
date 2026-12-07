@@ -7,15 +7,19 @@ Audience: Engineering
 
 ## Goal
 
-Explain why browser processes accumulate during local agent runs and define a cleanup plan that fixes the general process-ownership problem rather than treating `agent-browser` as a one-off.
+Explain why browser processes accumulate during local agent runs and define a cleanup plan that fixes the general
+process-ownership problem rather than treating `agent-browser` as a one-off.
 
 ## Short answer
 
 Yes, there is a likely root cause in Paperclip's local execution model.
 
-Today, heartbeat-run local adapters persist and manage only the top-level spawned PID. Their timeout/cancel path uses direct `child.kill()` semantics. That is weaker than the runtime-service path, which already tracks and terminates whole process groups.
+Today, heartbeat-run local adapters persist and manage only the top-level spawned PID. Their timeout/cancel path uses
+direct `child.kill()` semantics. That is weaker than the runtime-service path, which already tracks and terminates whole
+process groups.
 
-If Codex, Claude, Cursor, or a skill launched through them starts Chrome or Chromium helpers, Paperclip can lose ownership of those descendants even when it still believes it handled the run correctly.
+If Codex, Claude, Cursor, or a skill launched through them starts Chrome or Chromium helpers, Paperclip can lose
+ownership of those descendants even when it still believes it handled the run correctly.
 
 ## Observed implementation facts
 
@@ -51,7 +55,8 @@ If Codex, Claude, Cursor, or a skill launched through them starts Chrome or Chro
 - `terminateLocalService()` prefers `process.kill(-processGroupId, signal)` on POSIX
 - it escalates from `SIGTERM` to `SIGKILL`
 
-This is the clearest internal comparison point: Paperclip already has one local-process subsystem that treats process-group ownership as the right abstraction.
+This is the clearest internal comparison point: Paperclip already has one local-process subsystem that treats
+process-group ownership as the right abstraction.
 
 ### 3. The current recovery path explains why leaks would be visible but hard to reason about
 
@@ -61,7 +66,8 @@ If the direct adapter process exits, hangs, or is cancelled after launching a br
 - descendant Chrome helpers may still be running
 - orphan recovery has no persisted process-group identity to reconcile or reap later
 
-That makes the failure look like an `agent-browser` problem when the more general bug is "executor descendants are not owned strongly enough."
+That makes the failure look like an `agent-browser` problem when the more general bug is "executor descendants are not
+owned strongly enough."
 
 ## Why `agent-browser` makes the problem obvious
 
@@ -101,13 +107,14 @@ Objective:
 
 Work:
 
-- add a reproducible local test script or fixture that launches a child process which itself launches descendants and ignores normal parent exit
+- add a reproducible local test script or fixture that launches a child process which itself launches descendants and
+  ignores normal parent exit
 - capture parent PID, descendant PIDs, and run ID in logs during local adapter execution
 - document current behavior separately for:
-  - normal completion
-  - timeout
-  - explicit cancellation
-  - server restart during run
+    - normal completion
+    - timeout
+    - explicit cancellation
+    - server restart during run
 
 Deliverable:
 
@@ -123,8 +130,8 @@ Work:
 
 - update `runChildProcess()` to create a dedicated process group on POSIX
 - persist both:
-  - direct PID
-  - process-group ID
+    - direct PID
+    - process-group ID
 - update the run cancellation and timeout paths to kill the group first, then escalate
 - keep direct-PID fallback behavior for platforms where group kill is not available
 
@@ -150,12 +157,13 @@ Work:
 - teach orphan reconciliation to inspect the persisted process-group ID, not only the direct PID
 - if the direct parent is gone but the group still exists, mark the run as detached-orphaned with clearer metadata
 - decide whether restart recovery should:
-  - adopt the still-running group, or
-  - terminate it as unrecoverable
+    - adopt the still-running group, or
+    - terminate it as unrecoverable
 
 Recommendation:
 
-- for heartbeat runs, prefer terminating unrecoverable orphan groups rather than adopting them unless we can prove the adapter session remains safe and observable
+- for heartbeat runs, prefer terminating unrecoverable orphan groups rather than adopting them unless we can prove the
+  adapter session remains safe and observable
 
 Reason:
 
@@ -186,9 +194,9 @@ Tests to add:
 
 - unit tests around process-group-aware cancellation in adapter execution utilities
 - heartbeat recovery tests for:
-  - surviving descendant tree after parent loss
-  - timeout cleanup
-  - cancellation cleanup
+    - surviving descendant tree after parent loss
+    - timeout cleanup
+    - cancellation cleanup
 - platform-conditional behavior notes for Windows, where negative-PID group kill does not apply
 
 ## Recommended first implementation slice
@@ -200,7 +208,8 @@ The first shipping slice should be narrow:
 3. switch timeout/cancel paths from direct-child kill to group kill
 4. add one regression test that proves descendants die with the parent run
 
-That should address the main Chrome accumulation path without taking on the full restart-recovery design in the same patch.
+That should address the main Chrome accumulation path without taking on the full restart-recovery design in the same
+patch.
 
 ## Risks
 
@@ -225,7 +234,8 @@ Mitigation:
 
 ### 3. Session recovery complexity
 
-Adopting a still-running orphaned group may look attractive but can break observability if stdout/stderr pipes are already gone.
+Adopting a still-running orphaned group may look attractive but can break observability if stdout/stderr pipes are
+already gone.
 
 Mitigation:
 
@@ -235,4 +245,6 @@ Mitigation:
 
 Treat this as a Paperclip executor ownership bug, not an `agent-browser` bug.
 
-`agent-browser` should remain a useful repro case, but the implementation should be shared across all local child-process adapters so any descendant process tree spawned by Codex, Claude, Cursor, Gemini, Pi, or OpenCode is owned and cleaned up consistently.
+`agent-browser` should remain a useful repro case, but the implementation should be shared across all local
+child-process adapters so any descendant process tree spawned by Codex, Claude, Cursor, Gemini, Pi, or OpenCode is owned
+and cleaned up consistently.

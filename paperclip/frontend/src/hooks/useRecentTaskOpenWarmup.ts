@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { ISSUE_CHAT_BOOTSTRAP_MAX_IDS } from "@paperclipai/shared";
-import { loadIssueChatBootstraps } from "@/lib/issue-chat-bootstrap";
-import { whenPageSettles } from "@/lib/when-page-settles";
-import { useWarmTaskDetailCode } from "./useWarmTaskDetailCode";
+import {useEffect, useRef} from "react";
+import {useQueryClient} from "@tanstack/react-query";
+import {ISSUE_CHAT_BOOTSTRAP_MAX_IDS} from "@paperclipai/shared";
+import {loadIssueChatBootstraps} from "@/lib/issue-chat-bootstrap";
+import {whenPageSettles} from "@/lib/when-page-settles";
+import {useWarmTaskDetailCode} from "./useWarmTaskDetailCode";
 
 export type RecentTaskOpenWarmupTask = { id: string; identifier: string | null };
 
@@ -22,33 +22,33 @@ export type RecentTaskOpenWarmupTask = { id: string; identifier: string | null }
  * five minutes.
  */
 export function useRecentTaskOpenWarmup({
-  companyId,
-  userId,
-  tasks,
-  navigationKey,
-}: {
-  companyId: string | null | undefined;
-  userId: string | null | undefined;
-  tasks: readonly RecentTaskOpenWarmupTask[];
-  navigationKey?: string;
+                                            companyId,
+                                            userId,
+                                            tasks,
+                                            navigationKey,
+                                        }: {
+    companyId: string | null | undefined;
+    userId: string | null | undefined;
+    tasks: readonly RecentTaskOpenWarmupTask[];
+    navigationKey?: string;
 }) {
-  const queryClient = useQueryClient();
-  const hasTasks = tasks.length > 0;
-  useWarmTaskDetailCode(hasTasks);
-  const topTasksKey = JSON.stringify(tasks.slice(0, ISSUE_CHAT_BOOTSTRAP_MAX_IDS).map(task => [task.id, task.identifier]));
-  // Read when the preload starts. A reorder must not cancel a request in flight.
-  const latestTasks = useRef(tasks);
-  latestTasks.current = tasks;
-  useEffect(() => {
-    if (!companyId || !hasTasks || typeof window.requestAnimationFrame !== "function") return;
-    const controller = new AbortController();
-    const cancel = whenPageSettles(queryClient, () => {
-      const top = latestTasks.current.slice(0, ISSUE_CHAT_BOOTSTRAP_MAX_IDS);
-      void loadIssueChatBootstraps(queryClient, companyId, top, { signal: controller.signal, background: true });
-    });
-    return () => {
-      cancel();
-      controller.abort();
-    };
-  }, [companyId, hasTasks, queryClient, userId, topTasksKey, navigationKey]);
+    const queryClient = useQueryClient();
+    const hasTasks = tasks.length > 0;
+    useWarmTaskDetailCode(hasTasks);
+    const topTasksKey = JSON.stringify(tasks.slice(0, ISSUE_CHAT_BOOTSTRAP_MAX_IDS).map(task => [task.id, task.identifier]));
+    // Read when the preload starts. A reorder must not cancel a request in flight.
+    const latestTasks = useRef(tasks);
+    latestTasks.current = tasks;
+    useEffect(() => {
+        if (!companyId || !hasTasks || typeof window.requestAnimationFrame !== "function") return;
+        const controller = new AbortController();
+        const cancel = whenPageSettles(queryClient, () => {
+            const top = latestTasks.current.slice(0, ISSUE_CHAT_BOOTSTRAP_MAX_IDS);
+            void loadIssueChatBootstraps(queryClient, companyId, top, {signal: controller.signal, background: true});
+        });
+        return () => {
+            cancel();
+            controller.abort();
+        };
+    }, [companyId, hasTasks, queryClient, userId, topTasksKey, navigationKey]);
 }

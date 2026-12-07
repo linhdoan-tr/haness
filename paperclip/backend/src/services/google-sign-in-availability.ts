@@ -1,5 +1,5 @@
-import { isCloudManagedInstance } from "./cloud-instance.js";
+import {isCloudManagedInstance} from "./cloud-instance.js";
 
 export function paperclipGoogleSignInAvailable(): boolean {
-  return isCloudManagedInstance();
+    return isCloudManagedInstance();
 }

@@ -4,6 +4,6 @@ export const RESTRICTED_WORKSPACE_SOURCE_REASON = "workspace_source_restricted";
 
 /** The shared checkout holds a task workspace that the run's actor cannot read. */
 export function isRestrictedWorkspaceSourceDenial(error: unknown): boolean {
-  const denial = error as { status?: unknown; message?: unknown } | null;
-  return denial?.status === 403 && denial.message === "Task workspace access is no longer available";
+    const denial = error as { status?: unknown; message?: unknown } | null;
+    return denial?.status === 403 && denial.message === "Task workspace access is no longer available";
 }

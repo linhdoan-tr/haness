@@ -22,7 +22,8 @@ is removed; retained reciprocal links preserve historical execution custody. Rep
 locks the routine and task and rechecks the linked invocation before writing.
 Direct route hooks also lock the execution task and linked invocation in their
 own transaction, nested under caller transactions when present. An older hook
-cannot write after a newer task status has committed. It preserves skipped/coalesced history and unrelated dispatch failures. A task
+cannot write after a newer task status has committed. It preserves skipped/coalesced history and unrelated dispatch
+failures. A task
 that resumes clears an execution-task transient failure through the same owner
 used by native completion and issue routes.
 
@@ -41,7 +42,8 @@ enablement gates remain in place. Ordinary routine scheduling is unchanged.
 Supported app writers register `notifyRoutineExecutionStatus(tx, issueId)` before
 their mutation. Common execution writers without an issue hint request debt reconstruction only
 for their recorded company. Projection debt settles even when that company is
-paused; company activity does not create or cancel this obligation. Backups and independent SQL import/repair tools must restore
+paused; company activity does not create or cancel this obligation. Backups and independent SQL import/repair tools must
+restore
 before startup or call that same transaction contract; process-local hints do
 not observe independent SQL or another process. No permanent listener or periodic
 configured-routine scan is added.

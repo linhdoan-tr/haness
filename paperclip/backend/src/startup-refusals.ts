@@ -21,9 +21,9 @@
  */
 
 export type StartupRefusalKind =
-  | "schema-not-yet-migrated"
-  | "schema-migration-pending"
-  | "database-contract-unmet";
+    | "schema-not-yet-migrated"
+    | "schema-migration-pending"
+    | "database-contract-unmet";
 
 /**
  * A boot refusal whose remedy belongs to the deployment's supervisor.
@@ -32,13 +32,13 @@ export type StartupRefusalKind =
  * error (schema drift, a malformed DATABASE_URL) stay plain `Error`s.
  */
 export class StartupRefusalError extends Error {
-  readonly kind: StartupRefusalKind;
+    readonly kind: StartupRefusalKind;
 
-  constructor(kind: StartupRefusalKind, message: string) {
-    super(message);
-    this.name = "StartupRefusalError";
-    this.kind = kind;
-  }
+    constructor(kind: StartupRefusalKind, message: string) {
+        super(message);
+        this.name = "StartupRefusalError";
+        this.kind = kind;
+    }
 }
 
 /**
@@ -50,27 +50,27 @@ export class StartupRefusalError extends Error {
  * migrations a drift signal that must keep reporting.
  */
 export function migrationRefusalError(
-  state: { appliedMigrations: string[]; tableCount: number },
-  message: string,
+    state: { appliedMigrations: string[]; tableCount: number },
+    message: string,
 ): Error {
-  const neverMigrated = state.appliedMigrations.length === 0 && state.tableCount === 0;
-  if (neverMigrated) return new StartupRefusalError("schema-not-yet-migrated", message);
-  // A database with applied HISTORY and newer pending files is normal
-  // mid-upgrade under a supervisor: managed fleet rolls deliver the new
-  // app image before the migration runner, so every upgraded stack
-  // briefly boots ahead of its schema and crash-loops until the
-  // supervisor migrates and restarts it (observed: ~11 events per
-  // container, hundreds per fleet roll). It still refuses, logs, and
-  // exits nonzero; only the Sentry capture is skipped — and only when
-  // `PAPERCLIP_CLOUD_API_ORIGIN` marks the deployment as supervised
-  // (`shouldReportStartupFailure`). Self-hosted deployments keep
-  // reporting.
-  if (state.appliedMigrations.length > 0) {
-    return new StartupRefusalError("schema-migration-pending", message);
-  }
-  // An empty or wiped migration journal beside real tables is genuine
-  // drift with no supervisor remedy on the way; it must keep reporting.
-  return new Error(message);
+    const neverMigrated = state.appliedMigrations.length === 0 && state.tableCount === 0;
+    if (neverMigrated) return new StartupRefusalError("schema-not-yet-migrated", message);
+    // A database with applied HISTORY and newer pending files is normal
+    // mid-upgrade under a supervisor: managed fleet rolls deliver the new
+    // app image before the migration runner, so every upgraded stack
+    // briefly boots ahead of its schema and crash-loops until the
+    // supervisor migrates and restarts it (observed: ~11 events per
+    // container, hundreds per fleet roll). It still refuses, logs, and
+    // exits nonzero; only the Sentry capture is skipped — and only when
+    // `PAPERCLIP_CLOUD_API_ORIGIN` marks the deployment as supervised
+    // (`shouldReportStartupFailure`). Self-hosted deployments keep
+    // reporting.
+    if (state.appliedMigrations.length > 0) {
+        return new StartupRefusalError("schema-migration-pending", message);
+    }
+    // An empty or wiped migration journal beside real tables is genuine
+    // drift with no supervisor remedy on the way; it must keep reporting.
+    return new Error(message);
 }
 
 /**
@@ -79,10 +79,10 @@ export function migrationRefusalError(
  * deployment.
  */
 export function shouldReportStartupFailure(
-  error: unknown,
-  env: NodeJS.ProcessEnv = process.env,
+    error: unknown,
+    env: NodeJS.ProcessEnv = process.env,
 ): boolean {
-  if (!(error instanceof StartupRefusalError)) return true;
-  const cloudOrigin = env.PAPERCLIP_CLOUD_API_ORIGIN?.trim();
-  return !cloudOrigin;
+    if (!(error instanceof StartupRefusalError)) return true;
+    const cloudOrigin = env.PAPERCLIP_CLOUD_API_ORIGIN?.trim();
+    return !cloudOrigin;
 }

@@ -4,8 +4,8 @@
 // later passes. Call this at the same moment the promise is created, before
 // any `await`, so a handler is always in place before the timer can fire.
 export function captureTurnRejection<T>(promise: Promise<T>): Promise<unknown> {
-  return promise.then(
-    () => null,
-    (error: unknown) => error,
-  );
+    return promise.then(
+        () => null,
+        (error: unknown) => error,
+    );
 }

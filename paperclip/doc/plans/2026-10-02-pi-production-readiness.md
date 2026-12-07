@@ -14,27 +14,45 @@ deferred. No provider/platform expansion or local Docker is part of this work.
 All seven fresh cloud cases pass canonically on shipping source
 `10dc43c9ec65d88c2f782d62afb296d09494f215`, committed harness
 `1a4408a48cfb5a1f094a311141c257c92cd7a893` and immutable image
-`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:5b3a775b383591bda1b0c1889e509acc70ce7f37c53f09733c81d59037f02280`. The accepted fixture uses
+`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:5b3a775b383591bda1b0c1889e509acc70ce7f37c53f09733c81d59037f02280`.
+The accepted fixture uses
 `openrouter/anthropic/claude-sonnet-4.6` with native low thinking. Production
 accepts the caller's explicit native model; no allowlist, hardcoded default or
 fallback is added. Pi profile 19 has command digest
 `sha256:b7647ebf97f802ca053ec3384c912bf0e8d18eba308d27397bb1d95a37220825`.
 
-An initial master integration checkpoint used Pi profile 20 (`sha256:465ae72460f05cae961873f09cd7cd3652dc3a6949930b7ee16303925cd3dd0e`). It bound the Codex-only sandbox change. This checkpoint is retained as history and is superseded by profile 21 before merge.
+An initial master integration checkpoint used Pi profile 20
+(`sha256:465ae72460f05cae961873f09cd7cd3652dc3a6949930b7ee16303925cd3dd0e`). It bound the Codex-only sandbox change.
+This checkpoint is retained as history and is superseded by profile 21 before merge.
 
-The dependency correction checkpoint uses Pi profile 21 (`sha256:514cbf86e70c1eaedebdf924bc0f3de4753c7a9e0313a0bb38614b6b9481a9a1`). It restores master's explicit task-environment projection and patches the bundled `brace-expansion` dependency from 5.0.9 to the official 5.0.12 payload. Pi 1.0.0, pi-acp 0.0.33, Node 24.21.0, wrapper, helper, extension, native question/control delivery, model selection and recovery identity remain unchanged. The original three closure hashes were reproduced before calculating the patched ones. The dependency patch is hash-pinned, is included in installed setup tooling, and is checked against the complete locked package graph. The seven live results retain their original profile-19 source and are not relabeled as fresh profile-21 runs. Profile-21 integration and the narrow security correction require current-head tests, package materialization and CI before merge. Cursor keeps its existing qualified status. Copilot stays pending; its new profile-17 attestation only binds master's updated shared protocol validation sources.
+The dependency correction checkpoint uses Pi profile 21
+(`sha256:514cbf86e70c1eaedebdf924bc0f3de4753c7a9e0313a0bb38614b6b9481a9a1`). It restores master's explicit
+task-environment projection and patches the bundled `brace-expansion` dependency from 5.0.9 to the official 5.0.12
+payload. Pi 1.0.0, pi-acp 0.0.33, Node 24.21.0, wrapper, helper, extension, native question/control delivery, model
+selection and recovery identity remain unchanged. The original three closure hashes were reproduced before calculating
+the patched ones. The dependency patch is hash-pinned, is included in installed setup tooling, and is checked against
+the complete locked package graph. The seven live results retain their original profile-19 source and are not relabeled
+as fresh profile-21 runs. Profile-21 integration and the narrow security correction require current-head tests, package
+materialization and CI before merge. Cursor keeps its existing qualified status. Copilot stays pending; its new
+profile-17 attestation only binds master's updated shared protocol validation sources.
 
-The assembled merge uses **Pi profile 22** (`sha256:e92078bee3c23bec4100aa589013a44613d054cd686826534025d8019e9f39a9`). Profile 21 remains a historical declaration. Version 22 changes only the version and credential-policy source hashes: general AWS IAM keys are excluded from both static and custom provider credentials, selected task-environment projections, and the Pi sidecar launch. `AWS_BEARER_TOKEN_BEDROCK` remains supported. The dependency closures, model selection, wrapper, helper, extension and question/control behavior are unchanged from profile 21. Rust admission uses the current declaration and rejects previous profiles. Current-head tests and CI must pass before merge; the profile-19 paid proof is not relabeled.
+The assembled merge uses **Pi profile 22** (`sha256:e92078bee3c23bec4100aa589013a44613d054cd686826534025d8019e9f39a9`).
+Profile 21 remains a historical declaration. Version 22 changes only the version and credential-policy source hashes:
+general AWS IAM keys are excluded from both static and custom provider credentials, selected task-environment
+projections, and the Pi sidecar launch. `AWS_BEARER_TOKEN_BEDROCK` remains supported. The dependency closures, model
+selection, wrapper, helper, extension and question/control behavior are unchanged from profile 21. Rust admission uses
+the current declaration and rejects previous profiles. Current-head tests and CI must pass before merge; the profile-19
+paid proof is not relabeled.
 
-| Core path | Canonical campaign | Retained evidence |
-| --- | --- | --- |
-| Four typed questions, browser reconnects and exact saved answers | `pi-core19-0-1791477277` | 42 files; SHA256 `5c0c5fdfeca97b689a0f299935fd5cb62d65c38a056b8ff4f2dfc888cd795b24` |
-| Pending question survives controller restart on the same native run | `pi-core19-1-1791477493` | 33 files; SHA256 `85b5db8c528c339b611ecf1fc2173135aa6403184e6c47a52978cc3f69c00f86` |
+| Core path                                                                  | Canonical campaign       | Retained evidence                                                                   |
+|----------------------------------------------------------------------------|--------------------------|-------------------------------------------------------------------------------------|
+| Four typed questions, browser reconnects and exact saved answers           | `pi-core19-0-1791477277` | 42 files; SHA256 `5c0c5fdfeca97b689a0f299935fd5cb62d65c38a056b8ff4f2dfc888cd795b24` |
+| Pending question survives controller restart on the same native run        | `pi-core19-1-1791477493` | 33 files; SHA256 `85b5db8c528c339b611ecf1fc2173135aa6403184e6c47a52978cc3f69c00f86` |
 | File edit, one validation command, registered download, Done and copy-back | `pi-core19-2-1791477756` | 23 files; SHA256 `95731673cdba4b8373085a743d5570cae645059d5339f20337a4df55c97bba80` |
-| Three follow-up turns preserve native session/process/workspace | `pi-core19-3-1791477969` | 23 files; SHA256 `9b43a3edd76b4ea71e1611c5f623da6f88ec13184a89411983a582e66168568a` |
-| Browser plan approval resumes work and completion | `pi-core19-4-1791478363` | 22 files; SHA256 `a3b197d7c9b15ee962865c1c04588a51d29e96f64561d3e2ff36f9b8888ef3c3` |
-| Same-turn browser steering and permission denial without effect or replay | `pi-core19-5-1791478652` | 39 files; SHA256 `763bcf72a1be3b78d911376c2ed01ed433ecf7d3043379c0f6717afeecaf1317` |
-| Stop during pending permission cancels and retires the owned runtime | `pi-core19-6-1791478869` | 33 files; SHA256 `4b2b7c91e29ce8245750fbac37fe69495bbc8f99021b92f6e74619953f697d95` |
+| Three follow-up turns preserve native session/process/workspace            | `pi-core19-3-1791477969` | 23 files; SHA256 `9b43a3edd76b4ea71e1611c5f623da6f88ec13184a89411983a582e66168568a` |
+| Browser plan approval resumes work and completion                          | `pi-core19-4-1791478363` | 22 files; SHA256 `a3b197d7c9b15ee962865c1c04588a51d29e96f64561d3e2ff36f9b8888ef3c3` |
+| Same-turn browser steering and permission denial without effect or replay  | `pi-core19-5-1791478652` | 39 files; SHA256 `763bcf72a1be3b78d911376c2ed01ed433ecf7d3043379c0f6717afeecaf1317` |
+| Stop during pending permission cancels and retires the owned runtime       | `pi-core19-6-1791478869` | 33 files; SHA256 `4b2b7c91e29ce8245750fbac37fe69495bbc8f99021b92f6e74619953f697d95` |
 
 All 215 canonical files (28,868,813 bytes) are independently
 hash-verified. Every canonical cleanup check passes. Independent inspection
@@ -78,8 +96,7 @@ Shipping packages and image stay frozen at the source above.
 - `pi-core-0-1791470050` keeps its definition-4 candidate failure. The task editor
   escaped an unfenced validation command, causing one failed Bash invocation
   before a corrected invocation. Definition 5 fences the unchanged exact
-  command; the one-command grader stays unchanged. All 41 canonical files
-  (91,468,056 bytes) are retained with SHA256
+  command; the one-command grader stays unchanged. All 41 canonical files (91,468,056 bytes) are retained with SHA256
   `065146a206da9f29b50999b5d931b54402edd5d30a516895a7ab8fb95e8a6029`.
 - `pi-core-2-1791471416` keeps its profile-18 failure and original
   `transient_infrastructure` classification. Empty question arguments and two
@@ -117,13 +134,13 @@ They do not substitute for the seven fresh profile-19 results above.
 
 The earlier profile-20 merge checkpoint is retained above as history; current merge verification uses profile 22.
 
-| Core path | Canonical campaign | Retained evidence |
-| --- | --- | --- |
-| File edit, one exact successful command, authenticated public download, registered deliverable, finish, Done and finalized copy-back | `pi-core-0-1791470879` | 23 files; archive SHA256 `9a1c41e2ccad75f89a069ff571a3aa9f8cb94ae80c1bd397f7c886338b9a09bd`; definition 5 |
-| Three browser follow-up turns retain native session/process/workspace identity and append the earlier work | `pi-core-1-1791471072` | 23 files; archive SHA256 `d10310a2720a0d6c0636ce389fc6cc5faa887cc5c95bd697cdf0172619973609`; definition 2 |
-| Human plan approval resumes work and completion through the public product | `pi-core-3-1791472300` | 22 files; archive SHA256 `8c069ff176cb94166429901957f80e8b22c36ddf0f2047193889c4b7059aedf3`; definition 5 |
-| Same-turn browser steering and human denial stay on the original run | `pi-core-4-1791472621` | 39 files; archive SHA256 `ce1f35ceaa66e2edaed070a26d25fcb24251be72726fb4372d057ab36425e1c3`; controls definition 9 |
-| Stop during pending native permission cancels work and retires the owned runtime | `pi-core-5-1791472865` | 33 files; archive SHA256 `771f132bdc192d08a106b2b35322ade1c8baafc837949770d76ea60e571770a5`; controls definition 9 |
+| Core path                                                                                                                            | Canonical campaign     | Retained evidence                                                                                                  |
+|--------------------------------------------------------------------------------------------------------------------------------------|------------------------|--------------------------------------------------------------------------------------------------------------------|
+| File edit, one exact successful command, authenticated public download, registered deliverable, finish, Done and finalized copy-back | `pi-core-0-1791470879` | 23 files; archive SHA256 `9a1c41e2ccad75f89a069ff571a3aa9f8cb94ae80c1bd397f7c886338b9a09bd`; definition 5          |
+| Three browser follow-up turns retain native session/process/workspace identity and append the earlier work                           | `pi-core-1-1791471072` | 23 files; archive SHA256 `d10310a2720a0d6c0636ce389fc6cc5faa887cc5c95bd697cdf0172619973609`; definition 2          |
+| Human plan approval resumes work and completion through the public product                                                           | `pi-core-3-1791472300` | 22 files; archive SHA256 `8c069ff176cb94166429901957f80e8b22c36ddf0f2047193889c4b7059aedf3`; definition 5          |
+| Same-turn browser steering and human denial stay on the original run                                                                 | `pi-core-4-1791472621` | 39 files; archive SHA256 `ce1f35ceaa66e2edaed070a26d25fcb24251be72726fb4372d057ab36425e1c3`; controls definition 9 |
+| Stop during pending native permission cancels work and retires the owned runtime                                                     | `pi-core-5-1791472865` | 33 files; archive SHA256 `771f132bdc192d08a106b2b35322ade1c8baafc837949770d76ea60e571770a5`; controls definition 9 |
 
 ## Correct cloud memory-read authority — 2026-10-08
 
@@ -348,17 +365,17 @@ profile-19 daily-use and human-control paths in the opening section. Accounting
 and the wider acceptance matrix are deferred; the old package/image freeze and
 remaining case counts below are not current delivery instructions.
 
-| Historical release gate | Historical evidence |
-| --- | --- |
-| Offline cancellation proof | Profile 18 passes all 49 Pi ACP protocol checks. Historical profile 17 remains decodable; exact launch requires profile 18. |
-| Snapshot retirement proof | Shipping source `06a3d9739` passes 271 focused TypeScript tests, one existing skip, 16 Rust transport tests and Runner typecheck. Actual installed native copy, cancellation and deletion probes pass. All six actual live attempts have independent zero-snapshot cleanup. Installed real Pi RPC recovery and pending cancellation also pass with exact-child retirement. |
-| Normal Linux build and public installation | Source `b696e131ae32a82418e570b32f4727b5adb14e49` passes the normal hosted Linux build, clean 18-package npm install, lifecycle isolation and 20-archive retention in job `37777555436`. A fresh cloud consumer passes full public/plugin graph audits, normal Pi setup and companion import, the actual installed pack reader and server/UI startup before the definition-22 memory pass. |
-| Normal ARM Mac installation | [Native hosted ARM check](https://github.com/paperclipai/paperclip/actions/runs/37694650556) passes on shipping `06a3d9739`: normal workspace/public builds, npm lifecycle, graph audits, Pi setup and packaged admission. All 18 archives and logs are retained and hash-verified; no provider prompts. |
-| Normal Intel Mac installation | [Native Intel continuation](https://github.com/paperclipai/paperclip/actions/runs/37700732418) passes normal npm lifecycle, Pi setup, signed native daemon, graph audits and closed admission in 24,770 ms using the exact 18 retained archives. The original cancelled attempt remains retained; no Rosetta or provider prompts. |
-| Final Product acceptance | Current-freeze Sonnet 4.6 coverage is 1/26 on installed runtime/image `b696e131ae32a82418e570b32f4727b5adb14e49` and harness `da8d4454ae165b557ff11730e9fe018c9b1cd9b9`: the definition-22 cloud memory cell passes both native reads, exact LF, controller restart, fresh-task readback, cross-root denial and independent cleanup. All 31 canonical files are retained and independently hash-verified. The remaining 25 Product cells need current-freeze qualification. The definition-21 local pass on `06a3d9739` and both historical cloud failures retain their original source and grades. Earlier Sonnet and DeepSeek receipts are historical evidence only. |
-| Final Runner acceptance | Current-freeze coverage remains 0/7. Historical Sonnet coverage is 0/7 on definitions `bf8c509d`. The first get-task-context attempt passed all semantic assertions but retained canonical `accounting_failure/provider_budget_coverage_unknown`: the installed evaluation SDK has no Sonnet 4.6 price entry. The six remaining cases did not run. Native low, 120-second limits and scoring rules remain required; no automatic retries. |
-| Cloud image | [Hosted Linux build and retained packages](https://github.com/paperclipai/paperclip/actions/runs/37777555436) pass for `b696e131ae32a82418e570b32f4727b5adb14e49`. Immutable image `sha256:ce622e03c606cb93eedda824133b791449f7be752d85e220a2e316f825f37226` passes normal companion import and installed pack admission, then the real definition-22 cloud memory case. Guest retirement and owned qualification-host stop are confirmed. Earlier image receipts remain historical. No local Docker is used. |
-| PR CI and review | Frozen runtime source `b696e131ae32a82418e570b32f4727b5adb14e49` passes all 54 applicable checks with two skips. Memory harness `da8d4454ae165b557ff11730e9fe018c9b1cd9b9` passes 173 focused regressions and the live cloud case. Current-head CI and review remain required PR gates; a passing memory case does not qualify the full release. Prerequisite #14921 retains the valid premature-admission finding. No merge, release or rollout is authorized. |
+| Historical release gate                    | Historical evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+|--------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Offline cancellation proof                 | Profile 18 passes all 49 Pi ACP protocol checks. Historical profile 17 remains decodable; exact launch requires profile 18.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Snapshot retirement proof                  | Shipping source `06a3d9739` passes 271 focused TypeScript tests, one existing skip, 16 Rust transport tests and Runner typecheck. Actual installed native copy, cancellation and deletion probes pass. All six actual live attempts have independent zero-snapshot cleanup. Installed real Pi RPC recovery and pending cancellation also pass with exact-child retirement.                                                                                                                                                                                                                                                                                             |
+| Normal Linux build and public installation | Source `b696e131ae32a82418e570b32f4727b5adb14e49` passes the normal hosted Linux build, clean 18-package npm install, lifecycle isolation and 20-archive retention in job `37777555436`. A fresh cloud consumer passes full public/plugin graph audits, normal Pi setup and companion import, the actual installed pack reader and server/UI startup before the definition-22 memory pass.                                                                                                                                                                                                                                                                             |
+| Normal ARM Mac installation                | [Native hosted ARM check](https://github.com/paperclipai/paperclip/actions/runs/37694650556) passes on shipping `06a3d9739`: normal workspace/public builds, npm lifecycle, graph audits, Pi setup and packaged admission. All 18 archives and logs are retained and hash-verified; no provider prompts.                                                                                                                                                                                                                                                                                                                                                               |
+| Normal Intel Mac installation              | [Native Intel continuation](https://github.com/paperclipai/paperclip/actions/runs/37700732418) passes normal npm lifecycle, Pi setup, signed native daemon, graph audits and closed admission in 24,770 ms using the exact 18 retained archives. The original cancelled attempt remains retained; no Rosetta or provider prompts.                                                                                                                                                                                                                                                                                                                                      |
+| Final Product acceptance                   | Current-freeze Sonnet 4.6 coverage is 1/26 on installed runtime/image `b696e131ae32a82418e570b32f4727b5adb14e49` and harness `da8d4454ae165b557ff11730e9fe018c9b1cd9b9`: the definition-22 cloud memory cell passes both native reads, exact LF, controller restart, fresh-task readback, cross-root denial and independent cleanup. All 31 canonical files are retained and independently hash-verified. The remaining 25 Product cells need current-freeze qualification. The definition-21 local pass on `06a3d9739` and both historical cloud failures retain their original source and grades. Earlier Sonnet and DeepSeek receipts are historical evidence only. |
+| Final Runner acceptance                    | Current-freeze coverage remains 0/7. Historical Sonnet coverage is 0/7 on definitions `bf8c509d`. The first get-task-context attempt passed all semantic assertions but retained canonical `accounting_failure/provider_budget_coverage_unknown`: the installed evaluation SDK has no Sonnet 4.6 price entry. The six remaining cases did not run. Native low, 120-second limits and scoring rules remain required; no automatic retries.                                                                                                                                                                                                                              |
+| Cloud image                                | [Hosted Linux build and retained packages](https://github.com/paperclipai/paperclip/actions/runs/37777555436) pass for `b696e131ae32a82418e570b32f4727b5adb14e49`. Immutable image `sha256:ce622e03c606cb93eedda824133b791449f7be752d85e220a2e316f825f37226` passes normal companion import and installed pack admission, then the real definition-22 cloud memory case. Guest retirement and owned qualification-host stop are confirmed. Earlier image receipts remain historical. No local Docker is used.                                                                                                                                                          |
+| PR CI and review                           | Frozen runtime source `b696e131ae32a82418e570b32f4727b5adb14e49` passes all 54 applicable checks with two skips. Memory harness `da8d4454ae165b557ff11730e9fe018c9b1cd9b9` passes 173 focused regressions and the live cloud case. Current-head CI and review remain required PR gates; a passing memory case does not qualify the full release. Prerequisite #14921 retains the valid premature-admission finding. No merge, release or rollout is authorized.                                                                                                                                                                                                        |
 
 The earlier cancellation defect and all failed attempts remain retained. Pi omits
 service-failure metadata only for its authoritative cancelled terminal, preserving
@@ -369,7 +386,8 @@ remain strict. Task creation binds the explicit public creation-response issue I
 The dedicated OpenRouter key retains its $5 lifetime cap inside the approved $100
 total token ceiling, with no reset, BYOK, account-key fallback or unchanged paid
 retry. The post-Stop key snapshot on 2026-10-08 records $1.59509009 lifetime usage and
-$3.40490991 remaining; this is a key-wide total, not a per-case invoice. Billing snapshots are provisional. Reclaim only inspected,
+$3.40490991 remaining; this is a key-wide total, not a per-case invoice. Billing snapshots are provisional. Reclaim only
+inspected,
 quiescent resources from the owned qualification host after retaining their evidence;
 require disk headroom and zero leaked native snapshots before subsequent paid cases.
 
@@ -456,12 +474,13 @@ owned synthetic loopback fixture. This is diagnostic proof, not live coverage.
 
 Pi native definition 17 changes the authoritative write JSON's LF encoding from
 `\n` to `\u000a`. Both decode to the same 33 UTF-8 bytes; the final byte remains
+
 10. The installed native write/read probe preserves that Unicode-escaped content
-and an unchanged 32-byte negative control exactly. The original model failures
-remain retained. No grader, permission, deadline, case ID or production behavior
-changes. The new suite fingerprint must be recorded; prior native definition-16
-passes remain their original measurements. Unchanged controls retain their
-original fingerprints and installed identities.
+    and an unchanged 32-byte negative control exactly. The original model failures
+    remain retained. No grader, permission, deadline, case ID or production behavior
+    changes. The new suite fingerprint must be recorded; prior native definition-16
+    passes remain their original measurements. Unchanged controls retain their
+    original fingerprints and installed identities.
 
 Run the free harness checks against an exact new harness revision, then permit
 one explicitly selected changed memory attempt under the same $5 key lifetime
@@ -885,7 +904,6 @@ with a full trace: both runs succeed, the provider is called once more, and
 the task is done. This does not regrade the failed CI run or prove its cause.
 The fresh `fc661a364` CI browser shard and aggregate subsequently pass.
 
-
 ## Linux process-birth correction — 2026-10-06
 
 The prior-set local pending-question restart failed before controller shutdown because the
@@ -953,8 +971,10 @@ mismatches. Its installed Runner matches all 1,334 freshly packed distribution
 files. All seven pre-service Runner admission checks pass, with profile 14
 rejected. This rebuild and admission work makes zero model calls. Frozen-set
 qualification on that source is Product **8/26** and Runner **5/7**. Local hello-complete,
-human permission denial, restrictive denial, native controller restart, pending-permission Stop and native questions pass;
-Daytona native controller restart and hello-complete pass. The packaged Runner task-context, context-before-action, document creation, context/document/progress and governed-wait
+human permission denial, restrictive denial, native controller restart, pending-permission Stop and native questions
+pass;
+Daytona native controller restart and hello-complete pass. The packaged Runner task-context, context-before-action,
+document creation, context/document/progress and governed-wait
 cases pass every unchanged check with native-confirmed low thinking, no retained
 session and independent absence checks for each launcher, daemon and provider. Canonical
 results, archives and actual cleanup proofs are hash-bound in
@@ -979,7 +999,8 @@ credentials, changed deadlines or retries. This free browser fixture correction
 changes no packaged runtime or Pi case definitions. Review head `7b674113efa1e927dcb3d29f3fd84d1f1cbd0e4a` passes 53 CI
 checks with two skips. Greptile reports 5/5 on that exact head, and #14956 has
 no unresolved review threads. Later evidence-only heads need their own checks
-and review. Prerequisite #14921 retains its valid premature-admission finding. The missing-LF memory and finish-task stream failures stay
+and review. Prerequisite #14921 retains its valid premature-admission finding. The missing-LF memory and finish-task
+stream failures stay
 held for a proven correction. The historical memory request has no provider I/O
 log, and its canonical archive contains no database or provider session file; raw
 write arguments remain unattested. Keep the strict graders, model, low thinking
@@ -1027,8 +1048,8 @@ existing repository workflows do not expose an Intel Mac installation lane.
 
 ## Previous frozen-set measurements — 2026-10-06
 
-The rebuilt `7f66a30ad` package/image set has Product **1/26** and Runner
-**6/7** verified passes. The Daytona controller-restart case passes all six
+The rebuilt `7f66a30ad` package/image set has Product **1/26** and Runner **6/7** verified passes. The Daytona
+controller-restart case passes all six
 unchanged matchers: the same unanswered native request survives the restart,
 the browser supplies its exact answer once, the original native turn completes,
 and independent retirement and canonical cleanup pass. Actual SDK observation
@@ -1097,7 +1118,8 @@ image before any further paid qualification. The new set starts at Product
 
 The corrected shipping source is `7f66a30ad7723c1fbcb6ef64b3281eaebddada29`.
 All 18 public package archives are rebuilt and frozen. The immutable Linux image
-is `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:8e744211ded7c19015aececeb87da4e1ee994ca9d85c6fbbebcd916682425231`.
+is
+`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:8e744211ded7c19015aececeb87da4e1ee994ca9d85c6fbbebcd916682425231`.
 Anonymous pull, source labels, Daytona import and normal Linux installation,
 Pi setup and offline admission pass; the admission sandbox is deleted. Normal
 ARM Mac and x64 Node under Rosetta install/setup/admission also pass. Physical
@@ -1163,7 +1185,8 @@ Rollout remains held. Do not merge or release.
 
 Shipping source is now `0cff2b20b5ea785880ad119dde59e6f011a3f9e1`.
 All 18 public workspace tarballs are freshly packed from that source. The Linux
-image is `ghcr.io/paperclipai/paperclip-daytona-runner@sha256:f8cfc51909edbc728063e815a2c81ce9169ab58784d1f7c26f7a9f422b3f718f`.
+image is
+`ghcr.io/paperclipai/paperclip-daytona-runner@sha256:f8cfc51909edbc728063e815a2c81ce9169ab58784d1f7c26f7a9f422b3f718f`.
 Anonymous pull, source labels, immutable Daytona import and normal Linux npm
 installation, Pi setup and admission pass. Its owned admission sandbox is deleted.
 Normal npm lifecycle installation, Pi setup and admission also pass on ARM Mac
@@ -1558,13 +1581,14 @@ pi-acp 0.0.33, ACPX 0.13.1, Node 24.21.0, the model and native low do not change
 
 The first normal profile-15 ARM/Linux admission probes reject the descriptor
 before any prompt: Rust still binds profile 14 while TypeScript sends profile
+
 15. Those failed artifact proofs remain failed; the owned Linux admission
-sandbox is deleted. The correction synchronizes Rust admission and its current
-fixtures, adds a published-identity regression that fails before the correction,
-and retains explicit rejection of profile 14. The remote-memory unit fixture
-now parses the fenced JSON and independently checks all 33 bytes. Full build
-and recursive typecheck pass at the prior source; new artifacts and all live
-qualification remain required after this binding correction.
+    sandbox is deleted. The correction synchronizes Rust admission and its current
+    fixtures, adds a published-identity regression that fails before the correction,
+    and retains explicit rejection of profile 14. The remote-memory unit fixture
+    now parses the fenced JSON and independently checks all 33 bytes. Full build
+    and recursive typecheck pass at the prior source; new artifacts and all live
+    qualification remain required after this binding correction.
 
 The source-bound `b012b3aeb` artifacts now pass normal public profile-15
 admission on ARM Mac (8.618 seconds) and native Linux (8.498 seconds). The new
@@ -2177,9 +2201,9 @@ Keep rollout held until every release gate is proven.
   retains the one authoritative item. The interrupted attempt remains failed.
 - The shared ACPX patch also requires portable hunk metadata and new byte-bound
   identities. Pi advances to 14, Cursor to pending 11, and Copilot to pending
-  15. Historical fixtures remain immutable, and old installed identities fail
-  closed. The corrected patch passes all 16 packaging checks; identity and
-  steering regressions pass 244 tests. No other provider qualification expands.
+    15. Historical fixtures remain immutable, and old installed identities fail
+        closed. The corrected patch passes all 16 packaging checks; identity and
+        steering regressions pass 244 tests. No other provider qualification expands.
 - The credential-free Intel public installation at `36e712104` passes closed
   admission in 44 seconds. Its Greptile review is 5/5, but CI is held by the
   stale patch-bound profiles, portable patch metadata and Linux admission.
@@ -2525,8 +2549,8 @@ Keep rollout held until every release gate is proven.
   skipped files, 14,982 passed tests and three failures: a Git scan load
   single-flight count (497 versus 498) and two HTTP socket resets. One associated
   unhandled socket rejection is retained. This is not a passing full-command
-  claim. The two socket-reset suites pass in isolation. The Git load failure repeats
-  (496 joins versus 498). Its fixture creates 500 ephemeral listeners; the
+  claim. The two socket-reset suites pass in isolation. The Git load failure repeats (496 joins versus 498). Its fixture
+  creates 500 ephemeral listeners; the
   correction sends all 500 concurrent requests through one listening server and
   handles every rejection during teardown. The unchanged assertions then prove
   500 HTTP 200 responses, two scans, 498 joins and 2.4 ms health p99. All 138
@@ -2551,7 +2575,8 @@ Keep rollout held until every release gate is proven.
    its matching test declaration and estimated pricing; all seven case bodies,
    scoring rules and 120-second limits remain unchanged. Seven free definitions
    and 63 eval-program/roster tests pass. Current-freeze definition-22 Product coverage is one cloud memory pass out of
-   26 cells. Definition-21 local and cloud receipts remain historical. Resolve strict Runner price/counter accounting before
+   26 cells. Definition-21 local and cloud receipts remain historical. Resolve strict Runner price/counter accounting
+   before
    more Runner calls;
    historical model/fixture passes are not transferred. Preserve spending caps,
    zero automatic retries and independent cleanup. Normal Linux, native ARM and
@@ -2589,7 +2614,8 @@ They are retained history, not the current remaining-case roster.
    build then exits 137; the kernel records one OOM kill and a peak at the
    8 GiB cap. The resize request fails with an unavailable API endpoint.
    The full native Linux CI build independently passes `pnpm build` across all
-   35 build projects using Node 24.21.0 and Rust 1.97.1. [Job 111317358779](https://github.com/paperclipai/paperclip/actions/runs/37162051919/job/111317358779)
+   35 build projects using Node 24.21.0 and Rust
+   1.97.1. [Job 111317358779](https://github.com/paperclipai/paperclip/actions/runs/37162051919/job/111317358779)
    checks out `5e36276bd`; its complete Git tree exactly equals PR head `e90143a5c`.
    Shipping inputs also match the frozen artifacts. This proves the required
    full build command without regrading either failed Daytona build or claiming
@@ -2669,7 +2695,8 @@ and receipts throughout that operation.
    the accepted qualification model `openrouter/anthropic/claude-sonnet-4.6`
    and explicit low thinking. This canary input is not a production model
    allowlist: later companies may select any model acknowledged by their native
-   provider or explicit custom-provider configuration. Check normal startup, one question and answer, Stop, three warm turns,
+   provider or explicit custom-provider configuration. Check normal startup, one question and answer, Stop, three warm
+   turns,
    terminal task state and usage visibility before expanding. Preserve the
    existing company permissions and budget hard stop. Record the installed
    package, runtime, companion and image identities with each canary run.
@@ -2761,7 +2788,6 @@ all failed release evidence.
   All 72 account BYOK provider rows are unconfigured. The campaign retains its
   $100 budget, frozen model/profile and failed-case holds. Recorded rollout/rollback
   remains conditional on every release gate passing.
-
 
 ## Native Linux admission and Pi credential forwarding — 2026-10-07
 

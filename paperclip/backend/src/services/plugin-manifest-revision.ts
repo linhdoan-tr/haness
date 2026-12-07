@@ -1,9 +1,9 @@
 let revision = 0;
 
 export function pluginManifestRevision(): number {
-  return revision;
+    return revision;
 }
 
 export function announcePluginManifestChange(): void {
-  revision += 1;
+    revision += 1;
 }

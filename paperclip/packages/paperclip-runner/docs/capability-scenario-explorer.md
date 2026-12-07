@@ -42,8 +42,7 @@ only, so two loads of the same route produce identical settled DOM.
 - **Picker** — a listbox with live filter chips, disabled zero-count values, and
   a clear-filters control.
 - **Transcript** — both channels (agent-visible and control-plane).
-- **Inspector** — four tabs: context (exposure and grants), authorization
-  (allow/deny), state diff, and traceability.
+- **Inspector** — four tabs: context (exposure and grants), authorization (allow/deny), state diff, and traceability.
 
 ## Boundary
 

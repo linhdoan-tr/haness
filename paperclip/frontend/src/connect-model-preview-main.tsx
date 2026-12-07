@@ -1,10 +1,7 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import {StrictMode} from "react";
+import {createRoot} from "react-dom/client";
 
-import {
-  ConnectModelPreview,
-  type CredentialControl,
-} from "./components/onboarding/ConnectModelPreview";
+import {ConnectModelPreview, type CredentialControl,} from "./components/onboarding/ConnectModelPreview";
 import "./index.css";
 
 /**
@@ -29,15 +26,15 @@ import "./index.css";
  * a reviewer sent straight to one frame can still reach the others.
  */
 const STATES = {
-  default: {},
-  subscription: { initialSourceId: "claude_local" },
-  api: { initialSourceId: "claude_local", initialUseApiKeys: true },
+    default: {},
+    subscription: {initialSourceId: "claude_local"},
+    api: {initialSourceId: "claude_local", initialUseApiKeys: true},
 } as const;
 
 type StateName = keyof typeof STATES;
 
 function isStateName(value: string | null): value is StateName {
-  return value !== null && value in STATES;
+    return value !== null && value in STATES;
 }
 
 /**
@@ -52,7 +49,7 @@ function isStateName(value: string | null): value is StateName {
 const DEFAULT_CONTROL: CredentialControl = "link";
 
 function isControl(value: string | null): value is CredentialControl {
-  return value === "checkbox" || value === "link";
+    return value === "checkbox" || value === "link";
 }
 
 const params = new URLSearchParams(window.location.search);
@@ -60,8 +57,8 @@ const requested = params.get("state");
 const control = params.get("control");
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    {/*
+    <StrictMode>
+        {/*
       Centred against the viewport, not against whatever the page happens to be
       tall. `min-h-dvh` measures the viewport itself — a percentage min-height
       needs an ancestor with a definite height to resolve against, and this one
@@ -74,13 +71,13 @@ createRoot(document.getElementById("root")!).render(
       container's start. Auto margins collapse to zero when there is no free
       space, so a short window falls back to top-aligned and scrolls.
     */}
-    <div className="flex min-h-dvh justify-center">
-      <div className="my-auto">
-        <ConnectModelPreview
-          {...STATES[isStateName(requested) ? requested : "default"]}
-          control={isControl(control) ? control : DEFAULT_CONTROL}
-        />
-      </div>
-    </div>
-  </StrictMode>,
+        <div className="flex min-h-dvh justify-center">
+            <div className="my-auto">
+                <ConnectModelPreview
+                    {...STATES[isStateName(requested) ? requested : "default"]}
+                    control={isControl(control) ? control : DEFAULT_CONTROL}
+                />
+            </div>
+        </div>
+    </StrictMode>,
 );

@@ -30,57 +30,57 @@ export const label = "OpenCode";
 // OpenCode starts publishing a stable checksum/signature, switch to fetching
 // a versioned tarball + verifying the digest before exec.
 export const SANDBOX_INSTALL_COMMAND =
-  'curl -fsSL https://opencode.ai/install | bash && ' +
-  'if [ -x "$HOME/.opencode/bin/opencode" ]; then ' +
-  'if [ "$(id -u)" -eq 0 ]; then ' +
-  'ln -sf "$HOME/.opencode/bin/opencode" /usr/local/bin/opencode; ' +
-  'elif command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; then ' +
-  'sudo ln -sf "$HOME/.opencode/bin/opencode" /usr/local/bin/opencode; ' +
-  'else ' +
-  'mkdir -p "$HOME/.local/bin" && ' +
-  'ln -sf "$HOME/.opencode/bin/opencode" "$HOME/.local/bin/opencode"; ' +
-  'fi; ' +
-  'fi';
+    'curl -fsSL https://opencode.ai/install | bash && ' +
+    'if [ -x "$HOME/.opencode/bin/opencode" ]; then ' +
+    'if [ "$(id -u)" -eq 0 ]; then ' +
+    'ln -sf "$HOME/.opencode/bin/opencode" /usr/local/bin/opencode; ' +
+    'elif command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; then ' +
+    'sudo ln -sf "$HOME/.opencode/bin/opencode" /usr/local/bin/opencode; ' +
+    'else ' +
+    'mkdir -p "$HOME/.local/bin" && ' +
+    'ln -sf "$HOME/.opencode/bin/opencode" "$HOME/.local/bin/opencode"; ' +
+    'fi; ' +
+    'fi';
 
 export const DEFAULT_OPENCODE_LOCAL_MODEL = "openai/gpt-5.2-codex";
 
 export function isValidOpenCodeModelId(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  const trimmed = value.trim();
-  const slashIndex = trimmed.indexOf("/");
-  return Boolean(trimmed) && slashIndex > 0 && slashIndex !== trimmed.length - 1;
+    if (typeof value !== "string") return false;
+    const trimmed = value.trim();
+    const slashIndex = trimmed.indexOf("/");
+    return Boolean(trimmed) && slashIndex > 0 && slashIndex !== trimmed.length - 1;
 }
 
 export const models: Array<{ id: string; label: string }> = [
-  { id: DEFAULT_OPENCODE_LOCAL_MODEL, label: DEFAULT_OPENCODE_LOCAL_MODEL },
-  { id: "openai/gpt-6.2-sol", label: "openai/gpt-6.2-sol" },
-  { id: "openai/gpt-6.2-astra", label: "openai/gpt-6.2-astra" },
-  { id: "openai/gpt-6-astra", label: "openai/gpt-6-astra" },
-  { id: "openai/gpt-6.1-sol", label: "openai/gpt-6.1-sol" },
-  { id: "openai/gpt-6-sol", label: "openai/gpt-6-sol" },
-  { id: "openai/gpt-6-luna", label: "openai/gpt-6-luna" },
-  { id: "openai/gpt-5.6-sol", label: "openai/gpt-5.6-sol" },
-  { id: "openai/gpt-5.6-terra", label: "openai/gpt-5.6-terra" },
-  { id: "openai/gpt-5.6-luna", label: "openai/gpt-5.6-luna" },
-  { id: "anthropic/claude-opus-5-5", label: "anthropic/claude-opus-5-5" },
-  { id: "anthropic/claude-opus-5", label: "anthropic/claude-opus-5" },
-  { id: "anthropic/claude-fable-5-2", label: "anthropic/claude-fable-5-2" },
-  { id: "anthropic/claude-fable-5-1", label: "anthropic/claude-fable-5-1" },
-  { id: "anthropic/claude-sonnet-5-5", label: "anthropic/claude-sonnet-5-5" },
-  { id: "anthropic/claude-sonnet-5", label: "anthropic/claude-sonnet-5" },
-  { id: "anthropic/claude-haiku-5-5", label: "anthropic/claude-haiku-5-5" },
-  { id: "google/gemini-4-neon", label: "google/gemini-4-neon" },
-  { id: "google/gemini-4-carbon", label: "google/gemini-4-carbon" },
-  { id: "google/gemini-4-argon", label: "google/gemini-4-argon" },
-  { id: "google/gemini-4-hydrogen", label: "google/gemini-4-hydrogen" },
-  { id: "google/gemini-3.8-flash", label: "google/gemini-3.8-flash" },
-  { id: "xai/grok-4.7", label: "xai/grok-4.7" },
-  { id: "openai/gpt-5.5", label: "openai/gpt-5.5" },
-  { id: "openai/gpt-5.4", label: "openai/gpt-5.4" },
-  { id: "openai/gpt-5.4-mini", label: "openai/gpt-5.4-mini" },
-  { id: "openai/gpt-5.2", label: "openai/gpt-5.2" },
-  { id: "openai/gpt-5.1-codex-max", label: "openai/gpt-5.1-codex-max" },
-  { id: "openai/gpt-5.1-codex-mini", label: "openai/gpt-5.1-codex-mini" },
+    {id: DEFAULT_OPENCODE_LOCAL_MODEL, label: DEFAULT_OPENCODE_LOCAL_MODEL},
+    {id: "openai/gpt-6.2-sol", label: "openai/gpt-6.2-sol"},
+    {id: "openai/gpt-6.2-astra", label: "openai/gpt-6.2-astra"},
+    {id: "openai/gpt-6-astra", label: "openai/gpt-6-astra"},
+    {id: "openai/gpt-6.1-sol", label: "openai/gpt-6.1-sol"},
+    {id: "openai/gpt-6-sol", label: "openai/gpt-6-sol"},
+    {id: "openai/gpt-6-luna", label: "openai/gpt-6-luna"},
+    {id: "openai/gpt-5.6-sol", label: "openai/gpt-5.6-sol"},
+    {id: "openai/gpt-5.6-terra", label: "openai/gpt-5.6-terra"},
+    {id: "openai/gpt-5.6-luna", label: "openai/gpt-5.6-luna"},
+    {id: "anthropic/claude-opus-5-5", label: "anthropic/claude-opus-5-5"},
+    {id: "anthropic/claude-opus-5", label: "anthropic/claude-opus-5"},
+    {id: "anthropic/claude-fable-5-2", label: "anthropic/claude-fable-5-2"},
+    {id: "anthropic/claude-fable-5-1", label: "anthropic/claude-fable-5-1"},
+    {id: "anthropic/claude-sonnet-5-5", label: "anthropic/claude-sonnet-5-5"},
+    {id: "anthropic/claude-sonnet-5", label: "anthropic/claude-sonnet-5"},
+    {id: "anthropic/claude-haiku-5-5", label: "anthropic/claude-haiku-5-5"},
+    {id: "google/gemini-4-neon", label: "google/gemini-4-neon"},
+    {id: "google/gemini-4-carbon", label: "google/gemini-4-carbon"},
+    {id: "google/gemini-4-argon", label: "google/gemini-4-argon"},
+    {id: "google/gemini-4-hydrogen", label: "google/gemini-4-hydrogen"},
+    {id: "google/gemini-3.8-flash", label: "google/gemini-3.8-flash"},
+    {id: "xai/grok-4.7", label: "xai/grok-4.7"},
+    {id: "openai/gpt-5.5", label: "openai/gpt-5.5"},
+    {id: "openai/gpt-5.4", label: "openai/gpt-5.4"},
+    {id: "openai/gpt-5.4-mini", label: "openai/gpt-5.4-mini"},
+    {id: "openai/gpt-5.2", label: "openai/gpt-5.2"},
+    {id: "openai/gpt-5.1-codex-max", label: "openai/gpt-5.1-codex-max"},
+    {id: "openai/gpt-5.1-codex-mini", label: "openai/gpt-5.1-codex-mini"},
 ];
 
 export const agentConfigurationDoc = `# opencode_local agent configuration

@@ -14,8 +14,8 @@
 // query and fragment, so the normalized form carries no unvalidated byte.
 
 export interface DeviceLoginPrompt {
-  url: string;
-  code: string;
+    url: string;
+    code: string;
 }
 
 // The one and only accepted device-login origin and path. `findExactDeviceUrl`
@@ -74,8 +74,8 @@ const MAX_PREAMBLE_TO_CODE_GAP = 128;
 // The result of a URL search: the canonical URL and the index of the first
 // character after the matched URL token. The code search starts at this index.
 interface DeviceUrlMatch {
-  url: string;
-  end: number;
+    url: string;
+    end: number;
 }
 
 /**
@@ -88,28 +88,28 @@ interface DeviceUrlMatch {
  * the matched token in `text`.
  */
 function findExactDeviceUrl(text: string): DeviceUrlMatch | null {
-  for (const match of text.matchAll(URL_TOKEN_RE)) {
-    const token = match[0];
-    const cleaned = token.replace(TRAILING_PUNCTUATION_RE, "");
-    let parsed: URL;
-    try {
-      parsed = new URL(cleaned);
-    } catch {
-      continue;
+    for (const match of text.matchAll(URL_TOKEN_RE)) {
+        const token = match[0];
+        const cleaned = token.replace(TRAILING_PUNCTUATION_RE, "");
+        let parsed: URL;
+        try {
+            parsed = new URL(cleaned);
+        } catch {
+            continue;
+        }
+        if (
+            parsed.protocol === "https:" &&
+            parsed.host === "auth.openai.com" &&
+            parsed.pathname === "/codex/device" &&
+            parsed.search === "" &&
+            parsed.hash === "" &&
+            parsed.username === "" &&
+            parsed.password === ""
+        ) {
+            return {url: parsed.toString(), end: (match.index ?? 0) + token.length};
+        }
     }
-    if (
-      parsed.protocol === "https:" &&
-      parsed.host === "auth.openai.com" &&
-      parsed.pathname === "/codex/device" &&
-      parsed.search === "" &&
-      parsed.hash === "" &&
-      parsed.username === "" &&
-      parsed.password === ""
-    ) {
-      return { url: parsed.toString(), end: (match.index ?? 0) + token.length };
-    }
-  }
-  return null;
+    return null;
 }
 
 /**
@@ -126,26 +126,26 @@ function findExactDeviceUrl(text: string): DeviceUrlMatch | null {
  * non-blank line after the preamble line is not a code line.
  */
 function findShortCode(text: string, fromIndex: number): string | null {
-  const preambleWindow = text.slice(fromIndex, fromIndex + MAX_URL_TO_PREAMBLE_GAP);
-  const preambleMatch = CODE_PREAMBLE_RE.exec(preambleWindow);
-  if (!preambleMatch) return null;
-  // Advance to the end of the preamble line. The code sits on the next line, so
-  // the parser reads the code only after the preamble line ends. A code-shaped
-  // token on the preamble line cannot bind.
-  const preambleEnd = fromIndex + preambleMatch.index + preambleMatch[0].length;
-  const lineBreak = text.indexOf("\n", preambleEnd);
-  if (lineBreak === -1) return null;
-  const codeWindow = text.slice(lineBreak + 1, lineBreak + 1 + MAX_PREAMBLE_TO_CODE_GAP);
-  // Read the first non-blank line after the preamble line. It must hold only the
-  // code. So the parser binds the code to the dedicated code line, and it rejects
-  // a line that mixes the code with other text.
-  for (const line of codeWindow.split("\n")) {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) continue;
-    const match = CODE_LINE_RE.exec(trimmed);
-    return match ? match[1] : null;
-  }
-  return null;
+    const preambleWindow = text.slice(fromIndex, fromIndex + MAX_URL_TO_PREAMBLE_GAP);
+    const preambleMatch = CODE_PREAMBLE_RE.exec(preambleWindow);
+    if (!preambleMatch) return null;
+    // Advance to the end of the preamble line. The code sits on the next line, so
+    // the parser reads the code only after the preamble line ends. A code-shaped
+    // token on the preamble line cannot bind.
+    const preambleEnd = fromIndex + preambleMatch.index + preambleMatch[0].length;
+    const lineBreak = text.indexOf("\n", preambleEnd);
+    if (lineBreak === -1) return null;
+    const codeWindow = text.slice(lineBreak + 1, lineBreak + 1 + MAX_PREAMBLE_TO_CODE_GAP);
+    // Read the first non-blank line after the preamble line. It must hold only the
+    // code. So the parser binds the code to the dedicated code line, and it rejects
+    // a line that mixes the code with other text.
+    for (const line of codeWindow.split("\n")) {
+        const trimmed = line.trim();
+        if (trimmed.length === 0) continue;
+        const match = CODE_LINE_RE.exec(trimmed);
+        return match ? match[1] : null;
+    }
+    return null;
 }
 
 /**
@@ -162,11 +162,11 @@ function findShortCode(text: string, fromIndex: number): string | null {
  * Never throws on input, and never puts the URL or the code into a log or an error.
  */
 export function parseDeviceLoginPrompt(text: string): DeviceLoginPrompt | null {
-  if (typeof text !== "string" || text.length === 0) return null;
-  const clean = text.replace(ANSI_CSI_RE, "");
-  const urlMatch = findExactDeviceUrl(clean);
-  if (!urlMatch) return null;
-  const code = findShortCode(clean, urlMatch.end);
-  if (!code) return null;
-  return { url: urlMatch.url, code };
+    if (typeof text !== "string" || text.length === 0) return null;
+    const clean = text.replace(ANSI_CSI_RE, "");
+    const urlMatch = findExactDeviceUrl(clean);
+    if (!urlMatch) return null;
+    const code = findShortCode(clean, urlMatch.end);
+    if (!code) return null;
+    return {url: urlMatch.url, code};
 }

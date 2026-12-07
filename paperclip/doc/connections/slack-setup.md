@@ -4,16 +4,17 @@ Slack has one chat runtime and two provisioning paths. A saved connection's
 `slackSetupMethod` selects provisioning; it does not change tools, scopes,
 conversation routing, people permissions, or channel access.
 
-| Method | App creation and installation | Default |
-| --- | --- | --- |
-| `managed` | A personal Slack manager grant creates a child app; managed installation supplies its bot token. Slack consent/admin approval remains a fallback. | New drafts on qualified Cloud deployments only |
-| `automatic` | A temporary app configuration access token creates a customer-owned app; the user approves its OAuth installation. | New self-hosted drafts and Cloud without managed availability |
-| `manual` | User creates an app from the canonical manifest and enters credentials. | Legacy drafts with no saved method |
-| `existing` | User supplies credentials for an existing app. | Explicit selection |
+| Method      | App creation and installation                                                                                                                     | Default                                                       |
+|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
+| `managed`   | A personal Slack manager grant creates a child app; managed installation supplies its bot token. Slack consent/admin approval remains a fallback. | New drafts on qualified Cloud deployments only                |
+| `automatic` | A temporary app configuration access token creates a customer-owned app; the user approves its OAuth installation.                                | New self-hosted drafts and Cloud without managed availability |
+| `manual`    | User creates an app from the canonical manifest and enters credentials.                                                                           | Legacy drafts with no saved method                            |
+| `existing`  | User supplies credentials for an existing app.                                                                                                    | Explicit selection                                            |
 
 Existing drafts and active bots retain their method. Enabling managed setup never
 adopts existing apps. Choose agent offers **Use your own app** under **Advanced**, below Slash command,
-when the instance supports managed setup and creation has not started. The own-app flow retains **Create manually** and **Use an existing
+when the instance supports managed setup and creation has not started. The own-app flow retains **Create manually** and
+**Use an existing
 app** under Advanced. After creation dispatch, a managed draft cannot switch paths.
 
 Managed setup has two visible stops: Choose agent and Connect. **Continue** starts
@@ -61,7 +62,8 @@ registry. Both provisioning and revocation check its company and current user;
 these IDs are separate from tool-connection grants.
 
 Revoking a grant requests provider revocation, removes its local credentials, invalidates pending manager
-authorization, and prevents future provisioning with it. The local activity records whether provider revocation succeeded. Provider errors never restore local access. It does not uninstall
+authorization, and prevents future provisioning with it. The local activity records whether provider revocation
+succeeded. Provider errors never restore local access. It does not uninstall
 apps or disable already-installed bots. Removing a bot deletes endpoint-specific
 secrets and pending setup attempts; a reusable personal manager grant survives.
 Provider-side app removal remains explicit through the saved Slack management URL.
@@ -109,8 +111,8 @@ signing secret. They do not read bot or app tokens for signature checks. Runtime
 setup still resolves its full credential set. Each check uses the saved company
 and connection, current secret version, and normal secret access audit path.
 
-Production Storybook journeys: **Connections / Slack / Managed setup** and
-**Connections / Slack / Automatic setup** (the persisted own-app automatic path).
+Production Storybook journeys: **Connections / Slack / Managed setup** and **Connections / Slack / Automatic setup**
+(the persisted own-app automatic path).
 Server integration cases cover personal grants, duplicate requests, uncertain
 creation, approval fallback, refresh, revocation, removal, saved-credential recovery,
 rate limits, and secret canaries. Browser cases are in
@@ -124,7 +126,11 @@ and same-thread replies. Record real approval behavior separately from fixtures.
 
 ### Managed setup during broker outages
 
-Cloud deployments configured for managed Slack keep the managed default when the broker profile is temporarily unavailable. New drafts remain on **Connect** and offer **Retry**. **Use your own app** remains available under **Advanced** on Choose agent before creation. Discovery loading or failure never selects the configuration-token page. Self-hosted instances without managed configuration still use their independent own-app flow; saved draft methods do not change automatically. Provisioning continues to require current broker availability.
+Cloud deployments configured for managed Slack keep the managed default when the broker profile is temporarily
+unavailable. New drafts remain on **Connect** and offer **Retry**. **Use your own app** remains available under
+**Advanced** on Choose agent before creation. Discovery loading or failure never selects the configuration-token page.
+Self-hosted instances without managed configuration still use their independent own-app flow; saved draft methods do not
+change automatically. Provisioning continues to require current broker availability.
 
 ### Local managed-bot qualification
 
@@ -163,14 +169,15 @@ Paperclip can reuse that user's verified manager grant or another bot's linked
 identity in the same company and workspace. Otherwise, the user selects their
 Slack account and receives a private connection invitation in Slack. They must
 open that invitation, sign in, and confirm before Paperclip links the account and
-sends the test DM. The account picker loads further workspace pages on request. Existing revoked or conflicting identity links are not overwritten.
+sends the test DM. The account picker loads further workspace pages on request. Existing revoked or conflicting identity
+links are not overwritten.
 Direct messages must be enabled, and the user must be an active company operator.
 
 The action records a durable request before sending. Repeating the same request
-returns its saved result; an uncertain delivery is never automatically resent.
-**Open Slack configuration** opens the saved app's OAuth & Permissions page.
-Legacy connections without an app ID open Slack's app list instead.
-**Open Slack** remains available after automatic setup completion and on the
+returns its saved result; an uncertain delivery is never automatically resent. **Open Slack configuration** opens the
+saved app's OAuth & Permissions page.
+Legacy connections without an app ID open Slack's app list instead. **Open Slack** remains available after automatic
+setup completion and on the
 saved connection page. It opens the current user's bot DM when its workspace
 and channel are known and its linked owner matches the signed-in user. Another
 manager or an unknown identity uses the saved provider link or Slack instead.

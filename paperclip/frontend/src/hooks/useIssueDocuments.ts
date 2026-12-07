@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import type { IssueDocument } from "@paperclipai/shared";
-import { issuesApi } from "@/api/issues";
-import { queryKeys } from "@/lib/queryKeys";
+import {useQuery} from "@tanstack/react-query";
+import type {IssueDocument} from "@paperclipai/shared";
+import {issuesApi} from "@/api/issues";
+import {queryKeys} from "@/lib/queryKeys";
 
 /**
  * All of the issue's non-system documents, bodies included (the list endpoint
@@ -11,9 +11,9 @@ import { queryKeys } from "@/lib/queryKeys";
  * document-scope invalidations refresh it alongside the single-doc queries.
  */
 export function useIssueDocuments(issueId: string | null | undefined) {
-  return useQuery<IssueDocument[]>({
-    queryKey: [...queryKeys.issues.documents(issueId ?? ""), "list"],
-    enabled: Boolean(issueId) && !issueId?.startsWith("chat:"),
-    queryFn: () => issuesApi.listDocuments(issueId!),
-  });
+    return useQuery<IssueDocument[]>({
+        queryKey: [...queryKeys.issues.documents(issueId ?? ""), "list"],
+        enabled: Boolean(issueId) && !issueId?.startsWith("chat:"),
+        queryFn: () => issuesApi.listDocuments(issueId!),
+    });
 }

@@ -252,8 +252,8 @@ The hosted agent needs a reachable HTTPS callback origin from the server's publi
 URL configuration (for example `PAPERCLIP_PUBLIC_URL`). Forward only
 `POST /mcp/native-runs/:runId` through a callback proxy; keep the local trusted
 application private. The callback requires an expiring run capability and current
-company/run authority, then passes tool calls through normal PRP/Core dispatch.
-**Test** checks configuration, callback reachability and account/model access
+company/run authority, then passes tool calls through normal PRP/Core dispatch. **Test** checks configuration, callback
+reachability and account/model access
 without launching a paid prompt. A passing Test does not qualify task completion.
 
 Cloud v1 provides no independent acknowledgment of the effective model or exact
@@ -364,7 +364,8 @@ copy, and each spawn re-hashes the executable it runs. The call fails with
 
 A release includes all four platform daemons and the Linux provider-pack identity
 from its matching Daytona image. Run `stage:release-binaries` with a manifest that
-binds each daemon path and SHA-256, plus `remoteProviderPacks: {"linux-x64": {path, sha256}, "linux-arm64": {path, sha256}}` for
+binds each daemon path and SHA-256, plus
+`remoteProviderPacks: {"linux-x64": {path, sha256}, "linux-arm64": {path, sha256}}` for
 the actual image's `provider-pack.json`. Assemble these assets after the normal
 build and include them in the server's vendored Runner output before npm packing.
 Assembly requires the provider pack's source revision to match `sourceRevision`
@@ -422,7 +423,6 @@ changes require another probe. Other named provider templates and mutable OCI
 tags remain unqualified. A provider plugin without snapshot identity support
 returns an actionable setup failure; it cannot certify a native default.
 
-
 On Linux, Codex's sandboxed filesystem modes also require the host to permit its
 unprivileged namespaces. A no-privilege Docker container can prohibit nested
 namespace creation even when installation and binary compatibility pass.
@@ -457,7 +457,8 @@ recorded. Run Docker and native qualification on hosted CI rather than a local
 developer machine.
 
 Pi and Claude cold provider admission have an absolute 60-second budget, and
-the runner's ACPX sidecar and the sidecar's provider session handshake bound their `session.open` at 60 seconds too. A cold
+the runner's ACPX sidecar and the sidecar's provider session handshake bound their `session.open` at 60 seconds too. A
+cold
 Claude `session.open` timed out at the earlier 30-second bound on a loaded host. Warm run attachment
 checkpoints the old ACPX sidecar and starts a new one, so it uses that same budget
 while retaining the existing Runner authority. Live adoption and ordinary
@@ -478,7 +479,6 @@ is validated at the API boundary and is bound to provider admission and recovery
 changing it cannot reuse an incompatible warm session. Other providers reject
 this setting. Cursor configuration requires an explicit model. Pending providers retain
 operator-controlled qualification admission.
-
 
 Remote Codex sessions relay assigned app tools through the server's configured
 gateway. Small catalogs are sent directly. When a catalog would exceed the
@@ -630,7 +630,8 @@ OpenCode 1.18.34 native questions allow a written answer by default when `custom
 is omitted. The driver preserves that default and explicit `custom:false`; the
 native flag takes precedence over the legacy `allowCustom` alias. Choice options
 remain intact. Questions without options remain text-only, without a separate
-custom-answer field. See the [pinned native question contract](https://github.com/anomalyco/opencode/blob/v1.18.34/packages/schema/src/v1/question.ts).
+custom-answer field. See
+the [pinned native question contract](https://github.com/anomalyco/opencode/blob/v1.18.34/packages/schema/src/v1/question.ts).
 
 The server validates canonical answer constraints before persistence. Regex
 matching runs in isolated workers with a one-second deadline and at most four
@@ -905,7 +906,7 @@ recorded lab unless `--force` is also supplied.
 ## Package-owned commands
 
 | Command                                                 | Purpose                                                                                                                                     |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+|---------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | `build`                                                 | Compile the TypeScript public surface, Rust workspace, and browser devtool.                                                                 |
 | `typecheck`                                             | Check TypeScript, Rust, generated schema sources, and browser types.                                                                        |
 | `test`                                                  | Run Rust/TypeScript fixture, supervisor, fake-driver, live/replay, and boundary tests.                                                      |
@@ -988,8 +989,10 @@ Terminal row and its nested **Debug details** disclosure to inspect every
 canonical event retained for that command. The header marker `🖇️ v0.1.2`
 identifies the current console iteration.
 
-`create_task` accepts an optional initial `status` of `backlog` or `todo`. Use `backlog` when the user wants a saved task or plan without execution: assignment and the initial plan are committed without scheduling a wake, even when dependencies are already complete. Omitting status preserves immediate delegation (`todo`, or `blocked` for unresolved dependencies).
-
+`create_task` accepts an optional initial `status` of `backlog` or `todo`. Use `backlog` when the user wants a saved
+task or plan without execution: assignment and the initial plan are committed without scheduling a wake, even when
+dependencies are already complete. Omitting status preserves immediate delegation (`todo`, or `blocked` for unresolved
+dependencies).
 
 Linux provider-pack producers run on the corresponding native Linux target and
 retain `provider-pack.json` with a relocatable `provider-pack.tar.gz`. Release
@@ -1017,6 +1020,7 @@ fit the compacted bound produces a diagnostic; the event stream continues.
 Tool output and error fields have reserved retention space and size records,
 so large input values cannot consume their output tails or make excerpts look
 complete. A separator split between reads does not count against the frame limit.
+
 ### OpenCode MCP tool results
 
 The Runner-owned MCP bridge sends complete JSON tool results up to 1 MiB of
@@ -1061,13 +1065,13 @@ later process needs to continue a session there. `<session>` is a readable form
 of the session id followed by a digest of the whole id, so two sessions never
 share a directory:
 
-| Location | Contents |
-| --- | --- |
-| `<dir>/acpx/<session>/acpx-state` | ACPX session records |
-| `<dir>/acpx/<session>/<agent>-home` | The agent's configuration directory, including its conversation history |
-| `<dir>/acpx/<session>/data` | The agent's XDG data directory (Cursor's data directory) |
-| `<dir>/opencode/<session>/data` | OpenCode's XDG data directory, including its session store |
-| `<dir>/opencode/<session>/workspace` | The session's workspace record, read when OpenCode reopens the session |
+| Location                             | Contents                                                                |
+|--------------------------------------|-------------------------------------------------------------------------|
+| `<dir>/acpx/<session>/acpx-state`    | ACPX session records                                                    |
+| `<dir>/acpx/<session>/<agent>-home`  | The agent's configuration directory, including its conversation history |
+| `<dir>/acpx/<session>/data`          | The agent's XDG data directory (Cursor's data directory)                |
+| `<dir>/opencode/<session>/data`      | OpenCode's XDG data directory, including its session store              |
+| `<dir>/opencode/<session>/workspace` | The session's workspace record, read when OpenCode reopens the session  |
 
 Caches, rewritten configuration, per-launch homes, the ACPX workspace record and
 the turn dispatch journal stay in the runtime directory. The directory must already
@@ -1099,8 +1103,8 @@ Admission fails closed when:
 
 - the session's agent is not ACPX `codex` or `grok`;
 - the path is relative or names the isolated home's own `auth.json`;
-- the variable is combined with the inline credential
-  (`PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET`, `PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET`)
+- the variable is combined with the inline credential (`PAPERCLIP_ACPX_CODEX_AUTH_JSON_SECRET`,
+  `PAPERCLIP_ACPX_GROK_AUTH_JSON_SECRET`)
   or the provider API key (`OPENAI_API_KEY`/`CODEX_API_KEY`, `XAI_API_KEY`);
 - the file is a symlink, is not a regular file, is empty or larger than
   256 KiB, is not owned by the Runner user, or grants group or other access;
@@ -1168,8 +1172,8 @@ affect each other.
 
 ## Preconfigured home
 
-Set `homeMode: "preconfigured"` in a `paperclip_runner` agent's adapter config
-(or the runnerd transport options) to use the execution account's existing home.
+Set `homeMode: "preconfigured"` in a `paperclip_runner` agent's adapter config (or the runnerd transport options) to use
+the execution account's existing home.
 The default is `"isolated"`. The initial supported providers are native Codex
 and ACPX Claude. Preconfigured ACPX Codex fails before launch until its session
 permissions can enforce denial of Runner state; use native Codex or isolated mode.
@@ -1189,8 +1193,8 @@ a configured Claude effort into the user settings. A new Claude process can
 report the settings default when it loads or resumes the session, so ACPX sends
 the selected effort again on that connection. Runner admits no prompt until
 Claude acknowledges that effort. Local permission
-rules and hooks apply. Native Codex tools can read and modify the execution home
-(read-only for planning); credentials in that home are not isolated from tools.
+rules and hooks apply. Native Codex tools can read and modify the execution home (read-only for planning); credentials
+in that home are not isolated from tools.
 Native Codex separately denies Runner-owned protocol state; ACPX Claude retains
 its existing provider trust boundary. Execution is unattended: native Codex uses `never`, and
 ACPX rejects requests for approval. When Claude starts in its home directory,

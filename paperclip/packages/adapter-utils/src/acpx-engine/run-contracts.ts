@@ -11,14 +11,14 @@
 // `unique symbol`, so no other module can build a branded value by a plain
 // object literal. Only the module that owns the symbol returns the value.
 
-import type { AcpRuntime, AcpRuntimeHandle } from "acpx/runtime";
+import type {AcpRuntime, AcpRuntimeHandle} from "acpx/runtime";
 import type {
-  AdapterExecutionTarget,
-  AdapterExecutionTargetPaperclipBridgeHandle,
-  AdapterExecutionTargetProcessSessionBridgeHandle,
-  PreparedAdapterExecutionTargetRuntime,
+    AdapterExecutionTarget,
+    AdapterExecutionTargetPaperclipBridgeHandle,
+    AdapterExecutionTargetProcessSessionBridgeHandle,
+    PreparedAdapterExecutionTargetRuntime,
 } from "@paperclipai/adapter-utils/execution-target";
-import type { WorkspaceRestoreOutcome } from "../workspace-restore-merge.js";
+import type {WorkspaceRestoreOutcome} from "../workspace-restore-merge.js";
 
 // ---------------------------------------------------------------------------
 // Resource identity
@@ -37,12 +37,12 @@ import type { WorkspaceRestoreOutcome } from "../workspace-restore-merge.js";
  * stderr flush state, and the idle timers.
  */
 export type ResourceId =
-  | "acp_runtime"
-  | "staged_runtime"
-  | "control_bridge"
-  | "agent_bridge"
-  | "managed_home"
-  | "staging_lease";
+    | "acp_runtime"
+    | "staged_runtime"
+    | "control_bridge"
+    | "agent_bridge"
+    | "managed_home"
+    | "staging_lease";
 
 /**
  * The outcome the ledger records for a resource when it leaves the ledger.
@@ -72,10 +72,10 @@ export type CleanupScope = "startup_rollback" | "per_run";
  * `buildRuntime`.
  */
 export interface AcpRuntimeResource {
-  readonly runtime: AcpRuntime;
-  readonly sessionHandle: AcpRuntimeHandle;
-  /** The pid of the spawned agent child, or null before the first spawn. */
-  readonly childProcessPid: number | null;
+    readonly runtime: AcpRuntime;
+    readonly sessionHandle: AcpRuntimeHandle;
+    /** The pid of the spawned agent child, or null before the first spawn. */
+    readonly childProcessPid: number | null;
 }
 
 /**
@@ -83,9 +83,9 @@ export interface AcpRuntimeResource {
  * `AcpxPreparedRuntime.stagedRuntime` and `remoteStagingDispose`.
  */
 export interface StagedRuntimeResource {
-  readonly stagedRuntime: PreparedAdapterExecutionTargetRuntime;
-  /** Remove the host-side staged temp. Fired only when the stage is dropped. */
-  readonly disposeStaged: () => Promise<void>;
+    readonly stagedRuntime: PreparedAdapterExecutionTargetRuntime;
+    /** Remove the host-side staged temp. Fired only when the stage is dropped. */
+    readonly disposeStaged: () => Promise<void>;
 }
 
 /**
@@ -93,15 +93,15 @@ export interface StagedRuntimeResource {
  * `AcpxPreparedRuntime.remoteManagedHomeTeardown` and `remoteStagingEnvDelta`.
  */
 export interface ManagedHomeResource {
-  /**
-   * Per-run copy-back hook. Runs the auth copy-back and the workspace restore
-   * on every exit path. Resolves to the workspace-restore outcome — never
-   * rejects — so the run coordinator can surface a failed restore on the run
-   * record without changing the run's exit code or status.
-   */
-  readonly teardown: () => Promise<WorkspaceRestoreOutcome>;
-  /** The env keys the seam mutated on this run. */
-  readonly envDelta: Record<string, string>;
+    /**
+     * Per-run copy-back hook. Runs the auth copy-back and the workspace restore
+     * on every exit path. Resolves to the workspace-restore outcome — never
+     * rejects — so the run coordinator can surface a failed restore on the run
+     * record without changing the run's exit code or status.
+     */
+    readonly teardown: () => Promise<WorkspaceRestoreOutcome>;
+    /** The env keys the seam mutated on this run. */
+    readonly envDelta: Record<string, string>;
 }
 
 /**
@@ -109,8 +109,8 @@ export interface ManagedHomeResource {
  * `AcpxPreparedRuntime.sessionStagingLeaseRelease`.
  */
 export interface StagingLeaseResource {
-  /** Release the staging lease so a later overlapping run can re-stage. */
-  readonly release: () => void;
+    /** Release the staging lease so a later overlapping run can re-stage. */
+    readonly release: () => void;
 }
 
 /**
@@ -118,38 +118,38 @@ export interface StagingLeaseResource {
  * control-plane bridge; the `agent_bridge` is the agent process-session bridge.
  */
 export interface RunResourcePayloads {
-  readonly acp_runtime: AcpRuntimeResource;
-  readonly staged_runtime: StagedRuntimeResource;
-  readonly control_bridge: AdapterExecutionTargetPaperclipBridgeHandle;
-  readonly agent_bridge: AdapterExecutionTargetProcessSessionBridgeHandle;
-  readonly managed_home: ManagedHomeResource;
-  readonly staging_lease: StagingLeaseResource;
+    readonly acp_runtime: AcpRuntimeResource;
+    readonly staged_runtime: StagedRuntimeResource;
+    readonly control_bridge: AdapterExecutionTargetPaperclipBridgeHandle;
+    readonly agent_bridge: AdapterExecutionTargetProcessSessionBridgeHandle;
+    readonly managed_home: ManagedHomeResource;
+    readonly staging_lease: StagingLeaseResource;
 }
 
 /** One resource the caller registers into the ledger. */
 export interface RunResourceRegistration<Id extends ResourceId = ResourceId> {
-  readonly id: Id;
-  readonly payload: RunResourcePayloads[Id];
-  readonly scope: CleanupScope;
-  /**
-   * Marks a `startup_rollback` entry that `seal()` promotes to `per_run`.
-   * Default true. Set false to pin the entry as rollback-only. Ignored for a
-   * `per_run` entry.
-   */
-  readonly promotable?: boolean;
-  /**
-   * The ledger calls this once when it finalizes or transfers the resource. It
-   * records the disposition. It runs no release itself.
-   */
-  readonly onDisposition?: (disposition: ResourceDisposition) => void;
+    readonly id: Id;
+    readonly payload: RunResourcePayloads[Id];
+    readonly scope: CleanupScope;
+    /**
+     * Marks a `startup_rollback` entry that `seal()` promotes to `per_run`.
+     * Default true. Set false to pin the entry as rollback-only. Ignored for a
+     * `per_run` entry.
+     */
+    readonly promotable?: boolean;
+    /**
+     * The ledger calls this once when it finalizes or transfers the resource. It
+     * records the disposition. It runs no release itself.
+     */
+    readonly onDisposition?: (disposition: ResourceDisposition) => void;
 }
 
 /** One resource the settlement claim carries out of the ledger. */
 export interface SettledResourceEntry<Id extends ResourceId = ResourceId> {
-  readonly id: Id;
-  readonly payload: RunResourcePayloads[Id];
-  readonly scope: CleanupScope;
-  readonly disposition: ResourceDisposition;
+    readonly id: Id;
+    readonly payload: RunResourcePayloads[Id];
+    readonly scope: CleanupScope;
+    readonly disposition: ResourceDisposition;
 }
 
 // ---------------------------------------------------------------------------
@@ -164,15 +164,18 @@ declare const CONSUMED_RUN_RESOURCES: unique symbol;
  * produces this brand. The turn reads its resources through this handle.
  */
 export interface ReadyRunResources {
-  readonly [READY_RUN_RESOURCES]: true;
-  /** The payload for a resource id, or undefined when the slot is empty. */
-  get<Id extends ResourceId>(id: Id): RunResourcePayloads[Id] | undefined;
-  /** The scope of a resource id after promotion, or undefined when empty. */
-  scopeOf(id: ResourceId): CleanupScope | undefined;
-  /** True when the slot holds a resource. */
-  has(id: ResourceId): boolean;
-  /** The required ids that `seal()` validated. */
-  readonly sealed: readonly ResourceId[];
+    readonly [READY_RUN_RESOURCES]: true;
+    /** The required ids that `seal()` validated. */
+    readonly sealed: readonly ResourceId[];
+
+    /** The payload for a resource id, or undefined when the slot is empty. */
+    get<Id extends ResourceId>(id: Id): RunResourcePayloads[Id] | undefined;
+
+    /** The scope of a resource id after promotion, or undefined when empty. */
+    scopeOf(id: ResourceId): CleanupScope | undefined;
+
+    /** True when the slot holds a resource. */
+    has(id: ResourceId): boolean;
 }
 
 /**
@@ -180,9 +183,10 @@ export interface ReadyRunResources {
  * produces this brand. Settlement releases the resources this claim carries.
  */
 export interface ConsumedRunResources {
-  readonly [CONSUMED_RUN_RESOURCES]: true;
-  /** The resources, each with its final scope and disposition. */
-  entries(): readonly SettledResourceEntry[];
+    readonly [CONSUMED_RUN_RESOURCES]: true;
+
+    /** The resources, each with its final scope and disposition. */
+    entries(): readonly SettledResourceEntry[];
 }
 
 /**
@@ -192,17 +196,19 @@ export interface ConsumedRunResources {
  * consumed`.
  */
 export interface AcquiredRunResources {
-  register<Id extends ResourceId>(registration: RunResourceRegistration<Id>): void;
-  seal(required: readonly ResourceId[]): ReadyRunResources;
-  takeForSettlement(): ConsumedRunResources;
+    register<Id extends ResourceId>(registration: RunResourceRegistration<Id>): void;
+
+    seal(required: readonly ResourceId[]): ReadyRunResources;
+
+    takeForSettlement(): ConsumedRunResources;
 }
 
 /** The error the ledger throws on an out-of-order or duplicate operation. */
 export class LedgerStateError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "LedgerStateError";
-  }
+    constructor(message: string) {
+        super(message);
+        this.name = "LedgerStateError";
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -214,31 +220,31 @@ export class LedgerStateError extends Error {
  * after the ledger acquires resources but before the turn runs.
  */
 export interface PreTurnFailedCause {
-  readonly kind: "pre_turn_failed";
-  readonly phase:
-    | "runtime_create"
-    | "handshake"
-    | "session_handle_missing"
-    | "session_configuration";
-  readonly error: Error;
+    readonly kind: "pre_turn_failed";
+    readonly phase:
+        | "runtime_create"
+        | "handshake"
+        | "session_handle_missing"
+        | "session_configuration";
+    readonly error: Error;
 }
 
 /** The turn ran and failed with an error. */
 export interface TurnFailedCause {
-  readonly kind: "turn_failed";
-  readonly error: Error;
+    readonly kind: "turn_failed";
+    readonly error: Error;
 }
 
 /** The caller cancelled the turn. */
 export interface TurnCancelledCause {
-  readonly kind: "turn_cancelled";
-  readonly reason: string;
+    readonly kind: "turn_cancelled";
+    readonly reason: string;
 }
 
 /** The turn hit its wall-clock timeout. */
 export interface TurnTimedOutCause {
-  readonly kind: "turn_timed_out";
-  readonly timeoutSec: number;
+    readonly kind: "turn_timed_out";
+    readonly timeoutSec: number;
 }
 
 /** A cause that the turn itself produced. Disjoint from `PreTurnFailedCause`. */
@@ -251,9 +257,9 @@ export type SettlementCause = PreTurnFailedCause | TurnCause;
  * Startup produced a ready runtime. The turn can run against these resources.
  */
 export interface StartupReady {
-  readonly kind: "ready";
-  readonly resources: ReadyRunResources;
-  readonly context: AcpRunContext;
+    readonly kind: "ready";
+    readonly resources: ReadyRunResources;
+    readonly context: AcpRunContext;
 }
 
 /**
@@ -262,9 +268,9 @@ export interface StartupReady {
  * and the coordinator owns that rollback (Phase 20).
  */
 export interface StartupSettle {
-  readonly kind: "settle";
-  readonly cause: PreTurnFailedCause;
-  readonly resources: ConsumedRunResources;
+    readonly kind: "settle";
+    readonly cause: PreTurnFailedCause;
+    readonly resources: ConsumedRunResources;
 }
 
 export type StartupResult = StartupReady | StartupSettle;
@@ -274,28 +280,28 @@ export type StartupResult = StartupReady | StartupSettle;
  * so settlement has nothing to do.
  */
 export interface FinalizedTurn {
-  readonly kind: "finalized";
+    readonly kind: "finalized";
 }
 
 /** The turn failed. Settlement releases the carried resources. */
 export interface FailedTurn {
-  readonly kind: "failed";
-  readonly cause: TurnFailedCause;
-  readonly resources: ConsumedRunResources;
+    readonly kind: "failed";
+    readonly cause: TurnFailedCause;
+    readonly resources: ConsumedRunResources;
 }
 
 /** The caller cancelled the turn. Settlement releases the carried resources. */
 export interface CancelledTurn {
-  readonly kind: "cancelled";
-  readonly cause: TurnCancelledCause;
-  readonly resources: ConsumedRunResources;
+    readonly kind: "cancelled";
+    readonly cause: TurnCancelledCause;
+    readonly resources: ConsumedRunResources;
 }
 
 /** The turn timed out. Settlement releases the carried resources. */
 export interface TimedOutTurn {
-  readonly kind: "timed_out";
-  readonly cause: TurnTimedOutCause;
-  readonly resources: ConsumedRunResources;
+    readonly kind: "timed_out";
+    readonly cause: TurnTimedOutCause;
+    readonly resources: ConsumedRunResources;
 }
 
 /** The four ways a turn completes. Only `FinalizedTurn` is resourceless. */
@@ -313,26 +319,26 @@ export type RunSiteKind = "host" | "sandbox";
  * must be synchronous, because `sessionCwd` is a fingerprint input.
  */
 export interface SitePlan {
-  /**
-   * The cwd the session binds to and the fingerprint reads. `placeWorkspace` is
-   * not its source; the site derives it before it places the workspace.
-   */
-  readonly sessionCwd: string;
-  /**
-   * The host-only spawn cwd for the relay proxy on the remote process-session
-   * lane. Undefined on every other lane. Maps to `AcpxPreparedRuntime.
-   * hostSpawnCwd`.
-   */
-  readonly spawnCwd: string | undefined;
-  /** True only for a sandbox target, where the run emits real OTel spans. */
-  readonly tracingEnabled: boolean;
+    /**
+     * The cwd the session binds to and the fingerprint reads. `placeWorkspace` is
+     * not its source; the site derives it before it places the workspace.
+     */
+    readonly sessionCwd: string;
+    /**
+     * The host-only spawn cwd for the relay proxy on the remote process-session
+     * lane. Undefined on every other lane. Maps to `AcpxPreparedRuntime.
+     * hostSpawnCwd`.
+     */
+    readonly spawnCwd: string | undefined;
+    /** True only for a sandbox target, where the run emits real OTel spans. */
+    readonly tracingEnabled: boolean;
 }
 
 /** One referenced project whose staging into the sandbox failed. */
 export interface ReferencedProjectStagingFailure {
-  readonly projectId: string;
-  /** The failure reason. A reader of the run sees why the project dropped. */
-  readonly error: string;
+    readonly projectId: string;
+    /** The failure reason. A reader of the run sees why the project dropped. */
+    readonly error: string;
 }
 
 /**
@@ -340,35 +346,35 @@ export interface ReferencedProjectStagingFailure {
  * failures the run reports back on its result.
  */
 export interface PlacedWorkspace {
-  readonly referencedProjectStagingFailures: readonly ReferencedProjectStagingFailure[];
+    readonly referencedProjectStagingFailures: readonly ReferencedProjectStagingFailure[];
 }
 
 /** The transport handles the site started for the run. */
 export interface RunSiteTransport {
-  readonly controlBridge: AdapterExecutionTargetPaperclipBridgeHandle | null;
-  readonly agentBridge: AdapterExecutionTargetProcessSessionBridgeHandle | null;
+    readonly controlBridge: AdapterExecutionTargetPaperclipBridgeHandle | null;
+    readonly agentBridge: AdapterExecutionTargetProcessSessionBridgeHandle | null;
 }
 
 /** What the host site's store can save: the live runtime and session handle. */
 export interface HostReuseCandidate {
-  readonly runtime: AcpRuntime;
-  readonly sessionHandle: AcpRuntimeHandle;
+    readonly runtime: AcpRuntime;
+    readonly sessionHandle: AcpRuntimeHandle;
 }
 
 /** What the sandbox site's store can save: the staged files. */
 export interface SandboxReuseCandidate {
-  readonly stagedRuntime: PreparedAdapterExecutionTargetRuntime;
+    readonly stagedRuntime: PreparedAdapterExecutionTargetRuntime;
 }
 
 export type RunSiteReuseCandidate = HostReuseCandidate | SandboxReuseCandidate;
 
 /** Construction options for a `SessionReuseStore`. */
 export interface SessionReuseStoreOptions {
-  /**
-   * The optional per-entry idle timeout, in milliseconds. When set, `evictIdle`
-   * drops an entry that stayed idle longer than this bound.
-   */
-  readonly idleMs?: number;
+    /**
+     * The optional per-entry idle timeout, in milliseconds. When set, `evictIdle`
+     * drops an entry that stayed idle longer than this bound.
+     */
+    readonly idleMs?: number;
 }
 
 /**
@@ -377,21 +383,24 @@ export interface SessionReuseStoreOptions {
  * `RunSite.reuseCandidate()` names the concrete type per site.
  */
 export interface SessionReuseStore<T> {
-  borrow(sessionKey: string): T | undefined;
-  save(sessionKey: string, entry: T): void;
-  /**
-   * Identity-guarded removal that fires the idempotent release. It removes the
-   * key synchronously, so a later reuse never reads a discarded entry. It
-   * returns a promise the caller can await when the release must finish before
-   * the run releases a downstream resource (e.g. the staging lease).
-   */
-  discard(sessionKey: string): void | Promise<void>;
-  /**
-   * Run-start idle sweep. It removes each stale key synchronously, so
-   * `buildRuntime` never reuses an expired entry. It returns a promise the
-   * caller can await so the sweep completes before the run reads the cache.
-   */
-  evictIdle(now: number): void | Promise<void>;
+    borrow(sessionKey: string): T | undefined;
+
+    save(sessionKey: string, entry: T): void;
+
+    /**
+     * Identity-guarded removal that fires the idempotent release. It removes the
+     * key synchronously, so a later reuse never reads a discarded entry. It
+     * returns a promise the caller can await when the release must finish before
+     * the run releases a downstream resource (e.g. the staging lease).
+     */
+    discard(sessionKey: string): void | Promise<void>;
+
+    /**
+     * Run-start idle sweep. It removes each stale key synchronously, so
+     * `buildRuntime` never reuses an expired entry. It returns a promise the
+     * caller can await so the sweep completes before the run reads the cache.
+     */
+    evictIdle(now: number): void | Promise<void>;
 }
 
 /**
@@ -399,15 +408,21 @@ export interface SessionReuseStore<T> {
  * what transport they start, and what their store saves.
  */
 export interface RunSite<TReuse extends RunSiteReuseCandidate = RunSiteReuseCandidate> {
-  readonly kind: RunSiteKind;
-  /** Synchronous. Runs before the fingerprint build. */
-  plan(context: AcpRunContext): SitePlan;
-  placeWorkspace(context: AcpRunContext): Promise<PlacedWorkspace>;
-  startTransport(context: AcpRunContext): Promise<RunSiteTransport>;
-  reuse(): SessionReuseStore<TReuse>;
-  /** Names the concrete candidate this site's store can save. */
-  reuseCandidate(resources: ReadyRunResources): TReuse;
-  syncBack(context: AcpRunContext): Promise<void>;
+    readonly kind: RunSiteKind;
+
+    /** Synchronous. Runs before the fingerprint build. */
+    plan(context: AcpRunContext): SitePlan;
+
+    placeWorkspace(context: AcpRunContext): Promise<PlacedWorkspace>;
+
+    startTransport(context: AcpRunContext): Promise<RunSiteTransport>;
+
+    reuse(): SessionReuseStore<TReuse>;
+
+    /** Names the concrete candidate this site's store can save. */
+    reuseCandidate(resources: ReadyRunResources): TReuse;
+
+    syncBack(context: AcpRunContext): Promise<void>;
 }
 
 // ---------------------------------------------------------------------------
@@ -420,16 +435,16 @@ export type AcpxNonInteractivePermissions = "deny" | "fail";
 
 /** One MCP server, in the shape the fingerprint reads. */
 export interface McpServerIdentity {
-  readonly name: string;
-  readonly url: string;
-  readonly connectionId: string;
+    readonly name: string;
+    readonly url: string;
+    readonly connectionId: string;
 }
 
 /** The Paperclip Claude settings the fingerprint reads. */
 export interface PaperclipClaudeSettingsIdentity {
-  readonly allow: readonly string[];
-  readonly additionalDirectories: readonly string[];
-  readonly defaultMode: string;
+    readonly allow: readonly string[];
+    readonly additionalDirectories: readonly string[];
+    readonly defaultMode: string;
 }
 
 /**
@@ -439,24 +454,24 @@ export interface PaperclipClaudeSettingsIdentity {
  * or a resumable session and forces a fresh launch.
  */
 export interface SessionFingerprintIdentity {
-  readonly agentIdentityKeyId?: string;
-  readonly acpxAgent: string;
-  readonly agentCommand: string;
-  readonly cwd: string;
-  readonly mode: AcpxRunMode;
-  readonly permissionMode: AcpxPermissionMode;
-  readonly nonInteractivePermissions: AcpxNonInteractivePermissions;
-  readonly requestedModel: string;
-  readonly requestedThinkingEffort: string;
-  readonly fastMode: boolean;
-  readonly remoteExecutionIdentity: Record<string, unknown> | null;
-  readonly additionalSourcesIdentity: Record<string, unknown>;
-  readonly skillsIdentity: Record<string, unknown>;
-  readonly skillPromptInstructions: string;
-  readonly paperclipClaudeSettings: PaperclipClaudeSettingsIdentity | null;
-  readonly mcpServers: readonly McpServerIdentity[];
-  readonly secretManifestHash: string;
-  readonly adapterEnvHash: string;
+    readonly agentIdentityKeyId?: string;
+    readonly acpxAgent: string;
+    readonly agentCommand: string;
+    readonly cwd: string;
+    readonly mode: AcpxRunMode;
+    readonly permissionMode: AcpxPermissionMode;
+    readonly nonInteractivePermissions: AcpxNonInteractivePermissions;
+    readonly requestedModel: string;
+    readonly requestedThinkingEffort: string;
+    readonly fastMode: boolean;
+    readonly remoteExecutionIdentity: Record<string, unknown> | null;
+    readonly additionalSourcesIdentity: Record<string, unknown>;
+    readonly skillsIdentity: Record<string, unknown>;
+    readonly skillPromptInstructions: string;
+    readonly paperclipClaudeSettings: PaperclipClaudeSettingsIdentity | null;
+    readonly mcpServers: readonly McpServerIdentity[];
+    readonly secretManifestHash: string;
+    readonly adapterEnvHash: string;
 }
 
 /**
@@ -465,9 +480,9 @@ export interface SessionFingerprintIdentity {
  * the fingerprint hash.
  */
 export interface SessionKeyIdentity {
-  readonly companyId: string;
-  readonly agentId: string;
-  readonly taskKey: string;
+    readonly companyId: string;
+    readonly agentId: string;
+    readonly taskKey: string;
 }
 
 declare const RUN_SCOPED_CONTRIBUTION: unique symbol;
@@ -479,9 +494,9 @@ declare const LAUNCH_ENVIRONMENT: unique symbol;
  * non-transferable: no reuse payload type can hold it (Amendment B).
  */
 export interface RunScopedContribution {
-  readonly scope: "run";
-  readonly env: Record<string, string>;
-  readonly [RUN_SCOPED_CONTRIBUTION]: true;
+    readonly scope: "run";
+    readonly env: Record<string, string>;
+    readonly [RUN_SCOPED_CONTRIBUTION]: true;
 }
 
 /**
@@ -489,8 +504,8 @@ export interface RunScopedContribution {
  * auth copy-back material is session-scoped.
  */
 export interface SessionScopedContribution {
-  readonly scope: "session";
-  readonly env: Record<string, string>;
+    readonly scope: "session";
+    readonly env: Record<string, string>;
 }
 
 export type LaunchEnvironmentContribution = RunScopedContribution | SessionScopedContribution;
@@ -500,8 +515,8 @@ export type LaunchEnvironmentContribution = RunScopedContribution | SessionScope
  * (Phase 17) produces this brand. No reuse payload type can hold it.
  */
 export interface LaunchEnvironment {
-  readonly [LAUNCH_ENVIRONMENT]: true;
-  readonly env: Readonly<Record<string, string>>;
+    readonly [LAUNCH_ENVIRONMENT]: true;
+    readonly env: Readonly<Record<string, string>>;
 }
 
 /**
@@ -509,10 +524,10 @@ export interface LaunchEnvironment {
  * execution target for its effective capabilities.
  */
 export interface AcpRunContext {
-  readonly executionTarget: AdapterExecutionTarget;
-  readonly fingerprintIdentity: SessionFingerprintIdentity;
-  readonly keyIdentity: SessionKeyIdentity;
-  readonly fingerprint: string;
-  readonly sessionKey: string;
-  readonly launchEnvironment: LaunchEnvironment;
+    readonly executionTarget: AdapterExecutionTarget;
+    readonly fingerprintIdentity: SessionFingerprintIdentity;
+    readonly keyIdentity: SessionKeyIdentity;
+    readonly fingerprint: string;
+    readonly sessionKey: string;
+    readonly launchEnvironment: LaunchEnvironment;
 }

@@ -6,28 +6,28 @@ import * as React from "react";
  * exact streamed text with no markdown pipeline.
  */
 export function ReasoningItem({
-  text,
-  streaming,
-  interrupted,
-}: {
-  text: string;
-  streaming: boolean;
-  interrupted: boolean;
+                                  text,
+                                  streaming,
+                                  interrupted,
+                              }: {
+    text: string;
+    streaming: boolean;
+    interrupted: boolean;
 }) {
-  const summary = text.split("\n")[0]?.slice(0, 96) ?? "Reasoning";
-  return (
-    <details
-      data-slot="reasoning"
-      className="ui-disclosure"
-      open={streaming}
-      data-testid="reasoning-item"
-    >
-      <summary className="ui-disclosure-summary">
-        <span>{streaming ? "Reasoning…" : "Reasoning"}</span>
-        <span className="ui-disclosure-preview">{summary}</span>
-      </summary>
-      <pre className="ui-payload">{text}</pre>
-      {interrupted ? <p className="ui-message-divider">Interrupted while reasoning.</p> : null}
-    </details>
-  );
+    const summary = text.split("\n")[0]?.slice(0, 96) ?? "Reasoning";
+    return (
+        <details
+            data-slot="reasoning"
+            className="ui-disclosure"
+            open={streaming}
+            data-testid="reasoning-item"
+        >
+            <summary className="ui-disclosure-summary">
+                <span>{streaming ? "Reasoning…" : "Reasoning"}</span>
+                <span className="ui-disclosure-preview">{summary}</span>
+            </summary>
+            <pre className="ui-payload">{text}</pre>
+            {interrupted ? <p className="ui-message-divider">Interrupted while reasoning.</p> : null}
+        </details>
+    );
 }

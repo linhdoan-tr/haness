@@ -5,8 +5,8 @@
 // declaration's wire shape is the shared transfer contract.
 
 import type {
-  CompanyImportTransferDeclaration,
-  CompanyImportTransferDeclaredPart,
+    CompanyImportTransferDeclaration,
+    CompanyImportTransferDeclaredPart,
 } from "@paperclipai/shared/company-import-transfer";
 
 /** Local zips larger than this take the chunked transfer path. */
@@ -17,8 +17,8 @@ export const IMPORT_TRANSFER_PART_SIZE_BYTES = 32 * 1024 * 1024;
 export const IMPORT_TRANSFER_PART_ATTEMPTS = 3;
 
 async function sha256Hex(bytes: BufferSource): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /**
@@ -27,20 +27,20 @@ async function sha256Hex(bytes: BufferSource): Promise<string> {
  * and each part digest hashes a view into it, so no second copy is ever held.
  */
 export async function buildImportTransferManifest(buffer: ArrayBuffer): Promise<CompanyImportTransferDeclaration> {
-  const zipSha256 = await sha256Hex(buffer);
-  const parts: CompanyImportTransferDeclaredPart[] = [];
-  for (let offset = 0; offset < buffer.byteLength; offset += IMPORT_TRANSFER_PART_SIZE_BYTES) {
-    const byteSize = Math.min(IMPORT_TRANSFER_PART_SIZE_BYTES, buffer.byteLength - offset);
-    parts.push({
-      index: parts.length,
-      byteSize,
-      sha256: await sha256Hex(new Uint8Array(buffer, offset, byteSize)),
-    });
-  }
-  return {
-    totalBytes: buffer.byteLength,
-    zipSha256,
-    partSizeBytes: IMPORT_TRANSFER_PART_SIZE_BYTES,
-    parts,
-  };
+    const zipSha256 = await sha256Hex(buffer);
+    const parts: CompanyImportTransferDeclaredPart[] = [];
+    for (let offset = 0; offset < buffer.byteLength; offset += IMPORT_TRANSFER_PART_SIZE_BYTES) {
+        const byteSize = Math.min(IMPORT_TRANSFER_PART_SIZE_BYTES, buffer.byteLength - offset);
+        parts.push({
+            index: parts.length,
+            byteSize,
+            sha256: await sha256Hex(new Uint8Array(buffer, offset, byteSize)),
+        });
+    }
+    return {
+        totalBytes: buffer.byteLength,
+        zipSha256,
+        partSizeBytes: IMPORT_TRANSFER_PART_SIZE_BYTES,
+        parts,
+    };
 }

@@ -73,7 +73,8 @@ pnpm exec vitest run packages/shared/src/connection-search.test.ts packages/shar
 
 The database suite covers the original AgentMail sentence, split names, typos,
 capability overlap, multiple services, AI discovery, experimental gating,
-Otter.ai/Fathom/Attio/ClickUp, built-in Circleback over its Composio listing, indexed Executor tools, and provider consent. The native
+Otter.ai/Fathom/Attio/ClickUp, built-in Circleback over its Composio listing, indexed Executor tools, and provider
+consent. The native
 tool authority test searches a paragraph longer than the old 200-character limit
 and then creates a real connection interaction. Existing tests retain checks for
 private metadata, administrative denials, stale identities, and saved declines.

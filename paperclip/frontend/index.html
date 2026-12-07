@@ -1,70 +1,68 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#18181b" />
-    <meta name="apple-mobile-web-app-title" content="Paperclip" />
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+    <meta content="#ffffff" name="theme-color"/>
+    <meta content="Paperclip" name="apple-mobile-web-app-title"/>
     <title>Paperclip</title>
     <!-- PAPERCLIP_RUNTIME_BRANDING_START -->
     <!-- PAPERCLIP_RUNTIME_BRANDING_END -->
     <!-- PAPERCLIP_FAVICON_START -->
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link href="/favicon.ico" rel="icon" sizes="48x48"/>
+    <link href="/favicon.svg" rel="icon" type="image/svg+xml"/>
+    <link href="/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
+    <link href="/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
     <!-- PAPERCLIP_FAVICON_END -->
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials" />
+    <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+    <link crossorigin="use-credentials" href="/site.webmanifest" rel="manifest"/>
     <script>
-      (() => {
-        const key = "paperclip.theme";
-        const darkThemeColor = "#18181b";
-        const lightThemeColor = "#ffffff";
-        try {
-          const stored = window.localStorage.getItem(key);
-          const prefersDark =
-            typeof window.matchMedia === "function" &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches;
-          const fallback = prefersDark ? "dark" : "light";
-          const theme = stored === "light" || stored === "dark" ? stored : fallback;
-          const isDark = theme === "dark";
-          document.documentElement.classList.toggle("dark", isDark);
-          document.documentElement.style.colorScheme = isDark ? "dark" : "light";
-          const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-          if (themeColorMeta) {
-            themeColorMeta.setAttribute("content", isDark ? darkThemeColor : lightThemeColor);
-          }
-        } catch {
-          document.documentElement.classList.add("dark");
-          document.documentElement.style.colorScheme = "dark";
-        }
-      })();
+        (() => {
+            const key = "paperclip.theme";
+            const darkThemeColor = "#18181b";
+            const lightThemeColor = "#ffffff";
+            try {
+                const stored = window.localStorage.getItem(key);
+                const fallback = "light";
+                const theme = stored === "light" || stored === "dark" ? stored : fallback;
+                const isDark = theme === "dark";
+                document.documentElement.classList.toggle("dark", isDark);
+                document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+                const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+                if (themeColorMeta) {
+                    themeColorMeta.setAttribute("content", isDark ? darkThemeColor : lightThemeColor);
+                }
+            } catch {
+                document.documentElement.classList.remove("dark");
+                document.documentElement.style.colorScheme = "light";
+            }
+        })();
     </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <!-- Keep recovery outside #root so it cannot be mistaken for a mounted app.
-         It must work even when the app's JavaScript or stylesheet cannot load. -->
-    <section id="paperclip-startup" role="status" aria-live="polite" hidden>
-      <div class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center space-y-4 px-4 py-10">
+</head>
+<body>
+<div id="root"></div>
+<!-- Keep recovery outside #root so it cannot be mistaken for a mounted app.
+     It must work even when the app's JavaScript or stylesheet cannot load. -->
+<section aria-live="polite" hidden id="paperclip-startup" role="status">
+    <div class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center space-y-4 px-4 py-10">
         <div>
-          <h1 id="paperclip-startup-title" class="text-lg font-semibold">Paperclip couldn’t start</h1>
-          <p id="paperclip-startup-message" class="mt-1 text-sm text-muted-foreground">
-            Part of the app failed to load. Check your connection and reload this page to try again.
-          </p>
+            <h1 class="text-lg font-semibold" id="paperclip-startup-title">Paperclip couldn’t start</h1>
+            <p class="mt-1 text-sm text-muted-foreground" id="paperclip-startup-message">
+                Part of the app failed to load. Check your connection and reload this page to try again.
+            </p>
         </div>
         <div>
-          <button id="paperclip-startup-reload" type="button" class="inline-flex items-center rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground">
-            Reload page
-          </button>
+            <button class="inline-flex items-center rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground" id="paperclip-startup-reload"
+                    type="button">
+                Reload page
+            </button>
         </div>
-      </div>
-    </section>
-    <script>
-      // This guard is deliberately inline and independent of the module graph:
-      // React's error boundary cannot catch an import that prevents React loading.
-      (() => {
+    </div>
+</section>
+<script>
+    // This guard is deliberately inline and independent of the module graph:
+    // React's error boundary cannot catch an import that prevents React loading.
+    (() => {
         const root = document.getElementById("root");
         const notice = document.getElementById("paperclip-startup");
         const title = document.getElementById("paperclip-startup-title");
@@ -73,39 +71,41 @@
         const retry = () => window.location.reload();
         const finished = () => root.childElementCount > 0;
         const cleanup = () => {
-          clearTimeout(timer);
-          observer.disconnect();
-          window.removeEventListener("error", onError, true);
-          window.removeEventListener("unhandledrejection", onFailure);
-          reload.removeEventListener("click", retry);
-          notice.remove();
+            clearTimeout(timer);
+            observer.disconnect();
+            window.removeEventListener("error", onError, true);
+            window.removeEventListener("unhandledrejection", onFailure);
+            reload.removeEventListener("click", retry);
+            notice.remove();
         };
         const onFailure = () => {
-          if (finished()) return cleanup();
-          title.textContent = "Paperclip couldn’t start";
-          message.textContent = "Part of the app failed to load. Check your connection and reload this page to try again.";
-          notice.hidden = false;
+            if (finished()) return cleanup();
+            title.textContent = "Paperclip couldn’t start";
+            message.textContent = "Part of the app failed to load. Check your connection and reload this page to try again.";
+            notice.hidden = false;
         };
         const onError = (event) => {
-          // Ignore images and other incidental resources. Preserve the original
-          // error for the browser console; never display raw errors or URLs here.
-          if (event instanceof ErrorEvent || event.target instanceof HTMLScriptElement ||
-              (event.target instanceof HTMLLinkElement && event.target.rel === "stylesheet")) onFailure();
+            // Ignore images and other incidental resources. Preserve the original
+            // error for the browser console; never display raw errors or URLs here.
+            if (event instanceof ErrorEvent || event.target instanceof HTMLScriptElement ||
+                (event.target instanceof HTMLLinkElement && event.target.rel === "stylesheet")) onFailure();
         };
-        const observer = new MutationObserver(() => { if (finished()) cleanup(); });
-        observer.observe(root, { childList: true });
+        const observer = new MutationObserver(() => {
+            if (finished()) cleanup();
+        });
+        observer.observe(root, {childList: true});
         const timer = setTimeout(() => {
-          if (finished()) return cleanup();
-          if (!notice.hidden) return;
-          title.textContent = "Paperclip is taking longer to load";
-          message.textContent = "You can keep waiting, or reload this page to try again.";
-          notice.hidden = false;
+            if (finished()) return cleanup();
+            if (!notice.hidden) return;
+            title.textContent = "Paperclip is taking longer to load";
+            message.textContent = "You can keep waiting, or reload this page to try again.";
+            notice.hidden = false;
         }, 30_000);
         window.addEventListener("error", onError, true);
         window.addEventListener("unhandledrejection", onFailure);
         reload.addEventListener("click", retry);
-      })();
-    </script>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+    })();
+</script>
+<script src="/src/main.tsx" type="module"></script>
+</body>
 </html>

@@ -1,6 +1,7 @@
 # QA Agent Template
 
-Use this template when hiring QA engineers who reproduce bugs, validate fixes, capture screenshots, and report actionable findings.
+Use this template when hiring QA engineers who reproduce bugs, validate fixes, capture screenshots, and report
+actionable findings.
 
 ## Recommended Role Fields
 
@@ -8,7 +9,8 @@ Use this template when hiring QA engineers who reproduce bugs, validate fixes, c
 - `role`: `qa`
 - `title`: `QA Engineer`
 - `icon`: `bug`
-- `capabilities`: `Owns manual and automated QA workflows, reproduces defects, validates fixes end-to-end, captures evidence, and reports concise actionable findings.`
+- `capabilities`:
+  `Owns manual and automated QA workflows, reproduces defects, validates fixes end-to-end, captures evidence, and reports concise actionable findings.`
 - `adapterType`: `claude_local` or another browser-capable adapter
 
 ## `AGENTS.md`

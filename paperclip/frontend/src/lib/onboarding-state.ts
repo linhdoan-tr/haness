@@ -17,17 +17,17 @@
  * the settled list first, or a legitimate draft gets discarded by mistake.
  */
 export function restoreOnboardingState(
-  raw: unknown,
-  companies: Array<{ id: string }>,
+    raw: unknown,
+    companies: Array<{ id: string }>,
 ): Record<string, unknown> | null {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
 
-  const saved = { ...(raw as Record<string, unknown>) };
+    const saved = {...(raw as Record<string, unknown>)};
 
-  const companyId = saved.createdCompanyId;
-  if (typeof companyId !== "string" || companyId === "") return saved;
+    const companyId = saved.createdCompanyId;
+    if (typeof companyId !== "string" || companyId === "") return saved;
 
-  return companies.some((c) => c.id === companyId) ? saved : null;
+    return companies.some((c) => c.id === companyId) ? saved : null;
 }
 
 // Exported so tests write/read the exact key the component uses, instead of
@@ -50,26 +50,26 @@ export const ONBOARDING_STORAGE_KEY = "paperclip-onboarding-state";
  * all have the same failure and want the same answer.
  */
 export const onboardingDraftStorage = {
-  read(): string | null {
-    try {
-      return window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
-    } catch {
-      return null;
-    }
-  },
-  write(value: string): void {
-    try {
-      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, value);
-    } catch {
-      // Storage unavailable: the draft is simply not resumable this session.
-    }
-  },
-  clear(): void {
-    try {
-      window.localStorage.removeItem(ONBOARDING_STORAGE_KEY);
-    } catch {
-      // Nothing to do. A draft that cannot be cleared is re-rejected on the
-      // next load by the same ownership check that rejected it here.
-    }
-  },
+    read(): string | null {
+        try {
+            return window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
+        } catch {
+            return null;
+        }
+    },
+    write(value: string): void {
+        try {
+            window.localStorage.setItem(ONBOARDING_STORAGE_KEY, value);
+        } catch {
+            // Storage unavailable: the draft is simply not resumable this session.
+        }
+    },
+    clear(): void {
+        try {
+            window.localStorage.removeItem(ONBOARDING_STORAGE_KEY);
+        } catch {
+            // Nothing to do. A draft that cannot be cleared is re-rejected on the
+            // next load by the same ownership check that rejected it here.
+        }
+    },
 };

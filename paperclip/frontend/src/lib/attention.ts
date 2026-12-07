@@ -1,15 +1,15 @@
 import type {
-  AttentionDetailImage,
-  AttentionFeed,
-  AttentionFeedQuery,
-  AttentionItem,
-  AttentionItemDetail,
-  AttentionProjectRef,
-  AttentionSeverity,
-  AttentionSourceKind,
-  AttentionWorkspaceRef,
+    AttentionDetailImage,
+    AttentionFeed,
+    AttentionFeedQuery,
+    AttentionItem,
+    AttentionItemDetail,
+    AttentionProjectRef,
+    AttentionSeverity,
+    AttentionSourceKind,
+    AttentionWorkspaceRef,
 } from "@paperclipai/shared";
-import { formatCents } from "./utils";
+import {formatCents} from "./utils";
 
 export type AttentionListOptions = AttentionFeedQuery;
 
@@ -30,17 +30,17 @@ export type AttentionListOptions = AttentionFeedQuery;
  * verbs that work, and the server flag still decides each row.
  */
 export const INLINE_RESOLVABLE_SOURCE_KINDS: ReadonlySet<AttentionSourceKind> = new Set<AttentionSourceKind>([
-  "approval",
-  "decision",
-  "issue_thread_interaction",
-  "join_request",
-  "review",
-  "failed_run",
-  "budget_alert",
+    "approval",
+    "decision",
+    "issue_thread_interaction",
+    "join_request",
+    "review",
+    "failed_run",
+    "budget_alert",
 ]);
 
 export function isInlineResolvable(item: AttentionItem): boolean {
-  return item.inlineResolvable && INLINE_RESOLVABLE_SOURCE_KINDS.has(item.sourceKind);
+    return item.inlineResolvable && INLINE_RESOLVABLE_SOURCE_KINDS.has(item.sourceKind);
 }
 
 /**
@@ -50,44 +50,44 @@ export function isInlineResolvable(item: AttentionItem): boolean {
  * visual.
  */
 interface SourceMeta {
-  label: string;
+    label: string;
 }
 
 const SOURCE_META: Record<AttentionSourceKind, SourceMeta> = {
-  approval: { label: "Approval" },
-  decision: { label: "Decision" },
-  issue_thread_interaction: { label: "Decision requested" },
-  join_request: { label: "Join request" },
-  recovery_action: { label: "Recovery" },
-  // Read compatibility for persisted decisions from the retired feature.
-  productivity_review: { label: "Task" },
-  blocker_attention: { label: "Blocked dependency" },
-  review: { label: "Review" },
-  failed_run: { label: "Failed run" },
-  budget_alert: { label: "Budget" },
-  agent_error_alert: { label: "Agent error" },
+    approval: {label: "Approval"},
+    decision: {label: "Decision"},
+    issue_thread_interaction: {label: "Decision requested"},
+    join_request: {label: "Join request"},
+    recovery_action: {label: "Recovery"},
+    // Read compatibility for persisted decisions from the retired feature.
+    productivity_review: {label: "Task"},
+    blocker_attention: {label: "Blocked dependency"},
+    review: {label: "Review"},
+    failed_run: {label: "Failed run"},
+    budget_alert: {label: "Budget"},
+    agent_error_alert: {label: "Agent error"},
 };
 
 export function sourceMeta(kind: AttentionSourceKind): SourceMeta {
-  return SOURCE_META[kind] ?? { label: kind.replaceAll("_", " ") };
+    return SOURCE_META[kind] ?? {label: kind.replaceAll("_", " ")};
 }
 
 interface SeverityStyle {
-  /** Left accent bar + dot color. */
-  accent: string;
-  dot: string;
-  label: string;
+    /** Left accent bar + dot color. */
+    accent: string;
+    dot: string;
+    label: string;
 }
 
 const SEVERITY_STYLE: Record<AttentionSeverity, SeverityStyle> = {
-  critical: { accent: "bg-red-500", dot: "bg-red-500", label: "Critical" },
-  high: { accent: "bg-orange-500", dot: "bg-orange-500", label: "High" },
-  medium: { accent: "bg-yellow-500", dot: "bg-yellow-500", label: "Medium" },
-  low: { accent: "bg-blue-500", dot: "bg-blue-500", label: "Low" },
+    critical: {accent: "bg-red-500", dot: "bg-red-500", label: "Critical"},
+    high: {accent: "bg-orange-500", dot: "bg-orange-500", label: "High"},
+    medium: {accent: "bg-yellow-500", dot: "bg-yellow-500", label: "Medium"},
+    low: {accent: "bg-blue-500", dot: "bg-blue-500", label: "Low"},
 };
 
 export function severityStyle(severity: AttentionSeverity): SeverityStyle {
-  return SEVERITY_STYLE[severity] ?? SEVERITY_STYLE.low;
+    return SEVERITY_STYLE[severity] ?? SEVERITY_STYLE.low;
 }
 
 // ---------------------------------------------------------------------------
@@ -119,34 +119,34 @@ export type AttentionKind = "blocking" | "review";
 
 /** The task status each decision kind renders as. */
 export const ATTENTION_KIND_STATUS: Record<AttentionKind, "blocked" | "in_review"> = {
-  blocking: "blocked",
-  review: "in_review",
+    blocking: "blocked",
+    review: "in_review",
 };
 
 /** Does this row report something stuck, or something waiting on a verdict? */
 export function attentionKind(item: AttentionItem): AttentionKind {
-  switch (item.sourceKind) {
-    case "decision":
-      return "review";
-    case "failed_run":
-    case "agent_error_alert":
-    case "blocker_attention":
-    case "recovery_action":
-    case "budget_alert":
-      return "blocking";
-    case "approval":
-    case "issue_thread_interaction":
-    case "join_request":
-    case "review":
-    case "productivity_review":
-    default:
-      return "review";
-  }
+    switch (item.sourceKind) {
+        case "decision":
+            return "review";
+        case "failed_run":
+        case "agent_error_alert":
+        case "blocker_attention":
+        case "recovery_action":
+        case "budget_alert":
+            return "blocking";
+        case "approval":
+        case "issue_thread_interaction":
+        case "join_request":
+        case "review":
+        case "productivity_review":
+        default:
+            return "review";
+    }
 }
 
 /** Task status a row borrows its glyph and colour from — feeds <StatusGlyph>. */
 export function attentionStatus(item: AttentionItem): "blocked" | "in_review" {
-  return ATTENTION_KIND_STATUS[attentionKind(item)];
+    return ATTENTION_KIND_STATUS[attentionKind(item)];
 }
 
 /**
@@ -171,15 +171,15 @@ export function attentionStatus(item: AttentionItem): "blocked" | "in_review" {
  * populate `relatedIssue` for those.
  */
 export function attentionTaskRef(item: AttentionItem): { identifier: string; href: string | null } | null {
-  const related = item.relatedIssue;
-  if (related?.identifier) {
-    return { identifier: related.identifier, href: related.href };
-  }
-  const subject = item.subject;
-  if (subject.kind === "issue" && subject.identifier) {
-    return { identifier: subject.identifier, href: subject.href };
-  }
-  return null;
+    const related = item.relatedIssue;
+    if (related?.identifier) {
+        return {identifier: related.identifier, href: related.href};
+    }
+    const subject = item.subject;
+    if (subject.kind === "issue" && subject.identifier) {
+        return {identifier: subject.identifier, href: subject.href};
+    }
+    return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -188,13 +188,13 @@ export function attentionTaskRef(item: AttentionItem): { identifier: string; hre
 // ---------------------------------------------------------------------------
 
 function quote(text: string | null | undefined): string | null {
-  const trimmed = text?.trim();
-  if (!trimmed) return null;
-  return `“${trimmed}”`;
+    const trimmed = text?.trim();
+    if (!trimmed) return null;
+    return `“${trimmed}”`;
 }
 
 function countNoun(count: number, singular: string): string {
-  return `${count} ${count === 1 ? singular : `${singular}s`}`;
+    return `${count} ${count === 1 ? singular : `${singular}s`}`;
 }
 
 /**
@@ -205,59 +205,59 @@ function countNoun(count: number, singular: string): string {
  * can fall back to `whyNow`.
  */
 export function attentionDetailLine(item: AttentionItem): string | null {
-  const detail = item.detail;
-  if (!detail) return null;
-  switch (detail.kind) {
-    case "plan_approval":
-      return detail.planTitle?.trim() || quote(detail.summaryExcerpt);
-    case "approval":
-      return quote(detail.summaryExcerpt);
-    case "confirmation":
-      return quote(detail.promptExcerpt);
-    case "checkbox_confirmation": {
-      const q = quote(detail.promptExcerpt);
-      return q ? `${countNoun(detail.optionCount, "option")} — ${q}` : countNoun(detail.optionCount, "option");
+    const detail = item.detail;
+    if (!detail) return null;
+    switch (detail.kind) {
+        case "plan_approval":
+            return detail.planTitle?.trim() || quote(detail.summaryExcerpt);
+        case "approval":
+            return quote(detail.summaryExcerpt);
+        case "confirmation":
+            return quote(detail.promptExcerpt);
+        case "checkbox_confirmation": {
+            const q = quote(detail.promptExcerpt);
+            return q ? `${countNoun(detail.optionCount, "option")} — ${q}` : countNoun(detail.optionCount, "option");
+        }
+        case "questions": {
+            const q = quote(detail.firstQuestionText);
+            const label = countNoun(detail.questionCount, "question");
+            return q ? `${label} — ${q}` : label;
+        }
+        case "suggested_tasks": {
+            const q = quote(detail.firstTaskTitle);
+            const label = countNoun(detail.taskCount, "suggested task");
+            return q ? `${label} — ${q}` : label;
+        }
+        case "item_verdicts": {
+            const q = quote(detail.promptExcerpt);
+            const label = `${countNoun(detail.itemCount, "item")} to verdict`;
+            return q ? `${label} — ${q}` : label;
+        }
+        case "failed_run":
+        case "agent_error": {
+            const reason = quote(detail.failureReasonExcerpt);
+            if (detail.agentName && reason) return `${detail.agentName} — ${reason}`;
+            return detail.agentName ?? reason;
+        }
+        case "blocker": {
+            const b = detail.blockingIssue;
+            if (!b) return null;
+            const id = b.identifier ? `${b.identifier} ` : "";
+            return b.title ? `Blocked by ${id}${b.title}` : b.identifier ? `Blocked by ${b.identifier}` : null;
+        }
+        case "budget":
+            // Budget amounts are cents, like the Spend line of the budget card.
+            return `${Math.round(detail.observedPercent)}% of budget used (${formatCents(detail.amountObserved)} / ${formatCents(detail.amountLimit)})`;
+        case "generic":
+            return quote(detail.summaryExcerpt);
+        default:
+            return null;
     }
-    case "questions": {
-      const q = quote(detail.firstQuestionText);
-      const label = countNoun(detail.questionCount, "question");
-      return q ? `${label} — ${q}` : label;
-    }
-    case "suggested_tasks": {
-      const q = quote(detail.firstTaskTitle);
-      const label = countNoun(detail.taskCount, "suggested task");
-      return q ? `${label} — ${q}` : label;
-    }
-    case "item_verdicts": {
-      const q = quote(detail.promptExcerpt);
-      const label = `${countNoun(detail.itemCount, "item")} to verdict`;
-      return q ? `${label} — ${q}` : label;
-    }
-    case "failed_run":
-    case "agent_error": {
-      const reason = quote(detail.failureReasonExcerpt);
-      if (detail.agentName && reason) return `${detail.agentName} — ${reason}`;
-      return detail.agentName ?? reason;
-    }
-    case "blocker": {
-      const b = detail.blockingIssue;
-      if (!b) return null;
-      const id = b.identifier ? `${b.identifier} ` : "";
-      return b.title ? `Blocked by ${id}${b.title}` : b.identifier ? `Blocked by ${b.identifier}` : null;
-    }
-    case "budget":
-      // Budget amounts are cents, like the Spend line of the budget card.
-      return `${Math.round(detail.observedPercent)}% of budget used (${formatCents(detail.amountObserved)} / ${formatCents(detail.amountLimit)})`;
-    case "generic":
-      return quote(detail.summaryExcerpt);
-    default:
-      return null;
-  }
 }
 
 /** Screenshot / thumbnail images attached to the detail block, if any. */
 export function attentionDetailImages(item: AttentionItem): AttentionDetailImage[] {
-  return (item.detail as AttentionItemDetail | null)?.images ?? [];
+    return (item.detail as AttentionItemDetail | null)?.images ?? [];
 }
 
 /**
@@ -266,8 +266,8 @@ export function attentionDetailImages(item: AttentionItem): AttentionDetailImage
  * URIs), otherwise we resolve the in-app asset content route.
  */
 export function attentionImageUrl(assetId: string): string {
-  if (assetId.startsWith("data:") || assetId.startsWith("http")) return assetId;
-  return `/api/assets/${assetId}/content`;
+    if (assetId.startsWith("data:") || assetId.startsWith("http")) return assetId;
+    return `/api/assets/${assetId}/content`;
 }
 
 /**
@@ -276,7 +276,7 @@ export function attentionImageUrl(assetId: string): string {
  * still carries the full count. It has no day boundary.
  */
 export function attentionBadgeCount(feed: AttentionFeed | null | undefined): number {
-  return feed?.deskBadgeCount ?? 0;
+    return feed?.deskBadgeCount ?? 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -297,50 +297,50 @@ export function attentionBadgeCount(feed: AttentionFeed | null | undefined): num
 const MS_PER_DAY_DECIDE = 24 * 60 * 60 * 1_000;
 
 function startOfUtcDay(now: number): number {
-  const value = new Date(now);
-  return Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate());
+    const value = new Date(now);
+    return Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate());
 }
 
 function endOfUtcDay(now: number): number {
-  return startOfUtcDay(now) + MS_PER_DAY_DECIDE - 1;
+    return startOfUtcDay(now) + MS_PER_DAY_DECIDE - 1;
 }
 
 function endOfUtcWeek(now: number): number {
-  const start = startOfUtcDay(now);
-  const weekday = new Date(start).getUTCDay();
-  const daysUntilSunday = weekday === 0 ? 0 : 7 - weekday;
-  return start + (daysUntilSunday + 1) * MS_PER_DAY_DECIDE - 1;
+    const start = startOfUtcDay(now);
+    const weekday = new Date(start).getUTCDay();
+    const daysUntilSunday = weekday === 0 ? 0 : 7 - weekday;
+    return start + (daysUntilSunday + 1) * MS_PER_DAY_DECIDE - 1;
 }
 
 /** [bucket, deadline] — lower bucket / earlier deadline sorts first. */
 export function attentionDecideOrder(item: AttentionItem, now: number): [number, number] {
-  if (item.decideBy === "today") return [0, endOfUtcDay(now)];
-  if (item.decideBy === "this_week") return [0, endOfUtcWeek(now)];
-  if (item.decideBy && /^\d{4}-\d{2}-\d{2}$/.test(item.decideBy)) {
-    const deadline = Date.parse(`${item.decideBy}T23:59:59.999Z`);
-    if (Number.isFinite(deadline)) return [0, deadline];
-  }
-  if (item.decideBy === "whenever") return [1, Number.MAX_SAFE_INTEGER];
-  return [2, Number.MAX_SAFE_INTEGER];
+    if (item.decideBy === "today") return [0, endOfUtcDay(now)];
+    if (item.decideBy === "this_week") return [0, endOfUtcWeek(now)];
+    if (item.decideBy && /^\d{4}-\d{2}-\d{2}$/.test(item.decideBy)) {
+        const deadline = Date.parse(`${item.decideBy}T23:59:59.999Z`);
+        if (Number.isFinite(deadline)) return [0, deadline];
+    }
+    if (item.decideBy === "whenever") return [1, Number.MAX_SAFE_INTEGER];
+    return [2, Number.MAX_SAFE_INTEGER];
 }
 
 /** Due today or overdue — the "Decide now" shelf. Only fires when `decideBy` is set. */
 export function attentionIsDecideNow(item: AttentionItem, now: number): boolean {
-  const [bucket, deadline] = attentionDecideOrder(item, now);
-  return bucket === 0 && deadline <= endOfUtcDay(now);
+    const [bucket, deadline] = attentionDecideOrder(item, now);
+    return bucket === 0 && deadline <= endOfUtcDay(now);
 }
 
 /** Surfaced today (arrival) — the "New today" desk group. Uses UTC day, matching the badge. */
 export function attentionIsNewToday(item: AttentionItem, now: number): boolean {
-  const ts = new Date(item.createdAt).getTime();
-  return Number.isFinite(ts) && ts >= startOfUtcDay(now);
+    const ts = new Date(item.createdAt).getTime();
+    return Number.isFinite(ts) && ts >= startOfUtcDay(now);
 }
 
 /** A rendered desk shelf: shares the shape of {@link AttentionGroup}. */
 export interface DeskShelf {
-  key: string;
-  label: string;
-  items: AttentionItem[];
+    key: string;
+    label: string;
+    items: AttentionItem[];
 }
 
 /**
@@ -357,34 +357,34 @@ export interface DeskShelf {
  * are disjoint and their sizes sum to `items.length`.
  */
 export function buildDeskShelves(items: AttentionItem[], now: number): DeskShelf[] {
-  const decideNow = items
-    .filter((item) => attentionIsDecideNow(item, now))
-    .sort((a, b) => {
-      const [, aDeadline] = attentionDecideOrder(a, now);
-      const [, bDeadline] = attentionDecideOrder(b, now);
-      if (aDeadline !== bDeadline) return aDeadline - bDeadline;
-      return a.rank - b.rank;
-    });
-  const rest = items
-    .filter((item) => !attentionIsDecideNow(item, now))
-    .sort((a, b) => {
-      const diff = attentionArrivalTimestamp(b) - attentionArrivalTimestamp(a);
-      if (diff !== 0) return diff;
-      return a.rank - b.rank;
-    });
-  const newToday = rest.filter((item) => attentionIsNewToday(item, now));
-  const earlier = rest.filter((item) => !attentionIsNewToday(item, now));
+    const decideNow = items
+        .filter((item) => attentionIsDecideNow(item, now))
+        .sort((a, b) => {
+            const [, aDeadline] = attentionDecideOrder(a, now);
+            const [, bDeadline] = attentionDecideOrder(b, now);
+            if (aDeadline !== bDeadline) return aDeadline - bDeadline;
+            return a.rank - b.rank;
+        });
+    const rest = items
+        .filter((item) => !attentionIsDecideNow(item, now))
+        .sort((a, b) => {
+            const diff = attentionArrivalTimestamp(b) - attentionArrivalTimestamp(a);
+            if (diff !== 0) return diff;
+            return a.rank - b.rank;
+        });
+    const newToday = rest.filter((item) => attentionIsNewToday(item, now));
+    const earlier = rest.filter((item) => !attentionIsNewToday(item, now));
 
-  const shelves: DeskShelf[] = [];
-  if (decideNow.length > 0) shelves.push({ key: "desk:decide-now", label: "Decide now", items: decideNow });
-  if (newToday.length > 0) shelves.push({ key: "desk:new-today", label: "New today", items: newToday });
-  if (earlier.length > 0) shelves.push({ key: "desk:earlier", label: "Earlier", items: earlier });
-  return shelves;
+    const shelves: DeskShelf[] = [];
+    if (decideNow.length > 0) shelves.push({key: "desk:decide-now", label: "Decide now", items: decideNow});
+    if (newToday.length > 0) shelves.push({key: "desk:new-today", label: "New today", items: newToday});
+    if (earlier.length > 0) shelves.push({key: "desk:earlier", label: "Earlier", items: earlier});
+    return shelves;
 }
 
 function attentionArrivalTimestamp(item: AttentionItem): number {
-  const ts = new Date(item.createdAt).getTime();
-  return Number.isFinite(ts) ? ts : 0;
+    const ts = new Date(item.createdAt).getTime();
+    return Number.isFinite(ts) ? ts : 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -396,18 +396,18 @@ export const ATTENTION_AGING_DAYS = 30;
 
 /** Milliseconds since the item last saw activity. */
 export function attentionIdleMs(item: AttentionItem, now: number): number {
-  const ts = new Date(item.activityAt).getTime();
-  return Number.isFinite(ts) ? Math.max(0, now - ts) : 0;
+    const ts = new Date(item.activityAt).getTime();
+    return Number.isFinite(ts) ? Math.max(0, now - ts) : 0;
 }
 
 /** Server-computed shelf membership, including per-queue retention overrides. */
 export function attentionIsAging(item: AttentionItem): boolean {
-  return item.shelf;
+    return item.shelf;
 }
 
 /** Idle duration in whole days, for the shelf's "idle N days" label. */
 export function attentionIdleDays(item: AttentionItem, now: number): number {
-  return Math.floor(attentionIdleMs(item, now) / MS_PER_DAY_DECIDE);
+    return Math.floor(attentionIdleMs(item, now) / MS_PER_DAY_DECIDE);
 }
 
 // ---------------------------------------------------------------------------
@@ -418,24 +418,24 @@ export function attentionIdleDays(item: AttentionItem, now: number): number {
 export type DecideByPreset = "today" | "this_week" | "whenever";
 
 export const DECIDE_BY_OPTIONS: ReadonlyArray<[DecideByPreset, string]> = [
-  ["today", "Today"],
-  ["this_week", "This week"],
-  ["whenever", "Whenever"],
+    ["today", "Today"],
+    ["this_week", "This week"],
+    ["whenever", "Whenever"],
 ];
 
 /** Human label for any stored `decideBy` value (preset or `YYYY-MM-DD`). */
 export function decideByLabel(decideBy: string | null): string {
-  if (!decideBy) return "Not set";
-  if (decideBy === "today") return "Today";
-  if (decideBy === "this_week") return "This week";
-  if (decideBy === "whenever") return "Whenever";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(decideBy)) {
-    const parsed = new Date(`${decideBy}T00:00:00.000Z`);
-    return Number.isFinite(parsed.getTime())
-      ? parsed.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })
-      : decideBy;
-  }
-  return decideBy;
+    if (!decideBy) return "Not set";
+    if (decideBy === "today") return "Today";
+    if (decideBy === "this_week") return "This week";
+    if (decideBy === "whenever") return "Whenever";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(decideBy)) {
+        const parsed = new Date(`${decideBy}T00:00:00.000Z`);
+        return Number.isFinite(parsed.getTime())
+            ? parsed.toLocaleDateString(undefined, {month: "short", day: "numeric", timeZone: "UTC"})
+            : decideBy;
+    }
+    return decideBy;
 }
 
 // ---------------------------------------------------------------------------
@@ -447,16 +447,16 @@ export function decideByLabel(decideBy: string | null): string {
 export type AttentionDateRangeId = "all" | "today" | "yesterday" | "last_7_days" | "this_month" | "custom";
 
 export const ATTENTION_DATE_RANGE_OPTIONS: ReadonlyArray<[AttentionDateRangeId, string]> = [
-  ["all", "All"],
-  ["today", "Today"],
-  ["yesterday", "Yesterday"],
-  ["last_7_days", "Last 7 days"],
-  ["this_month", "This month"],
+    ["all", "All"],
+    ["today", "Today"],
+    ["yesterday", "Yesterday"],
+    ["last_7_days", "Last 7 days"],
+    ["this_month", "This month"],
 ];
 
 export interface AttentionActivityBounds {
-  activitySince?: string;
-  activityUntil?: string;
+    activitySince?: string;
+    activityUntil?: string;
 }
 
 /**
@@ -465,52 +465,52 @@ export interface AttentionActivityBounds {
  * takes the caller's explicit from/to dates.
  */
 export function resolveAttentionDateRange(
-  range: AttentionDateRangeId,
-  now: number,
-  custom?: { from?: string | null; to?: string | null },
+    range: AttentionDateRangeId,
+    now: number,
+    custom?: { from?: string | null; to?: string | null },
 ): AttentionActivityBounds {
-  const startOfLocalDay = (ms: number) => {
-    const d = new Date(ms);
-    d.setHours(0, 0, 0, 0);
-    return d;
-  };
-  const endOfLocalDay = (ms: number) => {
-    const d = new Date(ms);
-    d.setHours(23, 59, 59, 999);
-    return d;
-  };
-  switch (range) {
-    case "all":
-      return {};
-    case "today":
-      return { activitySince: startOfLocalDay(now).toISOString() };
-    case "yesterday": {
-      const start = startOfLocalDay(now - MS_PER_DAY_DECIDE);
-      const end = endOfLocalDay(now - MS_PER_DAY_DECIDE);
-      return { activitySince: start.toISOString(), activityUntil: end.toISOString() };
+    const startOfLocalDay = (ms: number) => {
+        const d = new Date(ms);
+        d.setHours(0, 0, 0, 0);
+        return d;
+    };
+    const endOfLocalDay = (ms: number) => {
+        const d = new Date(ms);
+        d.setHours(23, 59, 59, 999);
+        return d;
+    };
+    switch (range) {
+        case "all":
+            return {};
+        case "today":
+            return {activitySince: startOfLocalDay(now).toISOString()};
+        case "yesterday": {
+            const start = startOfLocalDay(now - MS_PER_DAY_DECIDE);
+            const end = endOfLocalDay(now - MS_PER_DAY_DECIDE);
+            return {activitySince: start.toISOString(), activityUntil: end.toISOString()};
+        }
+        case "last_7_days":
+            return {activitySince: startOfLocalDay(now - 6 * MS_PER_DAY_DECIDE).toISOString()};
+        case "this_month": {
+            const d = new Date(now);
+            const start = new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0);
+            return {activitySince: start.toISOString()};
+        }
+        case "custom": {
+            const bounds: AttentionActivityBounds = {};
+            if (custom?.from) {
+                const from = new Date(`${custom.from}T00:00:00`);
+                if (Number.isFinite(from.getTime())) bounds.activitySince = from.toISOString();
+            }
+            if (custom?.to) {
+                const to = new Date(`${custom.to}T23:59:59.999`);
+                if (Number.isFinite(to.getTime())) bounds.activityUntil = to.toISOString();
+            }
+            return bounds;
+        }
+        default:
+            return {};
     }
-    case "last_7_days":
-      return { activitySince: startOfLocalDay(now - 6 * MS_PER_DAY_DECIDE).toISOString() };
-    case "this_month": {
-      const d = new Date(now);
-      const start = new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0);
-      return { activitySince: start.toISOString() };
-    }
-    case "custom": {
-      const bounds: AttentionActivityBounds = {};
-      if (custom?.from) {
-        const from = new Date(`${custom.from}T00:00:00`);
-        if (Number.isFinite(from.getTime())) bounds.activitySince = from.toISOString();
-      }
-      if (custom?.to) {
-        const to = new Date(`${custom.to}T23:59:59.999`);
-        if (Number.isFinite(to.getTime())) bounds.activityUntil = to.toISOString();
-      }
-      return bounds;
-    }
-    default:
-      return {};
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -527,16 +527,16 @@ export type AttentionSortOrder = "newest" | "oldest";
 
 /** Ordered list used to render the group-by picker (label + value). */
 export const ATTENTION_GROUP_BY_OPTIONS: ReadonlyArray<[AttentionGroupBy, string]> = [
-  ["none", "None"],
-  ["date", "Date"],
-  ["type", "Type"],
-  ["project", "Project"],
-  ["severity", "Severity"],
+    ["none", "None"],
+    ["date", "Date"],
+    ["type", "Type"],
+    ["project", "Project"],
+    ["severity", "Severity"],
 ];
 
 export const ATTENTION_SORT_OPTIONS: ReadonlyArray<[AttentionSortOrder, string]> = [
-  ["newest", "Newest first"],
-  ["oldest", "Oldest first"],
+    ["newest", "Newest first"],
+    ["oldest", "Oldest first"],
 ];
 
 /**
@@ -544,36 +544,36 @@ export const ATTENTION_SORT_OPTIONS: ReadonlyArray<[AttentionSortOrder, string]>
  * `__none__` sentinel represents rows with no project / workspace.
  */
 export interface AttentionFilterState {
-  sourceKinds: AttentionSourceKind[];
-  projectIds: string[];
-  workspaceIds: string[];
-  severities: AttentionSeverity[];
+    sourceKinds: AttentionSourceKind[];
+    projectIds: string[];
+    workspaceIds: string[];
+    severities: AttentionSeverity[];
 }
 
 export const NO_GROUP_SENTINEL = "__none__";
 
 export const defaultAttentionFilterState: AttentionFilterState = {
-  sourceKinds: [],
-  projectIds: [],
-  workspaceIds: [],
-  severities: [],
+    sourceKinds: [],
+    projectIds: [],
+    workspaceIds: [],
+    severities: [],
 };
 
 export interface AttentionGroup {
-  key: string;
-  label: string | null;
-  items: AttentionItem[];
+    key: string;
+    label: string | null;
+    items: AttentionItem[];
 }
 
 export interface AttentionFilterOptions {
-  sourceKinds: AttentionSourceKind[];
-  projects: AttentionProjectRef[];
-  workspaces: AttentionWorkspaceRef[];
-  severities: AttentionSeverity[];
-  /** True when at least one row has no project (adds a "No project" option). */
-  hasNoProject: boolean;
-  /** True when at least one row has no workspace. */
-  hasNoWorkspace: boolean;
+    sourceKinds: AttentionSourceKind[];
+    projects: AttentionProjectRef[];
+    workspaces: AttentionWorkspaceRef[];
+    severities: AttentionSeverity[];
+    /** True when at least one row has no project (adds a "No project" option). */
+    hasNoProject: boolean;
+    /** True when at least one row has no workspace. */
+    hasNoWorkspace: boolean;
 }
 
 export const ATTENTION_GROUP_BY_KEY = "paperclip:attention:group-by";
@@ -582,131 +582,131 @@ export const ATTENTION_FILTERS_KEY_PREFIX = "paperclip:attention:filters";
 export const ATTENTION_COLLAPSED_GROUPS_KEY_PREFIX = "paperclip:attention:collapsed-groups";
 
 function isAttentionGroupBy(value: unknown): value is AttentionGroupBy {
-  return value === "none" || value === "date" || value === "type" || value === "project" || value === "severity";
+    return value === "none" || value === "date" || value === "type" || value === "project" || value === "severity";
 }
 
 export function loadAttentionGroupBy(): AttentionGroupBy {
-  try {
-    const raw = localStorage.getItem(ATTENTION_GROUP_BY_KEY);
-    return isAttentionGroupBy(raw) ? raw : "none";
-  } catch {
-    return "none";
-  }
+    try {
+        const raw = localStorage.getItem(ATTENTION_GROUP_BY_KEY);
+        return isAttentionGroupBy(raw) ? raw : "none";
+    } catch {
+        return "none";
+    }
 }
 
 export function saveAttentionGroupBy(groupBy: AttentionGroupBy) {
-  try {
-    localStorage.setItem(ATTENTION_GROUP_BY_KEY, groupBy);
-  } catch {
-    // Ignore localStorage failures.
-  }
+    try {
+        localStorage.setItem(ATTENTION_GROUP_BY_KEY, groupBy);
+    } catch {
+        // Ignore localStorage failures.
+    }
 }
 
 export function loadAttentionSortOrder(): AttentionSortOrder {
-  try {
-    const raw = localStorage.getItem(ATTENTION_SORT_KEY);
-    return raw === "oldest" ? "oldest" : "newest";
-  } catch {
-    return "newest";
-  }
+    try {
+        const raw = localStorage.getItem(ATTENTION_SORT_KEY);
+        return raw === "oldest" ? "oldest" : "newest";
+    } catch {
+        return "newest";
+    }
 }
 
 export function saveAttentionSortOrder(order: AttentionSortOrder) {
-  try {
-    localStorage.setItem(ATTENTION_SORT_KEY, order);
-  } catch {
-    // Ignore localStorage failures.
-  }
+    try {
+        localStorage.setItem(ATTENTION_SORT_KEY, order);
+    } catch {
+        // Ignore localStorage failures.
+    }
 }
 
 function getAttentionFiltersStorageKey(companyId: string | null | undefined): string | null {
-  if (!companyId) return null;
-  return `${ATTENTION_FILTERS_KEY_PREFIX}:${companyId}`;
+    if (!companyId) return null;
+    return `${ATTENTION_FILTERS_KEY_PREFIX}:${companyId}`;
 }
 
 function getAttentionCollapsedGroupsStorageKey(companyId: string | null | undefined): string | null {
-  if (!companyId) return null;
-  return `${ATTENTION_COLLAPSED_GROUPS_KEY_PREFIX}:${companyId}`;
+    if (!companyId) return null;
+    return `${ATTENTION_COLLAPSED_GROUPS_KEY_PREFIX}:${companyId}`;
 }
 
 function normalizeStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((entry): entry is string => typeof entry === "string");
+    if (!Array.isArray(value)) return [];
+    return value.filter((entry): entry is string => typeof entry === "string");
 }
 
 const ALL_SEVERITIES: AttentionSeverity[] = ["critical", "high", "medium", "low"];
 
 export function loadAttentionFilters(companyId: string | null | undefined): AttentionFilterState {
-  const storageKey = getAttentionFiltersStorageKey(companyId);
-  if (!storageKey) return { ...defaultAttentionFilterState };
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return { ...defaultAttentionFilterState };
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    return {
-      sourceKinds: normalizeStringArray(parsed.sourceKinds) as AttentionSourceKind[],
-      projectIds: normalizeStringArray(parsed.projectIds),
-      workspaceIds: normalizeStringArray(parsed.workspaceIds),
-      severities: normalizeStringArray(parsed.severities).filter((s): s is AttentionSeverity =>
-        (ALL_SEVERITIES as string[]).includes(s),
-      ),
-    };
-  } catch {
-    return { ...defaultAttentionFilterState };
-  }
+    const storageKey = getAttentionFiltersStorageKey(companyId);
+    if (!storageKey) return {...defaultAttentionFilterState};
+    try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return {...defaultAttentionFilterState};
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        return {
+            sourceKinds: normalizeStringArray(parsed.sourceKinds) as AttentionSourceKind[],
+            projectIds: normalizeStringArray(parsed.projectIds),
+            workspaceIds: normalizeStringArray(parsed.workspaceIds),
+            severities: normalizeStringArray(parsed.severities).filter((s): s is AttentionSeverity =>
+                (ALL_SEVERITIES as string[]).includes(s),
+            ),
+        };
+    } catch {
+        return {...defaultAttentionFilterState};
+    }
 }
 
 export function saveAttentionFilters(
-  companyId: string | null | undefined,
-  filters: AttentionFilterState,
+    companyId: string | null | undefined,
+    filters: AttentionFilterState,
 ) {
-  const storageKey = getAttentionFiltersStorageKey(companyId);
-  if (!storageKey) return;
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(filters));
-  } catch {
-    // Ignore localStorage failures.
-  }
+    const storageKey = getAttentionFiltersStorageKey(companyId);
+    if (!storageKey) return;
+    try {
+        localStorage.setItem(storageKey, JSON.stringify(filters));
+    } catch {
+        // Ignore localStorage failures.
+    }
 }
 
 export function loadCollapsedAttentionGroupKeys(companyId: string | null | undefined): Set<string> {
-  const storageKey = getAttentionCollapsedGroupsStorageKey(companyId);
-  if (!storageKey) return new Set();
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    return new Set(Array.isArray(parsed) ? parsed.filter((e): e is string => typeof e === "string") : []);
-  } catch {
-    return new Set();
-  }
+    const storageKey = getAttentionCollapsedGroupsStorageKey(companyId);
+    if (!storageKey) return new Set();
+    try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        return new Set(Array.isArray(parsed) ? parsed.filter((e): e is string => typeof e === "string") : []);
+    } catch {
+        return new Set();
+    }
 }
 
 export function saveCollapsedAttentionGroupKeys(
-  companyId: string | null | undefined,
-  groupKeys: ReadonlySet<string>,
+    companyId: string | null | undefined,
+    groupKeys: ReadonlySet<string>,
 ) {
-  const storageKey = getAttentionCollapsedGroupsStorageKey(companyId);
-  if (!storageKey) return;
-  try {
-    localStorage.setItem(storageKey, JSON.stringify([...groupKeys]));
-  } catch {
-    // Ignore localStorage failures.
-  }
+    const storageKey = getAttentionCollapsedGroupsStorageKey(companyId);
+    if (!storageKey) return;
+    try {
+        localStorage.setItem(storageKey, JSON.stringify([...groupKeys]));
+    } catch {
+        // Ignore localStorage failures.
+    }
 }
 
 export function countActiveAttentionFilters(filters: AttentionFilterState): number {
-  return (
-    filters.sourceKinds.length +
-    filters.projectIds.length +
-    filters.workspaceIds.length +
-    filters.severities.length
-  );
+    return (
+        filters.sourceKinds.length +
+        filters.projectIds.length +
+        filters.workspaceIds.length +
+        filters.severities.length
+    );
 }
 
 function attentionActivityTimestamp(item: AttentionItem): number {
-  const ts = new Date(item.activityAt).getTime();
-  return Number.isFinite(ts) ? ts : 0;
+    const ts = new Date(item.activityAt).getTime();
+    return Number.isFinite(ts) ? ts : 0;
 }
 
 /**
@@ -715,76 +715,76 @@ function attentionActivityTimestamp(item: AttentionItem): number {
  * server's escalation order.
  */
 export function sortAttentionItems(items: AttentionItem[], order: AttentionSortOrder): AttentionItem[] {
-  const sign = order === "oldest" ? -1 : 1;
-  return [...items].sort((a, b) => {
-    const diff = attentionActivityTimestamp(b) - attentionActivityTimestamp(a);
-    if (diff !== 0) return sign * diff;
-    return a.rank - b.rank;
-  });
+    const sign = order === "oldest" ? -1 : 1;
+    return [...items].sort((a, b) => {
+        const diff = attentionActivityTimestamp(b) - attentionActivityTimestamp(a);
+        if (diff !== 0) return sign * diff;
+        return a.rank - b.rank;
+    });
 }
 
 export function attentionItemMatchesFilters(item: AttentionItem, filters: AttentionFilterState): boolean {
-  if (filters.sourceKinds.length > 0 && !filters.sourceKinds.includes(item.sourceKind)) return false;
-  if (filters.severities.length > 0 && !filters.severities.includes(item.severity)) return false;
-  if (filters.projectIds.length > 0) {
-    const projectId = item.project?.id ?? NO_GROUP_SENTINEL;
-    if (!filters.projectIds.includes(projectId)) return false;
-  }
-  if (filters.workspaceIds.length > 0) {
-    const workspaceId = item.workspace?.id ?? NO_GROUP_SENTINEL;
-    if (!filters.workspaceIds.includes(workspaceId)) return false;
-  }
-  return true;
+    if (filters.sourceKinds.length > 0 && !filters.sourceKinds.includes(item.sourceKind)) return false;
+    if (filters.severities.length > 0 && !filters.severities.includes(item.severity)) return false;
+    if (filters.projectIds.length > 0) {
+        const projectId = item.project?.id ?? NO_GROUP_SENTINEL;
+        if (!filters.projectIds.includes(projectId)) return false;
+    }
+    if (filters.workspaceIds.length > 0) {
+        const workspaceId = item.workspace?.id ?? NO_GROUP_SENTINEL;
+        if (!filters.workspaceIds.includes(workspaceId)) return false;
+    }
+    return true;
 }
 
 export function filterAttentionItems(items: AttentionItem[], filters: AttentionFilterState, query = ""): AttentionItem[] {
-  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  if (countActiveAttentionFilters(filters) === 0 && terms.length === 0) return items;
-  return items.filter((item) => {
-    if (!attentionItemMatchesFilters(item, filters)) return false;
-    if (terms.length === 0) return true;
-    const text = [item.subject.title, item.subject.identifier, item.relatedIssue?.title,
-      item.relatedIssue?.identifier, item.whyNow, attentionDetailLine(item),
-      item.originAgentName, item.project?.name, item.workspace?.name].filter(Boolean).join(" ").toLocaleLowerCase();
-    return terms.every(term => text.includes(term));
-  });
+    const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    if (countActiveAttentionFilters(filters) === 0 && terms.length === 0) return items;
+    return items.filter((item) => {
+        if (!attentionItemMatchesFilters(item, filters)) return false;
+        if (terms.length === 0) return true;
+        const text = [item.subject.title, item.subject.identifier, item.relatedIssue?.title,
+            item.relatedIssue?.identifier, item.whyNow, attentionDetailLine(item),
+            item.originAgentName, item.project?.name, item.workspace?.name].filter(Boolean).join(" ").toLocaleLowerCase();
+        return terms.every(term => text.includes(term));
+    });
 }
 
 /** Distinct filterable dimensions present in the current feed, for the picker. */
 export function buildAttentionFilterOptions(items: AttentionItem[]): AttentionFilterOptions {
-  const sourceKinds = new Set<AttentionSourceKind>();
-  const projects = new Map<string, AttentionProjectRef>();
-  const workspaces = new Map<string, AttentionWorkspaceRef>();
-  const severities = new Set<AttentionSeverity>();
-  let hasNoProject = false;
-  let hasNoWorkspace = false;
+    const sourceKinds = new Set<AttentionSourceKind>();
+    const projects = new Map<string, AttentionProjectRef>();
+    const workspaces = new Map<string, AttentionWorkspaceRef>();
+    const severities = new Set<AttentionSeverity>();
+    let hasNoProject = false;
+    let hasNoWorkspace = false;
 
-  for (const item of items) {
-    sourceKinds.add(item.sourceKind);
-    severities.add(item.severity);
-    if (item.project) projects.set(item.project.id, item.project);
-    else hasNoProject = true;
-    if (item.workspace) workspaces.set(item.workspace.id, item.workspace);
-    else hasNoWorkspace = true;
-  }
+    for (const item of items) {
+        sourceKinds.add(item.sourceKind);
+        severities.add(item.severity);
+        if (item.project) projects.set(item.project.id, item.project);
+        else hasNoProject = true;
+        if (item.workspace) workspaces.set(item.workspace.id, item.workspace);
+        else hasNoWorkspace = true;
+    }
 
-  return {
-    sourceKinds: [...sourceKinds].sort((a, b) => sourceMeta(a).label.localeCompare(sourceMeta(b).label)),
-    projects: [...projects.values()].sort((a, b) => a.name.localeCompare(b.name)),
-    workspaces: [...workspaces.values()].sort((a, b) => a.name.localeCompare(b.name)),
-    severities: ALL_SEVERITIES.filter((s) => severities.has(s)),
-    hasNoProject,
-    hasNoWorkspace,
-  };
+    return {
+        sourceKinds: [...sourceKinds].sort((a, b) => sourceMeta(a).label.localeCompare(sourceMeta(b).label)),
+        projects: [...projects.values()].sort((a, b) => a.name.localeCompare(b.name)),
+        workspaces: [...workspaces.values()].sort((a, b) => a.name.localeCompare(b.name)),
+        severities: ALL_SEVERITIES.filter((s) => severities.has(s)),
+        hasNoProject,
+        hasNoWorkspace,
+    };
 }
 
 export interface AttentionRenderPlan {
-  /** Rows to render per group key (empty for collapsed groups). */
-  groupRows: Map<string, AttentionItem[]>;
-  snoozedRows: AttentionItem[];
-  dismissedRows: AttentionItem[];
-  /** True when at least one visible row was left unrendered by the budget. */
-  hasMoreRows: boolean;
+    /** Rows to render per group key (empty for collapsed groups). */
+    groupRows: Map<string, AttentionItem[]>;
+    snoozedRows: AttentionItem[];
+    dismissedRows: AttentionItem[];
+    /** True when at least one visible row was left unrendered by the budget. */
+    hasMoreRows: boolean;
 }
 
 /**
@@ -794,63 +794,63 @@ export interface AttentionRenderPlan {
  * collapsed groups and closed curtains cost nothing.
  */
 export function planAttentionRenderRows(options: {
-  groups: AttentionGroup[];
-  collapsedGroupKeys: ReadonlySet<string>;
-  snoozedItems: AttentionItem[];
-  snoozedOpen: boolean;
-  dismissedItems: AttentionItem[];
-  dismissedOpen: boolean;
-  limit: number;
+    groups: AttentionGroup[];
+    collapsedGroupKeys: ReadonlySet<string>;
+    snoozedItems: AttentionItem[];
+    snoozedOpen: boolean;
+    dismissedItems: AttentionItem[];
+    dismissedOpen: boolean;
+    limit: number;
 }): AttentionRenderPlan {
-  let remaining = options.limit;
-  let truncated = false;
-  const take = (items: AttentionItem[]): AttentionItem[] => {
-    const slice = items.slice(0, Math.max(0, remaining));
-    remaining -= slice.length;
-    if (slice.length < items.length) truncated = true;
-    return slice;
-  };
-  const groupRows = new Map<string, AttentionItem[]>();
-  for (const group of options.groups) {
-    const collapsed = group.label !== null && options.collapsedGroupKeys.has(group.key);
-    groupRows.set(group.key, collapsed ? [] : take(group.items));
-  }
-  const snoozedRows = options.snoozedOpen ? take(options.snoozedItems) : [];
-  const dismissedRows = options.dismissedOpen ? take(options.dismissedItems) : [];
-  return { groupRows, snoozedRows, dismissedRows, hasMoreRows: truncated };
+    let remaining = options.limit;
+    let truncated = false;
+    const take = (items: AttentionItem[]): AttentionItem[] => {
+        const slice = items.slice(0, Math.max(0, remaining));
+        remaining -= slice.length;
+        if (slice.length < items.length) truncated = true;
+        return slice;
+    };
+    const groupRows = new Map<string, AttentionItem[]>();
+    for (const group of options.groups) {
+        const collapsed = group.label !== null && options.collapsedGroupKeys.has(group.key);
+        groupRows.set(group.key, collapsed ? [] : take(group.items));
+    }
+    const snoozedRows = options.snoozedOpen ? take(options.snoozedItems) : [];
+    const dismissedRows = options.dismissedOpen ? take(options.dismissedItems) : [];
+    return {groupRows, snoozedRows, dismissedRows, hasMoreRows: truncated};
 }
 
 const DATE_BUCKET_ORDER = ["today", "yesterday", "this_week", "earlier"] as const;
 type DateBucket = (typeof DATE_BUCKET_ORDER)[number];
 
 const DATE_BUCKET_LABELS: Record<DateBucket, string> = {
-  today: "Today",
-  yesterday: "Yesterday",
-  this_week: "This week",
-  earlier: "Earlier",
+    today: "Today",
+    yesterday: "Yesterday",
+    this_week: "This week",
+    earlier: "Earlier",
 };
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 /** Bucket a timestamp relative to `now` using a rolling calendar-day window. */
 export function attentionDateBucket(activityAt: string, now: number): DateBucket {
-  const ts = new Date(activityAt).getTime();
-  if (!Number.isFinite(ts)) return "earlier";
-  const startOfToday = new Date(now);
-  startOfToday.setHours(0, 0, 0, 0);
-  const todayStart = startOfToday.getTime();
-  if (ts >= todayStart) return "today";
-  if (ts >= todayStart - MS_PER_DAY) return "yesterday";
-  // Rolling 7-day window from the start of today (locale week-start agnostic).
-  if (ts >= todayStart - 6 * MS_PER_DAY) return "this_week";
-  return "earlier";
+    const ts = new Date(activityAt).getTime();
+    if (!Number.isFinite(ts)) return "earlier";
+    const startOfToday = new Date(now);
+    startOfToday.setHours(0, 0, 0, 0);
+    const todayStart = startOfToday.getTime();
+    if (ts >= todayStart) return "today";
+    if (ts >= todayStart - MS_PER_DAY) return "yesterday";
+    // Rolling 7-day window from the start of today (locale week-start agnostic).
+    if (ts >= todayStart - 6 * MS_PER_DAY) return "this_week";
+    return "earlier";
 }
 
 const SEVERITY_LABEL: Record<AttentionSeverity, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
+    critical: "Critical",
+    high: "High",
+    medium: "Medium",
+    low: "Low",
 };
 
 /**
@@ -860,71 +860,71 @@ const SEVERITY_LABEL: Record<AttentionSeverity, string> = {
  * and most-recent-first for type/project.
  */
 export function groupAttentionItems(
-  items: AttentionItem[],
-  groupBy: AttentionGroupBy,
-  options: { now?: number } = {},
+    items: AttentionItem[],
+    groupBy: AttentionGroupBy,
+    options: { now?: number } = {},
 ): AttentionGroup[] {
-  if (items.length === 0) return [];
+    if (items.length === 0) return [];
 
-  if (groupBy === "none") {
-    return [{ key: "__all", label: null, items }];
-  }
+    if (groupBy === "none") {
+        return [{key: "__all", label: null, items}];
+    }
 
-  if (groupBy === "date") {
-    const now = options.now ?? Date.now();
-    const buckets = new Map<DateBucket, AttentionItem[]>();
+    if (groupBy === "date") {
+        const now = options.now ?? Date.now();
+        const buckets = new Map<DateBucket, AttentionItem[]>();
+        for (const item of items) {
+            const bucket = attentionDateBucket(item.activityAt, now);
+            const list = buckets.get(bucket) ?? [];
+            list.push(item);
+            buckets.set(bucket, list);
+        }
+        return DATE_BUCKET_ORDER.filter((bucket) => buckets.has(bucket)).map((bucket) => ({
+            key: `date:${bucket}`,
+            label: DATE_BUCKET_LABELS[bucket],
+            items: buckets.get(bucket)!,
+        }));
+    }
+
+    if (groupBy === "severity") {
+        const buckets = new Map<AttentionSeverity, AttentionItem[]>();
+        for (const item of items) {
+            const list = buckets.get(item.severity) ?? [];
+            list.push(item);
+            buckets.set(item.severity, list);
+        }
+        return ALL_SEVERITIES.filter((s) => buckets.has(s)).map((severity) => ({
+            key: `severity:${severity}`,
+            label: SEVERITY_LABEL[severity],
+            items: buckets.get(severity)!,
+        }));
+    }
+
+    // type / project: group, then order groups by most-recent activity so the
+    // freshest section floats to the top (matching Inbox's issue-group ordering).
+    const groups = new Map<string, { label: string; items: AttentionItem[]; latest: number }>();
     for (const item of items) {
-      const bucket = attentionDateBucket(item.activityAt, now);
-      const list = buckets.get(bucket) ?? [];
-      list.push(item);
-      buckets.set(bucket, list);
+        const resolved =
+            groupBy === "type"
+                ? {key: `type:${item.sourceKind}`, label: sourceMeta(item.sourceKind).label}
+                : item.project
+                    ? {key: `project:${item.project.id}`, label: item.project.name}
+                    : {key: `project:${NO_GROUP_SENTINEL}`, label: "No project"};
+        const existing = groups.get(resolved.key);
+        const ts = attentionActivityTimestamp(item);
+        if (existing) {
+            existing.items.push(item);
+            existing.latest = Math.max(existing.latest, ts);
+        } else {
+            groups.set(resolved.key, {label: resolved.label, items: [item], latest: ts});
+        }
     }
-    return DATE_BUCKET_ORDER.filter((bucket) => buckets.has(bucket)).map((bucket) => ({
-      key: `date:${bucket}`,
-      label: DATE_BUCKET_LABELS[bucket],
-      items: buckets.get(bucket)!,
-    }));
-  }
 
-  if (groupBy === "severity") {
-    const buckets = new Map<AttentionSeverity, AttentionItem[]>();
-    for (const item of items) {
-      const list = buckets.get(item.severity) ?? [];
-      list.push(item);
-      buckets.set(item.severity, list);
-    }
-    return ALL_SEVERITIES.filter((s) => buckets.has(s)).map((severity) => ({
-      key: `severity:${severity}`,
-      label: SEVERITY_LABEL[severity],
-      items: buckets.get(severity)!,
-    }));
-  }
-
-  // type / project: group, then order groups by most-recent activity so the
-  // freshest section floats to the top (matching Inbox's issue-group ordering).
-  const groups = new Map<string, { label: string; items: AttentionItem[]; latest: number }>();
-  for (const item of items) {
-    const resolved =
-      groupBy === "type"
-        ? { key: `type:${item.sourceKind}`, label: sourceMeta(item.sourceKind).label }
-        : item.project
-          ? { key: `project:${item.project.id}`, label: item.project.name }
-          : { key: `project:${NO_GROUP_SENTINEL}`, label: "No project" };
-    const existing = groups.get(resolved.key);
-    const ts = attentionActivityTimestamp(item);
-    if (existing) {
-      existing.items.push(item);
-      existing.latest = Math.max(existing.latest, ts);
-    } else {
-      groups.set(resolved.key, { label: resolved.label, items: [item], latest: ts });
-    }
-  }
-
-  return [...groups.entries()]
-    .sort(([, a], [, b]) => {
-      const diff = b.latest - a.latest;
-      if (diff !== 0) return diff;
-      return a.label.localeCompare(b.label);
-    })
-    .map(([key, value]) => ({ key, label: value.label, items: value.items }));
+    return [...groups.entries()]
+        .sort(([, a], [, b]) => {
+            const diff = b.latest - a.latest;
+            if (diff !== 0) return diff;
+            return a.label.localeCompare(b.label);
+        })
+        .map(([key, value]) => ({key, label: value.label, items: value.items}));
 }

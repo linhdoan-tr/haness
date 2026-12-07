@@ -6,20 +6,20 @@ import * as React from "react";
  * diagnostic (interaction map A5).
  */
 export function Tooltip({
-  content,
-  id,
-  children,
-}: {
-  content: string;
-  id: string;
-  children: React.ReactElement<{ "aria-describedby"?: string }>;
+                            content,
+                            id,
+                            children,
+                        }: {
+    content: string;
+    id: string;
+    children: React.ReactElement<{ "aria-describedby"?: string }>;
 }) {
-  return (
-    <span data-slot="tooltip" className="ui-tooltip">
-      {React.cloneElement(children, { "aria-describedby": id })}
-      <span role="tooltip" id={id} className="ui-tooltip-content">
+    return (
+        <span data-slot="tooltip" className="ui-tooltip">
+      {React.cloneElement(children, {"aria-describedby": id})}
+            <span role="tooltip" id={id} className="ui-tooltip-content">
         {content}
       </span>
     </span>
-  );
+    );
 }

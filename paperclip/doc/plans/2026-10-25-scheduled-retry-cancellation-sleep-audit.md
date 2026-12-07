@@ -31,15 +31,15 @@ retains the heartbeat scheduler toggle, warm-standby and idle-drain behavior.
 
 ## Producers and invalidation
 
-| Owner | Relevant write and signal |
-| --- | --- |
-| Run control | Ordinary cancellation fence, guarded handoff fence, and budget cancellation fanout signal before their writes. The ordinary fence gains a short transaction; no provider call is enclosed. Existing budget transaction ownership is reused. |
-| Native cancellation request | Correlated Stop reservation signals its exact run. The worker still requires valid expected cancellation evidence. |
-| Run lifecycle | Transitions from or to scheduled retry signal the exact run in the existing transaction. |
-| Queue cancellation | Direct stale scheduled-retry cancellation signals its exact run. |
-| Dispatch adapter | Promotion, gate suppression, and queued-to-scheduled cleanup deferral signal the exact run. Deferral can preserve an already-written cancellation intent. |
-| Instance settings | Worktree execution enablement changes signal reconstruction. The worker reads this policy fresh; ordinary callers retain the existing cache. |
-| Agent/company deletion | Company-scoped invalidation precedes deletion of run records. |
+| Owner                       | Relevant write and signal                                                                                                                                                                                                                   |
+|-----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Run control                 | Ordinary cancellation fence, guarded handoff fence, and budget cancellation fanout signal before their writes. The ordinary fence gains a short transaction; no provider call is enclosed. Existing budget transaction ownership is reused. |
+| Native cancellation request | Correlated Stop reservation signals its exact run. The worker still requires valid expected cancellation evidence.                                                                                                                          |
+| Run lifecycle               | Transitions from or to scheduled retry signal the exact run in the existing transaction.                                                                                                                                                    |
+| Queue cancellation          | Direct stale scheduled-retry cancellation signals its exact run.                                                                                                                                                                            |
+| Dispatch adapter            | Promotion, gate suppression, and queued-to-scheduled cleanup deferral signal the exact run. Deferral can preserve an already-written cancellation intent.                                                                                   |
+| Instance settings           | Worktree execution enablement changes signal reconstruction. The worker reads this policy fresh; ordinary callers retain the existing cache.                                                                                                |
+| Agent/company deletion      | Company-scoped invalidation precedes deletion of run records.                                                                                                                                                                               |
 
 New retry insertion paths in heartbeat retries, recovery service, native provider
 capacity retry, and native safe replacement do not copy cancellation intents.
@@ -128,12 +128,13 @@ This proves the changed worker can become quiet and reactivate. It does not prov
 host or database suspension, extend the Cloud alarm contract, or relax idle-safety
 blockers. The scheduler cannot wake stopped compute by itself. Other run reaper
 queries, scheduled retry dispatch, task recovery, and the original inventory remain
-unfinished. At initial authoring, this slice and its parent stack were not authorized for merge. The later stack campaign authorizes an ordinary protected merge only after exact-current-head Greptile 5/5, clean CI, and resolution of required review findings.
+unfinished. At initial authoring, this slice and its parent stack were not authorized for merge. The later stack
+campaign authorizes an ordinary protected merge only after exact-current-head Greptile 5/5, clean CI, and resolution of
+required review findings.
 
 Final combined owner acceptance passed all 164 tests in five suites, with no
 skips, in 41.14 seconds using separate dispatch and recovery databases. Together
 with the 30 retry-route tests this covers 194 tests. Remote PR gates remain pending.
-
 
 ## Startup CI fixture repair
 
@@ -164,25 +165,24 @@ The first targeted test command used an invalid project filter and ran no tests;
 the corrected command established the failing baseline before the fix. These are
 local behavior checks, not a full-repository or deployed-sleep claim.
 
-
 ## Current stack acceptance (2026-10-28)
 
 The current source acceptance ran at `e3a2472fe375f53158fd591d0eaf96ae8130474b`.
 All ten complete test files passed: **362 cases, no skips**, in 72.12 seconds.
 Counts are taken from the verbose passing case records, not from a name filter:
 
-| Complete file | Passing cases |
-| --- | ---: |
-| Scheduled-retry HTTP routes and worker | 30 |
-| Heartbeat recovery | 45 |
-| Heartbeat run control | 51 |
-| PostgreSQL dispatch adapter | 69 |
-| Heartbeat queue | 32 |
-| Heartbeat run lifecycle | 31 |
-| Native cancellation parser and admission | 32 |
-| Native cancellation integration | 16 |
-| Cancellation provenance | 5 |
-| Server startup and feedback export | 51 |
+| Complete file                            | Passing cases |
+|------------------------------------------|--------------:|
+| Scheduled-retry HTTP routes and worker   |            30 |
+| Heartbeat recovery                       |            45 |
+| Heartbeat run control                    |            51 |
+| PostgreSQL dispatch adapter              |            69 |
+| Heartbeat queue                          |            32 |
+| Heartbeat run lifecycle                  |            31 |
+| Native cancellation parser and admission |            32 |
+| Native cancellation integration          |            16 |
+| Cancellation provenance                  |             5 |
+| Server startup and feedback export       |            51 |
 
 Routes, recovery, run control, dispatch, and queue each used a different fresh
 disposable PostgreSQL database. They were migrated before starting the tests.
@@ -219,7 +219,6 @@ or database suspension. Final publication still needs the actual landed parent
 ancestry, then fresh current-head review and CI. Existing reviews on earlier heads
 do not count for the eventual merge.
 
-
 ## Landed stale-review parent ancestry
 
 Parent #17664 landed as `8bc051245f77a47bee0f8ba45896b8bfa5922e0a`. Its entire
@@ -227,8 +226,8 @@ tree equals the already-adopted reviewed parent `0886a0229b1c4f68d2f582da86aa1f2
 A normal merge records the squash ancestry. Duplicate ancestry produced five
 conflicts in the stack inventory, migration allowlist/journal, app wiring, and
 startup inspection. The existing descendant content preserves the landed tree
-and the later #17666 coordinator removal. After resolving those overlaps, the
-**entire result tree** equals the previously validated local branch, not just
+and the later #17666 coordinator removal. After resolving those overlaps, the **entire result tree** equals the
+previously validated local branch, not just
 selected source hashes. The 0403 migration is therefore now in the actual master
 ancestry before this slice publishes 0404. No production or test code changed.
 

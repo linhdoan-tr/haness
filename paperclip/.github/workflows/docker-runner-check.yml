@@ -36,7 +36,7 @@ on:
         type: boolean
         default: false
 
-permissions: {}
+permissions: { }
 
 concurrency:
   # Publishing a newer image must not discard an earlier verification's evidence.

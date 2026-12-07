@@ -30,9 +30,11 @@ the additional v5 runtime-context case. Full typecheck initially found an
 optional-argument error in the test database wrapper; after that correction,
 full typecheck and build passed. The v5 fixture expansion then exposed a legacy
 v1-only type on the shared database fixture. Its implementation only uses the
-common binding, so it now accepts the full native input union. After integrating the separate idle-expiry admission repair from #16432, the
+common binding, so it now accepts the full native input union. After integrating the separate idle-expiry admission
+repair from #16432, the
 complete executor and resume suites passed 767 cases with zero selected skips.
-Full repository typecheck and build passed on the same frozen code and tests. Scripted-provider results do not establish real Daytona recovery,
+Full repository typecheck and build passed on the same frozen code and tests. Scripted-provider results do not establish
+real Daytona recovery,
 managed subscription behavior or hosted latency. Recheck the failed hosted
 continuation after normal deployment, preserving its existing recovery evidence.
 The broader response-latency target remains open independently of this repair.

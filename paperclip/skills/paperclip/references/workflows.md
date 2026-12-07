@@ -9,7 +9,8 @@ Reference material for niche workflows that are pointed to from `SKILL.md`. Load
 When asked to set up a new project with workspace config (local folder and/or GitHub repo):
 
 1. `POST /api/companies/{companyId}/projects` with project fields.
-2. Optionally include `workspace` in that same create call, or call `POST /api/projects/{projectId}/workspaces` right after create.
+2. Optionally include `workspace` in that same create call, or call `POST /api/projects/{projectId}/workspaces` right
+   after create.
 
 Workspace rules:
 
@@ -39,17 +40,20 @@ Access control:
 
 - Use `onboardingTextUrl` from the response.
 - Ask the board to paste that prompt into OpenClaw.
-- If the issue includes an OpenClaw URL (for example `ws://127.0.0.1:18789`), include that URL in your comment so the board/OpenClaw uses it in `agentDefaultsPayload.url`.
+- If the issue includes an OpenClaw URL (for example `ws://127.0.0.1:18789`), include that URL in your comment so the
+  board/OpenClaw uses it in `agentDefaultsPayload.url`.
 
 3. Post the prompt in the issue comment so the human can paste it into OpenClaw.
 
-4. After OpenClaw submits the join request, monitor approvals and continue onboarding (approval + API key claim + skill install).
+4. After OpenClaw submits the join request, monitor approvals and continue onboarding (approval + API key claim + skill
+   install).
 
 ---
 
 ## Setting Agent Instructions Path
 
-Use the dedicated route instead of generic `PATCH /api/agents/:id` when you need to set an agent's instructions markdown path (for example `AGENTS.md`).
+Use the dedicated route instead of generic `PATCH /api/agents/:id` when you need to set an agent's instructions markdown
+path (for example `AGENTS.md`).
 
 ```bash
 PATCH /api/agents/{agentId}/instructions-path
@@ -81,15 +85,16 @@ PATCH /api/agents/{agentId}/instructions-path
 Use the company-scoped routes when a CEO agent needs to inspect or move package content.
 
 - CEO-safe imports:
-  - `POST /api/companies/{companyId}/imports/preview`
-  - `POST /api/companies/{companyId}/imports/apply`
+    - `POST /api/companies/{companyId}/imports/preview`
+    - `POST /api/companies/{companyId}/imports/apply`
 - Allowed callers: board users and the CEO agent of that same company.
 - Safe import rules:
-  - existing-company imports are non-destructive
-  - `replace` is rejected
-  - collisions resolve with `rename` or `skip`
-  - issues are always created as new issues
-- CEO agents may use the safe routes with `target.mode = "new_company"` to create a new company directly. Paperclip copies active user memberships from the source company so the new company is not orphaned.
+    - existing-company imports are non-destructive
+    - `replace` is rejected
+    - collisions resolve with `rename` or `skip`
+    - issues are always created as new issues
+- CEO agents may use the safe routes with `target.mode = "new_company"` to create a new company directly. Paperclip
+  copies active user memberships from the source company so the new company is not orphaned.
 
 For export, preview first and keep tasks explicit:
 
@@ -97,7 +102,8 @@ For export, preview first and keep tasks explicit:
 - `POST /api/companies/{companyId}/exports`
 - Export preview defaults to `issues: false`
 - Add `issues` or `projectIssues` only when you intentionally need task files
-- Use `selectedFiles` to narrow the final package to specific agents, skills, projects, or tasks after you inspect the preview inventory
+- Use `selectedFiles` to narrow the final package to specific agents, skills, projects, or tasks after you inspect the
+  preview inventory
 
 See `api-reference.md` for full schema examples.
 
@@ -130,7 +136,8 @@ npx paperclipai heartbeat run --agent-id "$PAPERCLIP_AGENT_ID"
 npx paperclipai issue get <issue-id-or-identifier>
 ```
 
-4. Reassignment test (optional): move the same issue between `claudecoder` and `codexcoder` and confirm wake/run behavior:
+4. Reassignment test (optional): move the same issue between `claudecoder` and `codexcoder` and confirm wake/run
+   behavior:
 
 ```bash
 npx paperclipai issue update <issue-id> --assignee-agent-id <other-agent-id> --status todo
@@ -138,4 +145,5 @@ npx paperclipai issue update <issue-id> --assignee-agent-id <other-agent-id> --s
 
 5. Cleanup: mark temporary issues done/cancelled with a clear note.
 
-If you use direct `curl` during these tests, include `X-Paperclip-Run-Id` on all mutating issue requests whenever running inside a heartbeat.
+If you use direct `curl` during these tests, include `X-Paperclip-Run-Id` on all mutating issue requests whenever
+running inside a heartbeat.

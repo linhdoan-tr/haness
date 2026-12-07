@@ -14,19 +14,19 @@
  *   - default empty pathname to `/`
  */
 export function normalizeExternalObjectHref(value: string | null | undefined): string | null {
-  if (!value) return null;
+    if (!value) return null;
 
-  let url: URL;
-  try {
-    url = new URL(value.trim());
-  } catch {
-    return null;
-  }
+    let url: URL;
+    try {
+        url = new URL(value.trim());
+    } catch {
+        return null;
+    }
 
-  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-  if (url.username || url.password) return null;
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (url.username || url.password) return null;
 
-  const scheme = url.protocol === "https:" ? "https" : "http";
-  const path = url.pathname || "/";
-  return `${scheme}://${url.host.toLowerCase()}${path}`;
+    const scheme = url.protocol === "https:" ? "https" : "http";
+    const path = url.pathname || "/";
+    return `${scheme}://${url.host.toLowerCase()}${path}`;
 }

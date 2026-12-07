@@ -1,27 +1,27 @@
-import type { Plugin } from "vite";
-import { EARLY_CHAT_BOOTSTRAP_GLOBAL, TASK_COLLECTION_PAINTED_EVENT } from "./issue-detail-preload-events";
+import type {Plugin} from "vite";
+import {EARLY_CHAT_BOOTSTRAP_GLOBAL, TASK_COLLECTION_PAINTED_EVENT} from "./issue-detail-preload-events";
 
 export function preloadIssueDetail(): Plugin {
-  return {
-    name: "paperclip-preload-issue-detail",
-    apply: "build",
-    transformIndexHtml(_html, { bundle }) {
-      const issueDetail = Object.values(bundle ?? {}).find((chunk) =>
-        chunk.type === "chunk" && chunk.moduleIds.some((id) => id.endsWith("/src/pages/IssueDetail.tsx")),
-      );
-      if (!issueDetail) return [];
-      const chunks = new Map(Object.values(bundle ?? {}).filter(chunk => chunk.type === "chunk").map(chunk => [chunk.fileName, chunk]));
-      const dependencies = new Set<string>();
-      const visit = (fileName: string) => {
-        if (!chunks.has(fileName) || dependencies.has(fileName)) return;
-        dependencies.add(fileName);
-        for (const imported of chunks.get(fileName)?.imports ?? []) visit(imported);
-      };
-      visit(issueDetail.fileName);
-      return [{
-        tag: "script",
-        injectTo: "head-prepend",
-        children: `(() => {
+    return {
+        name: "paperclip-preload-issue-detail",
+        apply: "build",
+        transformIndexHtml(_html, {bundle}) {
+            const issueDetail = Object.values(bundle ?? {}).find((chunk) =>
+                chunk.type === "chunk" && chunk.moduleIds.some((id) => id.endsWith("/src/pages/IssueDetail.tsx")),
+            );
+            if (!issueDetail) return [];
+            const chunks = new Map(Object.values(bundle ?? {}).filter(chunk => chunk.type === "chunk").map(chunk => [chunk.fileName, chunk]));
+            const dependencies = new Set<string>();
+            const visit = (fileName: string) => {
+                if (!chunks.has(fileName) || dependencies.has(fileName)) return;
+                dependencies.add(fileName);
+                for (const imported of chunks.get(fileName)?.imports ?? []) visit(imported);
+            };
+            visit(issueDetail.fileName);
+            return [{
+                tag: "script",
+                injectTo: "head-prepend",
+                children: `(() => {
           const isDetail = pathname => {
             const parts = pathname.split("/").filter(Boolean);
             const route = parts.length === 3 ? parts[1] : parts.length === 2 ? parts[0] : null;
@@ -72,7 +72,7 @@ export function preloadIssueDetail(): Plugin {
           document.addEventListener("pointerdown", onIntent, { passive: true });
           document.addEventListener("focusin", onIntent);
         })();`,
-      }];
-    },
-  };
+            }];
+        },
+    };
 }

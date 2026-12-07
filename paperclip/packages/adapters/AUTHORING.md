@@ -41,8 +41,8 @@ How to apply:
 - A transported workspace copy *may* carry the local workspace's `origin`
   remote URL so that branches in the copy stay publishable by the agent or an
   operator who holds credentials — the transport helpers copy the URL as
-  metadata only. The copy is allowlist-based and fails closed
-  (`sanitizeGitRemoteUrl`): http(s) URLs are stripped of userinfo, query, and
+  metadata only. The copy is allowlist-based and fails closed (`sanitizeGitRemoteUrl`): http (s) URLs are stripped of
+  userinfo, query, and
   fragment; `ssh:`/`git:` scheme URLs are stripped of password and query;
   scp-like `user@host:path` passes through (the syntax has no password slot);
   every other shape — filesystem paths, unknown schemes — is dropped rather
@@ -67,4 +67,5 @@ path that legitimately must push, add a
 above) so the opt-in shows up in code review.
 
 For the architecture-level write-up of cross-run persistence, see
-[`docs/guides/board-operator/execution-workspaces-and-runtime-services.md`](../../docs/guides/board-operator/execution-workspaces-and-runtime-services.md#cross-run-persistence-no-remote-git-contract).
+[
+`docs/guides/board-operator/execution-workspaces-and-runtime-services.md`](../../docs/guides/board-operator/execution-workspaces-and-runtime-services.md#cross-run-persistence-no-remote-git-contract).

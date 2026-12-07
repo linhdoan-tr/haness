@@ -65,8 +65,8 @@ pnpm --filter @paperclipai/paperclip-runner console:issue-thread
 ```
 
 Open `http://127.0.0.1:4184/`. The landing surface is the scenario explorer.
-Above the issue header, a two-item rail offers **Scenario explorer** and
-**New chat · clean room**. Click `New chat`, or go straight to
+Above the issue header, a two-item rail offers **Scenario explorer** and **New chat · clean room**. Click `New chat`, or
+go straight to
 `http://127.0.0.1:4184/#/chat`.
 
 The first load takes a few seconds: the server is starting a real runnerd and a

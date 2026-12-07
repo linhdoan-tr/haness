@@ -1,7 +1,7 @@
-import { and, eq, sql } from "drizzle-orm";
-import { agentWakeupRequests, issues } from "@paperclipai/db";
-import type { Db } from "@paperclipai/db";
-import type { TrustPresetResolution } from "./trust-preset-resolver.js";
+import {and, eq, sql} from "drizzle-orm";
+import type {Db} from "@paperclipai/db";
+import {agentWakeupRequests, issues} from "@paperclipai/db";
+import type {TrustPresetResolution} from "./trust-preset-resolver.js";
 
 /**
  * Derive exact-task authority from existing server-owned execution records.
@@ -9,18 +9,18 @@ import type { TrustPresetResolution } from "./trust-preset-resolver.js";
  * agent-created work. Never read authority or retry ancestry from tool payloads.
  */
 export async function withHumanDirectedWork(
-  db: Pick<Db, "execute">,
-  resolution: TrustPresetResolution,
-  input: { companyId: string; agentId: string; runId: string },
+    db: Pick<Db, "execute">,
+    resolution: TrustPresetResolution,
+    input: { companyId: string; agentId: string; runId: string },
 ): Promise<TrustPresetResolution> {
-  if (resolution.kind !== "low_trust_review" ||
-      resolution.boundary.companyId !== input.companyId) return resolution;
+    if (resolution.kind !== "low_trust_review" ||
+        resolution.boundary.companyId !== input.companyId) return resolution;
 
-  // One snapshot binds the live run, current assignee, and authenticated wake.
-  // Reassignment cancels the old request records in the assignment transaction.
-  // Neither those records nor cancelled executions can lend authority to retries.
-  // UNION deduplicates rows so a malformed retry cycle terminates without a cap.
-  const [issue] = await db.execute<{ id: string }>(sql`
+    // One snapshot binds the live run, current assignee, and authenticated wake.
+    // Reassignment cancels the old request records in the assignment transaction.
+    // Neither those records nor cancelled executions can lend authority to retries.
+    // UNION deduplicates rows so a malformed retry cycle terminates without a cap.
+    const [issue] = await db.execute<{ id: string }>(sql`
     WITH RECURSIVE current_task AS (
       SELECT i.id, i.conversation_agent_id, i.conversation_user_id, r.id AS run_id
       FROM heartbeat_runs r
@@ -63,7 +63,7 @@ export async function withHumanDirectedWork(
           AND (w.idempotency_key IS NULL OR w.idempotency_key NOT LIKE 'chat-inbound:%')
       )
   `);
-  return issue ? { ...resolution, humanDirectedIssueId: issue.id } : resolution;
+    return issue ? {...resolution, humanDirectedIssueId: issue.id} : resolution;
 }
 
 /** Preserve a board assignment made before a task is runnable, without starting it.
@@ -71,24 +71,24 @@ export async function withHumanDirectedWork(
  * Call only with the authenticated HTTP actor and the committed write result.
  */
 export async function retainBacklogHumanAssignment(
-  db: Db,
-  issue: { id: string; companyId: string; assigneeAgentId: string | null; status: string; statusVersion: number },
-  actor: { actorType: string; actorId: string },
+    db: Db,
+    issue: { id: string; companyId: string; assigneeAgentId: string | null; status: string; statusVersion: number },
+    actor: { actorType: string; actorId: string },
 ) {
-  if (actor.actorType !== "user" || !actor.actorId.trim() || issue.status !== "backlog" || !issue.assigneeAgentId) return;
-  await db.transaction(async (tx) => {
-    // An assignment that changed (even A -> B -> A) before this callback cannot
-    // revive stale direction. Reassignment and this receipt share the issue lock.
-    const [current] = await tx.select({ id: issues.id }).from(issues).where(and(
-      eq(issues.id, issue.id), eq(issues.companyId, issue.companyId),
-      eq(issues.assigneeAgentId, issue.assigneeAgentId!), eq(issues.statusVersion, issue.statusVersion),
-    )).for("update");
-    if (!current) return;
-    await tx.insert(agentWakeupRequests).values({
-      companyId: issue.companyId, agentId: issue.assigneeAgentId!, source: "assignment",
-      reason: "issue_human_assignment", status: "completed", finishedAt: new Date(),
-      requestedByActorType: "user", requestedByActorId: actor.actorId,
-      payload: { issueId: issue.id, _paperclipWakeContext: { source: "issue.backlog_assignment" } },
+    if (actor.actorType !== "user" || !actor.actorId.trim() || issue.status !== "backlog" || !issue.assigneeAgentId) return;
+    await db.transaction(async (tx) => {
+        // An assignment that changed (even A -> B -> A) before this callback cannot
+        // revive stale direction. Reassignment and this receipt share the issue lock.
+        const [current] = await tx.select({id: issues.id}).from(issues).where(and(
+            eq(issues.id, issue.id), eq(issues.companyId, issue.companyId),
+            eq(issues.assigneeAgentId, issue.assigneeAgentId!), eq(issues.statusVersion, issue.statusVersion),
+        )).for("update");
+        if (!current) return;
+        await tx.insert(agentWakeupRequests).values({
+            companyId: issue.companyId, agentId: issue.assigneeAgentId!, source: "assignment",
+            reason: "issue_human_assignment", status: "completed", finishedAt: new Date(),
+            requestedByActorType: "user", requestedByActorId: actor.actorId,
+            payload: {issueId: issue.id, _paperclipWakeContext: {source: "issue.backlog_assignment"}},
+        });
     });
-  });
 }

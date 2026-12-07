@@ -9,16 +9,16 @@ export const SAFE_ERROR_CAUSE_PATTERN = /^[A-Za-z0-9_.:-]{1,80}$/;
  * Read only bounded codes: messages can contain SQL, arguments or secrets.
  */
 export function safeErrorCauseCode(error: unknown): string {
-  let current = error;
-  for (let depth = 0; depth < 4 && isRecord(current); depth++) {
-    const code = current.code;
-    if (typeof code === "string" && SAFE_ERROR_CAUSE_PATTERN.test(code)) return code;
-    current = current.cause;
-  }
-  const name = error instanceof Error ? error.name : typeof error;
-  return SAFE_ERROR_CAUSE_PATTERN.test(name) ? name : "unknown_error";
+    let current = error;
+    for (let depth = 0; depth < 4 && isRecord(current); depth++) {
+        const code = current.code;
+        if (typeof code === "string" && SAFE_ERROR_CAUSE_PATTERN.test(code)) return code;
+        current = current.cause;
+    }
+    const name = error instanceof Error ? error.name : typeof error;
+    return SAFE_ERROR_CAUSE_PATTERN.test(name) ? name : "unknown_error";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+    return typeof value === "object" && value !== null && !Array.isArray(value);
 }

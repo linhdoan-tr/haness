@@ -1,25 +1,25 @@
-import type { ToolPolicy, ToolProfileConfiguration } from "@paperclipai/shared";
-import type { InstallState } from "@/lib/tool-installs";
-import type { AccessDraft } from "./types";
+import type {ToolPolicy, ToolProfileConfiguration} from "@paperclipai/shared";
+import type {InstallState} from "@/lib/tool-installs";
+import type {AccessDraft} from "./types";
 
 export function enabledCatalogIds(profile: ToolProfileConfiguration | undefined): Set<string> {
-  const ids = new Set<string>();
-  for (const entry of profile?.entries ?? []) {
-    if (entry.effect === "include" && entry.catalogEntryId) ids.add(entry.catalogEntryId);
-  }
-  return ids;
+    const ids = new Set<string>();
+    for (const entry of profile?.entries ?? []) {
+        if (entry.effect === "include" && entry.catalogEntryId) ids.add(entry.catalogEntryId);
+    }
+    return ids;
 }
 
 export function askFirstCatalogIds(policies: ToolPolicy[], connectionId: string): Set<string> {
-  const ids = new Set<string>();
-  for (const policy of policies) {
-    if (policy.policyType !== "require_approval" || policy.enabled === false) continue;
-    const config = (policy.config ?? {}) as { source?: unknown; connectionId?: unknown; catalogEntryId?: unknown };
-    if (config.source === "app_gallery_finish" && config.connectionId === connectionId && typeof config.catalogEntryId === "string") {
-      ids.add(config.catalogEntryId);
+    const ids = new Set<string>();
+    for (const policy of policies) {
+        if (policy.policyType !== "require_approval" || policy.enabled === false) continue;
+        const config = (policy.config ?? {}) as { source?: unknown; connectionId?: unknown; catalogEntryId?: unknown };
+        if (config.source === "app_gallery_finish" && config.connectionId === connectionId && typeof config.catalogEntryId === "string") {
+            ids.add(config.catalogEntryId);
+        }
     }
-  }
-  return ids;
+    return ids;
 }
 
 /**
@@ -38,26 +38,26 @@ export function askFirstCatalogIds(policies: ToolPolicy[], connectionId: string)
  * one that agrees with what the tab displays.
  */
 export function accessFrom(
-  profile: ToolProfileConfiguration | undefined,
-  install: InstallState,
+    profile: ToolProfileConfiguration | undefined,
+    install: InstallState,
 ): AccessDraft {
-  const bindings = profile?.bindings ?? [];
-  if (bindings.some((b) => b.targetType === "company")) {
-    return { mode: "all", agentIds: new Set() };
-  }
-  const agentIds = new Set(bindings.filter((b) => b.targetType === "agent").map((b) => b.targetId));
-  if (agentIds.size > 0) return { mode: "specific", agentIds };
-  return install.onAll
-    ? { mode: "all", agentIds: new Set() }
-    : { mode: "specific", agentIds: new Set(install.agentIds) };
+    const bindings = profile?.bindings ?? [];
+    if (bindings.some((b) => b.targetType === "company")) {
+        return {mode: "all", agentIds: new Set()};
+    }
+    const agentIds = new Set(bindings.filter((b) => b.targetType === "agent").map((b) => b.targetId));
+    if (agentIds.size > 0) return {mode: "specific", agentIds};
+    return install.onAll
+        ? {mode: "all", agentIds: new Set()}
+        : {mode: "specific", agentIds: new Set(install.agentIds)};
 }
 
 export function accessIncludingInstalls(next: AccessDraft, install: InstallState): AccessDraft {
-  if (install.onAll || next.mode === "all") {
-    return { mode: "all", agentIds: new Set() };
-  }
-  return {
-    mode: "specific",
-    agentIds: new Set([...next.agentIds, ...install.agentIds]),
-  };
+    if (install.onAll || next.mode === "all") {
+        return {mode: "all", agentIds: new Set()};
+    }
+    return {
+        mode: "specific",
+        agentIds: new Set([...next.agentIds, ...install.agentIds]),
+    };
 }

@@ -1,1 +1,1 @@
-export { printCursorCloudEvent } from "./format-event.js";
+export {printCursorCloudEvent} from "./format-event.js";

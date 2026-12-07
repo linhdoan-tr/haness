@@ -1,6 +1,7 @@
 # Artifacts MVP V1 — shipping the lab's direction into the product
 
-Date: 2026-10-22. Status: all four slices on `claude/artifacts-mvp-v1` (draft PR #17228); a browser pass on live data is the remaining check before the PR leaves draft.
+Date: 2026-10-22. Status: all four slices on `claude/artifacts-mvp-v1` (draft PR #17228); a browser pass on live data is
+the remaining check before the PR leaves draft.
 
 ## Role of this document
 
@@ -56,8 +57,8 @@ against the PCLP-Core mocks (node 2129:133457, 2096:87691, 2096:86523, 2205:1382
 
 ### Slice 2 — Artifacts page (done)
 
-- With the flag on, `Artifacts.tsx` renders the V1 tiles: stacks when grouped by task
-  (the default), single tiles otherwise, 28px gaps, 370px cells, hover fill with the
+- With the flag on, `Artifacts.tsx` renders the V1 tiles: stacks when grouped by task (the default), single tiles
+  otherwise, 28px gaps, 370px cells, hover fill with the
   12px radius.
 - Filters become Tasks (default; grouped by task) · All files · Images · Videos ·
   Documents · Text · Files. The group-by menu and search stay.
@@ -69,15 +70,15 @@ against the PCLP-Core mocks (node 2129:133457, 2096:87691, 2096:86523, 2205:1382
 What the shipped tab does that the V1 rows must keep (read 2026-10-22,
 `IssuePropertiesArtifactsTab.tsx`):
 
-- Three sources merged: work products (`useIssueWorkProducts`), task documents
-  (`useIssueDocuments`, minus `artifact-review-*` proxies) and attachments not
+- Three sources merged: work products (`useIssueWorkProducts`), task documents (`useIssueDocuments`, minus
+  `artifact-review-*` proxies) and attachments not
   already promoted to work products (`selectArtifactAttachments`).
 - Rows are grouped by run with an agent-name header and a time; V1 flattens to
   one list, newest first (the lab's decision), and drops the headers.
-- A Markdown work product expands in place into the document review surface
-  (`MarkdownWorkProductRow`, backed by the `artifact-review-<id>` document) with
-  raw open and download as secondary actions; a task document expands in place
-  (`DocumentRow`) or opens in its own pane tab when `onOpenDocument` is given;
+- A Markdown work product expands in place into the document review surface (`MarkdownWorkProductRow`, backed by the
+  `artifact-review-<id>` document) with
+  raw open and download as secondary actions; a task document expands in place (`DocumentRow`) or opens in its own pane
+  tab when `onOpenDocument` is given;
   a text attachment opens in a text tab (`openTextAttachment`), other files in a
   new tab; `documentDeepLink` expands or opens the requested document; the
   upload area (`ArtifactUploadContent`) wraps the list.

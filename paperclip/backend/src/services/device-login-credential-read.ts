@@ -29,12 +29,12 @@
 // path. It never prints the pathname, the raw bytes, or any other detail. This
 // module converts any failure to one fixed, non-secret error and reads no bytes.
 
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import {readFileSync} from "node:fs";
+import {fileURLToPath} from "node:url";
 
-import type { Environment, EnvironmentLease } from "@paperclipai/shared";
-import type { EnvironmentRuntimeService } from "./environment-runtime.js";
-import { validateLoginSessionHome } from "./login-command.js";
+import type {Environment, EnvironmentLease} from "@paperclipai/shared";
+import type {EnvironmentRuntimeService} from "./environment-runtime.js";
+import {validateLoginSessionHome} from "./login-command.js";
 
 /**
  * The bounded size for the credential payload. A real subscription `auth.json` is
@@ -51,7 +51,7 @@ export const AUTH_JSON_FILE_NAME = "auth.json";
  * carries no pathname, no byte, and no other secret detail.
  */
 export const DEVICE_LOGIN_AUTH_READ_ERROR =
-  "device login failed: the sandbox credential read errored.";
+    "device login failed: the sandbox credential read errored.";
 
 /**
  * The fixed helper program. The server reads the helper from its own script file
@@ -71,8 +71,8 @@ export const DEVICE_LOGIN_AUTH_READ_ERROR =
  * it, so the helper uses the login user's own id.
  */
 export const DEVICE_LOGIN_AUTH_READ_SCRIPT = readFileSync(
-  fileURLToPath(new URL("./scripts/adapter-auth-read.cjs", import.meta.url)),
-  "utf8",
+    fileURLToPath(new URL("./scripts/adapter-auth-read.cjs", import.meta.url)),
+    "utf8",
 );
 
 /** A strict base64 token: standard alphabet, correct padding, length a multiple
@@ -86,26 +86,26 @@ const STRICT_BASE64_RE = /^[A-Za-z0-9+/]*={0,2}$/;
  * error instead of partial bytes. It rejects a decoded payload over the bound.
  */
 export function decodeAuthReadOutput(stdout: string): Buffer {
-  const encoded = stdout.trim();
-  if (encoded.length % 4 !== 0 || !STRICT_BASE64_RE.test(encoded)) {
-    throw new Error(DEVICE_LOGIN_AUTH_READ_ERROR);
-  }
-  const bytes = Buffer.from(encoded, "base64");
-  if (bytes.length > MAX_AUTH_JSON_BYTES) {
-    throw new Error(DEVICE_LOGIN_AUTH_READ_ERROR);
-  }
-  return bytes;
+    const encoded = stdout.trim();
+    if (encoded.length % 4 !== 0 || !STRICT_BASE64_RE.test(encoded)) {
+        throw new Error(DEVICE_LOGIN_AUTH_READ_ERROR);
+    }
+    const bytes = Buffer.from(encoded, "base64");
+    if (bytes.length > MAX_AUTH_JSON_BYTES) {
+        throw new Error(DEVICE_LOGIN_AUTH_READ_ERROR);
+    }
+    return bytes;
 }
 
 /** The environment-runtime surface the descriptor-bound read needs. */
 export interface DescriptorBoundAuthReadDeps {
-  environmentRuntime: Pick<EnvironmentRuntimeService, "execute">;
-  environment: Environment;
-  lease: EnvironmentLease;
-  /** The verified, server-controlled session home. */
-  sessionHome: string;
-  /** The host timeout for the read command. */
-  timeoutMs: number;
+    environmentRuntime: Pick<EnvironmentRuntimeService, "execute">;
+    environment: Environment;
+    lease: EnvironmentLease;
+    /** The verified, server-controlled session home. */
+    sessionHome: string;
+    /** The host timeout for the read command. */
+    timeoutMs: number;
 }
 
 /**
@@ -116,29 +116,29 @@ export interface DescriptorBoundAuthReadDeps {
  * any failed path.
  */
 export async function runDescriptorBoundAuthRead(
-  deps: DescriptorBoundAuthReadDeps,
+    deps: DescriptorBoundAuthReadDeps,
 ): Promise<Buffer> {
-  // Revalidate the home shape before the sandbox command. The server derived and
-  // validated it earlier; this second check keeps the helper argument fixed.
-  validateLoginSessionHome(deps.sessionHome);
-  let result: { exitCode: number | null; stdout?: string };
-  try {
-    result = await deps.environmentRuntime.execute({
-      environment: deps.environment,
-      lease: deps.lease,
-      command: "node",
-      args: ["-e", DEVICE_LOGIN_AUTH_READ_SCRIPT, deps.sessionHome, String(MAX_AUTH_JSON_BYTES)],
-      timeoutMs: deps.timeoutMs,
-      // The read is one fixed, non-session operation. It must not open or reuse
-      // the login session.
-      bypassSession: true,
-    });
-  } catch {
-    // A driver error may embed sandbox text. Convert it to the fixed error.
-    throw new Error(DEVICE_LOGIN_AUTH_READ_ERROR);
-  }
-  if (result.exitCode !== 0) {
-    throw new Error(DEVICE_LOGIN_AUTH_READ_ERROR);
-  }
-  return decodeAuthReadOutput(result.stdout ?? "");
+    // Revalidate the home shape before the sandbox command. The server derived and
+    // validated it earlier; this second check keeps the helper argument fixed.
+    validateLoginSessionHome(deps.sessionHome);
+    let result: { exitCode: number | null; stdout?: string };
+    try {
+        result = await deps.environmentRuntime.execute({
+            environment: deps.environment,
+            lease: deps.lease,
+            command: "node",
+            args: ["-e", DEVICE_LOGIN_AUTH_READ_SCRIPT, deps.sessionHome, String(MAX_AUTH_JSON_BYTES)],
+            timeoutMs: deps.timeoutMs,
+            // The read is one fixed, non-session operation. It must not open or reuse
+            // the login session.
+            bypassSession: true,
+        });
+    } catch {
+        // A driver error may embed sandbox text. Convert it to the fixed error.
+        throw new Error(DEVICE_LOGIN_AUTH_READ_ERROR);
+    }
+    if (result.exitCode !== 0) {
+        throw new Error(DEVICE_LOGIN_AUTH_READ_ERROR);
+    }
+    return decodeAuthReadOutput(result.stdout ?? "");
 }

@@ -1,24 +1,30 @@
 # Agent OS Technical Report for Paperclip
 
 Date: 2026-04-08
-Analyzed upstream: `rivet-dev/agent-os` at commit `0063cdccd1dcb1c8e211670cd05482d70d26a5c4` (`0063cdc`), dated 2026-04-06
+Analyzed upstream: `rivet-dev/agent-os` at commit `0063cdccd1dcb1c8e211670cd05482d70d26a5c4` (`0063cdc`), dated
+2026-04-06
 
 ## Executive summary
 
-`agent-os` is not a competitor to Paperclip's core product. It is an execution substrate: an embedded, VM-like runtime for agents, tools, filesystems, and session orchestration. Paperclip is a control plane: company scoping, task hierarchy, approvals, budgets, activity logs, workspaces, and governance.
+`agent-os` is not a competitor to Paperclip's core product. It is an execution substrate: an embedded, VM-like runtime
+for agents, tools, filesystems, and session orchestration. Paperclip is a control plane: company scoping, task
+hierarchy, approvals, budgets, activity logs, workspaces, and governance.
 
-The strongest takeaway is not "copy agent-os wholesale." The strongest takeaway is that Paperclip could selectively use its runtime ideas to improve local agent execution safety, reproducibility, and portability while keeping all company/task/governance logic in Paperclip.
+The strongest takeaway is not "copy agent-os wholesale." The strongest takeaway is that Paperclip could selectively use
+its runtime ideas to improve local agent execution safety, reproducibility, and portability while keeping all
+company/task/governance logic in Paperclip.
 
 My recommendation is:
 
 1. Do not merge agent-os concepts into the Paperclip core product model.
 2. Do evaluate an optional `agentos_local` execution adapter or internal runtime experiment.
 3. Borrow a few design patterns aggressively:
-   - layered/snapshotted execution filesystems
-   - explicit capability-based runtime permissions
-   - a better host-tools bridge for controlled tool execution
-   - a normalized session capability model for agent adapters
-4. Do not import its workflow/cron/queue abstractions into Paperclip core until they are reconciled with Paperclip's issue/comment/governance model.
+    - layered/snapshotted execution filesystems
+    - explicit capability-based runtime permissions
+    - a better host-tools bridge for controlled tool execution
+    - a normalized session capability model for agent adapters
+4. Do not import its workflow/cron/queue abstractions into Paperclip core until they are reconciled with Paperclip's
+   issue/comment/governance model.
 
 ## What agent-os actually is
 
@@ -63,7 +69,8 @@ The kernel is implemented in Rust under `crates/kernel/src/`. It models:
 - permissioned filesystem access
 - network permission checks
 
-That gives `agent-os` a much stronger isolation story than Paperclip's current "launch a host CLI in a workspace" local adapter approach.
+That gives `agent-os` a much stronger isolation story than Paperclip's current "launch a host CLI in a workspace" local
+adapter approach.
 
 ### 3. Layered filesystem and snapshots
 
@@ -74,7 +81,8 @@ The filesystem design is one of the most reusable ideas. `agent-os` uses:
 - optional mounted filesystems
 - snapshot export/import for reusing root states
 
-This is cleaner than treating every execution workspace as a mutable checkout plus ad hoc cleanup. It enables reproducible starting states and cheap isolation.
+This is cleaner than treating every execution workspace as a mutable checkout plus ad hoc cleanup. It enables
+reproducible starting states and cheap isolation.
 
 ### 4. Capability-based permissions
 
@@ -85,11 +93,15 @@ The kernel-level permission vocabulary is strong and concrete:
 - child-process execution
 - environment access
 
-The Rust kernel defaults are deny-oriented, but the high-level JS API currently serializes permissive defaults unless the caller provides a policy. That is an important nuance: the primitive is security-minded, but the product surface is still convenience-first.
+The Rust kernel defaults are deny-oriented, but the high-level JS API currently serializes permissive defaults unless
+the caller provides a policy. That is an important nuance: the primitive is security-minded, but the product surface is
+still convenience-first.
 
 ### 5. Host-tools bridge
 
-`agent-os` exposes host-side tools via a toolkit abstraction (`hostTool`, `toolKit`) and a local RPC bridge. This is a strong pattern because it gives the agent explicit, typed tools rather than ambient shell access to everything on the host.
+`agent-os` exposes host-side tools via a toolkit abstraction (`hostTool`, `toolKit`) and a local RPC bridge. This is a
+strong pattern because it gives the agent explicit, typed tools rather than ambient shell access to everything on the
+host.
 
 ### 6. ACP session abstraction
 
@@ -101,28 +113,32 @@ The session model is more uniform than most agent wrappers. It includes:
 - sequenced session events
 - JSON-RPC transport through ACP adapters
 
-This is directly relevant to Paperclip because our adapter layer still normalizes each CLI agent in a fairly bespoke way.
+This is directly relevant to Paperclip because our adapter layer still normalizes each CLI agent in a fairly bespoke
+way.
 
 ## Paperclip anchor points
 
 The most relevant current Paperclip surfaces for any future `agent-os` integration are:
 
 - `packages/adapter-utils/src/types.ts`
-  - shared adapter contract, session metadata, runtime service reporting, environment tests, and optional `detectModel()`
+    - shared adapter contract, session metadata, runtime service reporting, environment tests, and optional
+      `detectModel()`
 - `server/src/services/heartbeat.ts`
-  - heartbeat execution, adapter invocation, cost capture, workspace realization, and issue-comment summaries
+    - heartbeat execution, adapter invocation, cost capture, workspace realization, and issue-comment summaries
 - `server/src/services/execution-workspaces.ts`
-  - execution workspace lifecycle and git readiness/cleanup logic
+    - execution workspace lifecycle and git readiness/cleanup logic
 - `server/src/services/plugin-loader.ts`
-  - dynamic plugin activation, host capability boundaries, and runtime extension loading
+    - dynamic plugin activation, host capability boundaries, and runtime extension loading
 - local adapters such as `packages/adapters/codex-local/src/server/execute.ts` and peers
-  - current host-CLI execution model that an `agent-os` runtime experiment would complement or replace for selected agents
+    - current host-CLI execution model that an `agent-os` runtime experiment would complement or replace for selected
+      agents
 
 ## What Paperclip can learn from it
 
 ### 1. A safer local execution substrate
 
-Paperclip's local adapters currently run host CLIs in managed workspaces and rely on adapter-specific behavior plus process-level controls. That is pragmatic, but weakly isolated.
+Paperclip's local adapters currently run host CLIs in managed workspaces and rely on adapter-specific behavior plus
+process-level controls. That is pragmatic, but weakly isolated.
 
 `agent-os` shows a path toward:
 
@@ -140,7 +156,8 @@ This fits Paperclip because it improves execution safety without changing the co
 
 ### 2. Snapshotted execution roots instead of only mutable workspaces
 
-Paperclip already has strong execution-workspace concepts, but they are repo/worktree-centric. `agent-os` adds a stronger "start from known lower layers, write into a disposable upper layer" model.
+Paperclip already has strong execution-workspace concepts, but they are repo/worktree-centric. `agent-os` adds a
+stronger "start from known lower layers, write into a disposable upper layer" model.
 
 That could improve:
 
@@ -162,7 +179,8 @@ Paperclip has governance at the company/task level:
 - actor permissions
 - company scoping
 
-It has less structure at the runtime capability level. `agent-os` offers a clear vocabulary that Paperclip could adopt even without adopting the runtime itself:
+It has less structure at the runtime capability level. `agent-os` offers a clear vocabulary that Paperclip could adopt
+even without adopting the runtime itself:
 
 - `fs.read`, `fs.write`, `fs.mount_sensitive`
 - `network.fetch`, `network.http`, `network.listen`, `network.dns`
@@ -178,20 +196,23 @@ That vocabulary would improve:
 
 ### 4. Typed host tools instead of shelling out for everything
 
-Paperclip's plugin system and adapters already have the beginnings of a controlled extension surface. `agent-os` reinforces the value of exposing capabilities as typed tools rather than raw shell access.
+Paperclip's plugin system and adapters already have the beginnings of a controlled extension surface. `agent-os`
+reinforces the value of exposing capabilities as typed tools rather than raw shell access.
 
 Concrete Paperclip uses:
 
 - board-approved toolkits for sensitive operations
 - company-scoped service tools
 - plugin-defined tools with explicit schemas
-- safer execution for common actions like git metadata inspection, preview lookups, deployment status checks, or document generation
+- safer execution for common actions like git metadata inspection, preview lookups, deployment status checks, or
+  document generation
 
 This aligns well with Paperclip's governance story.
 
 ### 5. Better adapter normalization around sessions and capabilities
 
-Paperclip's adapter contract already supports execution results, session params, environment tests, skill syncing, quota windows, and optional `detectModel()`. But much of the per-agent behavior is still adapter-specific.
+Paperclip's adapter contract already supports execution results, session params, environment tests, skill syncing, quota
+windows, and optional `detectModel()`. But much of the per-agent behavior is still adapter-specific.
 
 `agent-os` suggests a cleaner normalization target:
 
@@ -200,11 +221,13 @@ Paperclip's adapter contract already supports execution results, session params,
 - explicit mode/config surfaces
 - explicit permission request semantics
 
-Paperclip does not need ACP everywhere, but it would benefit from a more formal internal session capability model inspired by this.
+Paperclip does not need ACP everywhere, but it would benefit from a more formal internal session capability model
+inspired by this.
 
 ### 6. On-demand heavy sandbox escalation
 
-One of the best architectural choices in `agent-os` is that it does not pretend every workload fits the lightweight runtime. It has a sandbox extension for workloads that need a fuller environment.
+One of the best architectural choices in `agent-os` is that it does not pretend every workload fits the lightweight
+runtime. It has a sandbox extension for workloads that need a fuller environment.
 
 Paperclip can adopt that philosophy directly:
 
@@ -218,7 +241,8 @@ That is better than forcing all tasks into the heaviest environment up front.
 
 ### 1. Its built-in orchestration primitives overlap the wrong layer
 
-`agent-os` includes cron/session/workflow style primitives inside the runtime package. Paperclip already has higher-level orchestration concepts:
+`agent-os` includes cron/session/workflow style primitives inside the runtime package. Paperclip already has
+higher-level orchestration concepts:
 
 - issues/comments
 - heartbeat runs
@@ -227,7 +251,8 @@ That is better than forcing all tasks into the heaviest environment up front.
 - execution workspaces
 - budget enforcement
 
-If Paperclip copied `agent-os` cron/workflow/queue ideas directly into core, we would likely duplicate orchestration across two layers. That would blur ownership and make debugging harder.
+If Paperclip copied `agent-os` cron/workflow/queue ideas directly into core, we would likely duplicate orchestration
+across two layers. That would blur ownership and make debugging harder.
 
 Paperclip should keep orchestration authoritative at the control-plane layer.
 
@@ -296,7 +321,8 @@ Good first target:
 Why not start with Codex:
 
 - Paperclip's Codex adapter is already important and carries repo-specific behavior
-- `agent-os`'s Codex story is present in the registry/docs, but the safest path is to validate the runtime on a less central adapter first
+- `agent-os`'s Codex story is present in the registry/docs, but the safest path is to validate the runtime on a less
+  central adapter first
 
 Success criteria:
 
@@ -307,7 +333,8 @@ Success criteria:
 
 ### Recommendation B: adopt capability vocabulary into adapter configs
 
-Even without using `agent-os`, Paperclip should consider standardizing adapter/runtime permissions around a vocabulary like:
+Even without using `agent-os`, Paperclip should consider standardizing adapter/runtime permissions around a vocabulary
+like:
 
 - filesystem
 - network
@@ -340,7 +367,8 @@ It is less urgent for full repo editing flows that already benefit from git work
 
 ### Recommendation D: strengthen typed tool surfaces
 
-Paperclip plugins and adapters should continue moving toward explicit typed tools over ad hoc shell access. `agent-os` confirms that this is the right direction.
+Paperclip plugins and adapters should continue moving toward explicit typed tools over ad hoc shell access. `agent-os`
+confirms that this is the right direction.
 
 This is a good fit for:
 
@@ -394,4 +422,5 @@ Paperclip should treat it the same way it treats sandboxes or agent CLIs:
 - optional where the tradeoff is worth it
 - never the source of truth for company/task/governance state
 
-If we do one thing from this report, it should be a narrowly scoped `agentos_local` experiment plus a design pass on capability-based runtime permissions. Those two ideas have the best upside and the lowest architectural risk.
+If we do one thing from this report, it should be a narrowly scoped `agentos_local` experiment plus a design pass on
+capability-based runtime permissions. Those two ideas have the best upside and the lowest architectural risk.

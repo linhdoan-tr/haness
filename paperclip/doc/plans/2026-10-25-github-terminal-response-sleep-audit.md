@@ -210,8 +210,8 @@ Verification:
   plus one existing matching case (`/tmp/sleep35-wired-focused.log`, 46.15 seconds).
   The startup source suite did not match this focused selector and is included
   in the full run below; it is not claimed passed by that focused command.
-- Workspace typecheck and build pass after final source/wiring/index changes
-  (`/tmp/sleep35-workspace-types.log`, `/tmp/sleep35-workspace-build.log`).
+- Workspace typecheck and build pass after final source/wiring/index changes (`/tmp/sleep35-workspace-types.log`,
+  `/tmp/sleep35-workspace-build.log`).
 - Fresh complete chat/publication/startup acceptance is running on
   `paperclip_sleep35_full_20261025_test`, log `/tmp/sleep35-full-chat.log`.
   Its expected count is 1,571. Do not claim completion before its terminal result.
@@ -252,7 +252,6 @@ this is not a complete chat-file result. Logs:
 `/tmp/sleep-chat-quiet-contamination-contained.log`, and
 `/tmp/sleep-chat-quiet-owner-tests.log`.
 
-
 ## Master integration: native presentation and passive review waits
 
 Master added two durable presentation guards after this worker was extracted.
@@ -274,7 +273,6 @@ cases plus two worker cases: quiet pending presentation, rolled-back settlement,
 committed passive or missing-response settlement, and final drain. The fixture
 uses real PostgreSQL with controlled GitHub responses. The new cases must pass
 before this integration is published; source merging alone is not acceptance.
-
 
 ## Current local preparation — October 28
 
@@ -309,7 +307,6 @@ still required. No full local repository, live provider or deployed sleep result
 is inferred from this preparation. The following audit-only commit leaves the
 compiled source and migration bytes unchanged.
 
-
 ## Current prepared-parent functional acceptance
 
 Normal integration `aa72f32641b2e2c680342cd49477272349aca9db` adopts published
@@ -327,7 +324,6 @@ premigrated, preserving its original setup budget. Commands and actual fixtures:
 `/tmp/sleep35-current-{db-build,types,build,boundaries,github,completion,tree,startup}.*`
 and `/tmp/sleep35-current-migrate-{github,completion,tree}.*`.
 These results retain that prepared-parent revision scope.
-
 
 ## Acceptance on the landed GitHub parent and current master
 
@@ -377,7 +373,6 @@ Original producer, quietness, failure-isolation, skipped-suite and presentation
 results above retain their original scopes. Fresh exact-head CI and Greptile 5/5
 with no actionable findings remain required. This does not establish a full
 local repository result, live GitHub delivery or physical host/database sleep.
-
 
 ## CI: native presentation startup observation
 

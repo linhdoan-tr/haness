@@ -36,15 +36,15 @@ PostgreSQL CPU. The benchmark uses an identity visibility callback and excludes
 HTTP, middleware, and authorization work. It separately serializes the actual
 old full response and new configuration response.
 
-| Measurement | Full list | Connection configuration |
-| --- | --- | --- |
-| Service wall | 200.927 [193.319, 213.390] | 6.414 [5.508, 6.973] |
-| Node CPU | 262.751 [246.727, 271.573] | 27.525 [22.576, 29.308] |
-| Select queries | 7 | 3 |
-| Returned database rows | 78,139 | 1,397 |
-| Actual response JSON bytes | 32,353,534 | 592,233 |
-| JSON serialization wall | 90.714 [88.715, 99.304] | 1.644 [1.637, 1.745] |
-| JSON serialization CPU | 90.644 [88.569, 96.778] | 1.654 [1.637, 1.807] |
+| Measurement                | Full list                  | Connection configuration |
+|----------------------------|----------------------------|--------------------------|
+| Service wall               | 200.927 [193.319, 213.390] | 6.414 [5.508, 6.973]     |
+| Node CPU                   | 262.751 [246.727, 271.573] | 27.525 [22.576, 29.308]  |
+| Select queries             | 7                          | 3                        |
+| Returned database rows     | 78,139                     | 1,397                    |
+| Actual response JSON bytes | 32,353,534                 | 592,233                  |
+| JSON serialization wall    | 90.714 [88.715, 99.304]    | 1.644 [1.637, 1.745]     |
+| JSON serialization CPU     | 90.644 [88.569, 96.778]    | 1.654 [1.637, 1.807]     |
 
 This establishes local service work and payload reduction. It does not establish
 hosted latency, foreground responsiveness under load, or live provider behavior.

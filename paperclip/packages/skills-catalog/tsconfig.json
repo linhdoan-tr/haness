@@ -4,5 +4,9 @@
     "outDir": "dist",
     "rootDir": "."
   },
-  "include": ["generated/**/*.json", "scripts/**/*.ts", "src/**/*.ts"]
+  "include": [
+    "generated/**/*.json",
+    "scripts/**/*.ts",
+    "src/**/*.ts"
+  ]
 }

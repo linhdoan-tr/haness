@@ -8,34 +8,34 @@
  * not, which is what this small jar supplies.
  */
 export function createCapabilityCookieJar(origin) {
-  const cookies = new Map();
+    const cookies = new Map();
 
-  function capture(response) {
-    for (const raw of response.headers.getSetCookie()) {
-      const pair = raw.split(";", 1)[0] ?? "";
-      const separator = pair.indexOf("=");
-      if (separator < 1) continue;
-      cookies.set(pair.slice(0, separator).trim(), pair.slice(separator + 1).trim());
+    function capture(response) {
+        for (const raw of response.headers.getSetCookie()) {
+            const pair = raw.split(";", 1)[0] ?? "";
+            const separator = pair.indexOf("=");
+            if (separator < 1) continue;
+            cookies.set(pair.slice(0, separator).trim(), pair.slice(separator + 1).trim());
+        }
     }
-  }
 
-  function header() {
-    if (cookies.size === 0) return {};
-    return { cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join("; ") };
-  }
+    function header() {
+        if (cookies.size === 0) return {};
+        return {cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join("; ")};
+    }
 
-  return {
-    /** One request through this jar, capturing any rotated capability. */
-    async fetch(path, init = {}) {
-      const response = await fetch(`${origin}${path}`, {
-        ...init,
-        headers: { ...(init.headers ?? {}), ...header() },
-      });
-      capture(response);
-      return response;
-    },
-    value(name) {
-      return cookies.get(name);
-    },
-  };
+    return {
+        /** One request through this jar, capturing any rotated capability. */
+        async fetch(path, init = {}) {
+            const response = await fetch(`${origin}${path}`, {
+                ...init,
+                headers: {...(init.headers ?? {}), ...header()},
+            });
+            capture(response);
+            return response;
+        },
+        value(name) {
+            return cookies.get(name);
+        },
+    };
 }

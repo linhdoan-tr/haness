@@ -14,54 +14,127 @@
     "content"
   ],
   "properties": {
-    "schema": { "const": "paperclip.prp.semantic_tool.v1" },
-    "schemaVersion": { "const": 1 },
-    "phase": { "enum": ["input", "result", "reconciled"] },
-    "operationId": { "$ref": "#/$defs/stableId" },
-    "callId": { "$ref": "#/$defs/stableId" },
+    "schema": {
+      "const": "paperclip.prp.semantic_tool.v1"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "phase": {
+      "enum": [
+        "input",
+        "result",
+        "reconciled"
+      ]
+    },
+    "operationId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "callId": {
+      "$ref": "#/$defs/stableId"
+    },
     "correlation": {
       "type": "object",
-      "required": ["runId", "normalizedSessionId", "turnId", "itemId"],
+      "required": [
+        "runId",
+        "normalizedSessionId",
+        "turnId",
+        "itemId"
+      ],
       "properties": {
-        "runId": { "$ref": "#/$defs/stableId" },
-        "normalizedSessionId": { "$ref": "#/$defs/stableId" },
-        "turnId": { "$ref": "#/$defs/stableId" },
-        "itemId": { "$ref": "#/$defs/stableId" },
-        "requestId": { "$ref": "#/$defs/stableId" }
+        "runId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "normalizedSessionId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "turnId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "itemId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "requestId": {
+          "$ref": "#/$defs/stableId"
+        }
       },
       "additionalProperties": true
     },
     "idempotencyKey": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "minLength": 1,
       "maxLength": 240
     },
-    "content": { "$ref": "#/$defs/safeContent" },
+    "content": {
+      "$ref": "#/$defs/safeContent"
+    },
     "outcome": {
-      "enum": ["succeeded", "denied", "conflict", "duplicate", "unavailable", "failed"]
-    },
-    "code": { "$ref": "#/$defs/stableCode" },
-    "retryable": { "type": "boolean" },
-    "authorizationBoundary": {
-      "enum": ["company", "actor", "active_task", "grant", "governed_action", "lock", "revision"]
-    },
-    "operationReceiptId": { "$ref": "#/$defs/stableId" },
-    "auditReceiptId": { "$ref": "#/$defs/stableId" },
-    "currentRevision": {
-      "oneOf": [
-        { "type": "integer", "minimum": 0 },
-        { "$ref": "#/$defs/stableId" }
+      "enum": [
+        "succeeded",
+        "denied",
+        "conflict",
+        "duplicate",
+        "unavailable",
+        "failed"
       ]
     },
-    "duplicateOfReceiptId": { "$ref": "#/$defs/stableId" },
+    "code": {
+      "$ref": "#/$defs/stableCode"
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "authorizationBoundary": {
+      "enum": [
+        "company",
+        "actor",
+        "active_task",
+        "grant",
+        "governed_action",
+        "lock",
+        "revision"
+      ]
+    },
+    "operationReceiptId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "auditReceiptId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "currentRevision": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "$ref": "#/$defs/stableId"
+        }
+      ]
+    },
+    "duplicateOfReceiptId": {
+      "$ref": "#/$defs/stableId"
+    },
     "artifactRefs": {
       "type": "array",
       "items": {
         "allOf": [
-          { "$ref": "#/$defs/safeReference" },
+          {
+            "$ref": "#/$defs/safeReference"
+          },
           {
             "type": "object",
-            "properties": { "kind": { "enum": ["artifact", "work_product"] } }
+            "properties": {
+              "kind": {
+                "enum": [
+                  "artifact",
+                  "work_product"
+                ]
+              }
+            }
           }
         ]
       },
@@ -69,20 +142,33 @@
     },
     "targets": {
       "type": "array",
-      "items": { "$ref": "#/$defs/immutableTarget" },
+      "items": {
+        "$ref": "#/$defs/immutableTarget"
+      },
       "uniqueItems": true
     },
     "causalRefs": {
       "type": "array",
-      "items": { "$ref": "#/$defs/safeReference" },
+      "items": {
+        "$ref": "#/$defs/safeReference"
+      },
       "uniqueItems": true
     }
   },
   "allOf": [
     {
       "if": {
-        "properties": { "phase": { "enum": ["result", "reconciled"] } },
-        "required": ["phase"]
+        "properties": {
+          "phase": {
+            "enum": [
+              "result",
+              "reconciled"
+            ]
+          }
+        },
+        "required": [
+          "phase"
+        ]
       },
       "then": {
         "required": [
@@ -111,18 +197,28 @@
     },
     "safeContent": {
       "type": "object",
-      "required": ["digest", "redactionDisposition", "references"],
+      "required": [
+        "digest",
+        "redactionDisposition",
+        "references"
+      ],
       "properties": {
         "digest": {
           "type": "string",
           "pattern": "^sha256:[a-f0-9]{64}$"
         },
         "redactionDisposition": {
-          "enum": ["digest_only", "allowlisted_references", "redacted"]
+          "enum": [
+            "digest_only",
+            "allowlisted_references",
+            "redacted"
+          ]
         },
         "references": {
           "type": "array",
-          "items": { "$ref": "#/$defs/safeReference" },
+          "items": {
+            "$ref": "#/$defs/safeReference"
+          },
           "uniqueItems": true
         }
       },
@@ -130,7 +226,10 @@
     },
     "safeReference": {
       "type": "object",
-      "required": ["kind", "id"],
+      "required": [
+        "kind",
+        "id"
+      ],
       "properties": {
         "kind": {
           "enum": [
@@ -147,19 +246,40 @@
             "operation"
           ]
         },
-        "id": { "$ref": "#/$defs/stableId" }
+        "id": {
+          "$ref": "#/$defs/stableId"
+        }
       },
       "additionalProperties": true
     },
     "immutableTarget": {
       "type": "object",
-      "required": ["kind", "id", "immutable"],
+      "required": [
+        "kind",
+        "id",
+        "immutable"
+      ],
       "properties": {
-        "kind": { "enum": ["document_revision", "interaction", "approval", "decision"] },
-        "id": { "$ref": "#/$defs/stableId" },
-        "immutable": { "const": true },
-        "revisionId": { "$ref": "#/$defs/stableId" },
-        "decisionId": { "$ref": "#/$defs/stableId" }
+        "kind": {
+          "enum": [
+            "document_revision",
+            "interaction",
+            "approval",
+            "decision"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/stableId"
+        },
+        "immutable": {
+          "const": true
+        },
+        "revisionId": {
+          "$ref": "#/$defs/stableId"
+        },
+        "decisionId": {
+          "$ref": "#/$defs/stableId"
+        }
       },
       "additionalProperties": true
     }

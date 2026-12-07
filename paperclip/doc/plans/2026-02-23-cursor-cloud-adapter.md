@@ -23,8 +23,8 @@ It is a remote orchestration adapter with:
 
 1. **Auth to Cursor API** uses `Authorization: Bearer <CURSOR_API_KEY>`.
 2. **Callback URL** must be publicly reachable by Cursor VMs:
-   - local: Tailscale URL
-   - prod: public server URL
+    - local: Tailscale URL
+    - prod: public server URL
 3. **Agent callback auth to Paperclip** uses a bootstrap exchange flow (no long-lived Paperclip key in prompt).
 4. **Webhooks are V1**, polling remains fallback.
 5. **Skill delivery** is fetch-on-demand from Paperclip endpoints, not full SKILL.md prompt injection.
@@ -41,16 +41,16 @@ Authentication header:
 
 Core endpoints:
 
-| Endpoint | Method | Purpose |
-|---|---|---|
-| `/v0/agents` | POST | Launch agent |
-| `/v0/agents/{id}` | GET | Agent status |
-| `/v0/agents/{id}/conversation` | GET | Conversation history |
-| `/v0/agents/{id}/followup` | POST | Follow-up prompt |
-| `/v0/agents/{id}/stop` | POST | Stop/pause running agent |
-| `/v0/models` | GET | Recommended model list |
-| `/v0/me` | GET | API key metadata |
-| `/v0/repositories` | GET | Accessible repos (strictly rate-limited) |
+| Endpoint                       | Method | Purpose                                  |
+|--------------------------------|--------|------------------------------------------|
+| `/v0/agents`                   | POST   | Launch agent                             |
+| `/v0/agents/{id}`              | GET    | Agent status                             |
+| `/v0/agents/{id}/conversation` | GET    | Conversation history                     |
+| `/v0/agents/{id}/followup`     | POST   | Follow-up prompt                         |
+| `/v0/agents/{id}/stop`         | POST   | Stop/pause running agent                 |
+| `/v0/models`                   | GET    | Recommended model list                   |
+| `/v0/me`                       | GET    | API key metadata                         |
+| `/v0/repositories`             | GET    | Accessible repos (strictly rate-limited) |
 
 Status handling policy for adapter:
 
@@ -184,16 +184,16 @@ Goal: avoid putting long-lived Paperclip credentials in prompt text.
 Flow:
 
 1. Before launch/follow-up, Paperclip mints a one-time bootstrap token bound to:
-   - `agentId`
-   - `companyId`
-   - `runId`
-   - short TTL (for example 10 minutes)
+    - `agentId`
+    - `companyId`
+    - `runId`
+    - short TTL (for example 10 minutes)
 2. Adapter includes only:
-   - `paperclipPublicUrl`
-   - exchange endpoint path
-   - bootstrap token
+    - `paperclipPublicUrl`
+    - exchange endpoint path
+    - bootstrap token
 3. Cursor agent calls:
-   - `POST /api/agent-auth/exchange`
+    - `POST /api/agent-auth/exchange`
 4. Paperclip validates bootstrap token and returns a run-scoped bearer JWT.
 5. Cursor agent uses returned bearer token for all Paperclip API calls.
 
@@ -209,9 +209,9 @@ Instead:
 
 1. Prompt includes a compact instruction to fetch skills from Paperclip.
 2. After auth exchange, agent fetches:
-   - `GET /api/skills/index`
-   - `GET /api/skills/paperclip`
-   - `GET /api/skills/paperclip-create-agent` when needed
+    - `GET /api/skills/index`
+    - `GET /api/skills/paperclip`
+    - `GET /api/skills/paperclip-create-agent` when needed
 3. Agent loads full skill content on demand.
 
 Benefits:
@@ -251,8 +251,8 @@ Render template as usual, then append a compact callback block:
 - on resume: `POST /followup`
 - else: `POST /agents`
 - include webhook object when enabled:
-  - `url: <paperclipPublicUrl>/api/adapters/cursor-cloud/webhooks`
-  - `secret: CURSOR_WEBHOOK_SECRET`
+    - `url: <paperclipPublicUrl>/api/adapters/cursor-cloud/webhooks`
+    - `secret: CURSOR_WEBHOOK_SECRET`
 
 ### Step 5: Progress + Completion
 
@@ -377,9 +377,9 @@ Highlight terminal failures clearly.
 - add `cursor_cloud` to `packages/shared/src/constants.ts` (`AGENT_ADAPTER_TYPES`)
 - ensure validators accept it (`packages/shared/src/validators/agent.ts`)
 - update UI labels/maps where adapter names are enumerated, including:
-  - `ui/src/components/agent-config-primitives.tsx`
-  - `ui/src/components/AgentProperties.tsx`
-  - `ui/src/pages/Agents.tsx`
+    - `ui/src/components/agent-config-primitives.tsx`
+    - `ui/src/components/AgentProperties.tsx`
+    - `ui/src/pages/Agents.tsx`
 - consider onboarding wizard support for adapter selection (`ui/src/components/OnboardingWizard.tsx`)
 
 Without these updates, create/edit flows will reject the new adapter even if package code exists.
@@ -401,15 +401,15 @@ Current process-only cancellation maps are insufficient by themselves for Cursor
 
 ## Comparison with `claude_local`
 
-| Aspect | `claude_local` | `cursor_cloud` |
-|---|---|---|
-| Execution model | local subprocess | remote API |
-| Updates | stream-json stdout | webhook + polling + synthesized stdout |
-| Session id | Claude session id | Cursor agent id |
-| Skill delivery | local skill dir injection | authenticated fetch from Paperclip skill endpoints |
-| Paperclip auth | injected local run JWT env var | bootstrap token exchange -> run JWT |
-| Cancellation | OS signals | abort polling + Cursor stop endpoint |
-| Usage/cost | rich | not exposed by Cursor API |
+| Aspect          | `claude_local`                 | `cursor_cloud`                                     |
+|-----------------|--------------------------------|----------------------------------------------------|
+| Execution model | local subprocess               | remote API                                         |
+| Updates         | stream-json stdout             | webhook + polling + synthesized stdout             |
+| Session id      | Claude session id              | Cursor agent id                                    |
+| Skill delivery  | local skill dir injection      | authenticated fetch from Paperclip skill endpoints |
+| Paperclip auth  | injected local run JWT env var | bootstrap token exchange -> run JWT                |
+| Cancellation    | OS signals                     | abort polling + Cursor stop endpoint               |
+| Usage/cost      | rich                           | not exposed by Cursor API                          |
 
 ---
 

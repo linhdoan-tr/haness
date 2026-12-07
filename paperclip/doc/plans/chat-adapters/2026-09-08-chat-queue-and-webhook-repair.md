@@ -51,8 +51,8 @@ remain on the private control plane, not in external chat.
 - Focused queue/publication/GitHub webhook helpers: **72/72**.
 - Server and UI source typechecks passed; token gates and diff checks clean.
 - Deterministic browser suite: **9/9** before the final reconnect heading and
-  no-create-instructions assertions. The final focused GitHub rerun passed
-  **1/1** (29.2 seconds), including those assertions and reconnect after secret
+  no-create-instructions assertions. The final focused GitHub rerun passed **1/1** (29.2 seconds), including those
+  assertions and reconnect after secret
   rotation. Mocked browser tests are not live webhook evidence.
 - Independent review found the two queue defects above and confirmed the final
   corrections without an authorization/privacy bypass.
@@ -280,8 +280,8 @@ the private/public Tailscale routing boundary is unchanged.
 
 Browser input became responsive again. The earlier prepared drafts were not
 counted; the following are newly submitted, provider-visible requests on the
-`84a601459` server and staged `a0fd2789…` runner. All four active endpoints
-(Slack, Discord, GitHub, Telegram) still bind to Maya E2E with adapter
+`84a601459` server and staged `a0fd2789…` runner. All four active endpoints (Slack, Discord, GitHub, Telegram) still
+bind to Maya E2E with adapter
 `paperclip_runner` and configured model `gpt-5.6-luna`. Each run below also
 independently records `driver_kind=codex_app_server` and the same model in its
 native execution profile. No Terra substitution or legacy adapter was used.
@@ -461,12 +461,12 @@ Slack's fresh `TOKEN-PROSE-LIVE-0908` submission at 13:16:27.903 UTC produced
 all three requested ordinary game-token sentences without redaction. Run
 `001e58df-687b-459e-ac02-8bb6e076af59` used actual Codex app-server Luna,
 13:16:29.648–13:16:45.771 (**16.123 seconds**). Its working message
-`1788873390.611459` was edited to the final at 13:16:46.116, one attempt,
-**18.213 seconds end to end**, visibly verified in the original thread.
+`1788873390.611459` was edited to the final at 13:16:46.116, one attempt, **18.213 seconds end to end**, visibly
+verified in the original thread.
 
 Discord's fresh sapphire plan was submitted at 13:16:40.547. Run
-`fb1665bd-059b-4b88-be6d-d735e45e5816` used actual native Luna for
-**58.630 seconds**. Working/progress message `1546871910300917770` became
+`fb1665bd-059b-4b88-be6d-d735e45e5816` used actual native Luna for **58.630 seconds**. Working/progress message
+`1546871910300917770` became
 the timeless message-limit explanation; attachment `1546872156825198685`
 arrived at 13:17:41.919, **61.372 seconds end to end**. Every publication
 used one attempt. Root opened the actual whole-file preview and verified the
@@ -486,8 +486,8 @@ the isolated case and all **141/141** recovery tests. No runtime permission
 or dispatch behavior changed. The remaining ten merge-regression files passed.
 
 Independent review also found a pasted-URL shortcut around the hidden gallery.
-One visibility-filtered list now feeds both cards and URL matching, with
-**106/106** AppsConnect tests passing, including hidden Telegram/Discord URLs,
+One visibility-filtered list now feeds both cards and URL matching, with **106/106** AppsConnect tests passing,
+including hidden Telegram/Discord URLs,
 GitHub tool links, and custom MCP compatibility.
 
 The live server restarted from `56c096e5e` at 13:18:39 UTC and reached ready
@@ -507,8 +507,8 @@ upstream `b97101893`; a later fetch found no further master commits.
 Workspace typecheck and build passed after that merge. The corrected browser
 cohort passed **10/10** on isolated port 3199 and a fresh database, including
 the default-off GitHub tool flow and all four file-send refresh outcomes.
-Follow-up native recovery **9/9**, legacy rollback **1/1**, issue routes
-**92/92**, and clipboard/identity-preview **37/37** passed. These focused
+Follow-up native recovery **9/9**, legacy rollback **1/1**, issue routes **92/92**, and clipboard/identity-preview
+**37/37** passed. These focused
 results do not make the still-running broad suite or CI green. Greptile has
 not yet produced a review after the requested file-limit override.
 
@@ -554,8 +554,8 @@ fix (`cba5aa51c`) also passed an independent full **390/390** chat integration
 rerun on a fresh database after 254 normal migrations. CI still needs to
 confirm these follow-ups. Greptile has not completed review.
 
-The ACK persistence correction in `440ae9bbd` passed **226/226** core and
-**87/87** staged transport tests, including the real socket backlog,
+The ACK persistence correction in `440ae9bbd` passed **226/226** core and **87/87** staged transport tests, including
+the real socket backlog,
 suspension, and authority-rebind case. Binary SHA-256 is
 `3c69ea06153944eff3573b28e439de5eed31b5972ff3b18da4c54f1147b47492`.
 Before the controlled server restart at 13:55 UTC, root verified that the
@@ -633,7 +633,7 @@ Every persisted execution profile is native Codex app-server / `gpt-5.6-luna`.
 Times below distinguish runtime from submission-to-final-provider-publication.
 
 | Provider | Run                                    |  Runtime | End-to-end | Authored summary | Visible result                                                                                 |
-| -------- | -------------------------------------- | -------: | ---------: | ---------------: | ---------------------------------------------------------------------------------------------- |
+|----------|----------------------------------------|---------:|-----------:|-----------------:|------------------------------------------------------------------------------------------------|
 | Slack    | `3ccea4de-8f55-4219-895a-1702853b6e50` | 46.999 s |   49.281 s | 6,775 characters | Full thread reply, ending `SLACK-LONG-COMPLETE-0908`                                           |
 | Discord  | `fa3862fe-1c10-4d4e-ba8e-4452cf75e0d9` | 44.616 s |   47.426 s | 6,331 characters | 7 KB Markdown attachment expanded through its final `DC-WHOLE-ANSWER-COMPLETE-0908` marker     |
 | GitHub   | `741f9f7c-d334-4df9-94f6-ff14b76bbc24` | 45.183 s |   48.105 s | 5,803 characters | Full disposable PR conversation reply ending `GH-LONG-COMPLETE-0908`                           |
@@ -705,8 +705,7 @@ retry-exhaustion fixture had left one issued action eligible after 30 seconds;
 the global worker correctly picked it up during the GitHub fixture. Test-only
 `finally` cleanup now removes that exact synthetic action after preserving its
 strict six-failure and retryability assertions. The GitHub four-wake assertion
-and production worker are unchanged. The fresh full rerun subsequently passed
-**390/390** in 91.68 seconds on
+and production worker are unchanged. The fresh full rerun subsequently passed **390/390** in 91.68 seconds on
 `chat_adapters_test_20260908_confirmation_cleanup_laplace_full01`, after all
 254 normal migrations. Test/service hashes stayed unchanged during the run.
 The prior retry fixture plus GitHub lifecycle focused pair passed **2/2** and
@@ -735,7 +734,7 @@ Every run used native Codex app-server / Luna and succeeded; each working/final
 publication operation used one attempt.
 
 | Provider | Run                                    |  Runtime | Submission to final publication | Provider message      |
-| -------- | -------------------------------------- | -------: | ------------------------------: | --------------------- |
+|----------|----------------------------------------|---------:|--------------------------------:|-----------------------|
 | Slack    | `f91f3343-1df6-491e-a21f-430c9f65ff0e` | 23.945 s |                        26.578 s | `1788879170.708099`   |
 | Discord  | `3c39ed83-0409-4095-abc4-eb27c8d77653` | 24.645 s |                        26.546 s | `1546896106515071038` |
 | GitHub   | `2c839667-9c83-4963-b60e-f6941ab0f383` | 25.678 s |                        27.459 s | `5587104571`          |
@@ -753,9 +752,8 @@ caching). The two additive import conflicts retain both the chat ingress and
 heartbeat preparation timing helpers and upstream failed-skill-preparation
 tracing. Independent review found no change to safe external-chat progress or
 permission/continuation behavior. Full workspace typecheck and build passed.
-Focused merged-source verification passed **80/80** skill service/cache,
-**203/203** workspace/session, **38/38** native trace/runtime/progress and
-**2/2** native preparation executor tests. The staged runner binary is unchanged.
+Focused merged-source verification passed **80/80** skill service/cache, **203/203** workspace/session, **38/38** native
+trace/runtime/progress and **2/2** native preparation executor tests. The staged runner binary is unchanged.
 
 Greptile completed review of `cd5970276` with **4/5**, finding one P2: the
 renumbered interaction-wake migration retains its original 0245 label in
@@ -768,8 +766,8 @@ server with merged source at 15:04 UTC, log `server-experimental-landing-45.log`
 Startup preserved the same five historical blocked IDs, with no claimed or
 awaiting-evidence runs. In the existing Slack thread, a normal follow-up at
 15:05:14.176 produced exactly `SKILL-CACHE-MERGE-READY`. Native Luna run
-`8b9e0a0e-3d0d-4e86-9009-679783d80799` ran from 15:05:17.542 to 15:05:33.125
-(15.583 seconds). Final publication at 15:05:33.462 makes end-to-end time
+`8b9e0a0e-3d0d-4e86-9009-679783d80799` ran from 15:05:17.542 to 15:05:33.125 (15.583 seconds). Final publication at 15:
+05:33.462 makes end-to-end time
 19.286 seconds. Working/final operations each used one attempt and updated the
 same message, `1788879918.356759`. The provider UI visibly cleared its working
 indicator and showed one clean final reply. This checks post-merge continuation
@@ -810,8 +808,8 @@ Full workspace typecheck/build passed again. A merged-source six-file cohort
 passed **71/71**: database client options, client, provenance reconciliation,
 server shutdown, chat publication reconciliation and app lifecycle coverage.
 Independent ordering review found no regression. Log:
-`landing-db-pool-shutdown-merge-laplace-0908.log`. The PR remains one branch,
-**483 changed files**, with no lockfile delta relative to current master.
+`landing-db-pool-shutdown-merge-laplace-0908.log`. The PR remains one branch, **483 changed files**, with no lockfile
+delta relative to current master.
 The live server still runs the earlier skill-cache merge (`6f90d368a`);
 this last pool/shutdown merge has automated checks, not a new live restart
 qualification. CI and final-head Greptile confirmation remain outstanding.
@@ -842,8 +840,8 @@ the existing authorization and exact-run lock. The server's recovery decision
 is permanent/operator-owned, and external chat receives only a safe request
 to have a Paperclip admin review the run.
 
-Initial verification passed **130/130** controller/staged-transport tests,
-**238/238** Codex-driver/backend tests, **78/78** runtime tests, and **183/183**
+Initial verification passed **130/130** controller/staged-transport tests, **238/238** Codex-driver/backend tests,
+**78/78** runtime tests, and **183/183**
 executor/coordinator/external-copy tests. The controller cases use genuine
 encrypted authentication and cover wrong identity, out-of-sequence input,
 repeat faults, transient persistence, in-flight commit and suspension. One
@@ -953,7 +951,7 @@ Fresh ordinary continuation `INTEGRITY-LANDING-0908` requested exactly
 provider browsers and saw each final reply with its working state cleared:
 
 | Provider | Run                                    | Native Luna duration | Submit to publication |
-| -------- | -------------------------------------- | -------------------- | --------------------- |
+|----------|----------------------------------------|----------------------|-----------------------|
 | Slack    | `a0f1d707-c6e3-4fd5-90b0-f5d4ba05c48c` | 11.237 s             | 13.146 s              |
 | GitHub   | `73ce21b7-9cd8-4380-9bd7-69c9f6992dfb` | 12.686 s             | 17.148 s              |
 | Telegram | `823d811f-daad-4bd3-91c0-c1dbdf587e3f` | 14.046 s             | 16.602 s              |
@@ -1075,14 +1073,14 @@ Evidence for the final source:
   start, failed startup, typed faults, superseded epoch, close and detach.
   Valid early input waits and produces one accepted result. These tests use
   a synthetic launcher and persistence port, not a real provider or database.
-- Full controller/staged-transport/Codex-driver/backend cohort passed
-  **326/326** with the then-current 12 composed cases; the expanded 16-case
+- Full controller/staged-transport/Codex-driver/backend cohort passed **326/326** with the then-current 12 composed
+  cases; the expanded 16-case
   cohort passed separately. Runtime passed **85/85**. Do not claim a combined
   330-test invocation that was not run.
 - The real runnerd/PostgreSQL recovery file passed **35/35**, zero skips,
   after the production fix. Source hashes remained unchanged across that run.
-- Full workspace typecheck/build and another fresh chat integration
-  **390/390** passed. The integration database was created separately on the
+- Full workspace typecheck/build and another fresh chat integration **390/390** passed. The integration database was
+  created separately on the
   existing isolated PostgreSQL server and migrated through all 255 entries.
 
 The remaining broad groups exposed separate local test-environment failures:
@@ -1091,8 +1089,8 @@ with one skipped and three embedded-PostgreSQL bootstrap failures. The entire
 affected CLI worktree suite then passed **63/63** unchanged with exclusive
 database-test access. One serialized server suite hit the same startup error;
 a later serialized run passed that suite but stopped on a `socket hang up` in
-the unchanged company-import transfer suite. Its full isolated repeat passed
-**24/24**. The local machine had 29–30 shared-memory segments against a limit
+the unchanged company-import transfer suite. Its full isolated repeat passed **24/24**. The local machine had 29–30
+shared-memory segments against a limit
 of 32. Contention is a supported inference, not captured historical stderr.
 No global IPC state, unrelated PostgreSQL process or system limit was changed.
 
@@ -1109,7 +1107,7 @@ all three signed-in provider browsers at **16:57:53.655 UTC**, requesting
 exactly `ADMITTED-NATIVE-LUNA` on the existing tasks.
 
 | Provider | Run                                    | Native Luna duration | Submit to publication |
-| -------- | -------------------------------------- | -------------------- | --------------------- |
+|----------|----------------------------------------|----------------------|-----------------------|
 | Slack    | `1edcefd6-00aa-41bf-8c82-d89ab2ba3fa6` | 11.743 s             | 14.741 s              |
 | GitHub   | `ea8a948f-841e-4932-a29a-eff45118a048` | 13.354 s             | 18.018 s              |
 | Telegram | `7a4e76f1-1a97-4ee3-b004-8bba06ff5426` | 13.267 s             | 15.940 s              |
@@ -1130,9 +1128,8 @@ patch and latest master `be6bb768b`, which arrived during final qualification.
 
 Merge `49de75691` incorporates master `be6bb768b` after admission fix
 `46a946aae`. The only manual conflict retained both the chat OpenAPI assertions
-and upstream accessible-company query assertions. The review diff remains
-**497 files** and has no lockfile delta. The merged compatibility cohort passed
-**256 UI + 32 server tests**, covering company selection, catalog routes,
+and upstream accessible-company query assertions. The review diff remains **497 files** and has no lockfile delta. The
+merged compatibility cohort passed **256 UI + 32 server tests**, covering company selection, catalog routes,
 production GitHub tools, experimental chat visibility, authorization and
 OpenAPI. Full workspace typecheck and build passed again after this merge.
 
@@ -1157,8 +1154,8 @@ a start response without `turn.id` threw without clearing it. An already
 queued semantic call could consequently succeed despite failed admission.
 The deterministic case failed before the fix. Clearing the provisional active
 turn and started state before the existing throw now rejects that call and
-preserves the original omitted-id error. The focused Codex cohort passed
-**178/178** across nine files, including 17 integrity/composition cases;
+preserves the original omitted-id error. The focused Codex cohort passed **178/178** across nine files, including 17
+integrity/composition cases;
 runner no-emit TypeScript checks passed. No accepted/result/terminal completion
 event escaped the failed start. The native transport has its own malformed
 response guard; this closes the driver layer too. No further admission-fence
@@ -1168,14 +1165,14 @@ started before this follow-up and is not exact-final-head proof for this hunk.
 
 ### Final driver deployment and live file qualification
 
-At head `aaa74597f`, CI **34255076310** passed all lanes and Greptile scored
-**5/5** with no outstanding finding. Master remained `be6bb768b`; the review
+At head `aaa74597f`, CI **34255076310** passed all lanes and Greptile scored **5/5** with no outstanding finding. Master
+remained `be6bb768b`; the review
 diff remained **497 files**, with no lockfile delta. A subsequent test-only
 fixture cleanup and this evidence record require renewed final-head gates.
 
 The final runner TypeScript build passed and isolated server **49** restarted
-at **17:23:07.133 UTC**; health and startup recovery were ready at
-**17:23:10.159 UTC**. The previous process had zero active or queued heartbeats
+at **17:23:07.133 UTC**; health and startup recovery were ready at **17:23:10.159 UTC**. The previous process had zero
+active or queued heartbeats
 and drained without interrupting runs. The signed native binary stayed at the
 same SHA-256; no Rust restaging was needed. The server loaded the final
 malformed-response guard, with only test-fixture edits dirty at startup.
@@ -1194,7 +1191,7 @@ New signed-in browser file checks on server 48 used native Codex app-server
 with persisted **`gpt-5.6-luna`** (effective reasoning effort unverified):
 
 | Journey                                            | Native execution | Submission to useful result |
-| -------------------------------------------------- | ---------------- | --------------------------- |
+|----------------------------------------------------|------------------|-----------------------------|
 | New GitHub private main-conversation image         | 20.846 s         | 26.303 s                    |
 | New GitHub generic private file, truthful omission | 15.912 s         | 21.116 s                    |
 | Slack exact original-file return                   | 42.115 s         | 46.266 s                    |
@@ -1236,9 +1233,8 @@ qualification remain separately blocked by their documented access gates.
 Server 49 then passed `FINAL-GUARD-SMOKE-0908` in the existing Slack thread:
 the exact requested final arrived in **17.297 seconds**, including **15.244
 seconds** of native Luna execution. One working/final message was updated,
-with one attempt each and no lingering working state. A fresh GitHub private
-**inline review-thread** image also passed in **31.028 seconds**, including
-**23.822 seconds** native execution. The stored bytes matched the new upload,
+with one attempt each and no lingering working state. A fresh GitHub private **inline review-thread** image also passed
+in **31.028 seconds**, including **23.822 seconds** native execution. The stored bytes matched the new upload,
 the exact review-root/source-body/current-comment binding held, and the
 correct visible reply stayed in that review thread after refresh. This
 qualifies the review-image path separately from the main-conversation case;
@@ -1283,13 +1279,13 @@ with one worker **122 passed / six skipped**. The original workspace-A CLI
 portion had **477 passes / two bootstrap failures**; captured PostgreSQL stderr
 confirms shared-memory exhaustion. Workspace B had stopped at DB with **89
 passes / 38 skips / one bootstrap failure**. A CLI rerun accidentally used
-noncanonical `/tmp` and hit 14 path guards; correcting the wrapper yielded
-**478 passes / one source/target database bootstrap failure**, not a complete
+noncanonical `/tmp` and hit 14 path guards; correcting the wrapper yielded **478 passes / one source/target database
+bootstrap failure**, not a complete
 CLI pass. Host usage remained 30 of 32 shared-memory segments. No positively
 identified database from these completed test roots remained to clean up.
 Global IPC limits, unknown segments and unrelated databases were untouched.
-The documented serialized group then stopped at suite **97/143** with
-**1,504 passed / 21 skipped** and no assertion failures. The queued-comments
+The documented serialized group then stopped at suite **97/143** with **1,504 passed / 21 skipped** and no assertion
+failures. The queued-comments
 route fixture could not bootstrap PostgreSQL; **46 suites were not reached**.
 Captured stderr reported `shmget ... No space left on device`, and host
 shared-memory usage reached **32/32** segments. No positively identified
@@ -1322,9 +1318,8 @@ or expand the chat landing patch into an unreviewed runner protocol change.
 
 ### Changed GitHub source and renewed landing gates
 
-The real private-image source-change journey now passes on isolated server
-**50**, started from clean documentation head `179fb5a53` at
-**17:39:47.681 UTC**. The native production code and signed binary are unchanged
+The real private-image source-change journey now passes on isolated server **50**, started from clean documentation head
+`179fb5a53` at **17:39:47.681 UTC**. The native production code and signed binary are unchanged
 from server 49. Root stopped the prior server only after zero active/queued
 runs, uploaded a new synthetic private image through the GitHub browser while
 ingress was offline, and edited that same source before recovery. The supported
@@ -1334,8 +1329,8 @@ records the exact source hashes and bounded proof.
 
 Paperclip rejected the canonical body mismatch before selecting a signed image
 target. The current input had one unavailable omission and no attachment or
-view event. Native Luna took **14.881 seconds**; one final publication arrived
-**17.755 seconds after ingress** and truthfully said the exact image could not
+view event. Native Luna took **14.881 seconds**; one final publication arrived **17.755 seconds after ingress** and
+truthfully said the exact image could not
 be imported. Root saw the final reply in GitHub. This is changed-body rejection,
 not deleted-source or in-flight revocation qualification.
 
@@ -1387,13 +1382,12 @@ Both runs persisted an **applied reuse action receipt** and matching
 `reusedFromAttachmentId`, `reusedFromCommentId` and `reusedFromSha256` work-product
 metadata. The selected sources were the original inbound attachments on the
 same tasks, not the previous generated copies. Current conversation authority
-and generation matched. Native Luna used **20.647 seconds** in Slack and
-**24.747 seconds** in Telegram; the downloadable files arrived **24.163 /
+and generation matched. Native Luna used **20.647 seconds** in Slack and **24.747 seconds** in Telegram; the
+downloadable files arrived **24.163 /
 27.865 seconds** after submission. Each file publication used one attempt.
 
 Root inspected the final response and native file, then downloaded each new
-provider-returned copy through its UI, once. Both actual OS downloads are
-**152 bytes**, SHA-256
+provider-returned copy through its UI, once. Both actual OS downloads are **152 bytes**, SHA-256
 `e5ea1c89ad69c0ae9dffea0599c730e5d284816dbcd9dae44746c7a29f790293`,
 matching the source and independently rehashed originating-run output blobs.
 The one-sentence final and file were useful, and no lingering working indicator
@@ -1508,8 +1502,8 @@ bridge for run-status events. The module now carries only nullable
 `contextSource` from the committed run row. The heartbeat bridge reconstructs
 only that safe field; it does not reload a later row or expose the private wake
 payload. Eight PostgreSQL regression cases cover chat/native sources and
-absent, null, blank or malformed values. The full new adapter target passed
-**19/19**, including existing lock and compare-and-swap assertions.
+absent, null, blank or malformed values. The full new adapter target passed **19/19**, including existing lock and
+compare-and-swap assertions.
 
 The pure merge cohort passed **298/298**, status/coalescing consumers **12/12**,
 and module-boundary tests **3/3**. The actual module-boundary check and server /
@@ -1536,8 +1530,8 @@ inputs and all live qualification evidence remain present.
 
 ### Merged deployment and real in-flight queue
 
-Code head `ea8e45e17` received exact-head Greptile **5/5**, explicitly
-**500 files reviewed / zero comments**, with no unresolved thread. Full
+Code head `ea8e45e17` received exact-head Greptile **5/5**, explicitly **500 files reviewed / zero comments**, with no
+unresolved thread. Full
 workspace typecheck and build passed. Normal build staging changed the runner
 inode but preserved its signed bytes and SHA-256. CI `34262337249` was still
 running without failures when this record was written; inspect the PR for its
@@ -1551,9 +1545,8 @@ verified webhook proxy is unchanged. A Board reload showed the expected active
 catalog, without an error banner or sign-in redirect.
 
 One `DISPATCH-MERGE-0908` continuation was sent through each signed-in provider
-UI. Slack, GitHub and Telegram returned exactly `DISPATCH-MERGE-READY` in
-**16.188 / 17.441 / 14.776 seconds**; native Luna execution used
-**13.622 / 12.898 / 11.510 seconds**. All used Paperclip Runner with Codex
+UI. Slack, GitHub and Telegram returned exactly `DISPATCH-MERGE-READY` in **16.188 / 17.441 / 14.776 seconds**; native
+Luna execution used **13.622 / 12.898 / 11.510 seconds**. All used Paperclip Runner with Codex
 app-server, one current wake comment, one succeeded run and one accepted
 native result. Each retained its existing task/current conversation generation
 and used one provider message for working→final, with one attempt per update.
@@ -1566,20 +1559,20 @@ screenshot was taken because its unrelated chat list was outside this check.
 Only sampled transitions were inspected; this is not an exhaustive flicker test.
 
 The first Slack follow-up pair, `QUEUE-MERGE-0908`, produced correct ordered
-replies but did **not** exercise queuing: B's webhook reached Paperclip
-**1.073 seconds after A finished**. It remains sequential-continuation proof.
+replies but did **not** exercise queuing: B's webhook reached Paperclip **1.073 seconds after A finished**. It remains
+sequential-continuation proof.
 The next pair, `QUEUE-INFLIGHT-0908`, submitted B immediately after the current
 working indicator appeared: A at **18:26:29.050**, B at **18:26:31.781 UTC**.
 B ingress preceded A completion by **9.159 seconds**. Its immutable receipt
-recorded `deferred_issue_execution` with no run ID; its durable wake waited
-**8.424 seconds**, then was claimed **39 milliseconds after A finished**.
+recorded `deferred_issue_execution` with no run ID; its durable wake waited **8.424 seconds**, then was claimed **39
+milliseconds after A finished**.
 
 A's run `4bf615a1-7977-4792-8491-681e874c6d4e` completed with exactly
 `QUEUE-INFLIGHT-FIRST`; B's run `a6b2b7fe-a0a7-458c-a39f-1eea93a1f7c4`
 completed with exactly `QUEUE-INFLIGHT-SECOND`. Both current-wake arrays
 contained only their own source comment; accepted results and final replies
-were ordered, with zero same-task run overlap. A finished delivery in
-**12.763 seconds**. B received `Your follow-up is queued.` in **2.642 seconds**
+were ordered, with zero same-task run overlap. A finished delivery in **12.763 seconds**. B received
+`Your follow-up is queued.` in **2.642 seconds**
 and its final in **24.259 seconds**, including queue time. B's queued, working
 and final publications all updated provider message `1788891994.388049`;
 A used `1788891991.492959`. All five updates used one attempt: two bot reply
@@ -1657,14 +1650,14 @@ The intermittent upstream/Funnel 502 cause remains unproven. Automatic recovery
 does not retroactively restore message order after later requests have run,
 recover edited/deleted/lifecycle events, or scan unbounded high-volume history.
 
-The hands-on check also found a misleading Activity row: it still said
-**redelivery requested / pending** after authenticated receipt. A correlated
+The hands-on check also found a misleading Activity row: it still said **redelivery requested / pending** after
+authenticated receipt. A correlated
 query's unqualified fields bound to its inner table instead of the recovery
 row. An explicit alias join now keys receipt status by company, endpoint,
 kind and GUID. The PostgreSQL regression went red to green; a processed
 same-GUID receipt on another endpoint cannot mark this one received. Server 53
-loaded the final source at **19:22:49.015 UTC**, became ready at
-**19:22:54.389**, and retained the signed runner bytes. Root reopened Activity
+loaded the final source at **19:22:49.015 UTC**, became ready at **19:22:54.389**, and retained the signed runner bytes.
+Root reopened Activity
 after restart, scrolled to the recovery row and visually confirmed **received**
 with the receipt-only explanation. The original row and recovery count persisted;
 the screen no longer suggests an unanswered redelivery after confirmed receipt.
@@ -1713,8 +1706,8 @@ Positive exact-request retry and actual recovery of the damaged historical
 session remain unqualified; the safe outcome here is an actionable refusal.
 
 Root revisited the historical Telegram task through Board Tasks and clicked
-its normal **Try again** at **19:18:47.586 UTC** on server 52. The UI reported
-**Run retry failed** with the exact-current-request/access explanation and
+its normal **Try again** at **19:18:47.586 UTC** on server 52. The UI reported **Run retry failed** with the
+exact-current-request/access explanation and
 directed the user to resend in the current connected conversation. No new
 wake was created; the run count stayed **34**, status stayed `in_review`,
 execution ownership stayed empty and the task's update timestamp was unchanged.
@@ -1743,8 +1736,8 @@ alongside upstream label overrides. GitHub tools still bypass the chat/tool
 choice when the experiment is disabled. The onboarding wizard continues to
 create an agent; it does not retarget immutable chat endpoints.
 
-Merged verification passed **110/110** server/adapter compatibility cases,
-**421/421** chat integration cases on a new PostgreSQL database and **310/310**
+Merged verification passed **110/110** server/adapter compatibility cases, **421/421** chat integration cases on a new
+PostgreSQL database and **310/310**
 focused UI cases. Plain server/UI typechecks and all token gates passed.
 Workspace typecheck initially found a missing `channels` entry in the new
 Storybook prototype's exhaustive description record. Adding that entry fixes
@@ -1816,8 +1809,8 @@ one 500-file PR without removing current implementation or tests.
 Before installing the socket repair, server 55 served the clean merged head.
 GitHub comment `5590988738` produced exactly one native Codex app-server /
 `gpt-5.6-luna` run (`ec9060b7-0cd3-4faa-9823-49fa4851f3a4`) and one working-to-final
-bot message `5590989975`. The exact final `GH-ONBOARDING-MERGE-READY` arrived in
-**21.209 seconds**, including **15.963 seconds** of native execution. Root
+bot message `5590989975`. The exact final `GH-ONBOARDING-MERGE-READY` arrived in **21.209 seconds**, including **15.963
+seconds** of native execution. Root
 inspected the rendered reply. Telegram likewise returned the exact
 `TG-ONBOARDING-MERGE-READY` in **18.039 seconds**, including **15.629 seconds** of
 native execution, through one run and one updated provider message
@@ -1831,8 +1824,8 @@ reply composer after normal refresh/reopen attempts. No continuation was sent
 there; this is not a Paperclip ingress failure. A fresh root mention in the
 same authorized QA channel is the bounded post-patch alternate journey.
 
-Server 56 loaded the frozen patch at **20:13:21.244 UTC**, became ready at
-**20:13:26.601**, and connected its real Discord Gateway. Root submitted the
+Server 56 loaded the frozen patch at **20:13:21.244 UTC**, became ready at **20:13:26.601**, and connected its real
+Discord Gateway. Root submitted the
 fresh Slack root at **20:13:50.836**. Its exact input `1788898430.940089`
 created one task (CHA-28), one wake and one native Codex app-server/Luna run.
 Working appeared after **2.666 seconds**; the exact `SLACK-PATCH-READY` final
@@ -1854,8 +1847,8 @@ failure or a retry of a populated fixture. Source and dependency patch hashes
 were unchanged through the successful suite.
 
 Root also exercised the real Discord connection's Activity controls. **Pause**
-at **20:18:30.670 UTC** stopped its old listener, and **Resume** at
-**20:18:51.453** started and connected a new listener inside the same server.
+at **20:18:30.670 UTC** stopped its old listener, and **Resume** at **20:18:51.453** started and connected a new
+listener inside the same server.
 The endpoint returned to active without a crash or credential replacement.
 This is live bot lifecycle proof, not a new user-to-bot interaction: Discord's
 browser user session is logged out. The paused screenshot also exposed a
@@ -1867,8 +1860,8 @@ failed against the old projection; the final focused suite passed **31/31**,
 including 15 new cases. UI typecheck and all token gates passed.
 
 Root repeated Pause at **20:21:49.501 UTC**, inspected the corrected rendered
-paused sentence and explicitly historical health, then resumed at
-**20:21:55.661**. The real listener again stopped and a new listener connected;
+paused sentence and explicitly historical health, then resumed at **20:21:55.661**. The real listener again stopped and
+a new listener connected;
 the endpoint returned to active. This UI and lifecycle regression passed live.
 Root's adjacent Activity/API/contract cohort also passed **49/49**; the final
 UI production build passed after the presentation fix.
@@ -1896,8 +1889,8 @@ The freed file slot restores the v6 surface note byte-for-byte from `c52e98c9b`.
 Only v5 remains archived for this fix; the combined PR still has 500 files.
 The failed quality-policy run is a real failed gate, not a product-test failure
 or a green full CI run. New exact-head CI and Greptile review remain required.
-Server 57 started clean `55b91bedd` at **20:24:00.769 UTC**, became ready at
-**20:24:05.493**, and reconnected the real Discord Gateway. The packaging-only
+Server 57 started clean `55b91bedd` at **20:24:00.769 UTC**, became ready at **20:24:05.493**, and reconnected the real
+Discord Gateway. The packaging-only
 correction does not change those production bytes.
 All five lockfile-policy/workflow tests pass, and the actual staged 500-file
 diff passes the repository's lockfile check. Re-running the installed Discord
@@ -1937,8 +1930,8 @@ Its only current input was comment `af4df257-af6c-4361-9abc-4badc39a71b8`.
 The actual `reuse_chat_attachment` call at sequence 34 used original comment
 `54a3c07b-2f34-4a8c-8c0e-432b4d1fa751` and attachment
 `5040777e-5fa6-424c-9c50-8eb3e8cc1021`. Sequence 35 returned
-`paperclip_runner_chat_attachment_source_denied`, `is_error: true`, at
-**20:58:58.873**. There was one reuse attempt and zero new attachments, work
+`paperclip_runner_chat_attachment_source_denied`, `is_error: true`, at **20:58:58.873**. There was one reuse attempt and
+zero new attachments, work
 products or file publications. The original stored asset remained unchanged.
 Working and final each used one attempt on Slack message `1788901131.307639`.
 Root inspected the rendered final and usable composer: **The old attachment
@@ -1954,47 +1947,45 @@ journey. Source deletion remains separate and untested; editing is not deletion.
 
 Root sent a cat image through Telegram's **Photo** upload control, requesting
 a description of only that current image in approximately 400 words. While A
-was active, root sent `native-file-roundtrip-landing-0908.txt` through
-**Document**, requesting its object/color/count and the exact original file.
+was active, root sent `native-file-roundtrip-landing-0908.txt` through **Document**, requesting its object/color/count
+and the exact original file.
 No API or database write manufactured either input or result. Both belong to
 CHA-26, conversation `e3ee142e-4f21-41a9-9636-7fb5770094d5`, generation 10.
 
 | Evidence               | Image A                                | Document B                             |
-| ---------------------- | -------------------------------------- | -------------------------------------- |
+|------------------------|----------------------------------------|----------------------------------------|
 | Delivery               | `78763969-0116-4f4b-9f0b-977824b1244e` | `f8ef6070-61de-4eae-bd86-2cfe7717dcf5` |
 | Source comment         | `0e780b80-b455-435b-af37-00a1ddeab6a1` | `17909654-58f9-4348-a5eb-ca8848b33a71` |
 | Wake                   | `61580c49-cadd-44ef-891d-e6cd3796e8e4` | `e8b2b68a-93d7-45ec-aea3-12731c91d58a` |
 | Run                    | `fd7011b6-323b-461a-bc43-a81835bece5f` | `fcf7adc4-39a5-4c42-8cbb-a9723ad22302` |
 | Started → finished UTC | 21:04:24.679 → 21:05:15.515            | 21:05:15.547 → 21:05:15.854            |
 
-Each run has exactly its own current comment. B's durable wake was created at
-**21:04:59.772**, **15.743 seconds before A finished**, and B started **32ms**
+Each run has exactly its own current comment. B's durable wake was created at **21:04:59.772**, **15.743 seconds before
+A finished**, and B started **32ms**
 after A finished: genuine queued admission with no execution overlap. The
-visible **Your follow-up is queued** notice was published at **21:05:00.646**,
-**2.177 seconds** after receipt. A's first working feedback took **3.605 seconds**.
+visible **Your follow-up is queued** notice was published at **21:05:00.646**, **2.177 seconds** after receipt. A's
+first working feedback took **3.605 seconds**.
 
-A imported as Telegram's JPEG, attachment `1dd21c0d-f389-4226-b660-efe24cd9d71c`,
-**221,327 bytes**. B imported as `f666b8ec-bd8d-4e8a-a672-b75f53153cb1`,
-**152 bytes**, with the exact expected SHA-256
+A imported as Telegram's JPEG, attachment `1dd21c0d-f389-4226-b660-efe24cd9d71c`, **221,327 bytes**. B imported as
+`f666b8ec-bd8d-4e8a-a672-b75f53153cb1`, **152 bytes**, with the exact expected SHA-256
 `e5ea1c89ad69c0ae9dffea0599c730e5d284816dbcd9dae44746c7a29f790293`.
 Import and admission passed; useful completion did not.
 
-A proposed a semantic result at **21:05:00.164**, accepted it at
-**21:05:05.377**, and recorded `run.terminal` succeeded/completed at
-**21:05:05.392**. About ten seconds later cleanup failed:
+A proposed a semantic result at **21:05:00.164**, accepted it at **21:05:05.377**, and recorded `run.terminal`
+succeeded/completed at **21:05:05.392**. About ten seconds later cleanup failed:
 `provider_transport_failed: runner did not durably suspend before checkpoint`.
 B then failed immediately with `runner_state_identity_mismatch`. Automatic
 `issue.continuation_recovery` run `3fa4a4e7-9137-45cd-b191-c90e7c5dd057` failed
 at **21:05:16.358** with `native_session_cleanup_quarantined`. All three refer
 to native session `ce94db0c-3aec-40be-8caa-c80d008fcbbb`.
 
-Five publication records, each with one attempt, updated two Telegram messages
-(`417200359:150` and `417200359:152`). Both ended with **Maya E2E stopped before
+Five publication records, each with one attempt, updated two Telegram messages (`417200359:150` and `417200359:152`).
+Both ended with **Maya E2E stopped before
 completing this turn. Open the task in Paperclip:** and the correct task URL.
 There were zero generated attachments, work products or file publications;
 B never executed a file reuse/register action. Its actual file consumption,
-returned bytes and output isolation therefore remain unqualified. This is a
-**failed live journey**, not a successful media round trip or model timeout.
+returned bytes and output isolation therefore remain unqualified. This is a **failed live journey**, not a successful
+media round trip or model timeout.
 
 Root revisited the messages and inspected the linked task. Clicking Telegram's
 `target=_blank` link did not expose an observable new in-app tab; explicitly
@@ -2065,7 +2056,7 @@ in the existing PR conversation, CHA-9, issue
 `6f313c48-e684-421f-a730-dd68112c1e2c`.
 
 | Evidence               | A                                      | B                                                                |
-| ---------------------- | -------------------------------------- | ---------------------------------------------------------------- |
+|------------------------|----------------------------------------|------------------------------------------------------------------|
 | GitHub comment         | `5592125256`                           | `5592126853`                                                     |
 | Delivery               | `fee9ddbe-9fa1-466a-b049-97b51a3ba568` | `69cb52ff-00e5-45c6-b746-f9df5deae2f4`                           |
 | Source comment         | `a0d072be-b9ee-4781-84cb-1d2d054a889a` | `906ecf81-67df-45ab-ba24-395a87e2662c`                           |
@@ -2242,8 +2233,8 @@ the exact target delivery, explicitly exercises an unrelated competing
 transaction, and restores the spy in `finally`. Its post-ack processing wait
 uses a bounded five-second condition check rather than assuming completion is
 observable within one second; one previous observation missed a receipt that
-completed once in 985.874ms. The final ingress plus three `/close` cases passed
-**4/4**. No production admission/dedupe assertion was weakened. A fresh complete
+completed once in 985.874ms. The final ingress plus three `/close` cases passed **4/4**. No production admission/dedupe
+assertion was weakened. A fresh complete
 chat integration run is still required.
 
 The server maintenance slice is not yet deployed: review identified a
@@ -2269,8 +2260,8 @@ The focused native retry cohort passed **26/26**, including 13 new cases.
 Maintenance timeout no longer loses shutdown ownership of an already-started
 database operation. The tracked sweep joins the original retained callbacks in
 `finally`; timeout still revokes authority and cannot produce a cleanup proof.
-The real abort/deadline canary passed, the broader lifecycle cohort passed
-**12/12**, and its final strengthened success/rejection/late-callback cases
+The real abort/deadline canary passed, the broader lifecycle cohort passed **12/12**, and its final strengthened
+success/rejection/late-callback cases
 passed **3/3**. Root's final normal staged transport suite passed **91/91**.
 
 Root's first combined run was **524/525**, again at the held-lock fixture's
@@ -2374,8 +2365,8 @@ lease while a worker waits, changes ownership, and proves the worker does not
 edit the former owner's message when it acquires the lane. No historical live
 publication was re-armed or edited to test this.
 
-The frozen combined chat UX slice passed the complete fresh integration suite
-**536/536** (129.18s), the focused setup/webhook/interaction surfaces **136/136**,
+The frozen combined chat UX slice passed the complete fresh integration suite **536/536** (129.18s), the focused
+setup/webhook/interaction surfaces **136/136**,
 and server typecheck. The first deterministic browser run had **16 passes, one
 failure and four not run**: Slack's initial catalog page remained blank and
 the Connectors heading timed out after 30 seconds, before any provider setup.
@@ -2436,8 +2427,8 @@ deployment gate, not the still-missing original-request browser retests.
 ### Server 60: admitted maintenance exposed a missing launch environment
 
 Checkpoint `9ef354692` was pushed and deployed on the normal server entry point.
-Server 59 drained with zero interrupted runs and exited before server 60
-(PID 11488) completed startup at 22:52:40 UTC. The staged runner digest and
+Server 59 drained with zero interrupted runs and exited before server 60 (PID 11488) completed startup at 22:52:40 UTC.
+The staged runner digest and
 strict code signature remain unchanged from the verified release artifact.
 
 The original Telegram cleanup was admitted at 22:52:39.684 UTC under request
@@ -2709,7 +2700,7 @@ message; progress updates edited that same answer message. UI snapshots and
 database timing agree on FIFO order:
 
 | Provider / pair | First execution | Follow-up received before first finished | Second execution | Dispatch gap |
-| --------------- | --------------: | ---------------------------------------: | ---------------: | -----------: |
+|-----------------|----------------:|-----------------------------------------:|-----------------:|-------------:|
 | Discord C/D     |         26.716s |                                  17.489s |          11.586s |         61ms |
 | Slack C/D       |         38.312s |                                  21.035s |          12.193s |         53ms |
 | GitHub A/B      |         28.207s |                                  11.382s |          12.947s |         57ms |
@@ -2925,8 +2916,8 @@ Root deployed `b2e44c5b6` separately as server **67**, PID **32112**, at
 01:39:36 UTC, keeping the existing normal runner artifact. Server 66 drained
 with zero interrupted runs and exited cleanly. Startup recovery and private
 Board health are ready. Repeating the single inert probe at 01:40:06–07 UTC
-returned HTTP 401 via public Funnel in **591.593ms** and the local proxy in
-**7.677ms**. The database again changed by **zero deliveries, runs and
+returned HTTP 401 via public Funnel in **591.593ms** and the local proxy in **7.677ms**. The database again changed by
+**zero deliveries, runs and
 publications**; both generic HTTP warnings now contain only the placeholder
 webhook route and `reqBody: "[REDACTED]"`, not the observed raw Buffer bytes.
 This verifies the deployed logging fix without publishing any chat message.
@@ -3031,7 +3022,7 @@ independently correlated only scoped delivery, run, publication and canonical
 tool metadata. No fixture outcomes were inserted into the database.
 
 | Measurement                           | Discord before → repeat | Slack before → repeat |
-| ------------------------------------- | ----------------------: | --------------------: |
+|---------------------------------------|------------------------:|----------------------:|
 | Run duration                          |       67.925 → 60.073 s |     67.801 → 51.030 s |
 | Provider source → last published file |       72.840 → 64.926 s |     78.439 → 61.173 s |
 | Outer model tool calls                |                   6 → 4 |                 7 → 5 |
@@ -3092,8 +3083,8 @@ new URLs for one mutable controller. Runtime-response admission now requires
 the route's run ID to match the controller's current run, before consulting
 cached commands. Real controller rotation tests reproduce old cached/uncached
 and premature new-route admission; rejected requests leave the journal unchanged,
-while the current route retains idempotency. Root's focused server cohort passed
-**65/65** and server types passed. This is a stale-admission fix, not evidence of
+while the current route retains idempotency. Root's focused server cohort passed **65/65** and server types passed. This
+is a stale-admission fix, not evidence of
 a provider-level authorization bypass or a complete handoff-loss repair.
 
 The separate attach-result-loss transition is still under development and
@@ -3114,8 +3105,8 @@ without another link. Retries retain identical text across Board-origin changes
 and recheck current source, access, runtime and full coalesced-batch authority.
 Board/progress/control publications and unsupported legacy finals are unchanged.
 
-The real-service failure was reproduced before the fix. New focused cases pass
-**26/26**, URL/publication units **32/32**, and server types pass. Root's full
+The real-service failure was reproduced before the fix. New focused cases pass **26/26**, URL/publication units
+**32/32**, and server types pass. Root's full
 fresh-database cohort passed **610/610**, zero skips, in **125.11 seconds**.
 This is not a live deployment or a claim that unsigned private GitHub generic
 files can be imported. The live paste fallback remains the qualified alternative.
@@ -3168,8 +3159,8 @@ service, database, access checks and publication queue are exercised; provider
 I/O and its ambiguous failure are simulated. It does not establish whether an
 actually timed-out provider accepted the uncertain file, which is why explicit
 duplicate-risk acceptance remains required.
-Root's full chat integration rerun passed **612/612**, zero skips, in
-**110.37 seconds**, using fresh `chat_adapters_multifile_restart_20260909_root01`.
+Root's full chat integration rerun passed **612/612**, zero skips, in **110.37 seconds**, using fresh
+`chat_adapters_multifile_restart_20260909_root01`.
 
 ### September 9: crash-safe warm attachment and post-recovery lifecycle
 
@@ -3214,8 +3205,8 @@ remote/listen recovery and historical quarantines are not enabled by this slice.
 Root's optimized runner has SHA
 `6279d39ac731e4565a638b64c93673b8ca23e6dfbc0870e24d48422497f1826d`.
 The full optimized transport suite passed **133/133**, zero skips, in **198.64
-seconds**. Independent focused recovery verification passed **26/26** in
-**57.14 seconds**, controller **69/69**, optimized Rust library **248/248**, and
+seconds**. Independent focused recovery verification passed **26/26** in **57.14 seconds**, controller **69/69**,
+optimized Rust library **248/248**, and
 adjacent server tests **75/75**. Existing executor tests passed **260/260**.
 The real-classifier server admission matrix passed **36/36** in **17.75
 seconds** on fresh `chat_warm_transition_admission_20260909_root02` with
@@ -3373,8 +3364,8 @@ only within changed sections. No whole-workspace test or new live browser pass
 is implied.
 
 The changes are committed/pushed as `d5ec721f2`. Server 69 drained zero runs
-and exited cleanly. Server **70**, PID **54936**, handle **62091**, started at
-**03:57:19.082 UTC**, loaded `2026.831.0+591.git.d5ec721f2.dirty`, and reached
+and exited cleanly. Server **70**, PID **54936**, handle **62091**, started at **03:57:19.082 UTC**, loaded
+`2026.831.0+591.git.d5ec721f2.dirty`, and reached
 recovery-ready at **03:57:22.072 UTC**. Only the two root documentation edits
 were uncommitted at startup, accounting for the suffix; implementation was
 frozen and committed. The qualified native runner hash `6279d39a…` is unchanged.
@@ -3485,8 +3476,8 @@ changing the answer, receipt, token, audit or conversation and without a
 second wake. The test ends at that queued fallback, not a native model turn.
 
 The new case plus the existing Slack/Teams database cases pass **3/3**, with
-622 other cases filtered, in **7.59 seconds**. Five adjacent files pass
-**140/140**, and plain server TypeScript passes. Scoped formatting and diff
+622 other cases filtered, in **7.59 seconds**. Five adjacent files pass **140/140**, and plain server TypeScript passes.
+Scoped formatting and diff
 checks pass. Early failures were fixture corrections, not product defects;
 this addition changes no production code. Logs are
 `slack-signed-modal-service-final-0909.log`,
@@ -3503,8 +3494,8 @@ server if an earlier shutdown rejected. Nested `finally` now always closes
 it and uses the existing endpoint-retirement helper to isolate subsequent
 database workers. There is no production change or new server restart.
 
-The final cleanup source passes the focused Slack/Teams database cohort
-**3/3** in **8.38 seconds** on another fresh database and plain server
+The final cleanup source passes the focused Slack/Teams database cohort **3/3** in **8.38 seconds** on another fresh
+database and plain server
 TypeScript. Log: `slack-signed-modal-service-retirement-final-0909.log`.
 Root independently inspected the nested cleanup, and the diff remains limited
 to imports plus the one new test. The latest actual browser probe still
@@ -3741,8 +3732,8 @@ malformed evidence, and bounds projection lock waits to 250 ms. Genuine failing
 tests reproduced both oldest-row starvation and a held endpoint lock blocking
 unrelated expiry. The new scheduling cursor is memory-only, shared by services
 using the same database object, and conveys no authority. Failed rows preserve
-their exact stored evidence. The owner's fresh PostgreSQL cohort passes
-**151/151** on `chat_teams_recovery_20260909_protocol01`. Buffered acceptance
+their exact stored evidence. The owner's fresh PostgreSQL cohort passes **151/151** on
+`chat_teams_recovery_20260909_protocol01`. Buffered acceptance
 survives expiry recovery without a second consent POST or PUT; maintenance
 itself never performs provider I/O.
 
@@ -3752,8 +3743,8 @@ uses individual writes only, and reconciles uncertain writes with GET rather
 than blindly reposting. A public ownership marker is an identifier, not a
 credential; the stored descriptor and exact provider identity remain required.
 Discord's name-upsert API cannot exclude a concurrent external administrator;
-the helper explicitly documents that limitation. Root independently passes
-**24/24** registration/Discord unit cases. This helper is not yet registered by
+the helper explicitly documents that limitation. Root independently passes **24/24** registration/Discord unit cases.
+This helper is not yet registered by
 the live service; SDK command acknowledgement and service admission are separate
 remaining work.
 
@@ -3830,8 +3821,8 @@ Root's browser suite passes **31/31** (2.8 minutes), followed by **2/2** consent
 journeys (14.1 seconds) after shortening repeated copy on retained receipts.
 The screenshots show accurate waiting/mixed outcomes, retained files and
 explicit batch dismissal. These use real Board/task/upload UI with mocked
-provider/model/transfer responses, not native Teams UI. Focused UI tests pass
-**96/96**, OpenAPI/batch tests **44/44**; shared/server/UI types and token gates
+provider/model/transfer responses, not native Teams UI. Focused UI tests pass **96/96**, OpenAPI/batch tests **44/44**;
+shared/server/UI types and token gates
 pass. Existing broad workspace harness failures are not reclassified as passed.
 Server 72, its live database and its qualified runner were not changed.
 
@@ -3942,8 +3933,8 @@ real provider registration through existing secret references, not a mocked
 receipt. It does **not** prove the live `/paperclip` invocation, private reply,
 DM-new or close experience; those still require browser qualification.
 
-The safe run inventory at `06:30:30.324 UTC` remained 290 terminal runs
-(262 succeeded, 26 failed, two cancelled), zero active, with the latest start
+The safe run inventory at `06:30:30.324 UTC` remained 290 terminal runs (262 succeeded, 26 failed, two cancelled), zero
+active, with the latest start
 still `02:15:47.812 UTC`. No new model turn or provider conversation was sent.
 The qualified runner SHA256 remains
 `6279d39ac731e4565a638b64c93673b8ca23e6dfbc0870e24d48422497f1826d`;
@@ -3984,8 +3975,8 @@ cache. The repaired measurement was below one second for that corpus; final
 formatted verification is still pending at this checkpoint. These local CPU
 numbers do not explain or qualify the older provider-ingress delays.
 
-Teams outbound initially failed both native picture cases
-(`teams-inline-picture-red-root-0909.log`). The current joined cohort passes
+Teams outbound initially failed both native picture cases (`teams-inline-picture-red-root-0909.log`). The current joined
+cohort passes
 13/13 on a fresh embedded database (10.25 seconds,
 `pictures-text-outbound-composed-root-0909.log`): channel/group pictures,
 actual pinned SDK/App HTTP serialization, unsupported-image fallback,
@@ -4022,14 +4013,13 @@ applies only to token/download work, not DB/storage commit cancellation.
 
 Root's final combined integration run passes **749/749**, no skips, on fresh
 `chat_pictures_text_full_20260909_root01` (177.75 seconds), recorded in
-`pictures-text-full-root-0909.log`. The deterministic browser suite passes
-**31/31**, no retries, on separate fresh
+`pictures-text-full-root-0909.log`. The deterministic browser suite passes **31/31**, no retries, on separate fresh
 `chat_pictures_text_browser_20260909_root01` (2.9 minutes), recorded in
 `pictures-text-browser-root-0909.log`. This uses real Board/task/upload flows
 with simulated provider/model ports, not live-account qualification.
 
-The formatted final helper/runtime cohort passes **163/163** in seven files
-(11.34 seconds). Shared, server and UI plain TypeScript checks pass. Eight
+The formatted final helper/runtime cohort passes **163/163** in seven files (11.34 seconds). Shared, server and UI plain
+TypeScript checks pass. Eight
 standalone source/test/type files pass Prettier; new shared service/integration
 ranges were formatted without rewriting their existing whole-file debt.
 An initial style check caught a new test file's formatting; that was corrected
@@ -4066,8 +4056,8 @@ returned 404. The existing Discord bot reconnected its Gateway. The API still
 reports the original Discord, GitHub, Slack and Telegram endpoints active.
 This is server/configuration readiness, not a newly sent provider conversation.
 
-At `07:08:52.041 UTC`, the live database still had 290 terminal runs
-(262 succeeded, 26 failed, two cancelled), zero active; the latest start was
+At `07:08:52.041 UTC`, the live database still had 290 terminal runs (262 succeeded, 26 failed, two cancelled), zero
+active; the latest start was
 still `02:15:47.812 UTC`. Native runner and lockfile hashes remain unchanged.
 The proxy and unrelated checkout on port 3103 were not touched. Runtime log:
 `server-experimental-landing-74.log`; backup/schema metadata:
@@ -4285,12 +4275,12 @@ therefore retain the prior 280-code-point batch. Encoded-mention probes did
 not expand in the current renderer; the ampersand guard is conservative.
 The separate existing unbroken-paragraph expansion case is not fixed here.
 
-The final six-file repeat passes **161/161** in 9.68 seconds
-(`ready-stream-final-0909.log`), including provider-sized cached mentions,
+The final six-file repeat passes **161/161** in 9.68 seconds (`ready-stream-final-0909.log`), including provider-sized
+cached mentions,
 Unicode/fences, ordinary paragraphs, Telegram rich drafts/group final pacing,
 projection, transport errors, text parts and published-adapter tests.
-The actual service safe-projection case passes on fresh isolated PostgreSQL
-(`ready-stream-joined01-0909.log`, 7.16 seconds); its larger fixture still
+The actual service safe-projection case passes on fresh isolated PostgreSQL (`ready-stream-joined01-0909.log`, 7.16
+seconds); its larger fixture still
 asserts multiple bounded chunks and exclusion of private reasoning.
 The running server is still 75; this is not a live latency/UX qualification.
 Plain server types and targeted formatting passed. The isolated fix is
@@ -4339,10 +4329,9 @@ before service endpoint/lease/runtime-readiness awaits; a joined delayed-
 readiness case proves no extension. API receipts prove acceptance, not that a
 recipient's client displayed the message.
 
-Final fresh Telegram integration: **154/154**, 44.67 seconds
-(`telegram-private-all-telegram-final-0909.log`). New private plus retained
-legacy cases: **20/20**, 8.18 seconds
-(`telegram-private-service-clock-final-0909.log`). Runtime/helper/mock suite:
+Final fresh Telegram integration: **154/154**, 44.67 seconds (`telegram-private-all-telegram-final-0909.log`). New
+private plus retained
+legacy cases: **20/20**, 8.18 seconds (`telegram-private-service-clock-final-0909.log`). Runtime/helper/mock suite:
 **51/51**, 1.41 seconds (`telegram-private-runtime-final-0909.log`); plain
 server types passed. The actual webhook DM fixture now includes the required
 bot-authored source/receipt and a genuine same-ID retry; its one-notice and
@@ -4376,8 +4365,8 @@ cannot launch an agent, create work or publish provider feedback.
 Root found a precision flaw in the first filter: comparing a PostgreSQL
 microsecond timestamp against its JavaScript Date round trip could match no
 row, while still continuing settlement. An actual `123456`-microsecond
-regression failed with the receipt still processing
-(`telegram-zero-micros-red01-0909.log`). The final filter uses a scoped
+regression failed with the receipt still processing (`telegram-zero-micros-red01-0909.log`). The final filter uses a
+scoped
 `FOR UPDATE NOWAIT` transaction, revalidates current source/state/thread and
 claim readiness, and requires `UPDATE RETURNING` plus successful commit before
 settlement/cache removal. Lock contention stops that drain; it does not settle
@@ -4385,11 +4374,10 @@ another worker's action. A freshly committed claim and a replaced positive
 source are preserved.
 
 Fresh `chat_telegram_zero_micros_20260909_green01` passes **47/47** in 9.07
-seconds: 15 recovery cases and 32 adjacent rich/media cases
-(`telegram-zero-micros-green01-0909.log`). Plain server types pass
-(`telegram-zero-micros-types-final02-0909.log`). Independent review found no
-additional blocker. Root's separate 13-file helper/runtime repeat passes
-**298/298** in 14.70 seconds (`private-rich-helpers-root-0909.log`). Combined
+seconds: 15 recovery cases and 32 adjacent rich/media cases (`telegram-zero-micros-green01-0909.log`). Plain server
+types pass (`telegram-zero-micros-types-final02-0909.log`). Independent review found no
+additional blocker. Root's separate 13-file helper/runtime repeat passes **298/298** in 14.70 seconds
+(`private-rich-helpers-root-0909.log`). Combined
 full integration and deterministic browser verification are still running;
 server 75 remains unchanged. No new live-provider UX is asserted.
 
@@ -4397,7 +4385,7 @@ server 75 remains unchanged. No new live-provider UX is asserted.
 
 James's bounded read-only probe used the actual pinned Slack adapter 4.39 and
 Web API 7.19 with the committed publication producer. An unbroken
-`@x `.repeat(900) paragraph plus a tail marker, with a normal-length cached
+`@x `.repeat (900) paragraph plus a tail marker, with a normal-length cached
 Slack ID, expanded from 2,704 source characters to one 13,504-character native
 chunk despite source batches at most 280. A multi-paragraph control remained
 bounded. The renderer holds an incomplete paragraph until completion, then
@@ -4418,8 +4406,7 @@ installed dependency was changed during this read-only review.
 Root's fresh `chat_private_rich_full_20260909_root01` passes **812/812** chat
 integration tests in 185.47 seconds (`private-rich-full-root-0909.log`). The
 separate fresh `chat_private_rich_browser_20260909_root01` passes **31/31**
-deterministic browser cases in 2.8 minutes
-(`private-rich-browser-root-0909.log`). The 13-file helper/runtime repeat
+deterministic browser cases in 2.8 minutes (`private-rich-browser-root-0909.log`). The 13-file helper/runtime repeat
 passes **298/298**; shared/server/UI plain types pass. These suites simulate
 provider/model boundaries and do not qualify a new live conversation.
 
@@ -4468,8 +4455,8 @@ bundled package names. npm consumers do not inherit this repository's pnpm
 patch policy, so ordinary dependency installation would lose the five adapter
 patches and Discord transport patch.
 
-Seven new contract checks failed before the manifest repair
-(`chat-packaging-red-0909.log`). The server now bundles all five exact 4.39.0
+Seven new contract checks failed before the manifest repair (`chat-packaging-red-0909.log`). The server now bundles all
+five exact 4.39.0
 adapters plus an explicit exact `@discordjs/ws@1.2.3`, retaining ACPX. Tests
 require every configured patch to be selected, preserved in the publish
 manifest and passed to the corresponding staging target, and reject a wrong
@@ -4567,19 +4554,19 @@ noncycling. The schema is exported; DB build, numbering/safety checks and
 snapshot drift pass. A disposable fully migrated PostgreSQL regression proves
 no table ownership dependency, rollback consuming an ID, 64 concurrent distinct
 allocations, and two refusals after the maximum instead of wrapping. Sequence
-and snapshot checks pass **2/2** in 2.26 seconds
-(`telegram-draft-sequence-regression-0909.log`). Restoring an older database can
+and snapshot checks pass **2/2** in 2.26 seconds (`telegram-draft-sequence-regression-0909.log`). Restoring an older
+database can
 rewind the high-water mark; disaster-restore non-reuse is explicitly unqualified
 in `doc/DATABASE.md`, not established by ordinary transaction rollback tests.
 
-Fresh joined service coverage passes **13/13** in 6.76 seconds
-(`telegram-stop-service-fourth01-0909.log`), covering first-request Stop, saved
+Fresh joined service coverage passes **13/13** in 6.76 seconds (`telegram-stop-service-fourth01-0909.log`), covering
+first-request Stop, saved
 answer/run preservation, cancelled batch accounting, restart/successor,
 same-bot hard deletion/rebind, real verifier commit failure/retry, wrong scope,
 changed source/credentials and late final. Earlier failed attempts were fixture
 bootstrap, runtime-instance warming, getter arity and restart API mistakes;
-their logs are retained and do not count as passes. Transport/helper checks pass
-**19/19**; post-format plain server types pass. Independent frozen-source review
+their logs are retained and do not count as passes. Transport/helper checks pass **19/19**; post-format plain server
+types pass. Independent frozen-source review
 is clear. Root preserves unrelated formatting in the large integration file.
 
 The full tracked patch applies with the production bundle helper to an isolated
@@ -4587,8 +4574,8 @@ pristine upstream package, reproducing JS SHA256
 `daa1c1260e295468c4ccc86f191345988d3fdd320f099cbb9fd0b60920c53ed7`
 and declaration SHA256
 `8c13603cd31bc01a5e42b4aada8cf6f859a05832d85a53ef9cb88d452379c2df`.
-Those materialized bytes pass 19/19, with packaging contracts 7/7
-(`telegram-stop-release-{roundtrip,tests}-0909.log` and
+Those materialized bytes pass 19/19, with packaging contracts 7/7 (`telegram-stop-release-{roundtrip,tests}-0909.log`
+and
 `telegram-stop-package-contract-0909.log`). Root separately backed up the
 installed single-link leaves and applied only the reviewed delta with
 `apply_patch`; both match the same candidate exactly. The default-import
@@ -4598,8 +4585,8 @@ seconds (`native-streams-helpers-root-0909.log`). DB/shared/UI plain types pass.
 Full chat integration passes **825/825** in 174.88 seconds and deterministic
 browser checks pass **31/31** in 2.8 minutes on separate fresh
 `chat_native_streams_{full,browser}_20260909_root01` databases, each migrated
-through 0259 after confirming zero fixture companies
-(`native-streams-{full,browser}-root-0909.log`). Root formatted the two new
+through 0259 after confirming zero fixture companies (`native-streams-{full,browser}-root-0909.log`). Root formatted the
+two new
 helper files and verified identical esbuild-emitted JavaScript, then repeated
 the installed transport/helper checks: 19/19. The first equivalence probe used
 a compiler API unavailable in TypeScript 7; the esbuild probe succeeded without
@@ -4652,8 +4639,8 @@ maintenance and actual provider UI qualification still open.
 
 Root committed/pushed the safe gate as `9cf0a05eb`, following Slack `977d9923f`
 and Telegram `8de18acf6`. Independent frozen-source gate review is clear.
-Server **77** is PID **79184**, handle **31617**, loaded clean version
-**`2026.831.0+621.git.9cf0a05eb`**, started `08:55:49.350 UTC`, startup recovery
+Server **77** is PID **79184**, handle **31617**, loaded clean version **`2026.831.0+621.git.9cf0a05eb`**, started
+`08:55:49.350 UTC`, startup recovery
 ready `08:55:52.590`. Loopback and private Tailscale Board health returned
 200/ready; public webhook-only Funnel Board health remains 404. Discord Gateway
 connected the original bot `1546330979860221952`.
@@ -4817,8 +4804,8 @@ used the production bundle helper and materialized publish manifests only in
 scratch with one synthetic sibling version. npm **10.9.7** packed all 17 and
 installed **340 packages** in a fresh consumer/cache. No package was published.
 
-The local registry trap rejected every Paperclip sibling metadata request
-(18 probes, HTTP 409). The initial harness incorrectly required zero probes
+The local registry trap rejected every Paperclip sibling metadata request (18 probes, HTTP 409). The initial harness
+incorrectly required zero probes
 and therefore failed after the install itself succeeded. Subsequent inspection
 verified all 17 installed sibling lock entries point to the exact local
 tarballs, with no public/nested sibling substitution and all 26 symlinks
@@ -4928,12 +4915,12 @@ misleading: normal authenticated `auth.test`, `conversations.info` and member
 reads confirmed the current bot `U0C05EDC10R` was already a member. No access
 or invitation was changed to make the test pass.
 
-| Fresh source | Native execution | Source to final | Observed outcome |
-| --- | ---: | ---: | --- |
-| A, `1788957912.689909` | 27.341s | 29.147s | Requested Before/During/After checklist |
-| B, `1788958021.531449` | 16.266s | 17.914s | Requested five-point rollback checklist |
-| C, `1788958027.297669` | 11.789s | 23.945s | Exact `SLACK78-C-READY` |
-| Files, `1788958237.920639` | 56.099s | 66.789s through both files | Correct image/text facts and two actual attachments |
+| Fresh source               | Native execution |            Source to final | Observed outcome                                    |
+|----------------------------|-----------------:|---------------------------:|-----------------------------------------------------|
+| A, `1788957912.689909`     |          27.341s |                    29.147s | Requested Before/During/After checklist             |
+| B, `1788958021.531449`     |          16.266s |                    17.914s | Requested five-point rollback checklist             |
+| C, `1788958027.297669`     |          11.789s |                    23.945s | Exact `SLACK78-C-READY`                             |
+| Files, `1788958237.920639` |          56.099s | 66.789s through both files | Correct image/text facts and two actual attachments |
 
 C arrived while B was active and waited 11.315s; its run began 54ms after B
 finished. A/B/C stayed on one task, native session and runner instance. Their
@@ -4957,8 +4944,8 @@ proved both output files match the **Slack-stored input** bytes:
 - TXT source `F0C0NHDCA81`, output `F0C0593M2R5`: 152 bytes,
   SHA256 `e5ea1c89ad69c0ae9dffea0599c730e5d284816dbcd9dae44746c7a29f790293`.
 
-Root then requested a deliberate long response and clicked the actual native
-**Stop maya-e2e** button. Action `f560df89-2dac-4dc6-8016-b01269469385`
+Root then requested a deliberate long response and clicked the actual native **Stop maya-e2e** button. Action
+`f560df89-2dac-4dc6-8016-b01269469385`
 was recorded at 13:00:23.366 and targeted only run
 `d6334d4f-5417-4fbe-b10b-8ce1a0e20e55`, cancelled at 23.523.
 The working message `1788958811.634929` became “Maya E2E stopped at your
@@ -4974,8 +4961,8 @@ oversized cached-mention boundary.
 Root created disposable [issue 4](https://github.com/cryppadotta/paperclip-chat-e2e-enabled/issues/4)
 and sent A as a native bot mention, then unmentioned B. Both mapped to CHA-38,
 issue `350675e8-ce15-44f7-a995-d8f55f9b2d6d`, and one native session. A's
-source comment `5602056149` received exact `GH78-A-READY` at 12:46:24.538
-(19.538s from source; native execution 14.723s). B's `5602076726` received
+source comment `5602056149` received exact `GH78-A-READY` at 12:46:24.538 (19.538s from source; native execution
+14.723s). B's `5602076726` received
 exact `GH78-B-READY` at 12:47:56.926 (18.926s; native execution 14.082s).
 Each progress/final pair used one provider message, one attempt.
 
@@ -5097,8 +5084,8 @@ historical live reactions were not manually cleared.
 
 Root also sent a bounded synthetic Board publication through **Send to channel**
 to exercise native private-draft presentation. It reached Telegram as a real
-message, but completed before a Stop control was observed/clicked. This is
-**unobserved native Stop**, not a pass. No artificial callback or task/run
+message, but completed before a Stop control was observed/clicked. This is **unobserved native Stop**, not a pass. No
+artificial callback or task/run
 cancellation was substituted. Microsoft Teams still requires an eligible
 work/school tenant and authorized Entra/Azure/custom-app setup; these other
 provider results do not satisfy its live qualification.
@@ -5106,8 +5093,8 @@ provider results do not satisfy its live qualification.
 ## September 9, 13:20–13:52 UTC: Discord DM queue and close-loop counterexample
 
 All provider actions used the already signed-in in-app browser, Eigenjoy's
-account and the existing Maya bot. The live process still loaded server 78
-(`ea528f44c`), with `paperclip_runner` / Codex / `gpt-5.6-luna`.
+account and the existing Maya bot. The live process still loaded server 78 (`ea528f44c`), with `paperclip_runner` /
+Codex / `gpt-5.6-luna`.
 
 DM command attempts at 13:20 and 13:25 were rejected before Paperclip because
 Discord required a shared guild with DMs enabled. They later appeared as
@@ -5124,11 +5111,11 @@ message created CHA-41, issue `20e15668-0011-4dd0-85db-528fc226d546`, conversati
 `cb6becfa-fbb2-4f7e-9f91-eb37f26e8e1a`, generation 2, provider DM
 `1546815225334865972`, native session `27bb1ebd-798b-47bf-93a8-13ae10c28423`.
 
-| Message | Native run interval (UTC) | Ingestion to final | Provider response |
-| --- | --- | --- | --- |
-| A | 13:29:28.841–13:29:46.973 | 19.447s | `1547237514740506736`, exact `DISCORD78-DM-READY` |
-| B | 13:31:17.785–13:31:56.566 | 40.028s | `1547237970732384266`, Before/During/After checklist |
-| C | 13:31:56.668–13:32:10.843 | 38.792s | `1547238037023363112`, exact `DISCORD78-DM-C-READY` |
+| Message | Native run interval (UTC) | Ingestion to final | Provider response                                    |
+|---------|---------------------------|--------------------|------------------------------------------------------|
+| A       | 13:29:28.841–13:29:46.973 | 19.447s            | `1547237514740506736`, exact `DISCORD78-DM-READY`    |
+| B       | 13:31:17.785–13:31:56.566 | 40.028s            | `1547237970732384266`, Before/During/After checklist |
+| C       | 13:31:56.668–13:32:10.843 | 38.792s            | `1547238037023363112`, exact `DISCORD78-DM-C-READY`  |
 
 C was sent while B was confirmed running. It started **102ms after B ended**,
 with roughly 24.120s of real queue wait. Each progress/final used its own same
@@ -5389,8 +5376,8 @@ an agent-run cancellation. No Stop success is claimed. Teams work-tenant/admin
 qualification is still unavailable with the current personal account.
 
 At 15:22 UTC, final local verification completed: fresh root07 **866/866** chat
-integration, passive Board wait **217/217** full recovery + **94/94** adjacent +
-**23/23** final focused, UI/page/OpenAPI **148/148**, and UI/server types plus
+integration, passive Board wait **217/217** full recovery + **94/94** adjacent + **23/23** final focused,
+UI/page/OpenAPI **148/148**, and UI/server types plus
 token gates clean. Independent passive-wait review found no remaining blocker.
 The full deterministic chat/Board browser run passed **43/43** on fresh final04
 in 5.1 minutes, without the earlier transient compile error. Root inspected the
@@ -5414,16 +5401,16 @@ percentiles. All eight persisted `nativeExecutionInput.provider` descriptors
 identify `codex` / `gpt-5.6-luna`, with native `codex_app_server` execution.
 They contain no explicit reasoning-effort field; the applied effort is unknown.
 
-| Case / heartbeat run ID | Run start → finish | Runner startup | Provider submitted → started | Provider started → accepted result | Source → visible result |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Slack A `5c27b8d6-bf69-4057-999c-a03233866c94` | 15.587 s | 1.683 s | 0.792 s | 12.643 s | 17.071 s |
-| Slack C `81133e00-e330-4fca-b0f1-de02d5b3ae0a` | 13.184 s | 0.665 s | 0.552 s | 11.370 s | 14.298 s |
-| Slack E `29073090-1139-4ca5-a3c4-75a1d3898f62` | 18.531 s | 2.111 s | 0.729 s | 13.366 s | 62.822 s |
-| Slack after Stop `21babf1b-6839-4697-be80-33cd6850814d` | 16.251 s | 1.561 s | 0.697 s | 13.181 s | 17.460 s |
-| Discord question `3d3de750-a61e-48cc-83cf-c19277d1289f` | 12.672 s | 2.105 s | 0.888 s | 7.703 s | 13.526 s |
-| Discord choice `c7d2aeaf-8aea-45c3-97c7-12a5e46508ea` | 15.777 s | 1.554 s | 0.826 s | 12.385 s | 16.269 s |
-| Discord form `a9efa97a-b470-44a2-94a0-d5c024bba996` | 12.753 s | 1.777 s | 0.905 s | 8.457 s | 13.399 s |
-| Discord form answer `f2535ba3-cac2-4cfd-973b-3c0f89aee024` | 14.545 s | 0.985 s | 0.532 s | 12.104 s | 15.077 s |
+| Case / heartbeat run ID                                    | Run start → finish | Runner startup | Provider submitted → started | Provider started → accepted result | Source → visible result |
+|------------------------------------------------------------|-------------------:|---------------:|-----------------------------:|-----------------------------------:|------------------------:|
+| Slack A `5c27b8d6-bf69-4057-999c-a03233866c94`             |           15.587 s |        1.683 s |                      0.792 s |                           12.643 s |                17.071 s |
+| Slack C `81133e00-e330-4fca-b0f1-de02d5b3ae0a`             |           13.184 s |        0.665 s |                      0.552 s |                           11.370 s |                14.298 s |
+| Slack E `29073090-1139-4ca5-a3c4-75a1d3898f62`             |           18.531 s |        2.111 s |                      0.729 s |                           13.366 s |                62.822 s |
+| Slack after Stop `21babf1b-6839-4697-be80-33cd6850814d`    |           16.251 s |        1.561 s |                      0.697 s |                           13.181 s |                17.460 s |
+| Discord question `3d3de750-a61e-48cc-83cf-c19277d1289f`    |           12.672 s |        2.105 s |                      0.888 s |                            7.703 s |                13.526 s |
+| Discord choice `c7d2aeaf-8aea-45c3-97c7-12a5e46508ea`      |           15.777 s |        1.554 s |                      0.826 s |                           12.385 s |                16.269 s |
+| Discord form `a9efa97a-b470-44a2-94a0-d5c024bba996`        |           12.753 s |        1.777 s |                      0.905 s |                            8.457 s |                13.399 s |
+| Discord form answer `f2535ba3-cac2-4cfd-973b-3c0f89aee024` |           14.545 s |        0.985 s |                      0.532 s |                           12.104 s |                15.077 s |
 
 “Source” is durable ingress, except choice/form answer, which start at durable
 interaction resolution (14:45:30.863 / 14:48:18.253 UTC). “Visible result” is
@@ -5605,8 +5592,8 @@ queries but not the canonical comments, leaving message controls absent
 until reload. A genuine RED terminal-cache test now passes; only terminal
 events refresh comments, while queued/running/progress events do not. A new
 actual request (no reload after sending) ran as
-`a0533c85-87ec-4248-bdca-bd0c92367f25`, 15:53:43.143–15:53:58.997
-(15.854 seconds). Its private comment `ae4ab6af-ef45-45f8-9ba9-a78634c2cf28`
+`a0533c85-87ec-4248-bdca-bd0c92367f25`, 15:53:43.143–15:53:58.997 (15.854 seconds). Its private comment
+`ae4ab6af-ef45-45f8-9ba9-a78634c2cf28`
 showed `BOARD80-HYDRATED` once with Copy/Helpful/Needs-work controls. At
 15:56+, the task was still in progress with no execution run and no
 publication created since either private source. No provider message or
@@ -5691,8 +5678,8 @@ The exact competing lock owner was not logged and is not inferred.
 
 A fresh actual Slack follow-up in CHA-44, source `1788969713.397849`, again
 asked for no continuation of the old stopped checklist. Luna run
-`9d736242-40ca-46d0-841d-3e278e305931` ran 16:01:54.854–16:02:09.320
-(14.466 seconds). Working `595df82a…` and final `f524603a…` both published
+`9d736242-40ca-46d0-841d-3e278e305931` ran 16:01:54.854–16:02:09.320 (14.466 seconds). Working `595df82a…` and final
+`f524603a…` both published
 on attempt 1 to the same message `1788969715.799459`; final published at
 16:02:10.576. The actual Slack thread shows exactly `SLACK80-READY`, no
 resumed checklist and no remaining eyes on this source. No active/queued
@@ -5812,11 +5799,12 @@ and TXT in the reopened CHA-43 thread. Run
 correct orange-tabby description and lighthouse/amber/63, one final response
 on existing progress message `1547280198834069515`, then real image
 `1547280428027879584` and TXT `1547280434126258197`, all publication attempts
+
 1. The expanded image viewer rendered the correct cat; the document preview
-contains the exact synthetic text and eyes disappeared. Local hashes of
-received and prepared output storage bytes match: PNG 2,111,878 bytes,
-`7693966f…`; TXT 152 bytes, `e5ea1c89…`. These are storage-byte checks plus
-actual provider presentation, not a claim of independently downloaded hashes.
+   contains the exact synthetic text and eyes disappeared. Local hashes of
+   received and prepared output storage bytes match: PNG 2,111,878 bytes,
+   `7693966f…`; TXT 152 bytes, `e5ea1c89…`. These are storage-byte checks plus
+   actual provider presentation, not a claim of independently downloaded hashes.
 
 Slack source `1788970785.056649` explicitly continued after restart without
 resuming the old cancelled checklist. Run
@@ -6158,8 +6146,8 @@ not a claim that delayed events caused or would repair the missing Slack source.
 The missing Slack A was not permanently lost. Exact source `1788973941.613929`
 first reached the proxy at 17:19:58.081 with `retry_num=3/http_error`, and its
 durable delivery arrived at 17:19:58.097: **456.484 seconds after the provider
-timestamp**. Run `4dc1ae1a…` then succeeded from 17:19:58.919 to 17:20:13.444
-(14.525s). One final `83fc3805…` published at 17:20:13.808, editing working
+timestamp**. Run `4dc1ae1a…` then succeeded from 17:19:58.919 to 17:20:13.444 (14.525s). One final `83fc3805…` published
+at 17:20:13.808, editing working
 message `1788974399.841109` to exactly `SLACK82-A-READY`; eyes cleared at
 17:20:14.043. Every publication/reaction attempt was 1. No queued/running run
 or pending/new interaction remains in that Slack task. Root actually saw the
@@ -6325,8 +6313,8 @@ snapshot; its in-progress result is not the final repeat of these corrections.
 Root12 completed **964/968** on the original test snapshot in 452.85s, with
 exactly the four previously classified fixture failures and no additional
 failures. Log: `.paperclip-runtime/chat-adapters-live/chat-snapshot-full-root12-0909.log`.
-The full deterministic chat plus Board attachment/receipt browser run passed
-**43/43**, zero retries, in 5.8 minutes on fresh
+The full deterministic chat plus Board attachment/receipt browser run passed **43/43**, zero retries, in 5.8 minutes on
+fresh
 `board_receipts_browser_20260909_final09`, against the frozen production guard.
 Log: `.paperclip-runtime/board-receipts-browser.bzXvpe/channel-and-board-full-browser-final09-0909.log`.
 
@@ -6484,13 +6472,13 @@ once as196. Actual browser text and durable receipts agree. All thirteen live83
 runs record `runtime_mode=native`, `driver_kind=codex_app_server` and persisted
 execution-input model `gpt-5.6-luna`; no raw reasoning or tool logs were posted.
 
-| Short request | Ingress-to-final | Run time | Publication attempts |
-| --- | ---: | ---: | ---: |
-| Discord fresh after close | 21.654s | 20.305s | 1 |
-| Telegram fresh after close | 16.418s | 14.519s | 1 |
-| Slack A | 15.126s | 13.836s | 1 |
-| GitHub A | 15.403s | 13.520s | 1 |
-| GitHub B | 13.336s | 11.246s | 1 |
+| Short request              | Ingress-to-final | Run time | Publication attempts |
+|----------------------------|-----------------:|---------:|---------------------:|
+| Discord fresh after close  |          21.654s |  20.305s |                    1 |
+| Telegram fresh after close |          16.418s |  14.519s |                    1 |
+| Slack A                    |          15.126s |  13.836s |                    1 |
+| GitHub A                   |          15.403s |  13.520s |                    1 |
+| GitHub B                   |          13.336s |  11.246s |                    1 |
 
 Unlike live82's provider-delayed overlap attempts, live83 proves actual local
 FIFO overlap in both Slack and GitHub. Slack C ran18:32:28.998–18:33:25.741;
@@ -6898,8 +6886,8 @@ no external chat publication entry point. No raw provider traces were posted.
 
 The private release runner was rebuilt on that merged source, staged SHA-256
 `895a20cd7115db1c502b7f3127b39401753f020836645b4aac60e6651c9653a5`.
-Rust provider-event tests pass **11/11**, TypeScript provider-event tests
-**25/25**, and runner types pass. The exact final `0792548d…` transport fixture
+Rust provider-event tests pass **11/11**, TypeScript provider-event tests **25/25**, and runner types pass. The exact
+final `0792548d…` transport fixture
 passes its three ACK-loss cases against this new artifact: **3/3**, 19.68s
 tests/20.34s total, exit 0. An initial selector matched zero rows and is recorded
 as zero execution, not qualification. The earlier full 171-test proof remains
@@ -6990,8 +6978,8 @@ teardown notification and not a clean UX pass. An initial anchored test selector
 selected zero tests; that attempt is recorded as zero execution, not coverage.
 The corrected selector was list-verified before the actual journey.
 
-The combined known-history `9c3621eb…` source then passes the existing assertions
-**1/1**, 47.2s test / 57.9s total, on a separate fresh database. Its final actual
+The combined known-history `9c3621eb…` source then passes the existing assertions **1/1**, 47.2s test / 57.9s total, on
+a separate fresh database. Its final actual
 screenshot still contains the same child-run toast. That result disproves full
 acceptance of the history-only correction despite its passing mounted cases.
 The root-only browser trace shows parent identifier/UUID history requests but
@@ -7049,8 +7037,8 @@ UI production remains `9c3621eb…`; initial strengthened spec remains `2530ade6
 Logs in landing runtime: `status-route-red01.log`, `status-route-full-final.log`,
 `status-route-ui-final.log`, and `status-route-{server,ui}-types-final.log`.
 
-The five-file candidate passes the strengthened actual process browser journey
-**1/1**, 45.0s test / 59.9s total, zero retries, on fresh
+The five-file candidate passes the strengthened actual process browser journey **1/1**, 45.0s test / 59.9s total, zero
+retries, on fresh
 `chat_stop_toast_20260909_landing03`, dedicated port 3233. Root and the landing
 owner both view a final screenshot with cancelled parent/child, completed
 unrelated child and the independent live run retained, without a cancellation
@@ -7197,8 +7185,8 @@ The new private release runner build passes in 26.68s and the debug fake
 provider build in 13.14s. Staged runner SHA-256 is
 `9e87775afcc83404e473ba9bf4534dcd723d1875eba4015420718f51f03cef16`.
 Fresh Rust startup trust, lightweight history, resume diagnostic, no-cold-launch
-terminal receipt, retained Stop and same-thread active resume checks pass
-**9/9** with explicit one test thread and unchanged deadlines. The server
+terminal receipt, retained Stop and same-thread active resume checks pass **9/9** with explicit one test thread and
+unchanged deadlines. The server
 executor cohort passes **313/313**, 6.84s tests / 11.94s total.
 Root's composed UI cohort passes **329/329** across seven files, no skips,
 3.07s tests / 7.83s total, plus plain UI types and all token gates. The initial
@@ -7240,8 +7228,8 @@ Logs: `upstream-3b-runtime-driver-final.log` and
 `upstream-3b-server-types-final.log`. The 77-case accounting cohort overlaps
 this broader driver coverage; the counts are not an additive unique-test total.
 
-Independent release-gate review and focused tests also pass: **23** UI cases
-(117 filtered), **five** settings API/service cases (81 filtered), and **one**
+Independent release-gate review and focused tests also pass: **23** UI cases (117 filtered), **five** settings
+API/service cases (81 filtered), and **one**
 shared-schema case (22 filtered). Default-off hides chat catalog entries,
 the chat/tool chooser and direct setup/detail/identity routes, while ordinary
 GitHub tool identity/setup remains available. The client gate fails closed on
@@ -7284,8 +7272,8 @@ unchanged. No second chat merge or new live deployment is claimed.
 ## Official lock refresh and measured CI allocation — September 9, 21:34 UTC
 
 The published integration head is `ed1b6a6eb9ed1c94c39c963f33912241387bcb79`,
-384 files. Its fresh exact-head Greptile review completed at 21:11:27 UTC with
-**4/5**, identifying the tracked lockfile's missing `smol-toml` resolution.
+384 files. Its fresh exact-head Greptile review completed at 21:11:27 UTC with **4/5**, identifying the tracked
+lockfile's missing `smol-toml` resolution.
 The raw-head frozen-install inconsistency is real; the broader claim that CI
 cannot build overlooks the existing trusted workflow's downstream lock refresh.
 The review and its finding are preserved, not replaced by the previous head's
@@ -7435,8 +7423,8 @@ The exact existing synthetic fixture, `synthetic-teal-one-second.mp4`, is 997
 bytes with SHA-256
 `908f7f60a20a29309d24fe2a2b81f23baa458e4f3f31aeec58633c1b89a512ca`.
 It is one second, 16×16, one uniformly teal frame, no audio. Root selected the
-file using Telegram Desktop's actual attachment picker. The preview showed
-**Send a video file**, with **Send as a document** unchecked. At 21:53:43.345,
+file using Telegram Desktop's actual attachment picker. The preview showed **Send a video file**, with **Send as a
+document** unchecked. At 21:53:43.345,
 root sent it once with marker `TG-LIVE83-0909-VIDEO-A`, asking the agent to
 inspect only this attachment and return its original received bytes unchanged.
 The sent native UI labels it **GIF**: this is silent-MP4/animation coverage,
@@ -7500,8 +7488,8 @@ The existing Clawd QA thread `1547256172023779448`, under #general
 `1457808933082108089`, remained bound to CHA-43. A read-only preflight confirmed
 no running/queued agent work or unsettled provider effects. Root used Discord's
 real native command picker to invoke `/paperclip status` at 22:02:30.612 UTC;
-the private reply identified CHA-43 / in_progress. Root disabled only
-**Enable #general** at 22:03:52.783, verified OFF after reload at 22:04:11.181,
+the private reply identified CHA-43 / in_progress. Root disabled only **Enable #general** at 22:03:52.783, verified OFF
+after reload at 22:04:11.181,
 and invoked a fresh native status at 22:04:18.858. The actual private response
 was: “This command is not available here. Open the Paperclip task or ask an
 operator to link this account.” It showed **Only you can see this**.
@@ -7523,8 +7511,8 @@ misleading account-linking guidance, and resource changes have no
 actor-and-before/after activity history. Route, service, middleware and actual
 activity rows confirm the latter; successful HTTP PUT logs and `updatedAt`
 are not an audit trail. Local fixes are being qualified separately from the
-published head. The generic response is being changed to ask an operator to
-**check your chat access**, retaining privacy and no disclosed rejection
+published head. The generic response is being changed to ask an operator to **check your chat access**, retaining
+privacy and no disclosed rejection
 reason. Its exact real-discord.js boundary expectation genuinely failed first;
 after the change, 100 focused native-command/runtime checks pass, independently
 repeated against the final local source in 4.08s.
@@ -7581,8 +7569,8 @@ The initial two migration-launch attempts could not resolve a root-level
 `tsx`; neither started a database or test. The physical DB package's installed
 `tsx` then created and migrated the fresh database successfully.
 
-Additional exact composed checks pass: four native-command/runtime files
-**100/100** in 5.20s; adapter bridge and default-off route checks **82/82** in
+Additional exact composed checks pass: four native-command/runtime files **100/100** in 5.20s; adapter bridge and
+default-off route checks **82/82** in
 1.39s; three CI partition/config files **28/28** in 1.75s. Plain server types
 and diff checks pass. These counts describe separate selected cohorts, not
 additional unique coverage beyond the full repository.
@@ -7654,8 +7642,8 @@ CODEOWNER approval remains required; no bypass or third chat PR is authorized.
 
 Run `34412429534` completed red without cancellation. All independent jobs
 except Build passed, including every server/browser shard and required E2E.
-The verification aggregate correctly failed. Full chat integration passes
-**995/995**, no skips, in 576.43s tests / 591.09s total. The last general
+The verification aggregate correctly failed. Full chat integration passes **995/995**, no skips, in 576.43s tests /
+591.09s total. The last general
 server shard passes 1,973 cases with five existing guards.
 
 Build passed 38 Node contracts and the runner TypeScript suite: **1,944**
@@ -7742,9 +7730,8 @@ Locked release/debug workspace binaries were rebuilt only in the isolated
 copy, then the runner was staged through the existing signing script. Its
 SHA-256 is `5ba0b273086e48ac1be07186083f75b6eb64a7157bf0663609f52c944f310443`.
 The full transport file passes **171/171**, zero skips, in 225.88s tests /
-226.43s total. The required actual runner-to-HTTP authority cohort passes
-**870/870** in 13.74s total. Conformance and replay parity pass **1/1** and
-**11/11**. Plain runner and server types pass. Final source, staged artifact
+226.43s total. The required actual runner-to-HTTP authority cohort passes **870/870** in 13.74s total. Conformance and
+replay parity pass **1/1** and **11/11**. Plain runner and server types pass. Final source, staged artifact
 and official tracked-lock hashes remain unchanged after the checks.
 
 The final remote overlap check found master `5488a79e…`, whose only addition
@@ -7804,9 +7791,8 @@ contract. Retained donor status, run identity and full payload remain exact.
 The fixed four-case cohort passes, including upstream ordinary adoption and
 adapter Stop. No provider source or session context is replaced by bare IDs.
 
-The final full heartbeat suite passes **257/257** in 107.94 seconds total
-(103.69 seconds tests), on a fresh database. Adjacent queue/control passes
-**24/24** in 11.34 seconds. Focused UI passes **448/448** across eight files;
+The final full heartbeat suite passes **257/257** in 107.94 seconds total (103.69 seconds tests), on a fresh database.
+Adjacent queue/control passes **24/24** in 11.34 seconds. Focused UI passes **448/448** across eight files;
 plain server/UI types, token gates and diff checks pass. Independent source
 review is clear, with source hashes unchanged through the checks.
 
@@ -8038,8 +8024,8 @@ and Greptile review before normal merge, without bypass or self-approval.
 ## September 10, 13:08 UTC — cold route-module setup exceeds a body deadline
 
 The Discord fixture successor is published as
-`a8a32c60d2034e7b0efb4eb7d1dde585a75c509b`. Exact-head Greptile review completes
-**5/5** at 13:00:16 UTC without actionable findings. Fresh
+`a8a32c60d2034e7b0efb4eb7d1dde585a75c509b`. Exact-head Greptile review completes **5/5** at 13:00:16 UTC without
+actionable findings. Fresh
 [CI 34479680858](https://github.com/paperclipai/paperclip/actions/runs/34479680858)
 fails serialized server shard 1 on the first agent-skills route case, which
 exceeds its explicit ten-second body timeout. The following **35 cases pass**.

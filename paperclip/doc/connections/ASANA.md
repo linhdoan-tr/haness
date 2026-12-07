@@ -1,6 +1,7 @@
 # Asana
 
-Paperclip uses [Asana's official remote MCP server](https://developers.asana.com/docs/integrating-with-asanas-mcp-server)
+Paperclip
+uses [Asana's official remote MCP server](https://developers.asana.com/docs/integrating-with-asanas-mcp-server)
 at `https://mcp.asana.com/v2/mcp`. The default connection uses Paperclip's
 shared OAuth app through the Cloud connector broker. An enrolled self-hosted
 instance can use that same app. **Use your own Asana OAuth app** is available
@@ -8,8 +9,8 @@ without enrolling the instance, including when the shared app is unavailable.
 
 ## Your own app
 
-1. Open [Asana My apps](https://app.asana.com/0/my-apps) and create an
-   **Asana MCP** app. An API app or personal access token will not authorize MCP.
+1. Open [Asana My apps](https://app.asana.com/0/my-apps) and create an **Asana MCP** app. An API app or personal access
+   token will not authorize MCP.
 2. Under OAuth, copy the exact callback displayed in Paperclip into Redirect URLs.
    For local development Paperclip uses `localhost`, even if opened at `127.0.0.1`.
    Public deployments should configure their canonical HTTPS URL.

@@ -13,7 +13,9 @@ Source issues:
 
 ## Context
 
-Paperclip needs governed MCP/tool access for agents. The product should not become a raw `mcp.json` editor or an adapter prompt convention. The control plane must own which tools an agent can discover, which calls can run, which credentials are available, which calls need review, and how every decision is audited.
+Paperclip needs governed MCP/tool access for agents. The product should not become a raw `mcp.json` editor or an adapter
+prompt convention. The control plane must own which tools an agent can discover, which calls can run, which credentials
+are available, which calls need review, and how every decision is audited.
 
 Paperclip already has useful primitives:
 
@@ -25,81 +27,105 @@ Paperclip already has useful primitives:
 - A Paperclip MCP server package that exposes Paperclip REST operations outward as MCP tools.
 - Execution workspaces and runtime service concepts.
 
-The gap is the governed access layer between agents and external tool/application capabilities. Current plugin/MCP surfaces are useful, but they do not provide a single default-deny policy engine, durable invocation ledger, runtime-slot supervisor, redacted audit model, or approval-safe tool execution path.
+The gap is the governed access layer between agents and external tool/application capabilities. Current plugin/MCP
+surfaces are useful, but they do not provide a single default-deny policy engine, durable invocation ledger,
+runtime-slot supervisor, redacted audit model, or approval-safe tool execution path.
 
 ## Decision
 
-Build the MVP as **Agent Access**, exposed in the product as **Tools & Access**. MCP is a transport and integration type, not the user-facing product concept.
+Build the MVP as **Agent Access**, exposed in the product as **Tools & Access**. MCP is a transport and integration
+type, not the user-facing product concept.
 
 The CTO accepts the default-deny gateway architecture from PAP-10341 with these MVP decisions:
 
 1. MVP clients are Paperclip agents only. External human AI clients are out of scope.
 2. MVP connections are managed company connections only. Personal/user-owned OAuth connections are deferred.
 3. External tools are default deny. No profile or explicit allow means no discovery and no execution.
-4. Paperclip is the enforcement gateway. Agents connect to Paperclip, not directly to upstream MCP credentials or ungoverned upstream configs.
-5. The gateway governs Paperclip plugin tools, Paperclip self-MCP tools, and upstream MCP tools through one policy/audit/invocation model.
+4. Paperclip is the enforcement gateway. Agents connect to Paperclip, not directly to upstream MCP credentials or
+   ungoverned upstream configs.
+5. The gateway governs Paperclip plugin tools, Paperclip self-MCP tools, and upstream MCP tools through one
+   policy/audit/invocation model.
 6. Remote HTTP MCP is preferred for MVP examples and customer-facing usage.
-7. Local stdio MCP is allowed only from board/admin-created command templates, through supervised runtime slots with pooling, idle TTL, per-company/per-host caps, and no agent-supplied command strings.
-8. Ordinary write/destructive tool calls use issue-thread action cards with stored reviewed arguments. Broad trust or policy changes use formal approvals.
-9. First examples are synthetic fixtures, then Paperclip self-read, GitHub triage, and approval-gated outbox/social examples.
-10. The UI home is Company Settings > Tools & Access, with effective tools visible on agent details and runtime slots visible in settings.
+7. Local stdio MCP is allowed only from board/admin-created command templates, through supervised runtime slots with
+   pooling, idle TTL, per-company/per-host caps, and no agent-supplied command strings.
+8. Ordinary write/destructive tool calls use issue-thread action cards with stored reviewed arguments. Broad trust or
+   policy changes use formal approvals.
+9. First examples are synthetic fixtures, then Paperclip self-read, GitHub triage, and approval-gated outbox/social
+   examples.
+10. The UI home is Company Settings > Tools & Access, with effective tools visible on agent details and runtime slots
+    visible in settings.
 
 ## Product Concepts
 
 `Tool Application`
 
-A company-visible tool source. MVP types are `mcp_http`, `mcp_stdio`, `paperclip_plugin`, and `paperclip_self`. Future types such as `a2a` can be added behind the same concepts.
+A company-visible tool source. MVP types are `mcp_http`, `mcp_stdio`, `paperclip_plugin`, and `paperclip_self`. Future
+types such as `a2a` can be added behind the same concepts.
 
 `Connection`
 
-An admin-managed access instance for an application. It stores transport configuration and secret references, not raw secret values. MVP supports managed company connections only.
+An admin-managed access instance for an application. It stores transport configuration and secret references, not raw
+secret values. MVP supports managed company connections only.
 
 `Tool Catalog Entry`
 
-A snapshot of a discoverable tool/resource/prompt from a connection, including schema hash, title/description, risk classification, read/write/destructive flags, last seen time, and review state.
+A snapshot of a discoverable tool/resource/prompt from a connection, including schema hash, title/description, risk
+classification, read/write/destructive flags, last seen time, and review state.
 
 `Access Profile`
 
-A reusable bundle assigned to company defaults, agents, projects, routines, or issues. Profiles select which applications, connections, and tools may become visible/callable.
+A reusable bundle assigned to company defaults, agents, projects, routines, or issues. Profiles select which
+applications, connections, and tools may become visible/callable.
 
 `Policy`
 
-Server-evaluated rule that can allow, block, require approval, redact, rate-limit, or defer because runtime capacity is unavailable. Policies are evaluated from authoritative Paperclip state, not model-provided context.
+Server-evaluated rule that can allow, block, require approval, redact, rate-limit, or defer because runtime capacity is
+unavailable. Policies are evaluated from authoritative Paperclip state, not model-provided context.
 
 `Gateway Session`
 
-A short-lived per-run session minted by Paperclip. It exposes only allowed tools for that run and prevents upstream credentials from reaching the agent process.
+A short-lived per-run session minted by Paperclip. It exposes only allowed tools for that run and prevents upstream
+credentials from reaching the agent process.
 
 `Invocation`
 
-Durable ledger row for every tool attempt. It records idempotency identity, policy decision, approval state, execution status, argument/result hashes or safe summaries, and links to run/issue/agent/company.
+Durable ledger row for every tool attempt. It records idempotency identity, policy decision, approval state, execution
+status, argument/result hashes or safe summaries, and links to run/issue/agent/company.
 
 `Tool Call Audit Event`
 
-Durable redacted event for discovery, allow, deny, approval requested, approval accepted/rejected, execution started, result returned, timeout, runtime failure, and policy/rate-limit decisions.
+Durable redacted event for discovery, allow, deny, approval requested, approval accepted/rejected, execution started,
+result returned, timeout, runtime failure, and policy/rate-limit decisions.
 
 `Runtime Slot`
 
-Managed lifecycle unit for a local stdio MCP process or remote session handle. Runtime slots are visible, supervised, capped, and reusable. They are not hidden per-agent child processes.
+Managed lifecycle unit for a local stdio MCP process or remote session handle. Runtime slots are visible, supervised,
+capped, and reusable. They are not hidden per-agent child processes.
 
 ## Data Model Boundary
 
 Add company-scoped storage under a Tools & Access namespace. Names are provisional, but the contracts are not:
 
 - `tool_applications`: company, app identity, type, status, owner/admin metadata.
-- `tool_connections`: company, application, managed connection kind, transport config, secret refs, enabled flag, health.
+- `tool_connections`: company, application, managed connection kind, transport config, secret refs, enabled flag,
+  health.
 - `tool_catalog_entries`: company, connection, tool name, schema, risk tags, version/hash, review/quarantine state.
 - `tool_profiles`: company, profile name, description, status.
 - `tool_profile_entries`: company, profile selectors for app/connection/tool/risk.
 - `tool_profile_bindings`: company, profile binding target: company, agent, project, routine, or issue.
 - `tool_policies`: company, rule type, priority, selectors, condition JSON, effect, enabled flag.
-- `tool_invocations`: company, run, issue, actor, connection, tool, args hash, idempotency key, approval state, execution status.
-- `tool_action_requests`: company, invocation, issue interaction/approval links, canonical signed reviewed args, preview.
-- `tool_call_events`: company, invocation/run/issue/agent links, decision, reason code, redacted summaries, result size, latency.
-- `tool_runtime_slots`: company, connection, workspace scope, credential scope, trust scope, status, provider ref/process id, idle TTL, caps, last error.
+- `tool_invocations`: company, run, issue, actor, connection, tool, args hash, idempotency key, approval state,
+  execution status.
+- `tool_action_requests`: company, invocation, issue interaction/approval links, canonical signed reviewed args,
+  preview.
+- `tool_call_events`: company, invocation/run/issue/agent links, decision, reason code, redacted summaries, result size,
+  latency.
+- `tool_runtime_slots`: company, connection, workspace scope, credential scope, trust scope, status, provider
+  ref/process id, idle TTL, caps, last error.
 - `tool_rate_limit_counters`: company-scoped counters by policy window.
 
-Do not overload `principal_permission_grants` as the tool-resource policy store. Use it only for administrator capabilities such as:
+Do not overload `principal_permission_grants` as the tool-resource policy store. Use it only for administrator
+capabilities such as:
 
 - `tools:admin`
 - `tools:manage_connections`
@@ -108,11 +134,13 @@ Do not overload `principal_permission_grants` as the tool-resource policy store.
 - `tools:use`
 - `tools:manage_runtime`
 
-All foreign keys must enforce company boundaries. Raw secrets must not be copied into these tables. Secret values resolve only at gateway/runtime execution time.
+All foreign keys must enforce company boundaries. Raw secrets must not be copied into these tables. Secret values
+resolve only at gateway/runtime execution time.
 
 ## Gateway and Session Model
 
-At heartbeat invocation time, Paperclip resolves the authoritative agent, issue, project, routine, workspace, adapter, and run records. It then creates a gateway session tied to that run.
+At heartbeat invocation time, Paperclip resolves the authoritative agent, issue, project, routine, workspace, adapter,
+and run records. It then creates a gateway session tied to that run.
 
 The adapter receives only Paperclip gateway configuration:
 
@@ -122,7 +150,8 @@ The adapter receives only Paperclip gateway configuration:
 - no upstream MCP server credentials;
 - no unfiltered upstream tool config.
 
-For `tools/list`, the gateway evaluates visibility policy and returns only allowed descriptors. Hidden tools are omitted.
+For `tools/list`, the gateway evaluates visibility policy and returns only allowed descriptors. Hidden tools are
+omitted.
 
 For `tools/call`, the gateway:
 
@@ -138,7 +167,8 @@ For `tools/call`, the gateway:
 10. validates/redacts result before returning it to the agent;
 11. writes result/failure audit events and updates the invocation.
 
-Agent-supplied `runContext` may remain for compatibility, but it is never authoritative. It must be checked against the authenticated run, agent, project, and company before use.
+Agent-supplied `runContext` may remain for compatibility, but it is never authoritative. It must be checked against the
+authenticated run, agent, project, and company before use.
 
 ## Policy Engine Shape
 
@@ -165,7 +195,8 @@ Inputs are:
 
 Precedence:
 
-1. hard safety denies: company mismatch, archived app, disabled connection, missing secret, invalid run/session, unsafe command template;
+1. hard safety denies: company mismatch, archived app, disabled connection, missing secret, invalid run/session, unsafe
+   command template;
 2. explicit block policies;
 3. approval-required policies;
 4. profile membership and explicit allow policies;
@@ -174,21 +205,27 @@ Precedence:
 7. runtime availability/defer checks;
 8. default deny.
 
-Policy decisions must be unit-tested with stable fixtures. Discovery and execution must use the same policy engine so a tool hidden from `tools/list` also rejects direct calls.
+Policy decisions must be unit-tested with stable fixtures. Discovery and execution must use the same policy engine so a
+tool hidden from `tools/list` also rejects direct calls.
 
 ## Invocation Ledger
 
-Every call attempt creates or resolves an invocation. The ledger is required for all tools, not only write tools, because denied reads and approval waits must be auditable.
+Every call attempt creates or resolves an invocation. The ledger is required for all tools, not only write tools,
+because denied reads and approval waits must be auditable.
 
-For write/destructive tools, idempotency identity must include company, connection, tool, canonical args hash, issue/run context, and a policy-provided idempotency key when available. Retries must not duplicate external side effects.
+For write/destructive tools, idempotency identity must include company, connection, tool, canonical args hash, issue/run
+context, and a policy-provided idempotency key when available. Retries must not duplicate external side effects.
 
-Approval-required calls store canonical reviewed arguments. Approval execution must use exactly those stored arguments, not a fresh model-provided payload.
+Approval-required calls store canonical reviewed arguments. Approval execution must use exactly those stored arguments,
+not a fresh model-provided payload.
 
-Store safe summaries, hashes, sizes, and pointers. Do not store raw secret values. Large outputs should become bounded summaries plus artifacts/references rather than unbounded transcript/audit bodies.
+Store safe summaries, hashes, sizes, and pointers. Do not store raw secret values. Large outputs should become bounded
+summaries plus artifacts/references rather than unbounded transcript/audit bodies.
 
 ## Audit Model
 
-Audit is a first-class feature, separate from generic activity logging. Activity logs capture administrative mutations. Tool audit captures runtime access decisions and upstream outcomes.
+Audit is a first-class feature, separate from generic activity logging. Activity logs capture administrative mutations.
+Tool audit captures runtime access decisions and upstream outcomes.
 
 Audit events must include enough to answer:
 
@@ -201,13 +238,15 @@ Audit events must include enough to answer:
 - latency, result size, timeout/error class, and runtime slot identity where relevant;
 - redaction markers and hashes instead of sensitive values.
 
-Audit reads require `tools:view_audit` or board/admin access. Agent-facing transcript links may show summarized decision/result state, but raw audit details remain subject to audit permissions.
+Audit reads require `tools:view_audit` or board/admin access. Agent-facing transcript links may show summarized
+decision/result state, but raw audit details remain subject to audit permissions.
 
 ## Runtime Supervisor and Runtime Slots
 
 The runtime-slot strategy is explicit:
 
-- Remote HTTP MCP is preferred. It uses no local process. Paperclip proxies requests with timeouts, retries where safe, auth, and audit.
+- Remote HTTP MCP is preferred. It uses no local process. Paperclip proxies requests with timeouts, retries where safe,
+  auth, and audit.
 - Local stdio MCP runs only from board/admin-created command templates stored in managed connections.
 - Agents never provide raw commands, args, cwd, env, or secret refs for stdio runtime creation.
 - Default slot identity is `(companyId, connectionId, workspaceScope, credentialScope, trustScope)`.
@@ -217,7 +256,8 @@ The runtime-slot strategy is explicit:
 - Idle slots stop after a configurable TTL.
 - Per-company and per-host caps prevent process explosion.
 - Backpressure returns a structured defer/rate-limited result and writes audit.
-- Runtime slots expose status, health, last used, pid/provider ref, owner scope, last error, stop/restart actions, and idle policy in the UI.
+- Runtime slots expose status, health, last used, pid/provider ref, owner scope, last error, stop/restart actions, and
+  idle policy in the UI.
 
 Recommended initial defaults:
 
@@ -277,7 +317,9 @@ Use gateway endpoints under `/api/tool-gateway/...`:
 - execute tool through policy, invocation, audit, and runtime supervision;
 - read pending invocation/action result.
 
-Existing `/api/plugins/tools` discovery/execution must be wrapped, filtered, or migrated so plugin tools obey the same policy and audit model. Compatibility is acceptable during migration, but there must not be a second ungoverned agent tool path after the MVP enforcement work lands.
+Existing `/api/plugins/tools` discovery/execution must be wrapped, filtered, or migrated so plugin tools obey the same
+policy and audit model. Compatibility is acceptable during migration, but there must not be a second ungoverned agent
+tool path after the MVP enforcement work lands.
 
 ## UI Surfaces
 
@@ -298,9 +340,11 @@ Required views:
 - Agent detail: effective profiles and allowed tools.
 - Run transcript: tool call/denial/action-card links to audit/invocation records.
 
-UX language should prefer App, Connection, Tool, Profile, Policy, Runtime, Audit, and Example. Use MCP as a connection type detail.
+UX language should prefer App, Connection, Tool, Profile, Policy, Runtime, Audit, and Example. Use MCP as a connection
+type detail.
 
-UI must never be the enforcement boundary. Designs must make default deny, approval wait, denied direct call, missing secret, runtime failure, and changed-tool quarantine states obvious.
+UI must never be the enforcement boundary. Designs must make default deny, approval wait, denied direct call, missing
+secret, runtime failure, and changed-tool quarantine states obvious.
 
 ## Approval Model
 
@@ -310,38 +354,49 @@ Write/destructive tool calls can be:
 - executed immediately if policy allows;
 - converted into an issue-thread action card if policy requires review.
 
-Issue-thread action cards are the MVP review path for ordinary external writes. They must show a safe preview, target app/tool, redacted arguments, policy reason, and execute/cancel controls. Acceptance executes only the stored reviewed arguments once.
+Issue-thread action cards are the MVP review path for ordinary external writes. They must show a safe preview, target
+app/tool, redacted arguments, policy reason, and execute/cancel controls. Acceptance executes only the stored reviewed
+arguments once.
 
-Formal approvals are reserved for broader trust/policy changes, high-risk connection changes, and any action that changes future autonomy rather than a single invocation.
+Formal approvals are reserved for broader trust/policy changes, high-risk connection changes, and any action that
+changes future autonomy rather than a single invocation.
 
 Unattended runs fail closed when approval is required and no valid issue-thread or approval path exists.
 
 ## Security Reconciliation
 
-At ADR time, PAP-10381 had no completed threat-model document or comments. This ADR accepts the default architecture but leaves explicit security validation gates:
+At ADR time, PAP-10381 had no completed threat-model document or comments. This ADR accepts the default architecture but
+leaves explicit security validation gates:
 
 - SecurityEngineer must sign off on gateway-as-enforcement before Phases 2-8 are PR-ready.
-- SecurityEngineer must approve or amend runtime-slot scoping, command-template safety, slot isolation, and stdout/stderr handling.
+- SecurityEngineer must approve or amend runtime-slot scoping, command-template safety, slot isolation, and
+  stdout/stderr handling.
 - Implementers must treat upstream MCP metadata and annotations as untrusted hints.
-- The gateway must be the context firewall. Upstream tools receive explicit args and minimal trace context, not full issue threads, prompts, company data, or board/session credentials.
-- Missing secrets, disabled connections, changed write schemas, cross-company references, invalid run sessions, and unsafe stdio templates fail closed.
+- The gateway must be the context firewall. Upstream tools receive explicit args and minimal trace context, not full
+  issue threads, prompts, company data, or board/session credentials.
+- Missing secrets, disabled connections, changed write schemas, cross-company references, invalid run sessions, and
+  unsafe stdio templates fail closed.
 - Audit and transcripts must be redacted and bounded.
 - Duplicate side effects are a release blocker until invocation idempotency is proven.
 
-If PAP-10381 requests a stricter position, SecurityEngineer feedback supersedes this ADR for security controls and must produce a follow-up ADR revision before broad implementation proceeds.
+If PAP-10381 requests a stricter position, SecurityEngineer feedback supersedes this ADR for security controls and must
+produce a follow-up ADR revision before broad implementation proceeds.
 
 ## UX Reconciliation
 
-At ADR time, PAP-10382 had no completed UX document or comments. This ADR locks product vocabulary and surface placement while leaving design details to UX:
+At ADR time, PAP-10382 had no completed UX document or comments. This ADR locks product vocabulary and surface placement
+while leaving design details to UX:
 
 - Surface name is Tools & Access, not MCP Settings.
 - Settings pages are the administrative home.
 - Agent detail and run transcript show effective access and per-call outcomes.
 - Action cards live in issue threads.
 - Runtime slots are visible in settings because local stdio processes are operator-managed infrastructure.
-- Empty, denied, pending approval, missing secret, runtime error, rate-limited, and changed-tool quarantine states are required.
+- Empty, denied, pending approval, missing secret, runtime error, rate-limited, and changed-tool quarantine states are
+  required.
 
-If PAP-10382 designs show a lower-friction flow that preserves server-side enforcement, UX can change layout and interaction details without changing the architecture. UX cannot move enforcement into UI-only state.
+If PAP-10382 designs show a lower-friction flow that preserves server-side enforcement, UX can change layout and
+interaction details without changing the architecture. UX cannot move enforcement into UI-only state.
 
 ## Implementation Phase Contracts
 
@@ -378,10 +433,12 @@ Phase 9 validates the end-to-end release with QA, SecurityEngineer, CloudOpsEngi
 
 - Security sign-off is still pending from PAP-10381.
 - UX sign-off is still pending from PAP-10382.
-- Runtime slot isolation depth is unresolved: process-only may be enough for trusted local dev, but container/sandbox isolation may be required for hosted or untrusted stdio templates.
+- Runtime slot isolation depth is unresolved: process-only may be enough for trusted local dev, but container/sandbox
+  isolation may be required for hosted or untrusted stdio templates.
 - OAuth/resource-bound token handling for remote MCP is deferred beyond managed company secret refs.
 - Plugin tool compatibility needs a staged migration to avoid breaking existing plugin consumers.
-- Policy complexity can grow quickly; MVP must start with explicit allow/block/profile/rate/approval rules before rich ABAC.
+- Policy complexity can grow quickly; MVP must start with explicit allow/block/profile/rate/approval rules before rich
+  ABAC.
 - Audit storage needs retention and pruning rules once volume is known.
 - Large result artifact strategy needs exact storage and UI contracts.
 - Cross-company tests must be present before any gateway route ships.

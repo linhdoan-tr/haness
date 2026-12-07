@@ -39,13 +39,16 @@ The target state from this discussion is simpler:
 
 ## Recommendation In One Sentence
 
-Move Paperclip to semver-compatible calendar versioning, auto-publish canaries from `master`, promote stable from a chosen tested commit, and use npm trusted publishing plus GitHub environments so no long-lived npm or LLM token needs to live in Actions.
+Move Paperclip to semver-compatible calendar versioning, auto-publish canaries from `master`, promote stable from a
+chosen tested commit, and use npm trusted publishing plus GitHub environments so no long-lived npm or LLM token needs to
+live in Actions.
 
 ## Core Decisions
 
 ### 1. Use calendar versions, but keep semver syntax
 
-The repo and npm tooling still assume semver-shaped version strings in many places. That does not mean Paperclip must keep semver as a product policy. It does mean the version format should remain semver-valid.
+The repo and npm tooling still assume semver-shaped version strings in many places. That does not mean Paperclip must
+keep semver as a product policy. It does mean the version format should remain semver-valid.
 
 Recommended format:
 
@@ -68,9 +71,9 @@ Important constraints:
 
 - the middle numeric slot should be `MDD`, where `M` is the month and `DD` is the zero-padded day
 - `2026.03.17` is not the format to use
-  - numeric semver identifiers do not allow leading zeroes
+    - numeric semver identifiers do not allow leading zeroes
 - `2026.3.17.1` is not the format to use
-  - semver has three numeric components, not four
+    - semver has three numeric components, not four
 - the practical semver-safe equivalent is `2026.317.0-canary.8`
 
 This is effectively CalVer on semver rails.
@@ -85,7 +88,8 @@ That tradeoff is probably acceptable for Paperclip, but it should be explicit:
 - release notes become the compatibility signal
 - downstream users should prefer exact pins or deliberate upgrades
 
-This is especially relevant for public library packages like `@paperclipai/shared`, `@paperclipai/db`, and the adapter packages.
+This is especially relevant for public library packages like `@paperclipai/shared`, `@paperclipai/db`, and the adapter
+packages.
 
 ### 3. Drop release branches for normal publishing
 
@@ -123,8 +127,8 @@ Because of that, the stable workflow should take a source ref, not just a bump t
 Recommended stable input:
 
 - `source_ref`
-  - commit SHA, or
-  - a canary git tag such as `canary/v2026.317.1-canary.8`
+    - commit SHA, or
+    - a canary git tag such as `canary/v2026.317.1-canary.8`
 
 ### 5. Only stable releases get release notes, tags, and GitHub Releases
 
@@ -181,13 +185,13 @@ Recommended environments:
 Recommended policy:
 
 - `npm-canary`
-  - allowed branch: `master`
-  - no human reviewer required
+    - allowed branch: `master`
+    - no human reviewer required
 - `npm-stable`
-  - allowed branch: `master`
-  - required reviewer enabled
-  - prevent self-review enabled
-  - admin bypass disabled
+    - allowed branch: `master`
+    - required reviewer enabled
+    - prevent self-review enabled
+    - admin bypass disabled
 
 Stable should require an explicit second human gate even if the workflow is manually dispatched.
 
@@ -199,7 +203,8 @@ Add or tighten `CODEOWNERS` coverage for:
 - `scripts/release*`
 - `doc/RELEASING.md`
 
-This matters because trusted publishing authorizes a workflow file. The biggest remaining risk is not secret exfiltration from forks. It is a maintainer-approved change to the release workflow itself.
+This matters because trusted publishing authorizes a workflow file. The biggest remaining risk is not secret
+exfiltration from forks. It is a maintainer-approved change to the release workflow itself.
 
 #### 4. Remove traditional npm token access after OIDC works
 
@@ -365,7 +370,8 @@ Recommended implementation order:
 2. replace version computation with a small explicit versioning script
 3. if Changesets keeps fighting the model, remove it from release publishing entirely
 
-Paperclip's release problem is now "publish the whole fixed package set at one explicit version", not "derive the next semantic bump from human intent".
+Paperclip's release problem is now "publish the whole fixed package set at one explicit version", not "derive the next
+semantic bump from human intent".
 
 ### 4. Add a dedicated versioning script
 
@@ -477,12 +483,15 @@ Paperclip should adopt this model:
 - no npm automation token in GitHub Actions
 - npm trusted publishing plus GitHub environments for release security
 
-That gets rid of the annoying part of semver without fighting npm, makes canaries cheap, keeps stables deliberate, and materially improves the security posture of the public repository.
+That gets rid of the annoying part of semver without fighting npm, makes canaries cheap, keeps stables deliberate, and
+materially improves the security posture of the public repository.
 
 ## External References
 
 - npm trusted publishing: https://docs.npmjs.com/trusted-publishers/
 - npm dist-tags: https://docs.npmjs.com/adding-dist-tags-to-packages/
 - npm semantic versioning guidance: https://docs.npmjs.com/about-semantic-versioning/
-- GitHub environments and deployment protection rules: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
-- GitHub secrets behavior for forks: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
+- GitHub environments and deployment protection
+  rules: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+- GitHub secrets behavior for
+  forks: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets

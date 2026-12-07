@@ -18,7 +18,10 @@
   "capabilities": {
     "schema": "paperclip.prp.capabilities.v1",
     "sessionReusePolicy": "new_per_run",
-    "driver": { "kind": "fake", "version": "1.0.0" },
+    "driver": {
+      "kind": "fake",
+      "version": "1.0.0"
+    },
     "steer": true,
     "interrupt": true,
     "resume": true,
@@ -34,7 +37,9 @@
       "controllerSeq": 1,
       "type": "run.prepare",
       "issuedAt": "2026-08-07T12:00:00.000Z",
-      "payload": { "workspace": "fixture" }
+      "payload": {
+        "workspace": "fixture"
+      }
     },
     {
       "schema": "paperclip.prp.command.v1",
@@ -42,7 +47,9 @@
       "controllerSeq": 2,
       "type": "session.open",
       "issuedAt": "2026-08-07T12:00:00.010Z",
-      "payload": { "reuse": "new_per_run" }
+      "payload": {
+        "reuse": "new_per_run"
+      }
     },
     {
       "schema": "paperclip.prp.command.v1",
@@ -50,7 +57,9 @@
       "controllerSeq": 3,
       "type": "turn.start",
       "issuedAt": "2026-08-07T12:00:00.020Z",
-      "payload": { "text": "Inspect the fixture" }
+      "payload": {
+        "text": "Inspect the fixture"
+      }
     }
   ],
   "events": [
@@ -66,7 +75,9 @@
       "schemaVersion": 1,
       "priority": 1,
       "emittedAt": "2026-08-07T12:00:00.030Z",
-      "payload": { "phase": "workspace_preparing" }
+      "payload": {
+        "phase": "workspace_preparing"
+      }
     },
     {
       "schema": "paperclip.prp.event.v1",
@@ -80,7 +91,9 @@
       "schemaVersion": 1,
       "priority": 0,
       "emittedAt": "2026-08-07T12:00:00.040Z",
-      "payload": { "driverSessionId": "driver_replay_happy" }
+      "payload": {
+        "driverSessionId": "driver_replay_happy"
+      }
     },
     {
       "schema": "paperclip.prp.event.v1",
@@ -111,7 +124,10 @@
       "schemaVersion": 1,
       "priority": 1,
       "emittedAt": "2026-08-07T12:00:00.060Z",
-      "payload": { "kind": "assistant_message", "text": "" }
+      "payload": {
+        "kind": "assistant_message",
+        "text": ""
+      }
     },
     {
       "schema": "paperclip.prp.event.v1",
@@ -127,7 +143,9 @@
       "schemaVersion": 1,
       "priority": 2,
       "emittedAt": "2026-08-07T12:00:00.070Z",
-      "payload": { "text": "Validated fixture. " }
+      "payload": {
+        "text": "Validated fixture. "
+      }
     },
     {
       "schema": "paperclip.prp.event.v1",
@@ -143,7 +161,10 @@
       "schemaVersion": 1,
       "priority": 1,
       "emittedAt": "2026-08-07T12:00:00.080Z",
-      "payload": { "kind": "assistant_message", "text": "Validated fixture. Replay complete." }
+      "payload": {
+        "kind": "assistant_message",
+        "text": "Validated fixture. Replay complete."
+      }
     },
     {
       "schema": "paperclip.prp.event.v1",
@@ -169,7 +190,12 @@
           "remainingWork": []
         },
         "evidence": [],
-        "verification": [{ "commandOrCheck": "fixture replay", "status": "passed" }],
+        "verification": [
+          {
+            "commandOrCheck": "fixture replay",
+            "status": "passed"
+          }
+        ],
         "attentionRequests": [],
         "artifacts": []
       }
@@ -223,7 +249,12 @@
       "remainingWork": []
     },
     "evidence": [],
-    "verification": [{ "commandOrCheck": "fixture replay", "status": "passed" }],
+    "verification": [
+      {
+        "commandOrCheck": "fixture replay",
+        "status": "passed"
+      }
+    ],
     "attentionRequests": [],
     "artifacts": []
   }

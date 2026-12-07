@@ -1,171 +1,219 @@
 import assert from 'node:assert/strict';
-import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import {
+    closeSync,
+    constants,
+    fstatSync,
+    lstatSync,
+    openSync,
+    readdirSync,
+    readFileSync,
+    readSync,
+    realpathSync,
+    statSync,
+    writeFileSync
+} from 'node:fs';
+import {basename, dirname, join} from 'node:path';
 
 // Keep public-package lifecycle code off the verification host. Resolve and
 // cache the public npm graph without scripts, then execute it offline.
 export const GROK_PUBLIC_INSTALL_IMAGE =
-  'node:24-trixie@sha256:be40f6a87b9b22215ddb20da0a2320a5c6d583fe3ee3b0024d9fa4f05b40c8fd';
+    'node:24-trixie@sha256:be40f6a87b9b22215ddb20da0a2320a5c6d583fe3ee3b0024d9fa4f05b40c8fd';
 // Complete the scripts-disabled install without resolving the graph again.
 export const GROK_PUBLIC_INSTALL_LIFECYCLE = [
-  'npm', 'rebuild', '--offline', '--ignore-scripts=false', '--dangerously-allow-all-scripts',
+    'npm', 'rebuild', '--offline', '--ignore-scripts=false', '--dangerously-allow-all-scripts',
 ];
 
 export function grokPublicInstallVersion(sourceRevision) {
-  assert.match(sourceRevision, /^[a-f0-9]{40}$/);
-  // An all-numeric hash with a leading zero is not a valid numeric prerelease.
-  return `0.0.0-grok-verify.g${sourceRevision.slice(0, 12)}`;
+    assert.match(sourceRevision, /^[a-f0-9]{40}$/);
+    // An all-numeric hash with a leading zero is not a valid numeric prerelease.
+    return `0.0.0-grok-verify.g${sourceRevision.slice(0, 12)}`;
 }
 
-export function runMacInitialInstallWithDiagnostics(install, { sourceRevision, platform, architecture, cacheDirectory, receiptPath }) {
-  const started = performance.now();
-  try {
-    return install();
-  } catch (error) {
+export function runMacInitialInstallWithDiagnostics(install, {
+    sourceRevision,
+    platform,
+    architecture,
+    cacheDirectory,
+    receiptPath
+}) {
+    const started = performance.now();
     try {
-      const phases = new Set(['npm', 'load', 'config', 'command', 'idealTree', 'reify', 'build', 'extract', 'unpack', 'fetch', 'audit', 'cache', 'arborist', 'metavuln']);
-      const operations = new Set(['load', 'install', 'init', 'userRequests', 'buildDeps', 'inflate', 'fixDepFlags', 'diffTrees', 'loadTrees', 'retireShallow', 'markDeleted', 'loadBundles', 'unpack', 'unretire', 'build', 'trash', 'save', 'audit', 'manifest', 'failed']);
-      const safePhase = value => {
-        const [phase, detail] = value.split(':');
-        return phases.has(phase) ? phase + (operations.has(detail) ? ':' + detail : '') : null;
-      };
-      const tails = [];
-      try {
-        const logs = join(cacheDirectory, '_logs');
-        assert.equal(realpathSync(logs), logs);
-        for (const name of readdirSync(logs).filter(name => /^[0-9TZ_.:-]+-(?:debug-\d+\.log|timing\.json)$/.test(name)).sort().slice(-2)) {
-          const file = join(logs, name);
-          if (!lstatSync(file).isFile()) continue;
-          const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-          try {
-            const stat = fstatSync(fd);
-            assert.ok(stat.isFile());
-            const size = stat.size;
-            const bytes = Buffer.alloc(Math.min(size, 16 * 1024));
-            const length = readSync(fd, bytes, 0, bytes.length, Math.max(0, size - bytes.length));
-            const text = bytes.subarray(0, length).toString('utf8');
-            const entries = [];
-            if (name.endsWith('-timing.json')) {
-              if (size > bytes.length) continue;
-              const timing = JSON.parse(text);
-              for (const [key, duration] of Object.entries(timing.timers ?? {})) {
-                const phase = safePhase(key);
-                if (phase && Number.isFinite(duration) && duration >= 0) entries.push({ phase, durationMilliseconds: duration });
-              }
-            } else {
-              for (const line of text.split('\n')) {
-                const match = line.match(/^\d+\s+(timing|silly|verbose|http)\s+(\S+)(?:\s+(\S+))?/);
-                if (!match) continue;
-                const phase = safePhase(match[2]);
-                if (!phase) continue;
-                const entry = { level: match[1], phase };
-                if (operations.has(match[3])) entry.operation = match[3];
-                const duration = line.match(/^\d+\s+timing\s+\S+\s+Completed in (\d{1,10})ms\s*$/);
-                if (duration) entry.durationMilliseconds = Number(duration[1]);
-                if (match[1] === 'http') {
-                  const response = line.match(/^\d+\s+http\s+fetch\s+(GET|POST|PUT|DELETE|HEAD)\s+(\d{3})\s+/);
-                  if (response) {
-                    entry.method = response[1]; entry.status = Number(response[2]);
-                    const fetched = line.match(/\s(\d{1,10})ms(?:\s+\(cache (?:hit|miss|revalidated|updated)\))?\s*$/);
-                    if (fetched) entry.durationMilliseconds = Number(fetched[1]);
-                  }
+        return install();
+    } catch (error) {
+        try {
+            const phases = new Set(['npm', 'load', 'config', 'command', 'idealTree', 'reify', 'build', 'extract', 'unpack', 'fetch', 'audit', 'cache', 'arborist', 'metavuln']);
+            const operations = new Set(['load', 'install', 'init', 'userRequests', 'buildDeps', 'inflate', 'fixDepFlags', 'diffTrees', 'loadTrees', 'retireShallow', 'markDeleted', 'loadBundles', 'unpack', 'unretire', 'build', 'trash', 'save', 'audit', 'manifest', 'failed']);
+            const safePhase = value => {
+                const [phase, detail] = value.split(':');
+                return phases.has(phase) ? phase + (operations.has(detail) ? ':' + detail : '') : null;
+            };
+            const tails = [];
+            try {
+                const logs = join(cacheDirectory, '_logs');
+                assert.equal(realpathSync(logs), logs);
+                for (const name of readdirSync(logs).filter(name => /^[0-9TZ_.:-]+-(?:debug-\d+\.log|timing\.json)$/.test(name)).sort().slice(-2)) {
+                    const file = join(logs, name);
+                    if (!lstatSync(file).isFile()) continue;
+                    const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+                    try {
+                        const stat = fstatSync(fd);
+                        assert.ok(stat.isFile());
+                        const size = stat.size;
+                        const bytes = Buffer.alloc(Math.min(size, 16 * 1024));
+                        const length = readSync(fd, bytes, 0, bytes.length, Math.max(0, size - bytes.length));
+                        const text = bytes.subarray(0, length).toString('utf8');
+                        const entries = [];
+                        if (name.endsWith('-timing.json')) {
+                            if (size > bytes.length) continue;
+                            const timing = JSON.parse(text);
+                            for (const [key, duration] of Object.entries(timing.timers ?? {})) {
+                                const phase = safePhase(key);
+                                if (phase && Number.isFinite(duration) && duration >= 0) entries.push({
+                                    phase,
+                                    durationMilliseconds: duration
+                                });
+                            }
+                        } else {
+                            for (const line of text.split('\n')) {
+                                const match = line.match(/^\d+\s+(timing|silly|verbose|http)\s+(\S+)(?:\s+(\S+))?/);
+                                if (!match) continue;
+                                const phase = safePhase(match[2]);
+                                if (!phase) continue;
+                                const entry = {level: match[1], phase};
+                                if (operations.has(match[3])) entry.operation = match[3];
+                                const duration = line.match(/^\d+\s+timing\s+\S+\s+Completed in (\d{1,10})ms\s*$/);
+                                if (duration) entry.durationMilliseconds = Number(duration[1]);
+                                if (match[1] === 'http') {
+                                    const response = line.match(/^\d+\s+http\s+fetch\s+(GET|POST|PUT|DELETE|HEAD)\s+(\d{3})\s+/);
+                                    if (response) {
+                                        entry.method = response[1];
+                                        entry.status = Number(response[2]);
+                                        const fetched = line.match(/\s(\d{1,10})ms(?:\s+\(cache (?:hit|miss|revalidated|updated)\))?\s*$/);
+                                        if (fetched) entry.durationMilliseconds = Number(fetched[1]);
+                                    }
+                                }
+                                entries.push(entry);
+                            }
+                        }
+                        tails.push({
+                            kind: name.endsWith('-timing.json') ? 'npm-timing' : 'npm-debug',
+                            truncated: size > bytes.length || entries.length > 32,
+                            entries: entries.slice(-32)
+                        });
+                    } finally {
+                        closeSync(fd);
+                    }
                 }
-                entries.push(entry);
-              }
+            } catch {
             }
-            tails.push({ kind: name.endsWith('-timing.json') ? 'npm-timing' : 'npm-debug', truncated: size > bytes.length || entries.length > 32, entries: entries.slice(-32) });
-          } finally { closeSync(fd); }
+            const codes = new Set(['ETIMEDOUT', 'ENOENT', 'EACCES', 'EPERM', 'ENOMEM', 'ENOBUFS', 'EIO', 'EPIPE', 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER']);
+            const signals = new Set(['SIGTERM', 'SIGKILL', 'SIGABRT', 'SIGINT', 'SIGHUP', 'SIGQUIT', 'SIGSEGV', 'SIGBUS']);
+            writeFileSync(receiptPath, JSON.stringify({
+                schema: 'paperclip.runner.mac-public-install-failure.v1',
+                sourceRevision,
+                platform,
+                architecture,
+                phase: 'initial-npm-install',
+                outcome: 'FAILED',
+                qualified: false,
+                runtimeNotAttempted: true,
+                providerCalls: 0,
+                elapsedMilliseconds: Math.round(performance.now() - started),
+                timeoutMilliseconds: 600000,
+                error: {
+                    code: codes.has(error?.code) ? error.code : null,
+                    status: Number.isInteger(error?.status) ? error.status : null,
+                    signal: signals.has(error?.signal) ? error.signal : null,
+                    errno: Number.isInteger(error?.errno) ? error.errno : null
+                },
+                npmDiagnosticTail: tails
+            }, null, 2) + '\n');
+        } catch {
         }
-      } catch {}
-      const codes = new Set(['ETIMEDOUT', 'ENOENT', 'EACCES', 'EPERM', 'ENOMEM', 'ENOBUFS', 'EIO', 'EPIPE', 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER']);
-      const signals = new Set(['SIGTERM', 'SIGKILL', 'SIGABRT', 'SIGINT', 'SIGHUP', 'SIGQUIT', 'SIGSEGV', 'SIGBUS']);
-      writeFileSync(receiptPath, JSON.stringify({ schema: 'paperclip.runner.mac-public-install-failure.v1',
-        sourceRevision, platform, architecture, phase: 'initial-npm-install', outcome: 'FAILED', qualified: false,
-        runtimeNotAttempted: true, providerCalls: 0, elapsedMilliseconds: Math.round(performance.now() - started), timeoutMilliseconds: 600000,
-        error: { code: codes.has(error?.code) ? error.code : null, status: Number.isInteger(error?.status) ? error.status : null,
-          signal: signals.has(error?.signal) ? error.signal : null, errno: Number.isInteger(error?.errno) ? error.errno : null },
-        npmDiagnosticTail: tails }, null, 2) + '\n');
-    } catch {}
-    throw error;
-  }
+        throw error;
+    }
 }
 
 export function macNodeHeadersDirectory(nodeExecutable, nodeVersion) {
-  assert.match(nodeVersion, /^\d+\.\d+\.\d+$/, 'Executing Node must have an exact release version');
-  const executable = realpathSync(nodeExecutable);
-  assert.equal(basename(executable), 'node', 'Node SDK must belong to the executing Node binary');
-  assert.ok(statSync(executable).isFile(), 'Executing Node must be a regular file');
-  const prefix = realpathSync(join(dirname(executable), '..'));
-  const include = join(prefix, 'include/node');
-  for (const name of ['node.h', 'node_version.h']) {
-    const header = join(include, name);
-    assert.equal(realpathSync(header), header, 'Node SDK headers must remain inside the executing Node prefix');
-    assert.ok(statSync(header).isFile(), 'Node SDK headers must be regular files');
-  }
-  assert.match(readFileSync(join(include, 'node.h'), 'utf8'), /#\s*include\s+"node_version\.h"/, 'Node SDK must include its version header');
-  const versionHeader = readFileSync(join(include, 'node_version.h'), 'utf8');
-  const versions = ['MAJOR', 'MINOR', 'PATCH'].map(part => {
-    const matches = [...versionHeader.matchAll(new RegExp('^#\\s*define\\s+NODE_' + part + '_VERSION\\s+(\\d+)\\s*$', 'gm'))];
-    assert.equal(matches.length, 1, 'Node SDK must declare one ' + part.toLowerCase() + ' version');
-    return matches[0][1];
-  });
-  assert.equal(versions.join('.'), nodeVersion, 'Node SDK version must match the executing Node');
-  return prefix;
+    assert.match(nodeVersion, /^\d+\.\d+\.\d+$/, 'Executing Node must have an exact release version');
+    const executable = realpathSync(nodeExecutable);
+    assert.equal(basename(executable), 'node', 'Node SDK must belong to the executing Node binary');
+    assert.ok(statSync(executable).isFile(), 'Executing Node must be a regular file');
+    const prefix = realpathSync(join(dirname(executable), '..'));
+    const include = join(prefix, 'include/node');
+    for (const name of ['node.h', 'node_version.h']) {
+        const header = join(include, name);
+        assert.equal(realpathSync(header), header, 'Node SDK headers must remain inside the executing Node prefix');
+        assert.ok(statSync(header).isFile(), 'Node SDK headers must be regular files');
+    }
+    assert.match(readFileSync(join(include, 'node.h'), 'utf8'), /#\s*include\s+"node_version\.h"/, 'Node SDK must include its version header');
+    const versionHeader = readFileSync(join(include, 'node_version.h'), 'utf8');
+    const versions = ['MAJOR', 'MINOR', 'PATCH'].map(part => {
+        const matches = [...versionHeader.matchAll(new RegExp('^#\\s*define\\s+NODE_' + part + '_VERSION\\s+(\\d+)\\s*$', 'gm'))];
+        assert.equal(matches.length, 1, 'Node SDK must declare one ' + part.toLowerCase() + ' version');
+        return matches[0][1];
+    });
+    assert.equal(versions.join('.'), nodeVersion, 'Node SDK version must match the executing Node');
+    return prefix;
 }
 
 // Inspect the actual npm archive, independently of the staging helper.
 export function assertNoBundledCodexPayloads(entries) {
-  assert.ok(Array.isArray(entries) && entries.length > 0, 'Packed package must have tar members');
-  for (const entry of entries) {
-    assert.equal(typeof entry, 'string');
-    assert.ok(!entry.startsWith('/') && !entry.split('/').includes('..'), 'Tar member must remain inside the package');
-    assert.doesNotMatch(entry, /(?:^|\/)node_modules\/@openai\/codex-(?:linux|darwin|win32)-(?:x64|arm64)(?:\/|$)/,
-      'Paperclip tarballs must not bundle Codex platform packages');
-    assert.doesNotMatch(entry, /(?:^|\/)node_modules\/@openai\/codex\/vendor(?:\/|$)/,
-      'Paperclip tarballs must not bundle the Codex wrapper vendor payload');
-    if (!entry.endsWith('/')) assert.doesNotMatch(entry, /(?:^|\/)codex(?:\.exe)?$/,
-      'Paperclip tarballs must not bundle native Codex executables');
-  }
+    assert.ok(Array.isArray(entries) && entries.length > 0, 'Packed package must have tar members');
+    for (const entry of entries) {
+        assert.equal(typeof entry, 'string');
+        assert.ok(!entry.startsWith('/') && !entry.split('/').includes('..'), 'Tar member must remain inside the package');
+        assert.doesNotMatch(entry, /(?:^|\/)node_modules\/@openai\/codex-(?:linux|darwin|win32)-(?:x64|arm64)(?:\/|$)/,
+            'Paperclip tarballs must not bundle Codex platform packages');
+        assert.doesNotMatch(entry, /(?:^|\/)node_modules\/@openai\/codex\/vendor(?:\/|$)/,
+            'Paperclip tarballs must not bundle the Codex wrapper vendor payload');
+        if (!entry.endsWith('/')) assert.doesNotMatch(entry, /(?:^|\/)codex(?:\.exe)?$/,
+            'Paperclip tarballs must not bundle native Codex executables');
+    }
 }
 
 // Verify every host payload against its own official npm provenance, including
 // independent legacy closures. The selected native runtime is pinned below.
 export function assertInstalledCodexPlatformProvenance(lock, installed, target) {
-  assert.match(target, /^(linux|darwin|win32)-(x64|arm64)$/);
-  assert.ok(Array.isArray(installed) && installed.length > 0, 'Consumer must install its host Codex platform package');
-  const alias = `@openai/codex-${target}`;
-  for (const { path, manifest } of installed) {
-    assert.ok(path.endsWith(`/node_modules/${alias}`) || path === `node_modules/${alias}`,
-      'Consumer must contain only the host Codex platform payload');
-    const version = manifest.version;
-    assert.ok(typeof version === 'string' && version.endsWith('-' + target)
-      && /^\d+\.\d+\.\d+$/.test(version.slice(0, -target.length - 1)), 'Installed Codex platform must declare an exact host version');
-    assert.ok([alias, '@openai/codex'].includes(manifest.name), 'Installed Codex platform package identity must match its alias');
-    const [os, cpu] = target.split('-');
-    assert.deepEqual(manifest.os, [os]);
-    assert.deepEqual(manifest.cpu, [cpu]);
-    const entry = lock.packages?.[path];
-    assert.ok(entry, 'Installed Codex platform must have a consumer lock entry');
-    assert.notEqual(entry.inBundle, true, 'Codex platform package must be downloaded, not bundled');
-    assert.notEqual(entry.link, true, 'Codex platform package must not be a local link');
-    assert.equal(entry.version, version, 'Consumer lock must pin the host Codex platform version');
-    const url = new URL(entry.resolved);
-    assert.equal(url.protocol, 'https:');
-    assert.equal(url.host, 'registry.npmjs.org', 'Codex platform must resolve from official npm');
-    assert.equal(url.username + url.password + url.search + url.hash, '', 'Codex npm URL must not have credentials or modifiers');
-    assert.equal(decodeURIComponent(url.pathname), `/@openai/codex/-/codex-${version}.tgz`, 'Codex platform must use its exact official npm tarball');
-    assert.match(entry.integrity ?? '', /^sha512-[A-Za-z0-9+/]+={0,2}$/, 'Codex platform must have npm integrity');
-    assert.equal(Buffer.from(entry.integrity.slice(7), 'base64').length, 64, 'Codex npm integrity must be a SHA-512 digest');
-  }
-  return { codexConsumerHostOnly: true, codexConsumerPlatform: target, codexPlatformPackageSource: 'official npm',
-    codexPlatformPackages: installed.map(({ path, manifest }) => ({ path, name: manifest.name, version: manifest.version,
-      resolved: lock.packages[path].resolved, integrity: lock.packages[path].integrity, inBundle: false })) };
+    assert.match(target, /^(linux|darwin|win32)-(x64|arm64)$/);
+    assert.ok(Array.isArray(installed) && installed.length > 0, 'Consumer must install its host Codex platform package');
+    const alias = `@openai/codex-${target}`;
+    for (const {path, manifest} of installed) {
+        assert.ok(path.endsWith(`/node_modules/${alias}`) || path === `node_modules/${alias}`,
+            'Consumer must contain only the host Codex platform payload');
+        const version = manifest.version;
+        assert.ok(typeof version === 'string' && version.endsWith('-' + target)
+            && /^\d+\.\d+\.\d+$/.test(version.slice(0, -target.length - 1)), 'Installed Codex platform must declare an exact host version');
+        assert.ok([alias, '@openai/codex'].includes(manifest.name), 'Installed Codex platform package identity must match its alias');
+        const [os, cpu] = target.split('-');
+        assert.deepEqual(manifest.os, [os]);
+        assert.deepEqual(manifest.cpu, [cpu]);
+        const entry = lock.packages?.[path];
+        assert.ok(entry, 'Installed Codex platform must have a consumer lock entry');
+        assert.notEqual(entry.inBundle, true, 'Codex platform package must be downloaded, not bundled');
+        assert.notEqual(entry.link, true, 'Codex platform package must not be a local link');
+        assert.equal(entry.version, version, 'Consumer lock must pin the host Codex platform version');
+        const url = new URL(entry.resolved);
+        assert.equal(url.protocol, 'https:');
+        assert.equal(url.host, 'registry.npmjs.org', 'Codex platform must resolve from official npm');
+        assert.equal(url.username + url.password + url.search + url.hash, '', 'Codex npm URL must not have credentials or modifiers');
+        assert.equal(decodeURIComponent(url.pathname), `/@openai/codex/-/codex-${version}.tgz`, 'Codex platform must use its exact official npm tarball');
+        assert.match(entry.integrity ?? '', /^sha512-[A-Za-z0-9+/]+={0,2}$/, 'Codex platform must have npm integrity');
+        assert.equal(Buffer.from(entry.integrity.slice(7), 'base64').length, 64, 'Codex npm integrity must be a SHA-512 digest');
+    }
+    return {
+        codexConsumerHostOnly: true, codexConsumerPlatform: target, codexPlatformPackageSource: 'official npm',
+        codexPlatformPackages: installed.map(({path, manifest}) => ({
+            path, name: manifest.name, version: manifest.version,
+            resolved: lock.packages[path].resolved, integrity: lock.packages[path].integrity, inBundle: false
+        }))
+    };
 }
 
 // Execute this in the existing offline public consumer, never in the checkout.
 // The public index and returned command must both come from the installed graph.
 export function installedClaudeProbeSource(indexPath) {
-  return `
+    return `
     import assert from 'node:assert/strict';
     import { pathToFileURL } from 'node:url';
     assert.equal(process.env.PAPERCLIP_ACPX_PROVIDER_PACKAGE_ROOT, undefined);
@@ -178,8 +226,8 @@ export function installedClaudeProbeSource(indexPath) {
   `;
 }
 
-export function installedCodexProbeSource(indexPath, consumerRoot, expectedVersion, { nativeCodex = false } = {}) {
-  return `
+export function installedCodexProbeSource(indexPath, consumerRoot, expectedVersion, {nativeCodex = false} = {}) {
+    return `
     import assert from 'node:assert/strict';
     import { execFileSync } from 'node:child_process';
     import { createHash } from 'node:crypto';
@@ -292,15 +340,15 @@ export function installedCodexProbeSource(indexPath, consumerRoot, expectedVersi
 }
 
 export function assertInstalledNativeConsumerContinuity(before, after) {
-  for (const field of ['lockSha256', 'runnerSha256', 'codexCommandSha256', 'codexNativeExecutableSha256']) {
-    if (!/^[a-f0-9]{64}$/.test(before[field]) || before[field] !== after[field]) {
-      throw new Error(`Installed native host startup changed ${field}`);
+    for (const field of ['lockSha256', 'runnerSha256', 'codexCommandSha256', 'codexNativeExecutableSha256']) {
+        if (!/^[a-f0-9]{64}$/.test(before[field]) || before[field] !== after[field]) {
+            throw new Error(`Installed native host startup changed ${field}`);
+        }
     }
-  }
 }
 
 export function installedDaemonProbeSource(outputRoot, consumerRoot, sourceRevision) {
-  return `
+    return `
     import assert from 'node:assert/strict';
     import { createHash } from 'node:crypto';
     import { execFileSync } from 'node:child_process';
@@ -344,43 +392,55 @@ export function installedDaemonProbeSource(outputRoot, consumerRoot, sourceRevis
 }
 
 export function macPublicInstallLifecycleProfile(ownedRoot) {
-  if (!ownedRoot.startsWith('/') || ownedRoot.includes('\0')) throw new Error('Mac lifecycle requires an absolute owned root');
-  return `(version 1)\n(allow default)\n(deny network*)\n(deny file-write* (require-all (require-not (subpath ${JSON.stringify(ownedRoot)})) (require-not (literal "/dev/null"))))\n`;
+    if (!ownedRoot.startsWith('/') || ownedRoot.includes('\0')) throw new Error('Mac lifecycle requires an absolute owned root');
+    return `(version 1)\n(allow default)\n(deny network*)\n(deny file-write* (require-all (require-not (subpath ${JSON.stringify(ownedRoot)})) (require-not (literal "/dev/null"))))\n`;
 }
 
 export function macInstalledStartupProbeSource(consumerRoot, serverRoot, runnerDigest, helperPath) {
-  if (!/^sha256:[a-f0-9]{64}$/.test(runnerDigest)) throw new Error('Installed Mac startup requires the verified SHA-256 manifest identity');
-  return `import { probeInstalledCodexStartup } from ${JSON.stringify(helperPath)};
+    if (!/^sha256:[a-f0-9]{64}$/.test(runnerDigest)) throw new Error('Installed Mac startup requires the verified SHA-256 manifest identity');
+    return `import { probeInstalledCodexStartup } from ${JSON.stringify(helperPath)};
     console.log(JSON.stringify(await probeInstalledCodexStartup({consumerRoot:${JSON.stringify(consumerRoot)},
       serverRoot:${JSON.stringify(serverRoot)},expectedRunnerSha256:${JSON.stringify(runnerDigest.slice(7))}})));`;
 }
 
-export function grokConsumerDockerArgs({ assets, consumer, cache, command, uid, gid, download = false, prerequisite, temporarySizeMiB = 256, temporaryExecutable = false, platform = 'linux/amd64' }) {
-  if (!['linux/amd64', 'linux/arm64'].includes(platform)) throw new Error('Public-install verification requires a supported native Linux platform');
-  if (!Number.isSafeInteger(uid) || uid <= 0 || !Number.isSafeInteger(gid) || gid <= 0) {
-    throw new Error('Public-install verification requires an unprivileged host user');
-  }
-  if (!Number.isSafeInteger(temporarySizeMiB) || temporarySizeMiB < 256 || temporarySizeMiB > 2048) {
-    throw new Error('Public-install temporary storage must be bounded between 256 and 2048 MiB');
-  }
-  if (typeof temporaryExecutable !== 'boolean' || (temporaryExecutable && download)) {
-    throw new Error('Executable runtime snapshots require an offline verification sandbox');
-  }
-  return [
-    'run', '--rm', '--platform', platform,
-    '--user', `${uid}:${gid}`, '--read-only',
-    '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
-    '--pids-limit', '256', '--memory', '3g',
-    '--network', download ? 'bridge' : 'none',
-    '--tmpfs', `/tmp:rw,nosuid,nodev,${temporaryExecutable ? 'exec' : 'noexec'},size=${temporarySizeMiB}m,mode=1777`,
-    '--env', 'HOME=/tmp', '--env', 'npm_config_cache=/cache',
-    '--env', 'npm_config_nodedir=/usr/local',
-    '--env', 'npm_config_audit=false', '--env', 'npm_config_fund=false',
-    '--env', `npm_config_ignore_scripts=${download ? 'true' : 'false'}`,
-    '--mount', `type=bind,src=${assets},dst=/packages,readonly`,
-    '--mount', `type=bind,src=${consumer},dst=/consumer`,
-    '--mount', `type=bind,src=${cache},dst=/cache`,
-    ...(prerequisite ? ['--mount', `type=bind,src=${prerequisite},dst=/opt/paperclip/providers/grok/1.0.13/grok,readonly`] : []),
-    '--workdir', '/consumer', GROK_PUBLIC_INSTALL_IMAGE, ...command,
-  ];
+export function grokConsumerDockerArgs({
+                                           assets,
+                                           consumer,
+                                           cache,
+                                           command,
+                                           uid,
+                                           gid,
+                                           download = false,
+                                           prerequisite,
+                                           temporarySizeMiB = 256,
+                                           temporaryExecutable = false,
+                                           platform = 'linux/amd64'
+                                       }) {
+    if (!['linux/amd64', 'linux/arm64'].includes(platform)) throw new Error('Public-install verification requires a supported native Linux platform');
+    if (!Number.isSafeInteger(uid) || uid <= 0 || !Number.isSafeInteger(gid) || gid <= 0) {
+        throw new Error('Public-install verification requires an unprivileged host user');
+    }
+    if (!Number.isSafeInteger(temporarySizeMiB) || temporarySizeMiB < 256 || temporarySizeMiB > 2048) {
+        throw new Error('Public-install temporary storage must be bounded between 256 and 2048 MiB');
+    }
+    if (typeof temporaryExecutable !== 'boolean' || (temporaryExecutable && download)) {
+        throw new Error('Executable runtime snapshots require an offline verification sandbox');
+    }
+    return [
+        'run', '--rm', '--platform', platform,
+        '--user', `${uid}:${gid}`, '--read-only',
+        '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
+        '--pids-limit', '256', '--memory', '3g',
+        '--network', download ? 'bridge' : 'none',
+        '--tmpfs', `/tmp:rw,nosuid,nodev,${temporaryExecutable ? 'exec' : 'noexec'},size=${temporarySizeMiB}m,mode=1777`,
+        '--env', 'HOME=/tmp', '--env', 'npm_config_cache=/cache',
+        '--env', 'npm_config_nodedir=/usr/local',
+        '--env', 'npm_config_audit=false', '--env', 'npm_config_fund=false',
+        '--env', `npm_config_ignore_scripts=${download ? 'true' : 'false'}`,
+        '--mount', `type=bind,src=${assets},dst=/packages,readonly`,
+        '--mount', `type=bind,src=${consumer},dst=/consumer`,
+        '--mount', `type=bind,src=${cache},dst=/cache`,
+        ...(prerequisite ? ['--mount', `type=bind,src=${prerequisite},dst=/opt/paperclip/providers/grok/1.0.13/grok,readonly`] : []),
+        '--workdir', '/consumer', GROK_PUBLIC_INSTALL_IMAGE, ...command,
+    ];
 }

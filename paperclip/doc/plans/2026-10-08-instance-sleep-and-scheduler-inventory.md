@@ -30,14 +30,19 @@ and coordinating background work, connections, and hosting sleep.
 Updated: 2026-10-09. This implementation covers five existing durable queues:
 
 - [x] JOB-04: feedback exports register intent before the export write.
-- [x] JOB-22: completion receipts register intent inside their transaction, including caller-owned and nested transactions. No extra post-commit action is needed from callers.
+- [x] JOB-22: completion receipts register intent inside their transaction, including caller-owned and nested
+  transactions. No extra post-commit action is needed from callers.
 - [x] JOB-23: connection continuations register intent before enqueue.
 - [x] JOB-25: question answers register intent before enqueue.
 - [x] JOB-24: tool receipts and review resolution register intent before enqueue.
-- [x] `createDb` centrally defers delivery wakes until the outer transaction settles. Dedicated child pools share the owning client's signal scope.
-- [x] One scheduler owns pending-work and failure retries. Empty, settled queues have no recurring deadline or database scan.
-- [x] Unresolved local writes prevent idle admission. Recovery probes PostgreSQL's transaction status before scanning the existing queue and clears the hold once both are settled.
-- [x] Tests cover nested commits, rollback, late commit/abort after a lost client response, concurrent writes during a sweep, worker replacement, restart recovery, drain/standby, and shutdown.
+- [x] `createDb` centrally defers delivery wakes until the outer transaction settles. Dedicated child pools share the
+  owning client's signal scope.
+- [x] One scheduler owns pending-work and failure retries. Empty, settled queues have no recurring deadline or database
+  scan.
+- [x] Unresolved local writes prevent idle admission. Recovery probes PostgreSQL's transaction status before scanning
+  the existing queue and clears the hold once both are settled.
+- [x] Tests cover nested commits, rollback, late commit/abort after a lost client response, concurrent writes during a
+  sweep, worker replacement, restart recovery, drain/standby, and shutdown.
 - [ ] Prove the complete instance writer-admission and idle/resume boundary across all other work.
 - [ ] Migrate other actual scheduled work and expose the whole instance's earliest deadline to an external waker.
 - [ ] Verify actual app and database sleep on the hosting providers.
@@ -128,45 +133,45 @@ path. Detailed checklist items remain the implementation and verification record
 
 ### Work that genuinely needs a clock
 
-| Checklist items | Reason time matters | What belongs in the scheduler |
-| --- | --- | --- |
-| JOB-08 Agent timer heartbeats and issue monitors | The user explicitly requested future checks. | The next enabled heartbeat/monitor deadline; none when unconfigured. |
-| JOB-09 Routine cron triggers | A routine must run even without new incoming activity. | Existing `nextRunAt`, retaining catch-up and timezone semantics. |
-| JOB-07 Plugin scheduled jobs | A plugin may declare real recurring work. | Declared job deadlines; plugin load/configuration events update registration. |
-| JOB-29 Backups | A backup guarantee has a time requirement. | The next backup if this instance owns it; otherwise the explicit external backup owner. |
-| JOB-18, JOB-19 Login and setup expiry | An abandoned session/resource must expire even if nobody returns. | Actual expiry and failed-cleanup retry times, only while relevant sessions exist. |
-| JOB-11, JOB-21 Decision and secret/token expiry | Decision deadlines and some deletion/retention obligations are time-based. | Required expiry/scrub deadlines. Check validity synchronously on use regardless of whether physical cleanup ran. |
-| JOB-10 Decision retention | An unchanged item can become old enough to archive. | The next actual retention deadline; immediate change handling and notification delivery are event-driven. |
-| JOB-12, JOB-13 External objects and status cards | Some configured freshness/update policies require future work. | Only time-based refresh/evaluation deadlines; reactive updates use events. |
-| JOB-27, JOB-28 Retries and watchdogs | A retry delay or absence of expected progress can itself require action. | Concrete retry, lease-expiry, monitor, or watchdog deadlines for existing work. |
+| Checklist items                                  | Reason time matters                                                        | What belongs in the scheduler                                                                                    |
+|--------------------------------------------------|----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| JOB-08 Agent timer heartbeats and issue monitors | The user explicitly requested future checks.                               | The next enabled heartbeat/monitor deadline; none when unconfigured.                                             |
+| JOB-09 Routine cron triggers                     | A routine must run even without new incoming activity.                     | Existing `nextRunAt`, retaining catch-up and timezone semantics.                                                 |
+| JOB-07 Plugin scheduled jobs                     | A plugin may declare real recurring work.                                  | Declared job deadlines; plugin load/configuration events update registration.                                    |
+| JOB-29 Backups                                   | A backup guarantee has a time requirement.                                 | The next backup if this instance owns it; otherwise the explicit external backup owner.                          |
+| JOB-18, JOB-19 Login and setup expiry            | An abandoned session/resource must expire even if nobody returns.          | Actual expiry and failed-cleanup retry times, only while relevant sessions exist.                                |
+| JOB-11, JOB-21 Decision and secret/token expiry  | Decision deadlines and some deletion/retention obligations are time-based. | Required expiry/scrub deadlines. Check validity synchronously on use regardless of whether physical cleanup ran. |
+| JOB-10 Decision retention                        | An unchanged item can become old enough to archive.                        | The next actual retention deadline; immediate change handling and notification delivery are event-driven.        |
+| JOB-12, JOB-13 External objects and status cards | Some configured freshness/update policies require future work.             | Only time-based refresh/evaluation deadlines; reactive updates use events.                                       |
+| JOB-27, JOB-28 Retries and watchdogs             | A retry delay or absence of expected progress can itself require action.   | Concrete retry, lease-expiry, monitor, or watchdog deadlines for existing work.                                  |
 
 ### Work whose normal path should stop polling
 
-| Checklist items | Preferred normal trigger | Clock-driven remainder or qualification |
-| --- | --- | --- |
-| JOB-04 Feedback exports | Committed export enqueue. | Backoff after delivery failure and durable recovery of outstanding exports. No empty five-second scan. |
-| JOB-22 Chat completion delivery | Committed task completion/update. An existing postcommit fast path is already present. | Delivery retries and recovery; the current fast path is best-effort, so prove replacement reliability before removing its sweep. |
-| JOB-23 Connection continuation delivery | Committed connection availability/change and pending continuation enqueue. | Failed-delivery retry/claim recovery. |
-| JOB-25 Question response delivery | Committed user answer. | Retry/claim expiry while delivery is outstanding. |
-| JOB-24 Tool action reviews and deliveries | Committed approval/rejection or action enqueue. | Review expiry and delivery retries. |
-| JOB-26 Cost accounting | Arrival or durable capture of a usage receipt/result. | Recovery of unresolved receipts/reservations and failed writes. Accounting debt cannot be dropped. |
-| JOB-05 MCP and Dot events | Committed source event or subscription change. | Delivery retries and required expiry cleanup. |
-| JOB-01 Chat reconciliation | Incoming message, committed publication, or endpoint configuration change. | Split its lanes: delivery retry and missed-event recovery are temporal; socket ownership is NET work. |
-| JOB-02 Email reconciliation | Verified webhook, outgoing send, or endpoint configuration change. | Retry and provider catch-up guarantees; socket reception and catch-up are NET-01/NET-02. |
-| JOB-03 Browser-use cleanup | Browser/session lifecycle change. | Register actual idle/expiry/reconciliation deadlines while sessions exist; active leases remain protected. |
-| JOB-06 Execution-control reconciliation | Execution state transitions and committed control requests. | Timeout, lease-expiry, abandoned-operation, and failed-delivery recovery. Split the lanes before changing cadence. |
-| JOB-14 GitHub events and continuity | Verified webhook and connection lifecycle change where supported. | Credential deadlines; bounded polling only for providers/events without adequate push or replay guarantees. |
-| JOB-15 Merge confirmations | Verified merge event for an outstanding candidate. | Bounded fallback only while candidates exist and webhook/replay coverage is insufficient. |
-| JOB-16 Terminal workspaces | Committed terminal task/tree transition. | Cooldown, failed-cleanup retry, and recovery of outstanding cleanup. |
-| JOB-17 Sandbox cleanup | Resource release or failed acquire/release. | Retry/backoff and provider/fleet orphan recovery. |
-| JOB-20 Connection health | Use of the connection or configuration change. | Proactive checks only where a defined freshness guarantee requires them. |
-| JOB-10, JOB-11 Decision effects and notifications | Committed decision/relevant source mutation. | Expiry/retention stays in the clock-driven category. |
-| JOB-12, JOB-13 Reactive external objects/cards | Verified provider event or relevant local mutation. | Configured time-based refresh stays in the clock-driven category. |
-| JOB-27, JOB-28 Queued runs, assignments, and dependencies | Committed enqueue, assignment, terminal result, or dependency transition. | Time-based recovery/watchdogs stay in the clock-driven category. |
-| AUX-01, AUX-03 Telemetry and plugin log flushing | First buffered entry activates a bounded flush. | Batch delay and failed-delivery retry while nonempty; no empty heartbeat. |
-| AUX-04 Import spools and runtime status expiry | Spool creation/completion, startup, or access to an expiring in-memory value. | Schedule only required file-retention/cleanup deadlines. Lazy expiration can handle noncontractual memory cleanup. |
-| UI-01, UI-02 Stable UI data | Existing live events, initial read, foreground return, and reconnect reconciliation. | Preserve bounded fallback during a genuine realtime outage or active operation. Reconcile subscription gaps because live events are not replayed. |
-| UI-03, UI-04, UI-06 Recovery, app updates, and setup | Foreground/online/user activity and bounded setup state. | Client-side retry/update deadlines where needed; these do not become tenant server jobs. |
+| Checklist items                                           | Preferred normal trigger                                                               | Clock-driven remainder or qualification                                                                                                           |
+|-----------------------------------------------------------|----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| JOB-04 Feedback exports                                   | Committed export enqueue.                                                              | Backoff after delivery failure and durable recovery of outstanding exports. No empty five-second scan.                                            |
+| JOB-22 Chat completion delivery                           | Committed task completion/update. An existing postcommit fast path is already present. | Delivery retries and recovery; the current fast path is best-effort, so prove replacement reliability before removing its sweep.                  |
+| JOB-23 Connection continuation delivery                   | Committed connection availability/change and pending continuation enqueue.             | Failed-delivery retry/claim recovery.                                                                                                             |
+| JOB-25 Question response delivery                         | Committed user answer.                                                                 | Retry/claim expiry while delivery is outstanding.                                                                                                 |
+| JOB-24 Tool action reviews and deliveries                 | Committed approval/rejection or action enqueue.                                        | Review expiry and delivery retries.                                                                                                               |
+| JOB-26 Cost accounting                                    | Arrival or durable capture of a usage receipt/result.                                  | Recovery of unresolved receipts/reservations and failed writes. Accounting debt cannot be dropped.                                                |
+| JOB-05 MCP and Dot events                                 | Committed source event or subscription change.                                         | Delivery retries and required expiry cleanup.                                                                                                     |
+| JOB-01 Chat reconciliation                                | Incoming message, committed publication, or endpoint configuration change.             | Split its lanes: delivery retry and missed-event recovery are temporal; socket ownership is NET work.                                             |
+| JOB-02 Email reconciliation                               | Verified webhook, outgoing send, or endpoint configuration change.                     | Retry and provider catch-up guarantees; socket reception and catch-up are NET-01/NET-02.                                                          |
+| JOB-03 Browser-use cleanup                                | Browser/session lifecycle change.                                                      | Register actual idle/expiry/reconciliation deadlines while sessions exist; active leases remain protected.                                        |
+| JOB-06 Execution-control reconciliation                   | Execution state transitions and committed control requests.                            | Timeout, lease-expiry, abandoned-operation, and failed-delivery recovery. Split the lanes before changing cadence.                                |
+| JOB-14 GitHub events and continuity                       | Verified webhook and connection lifecycle change where supported.                      | Credential deadlines; bounded polling only for providers/events without adequate push or replay guarantees.                                       |
+| JOB-15 Merge confirmations                                | Verified merge event for an outstanding candidate.                                     | Bounded fallback only while candidates exist and webhook/replay coverage is insufficient.                                                         |
+| JOB-16 Terminal workspaces                                | Committed terminal task/tree transition.                                               | Cooldown, failed-cleanup retry, and recovery of outstanding cleanup.                                                                              |
+| JOB-17 Sandbox cleanup                                    | Resource release or failed acquire/release.                                            | Retry/backoff and provider/fleet orphan recovery.                                                                                                 |
+| JOB-20 Connection health                                  | Use of the connection or configuration change.                                         | Proactive checks only where a defined freshness guarantee requires them.                                                                          |
+| JOB-10, JOB-11 Decision effects and notifications         | Committed decision/relevant source mutation.                                           | Expiry/retention stays in the clock-driven category.                                                                                              |
+| JOB-12, JOB-13 Reactive external objects/cards            | Verified provider event or relevant local mutation.                                    | Configured time-based refresh stays in the clock-driven category.                                                                                 |
+| JOB-27, JOB-28 Queued runs, assignments, and dependencies | Committed enqueue, assignment, terminal result, or dependency transition.              | Time-based recovery/watchdogs stay in the clock-driven category.                                                                                  |
+| AUX-01, AUX-03 Telemetry and plugin log flushing          | First buffered entry activates a bounded flush.                                        | Batch delay and failed-delivery retry while nonempty; no empty heartbeat.                                                                         |
+| AUX-04 Import spools and runtime status expiry            | Spool creation/completion, startup, or access to an expiring in-memory value.          | Schedule only required file-retention/cleanup deadlines. Lazy expiration can handle noncontractual memory cleanup.                                |
+| UI-01, UI-02 Stable UI data                               | Existing live events, initial read, foreground return, and reconnect reconciliation.   | Preserve bounded fallback during a genuine realtime outage or active operation. Reconcile subscription gaps because live events are not replayed. |
+| UI-03, UI-04, UI-06 Recovery, app updates, and setup      | Foreground/online/user activity and bounded setup state.                               | Client-side retry/update deadlines where needed; these do not become tenant server jobs.                                                          |
 
 JOB-30 is removal of the aggregate polling wrapper after its constituents are
 handled, not a new scheduled job. DB-01–DB-03 concern the connection pool;
@@ -227,11 +232,11 @@ complete. The resulting service still needs an owned way to retry failures.
 
 ## Provider behavior and cost model
 
-| Layer | Documented behavior | Consequence |
-| --- | --- | --- |
-| Neon | Normally suspends after five minutes without active queries. Idle-in-transaction connections count as active; ordinary idle connections do not necessarily block suspension. New connection requests can reset inactivity. | Stop empty SQL polling and connection churn; do not force-close active transactions. |
-| Railway | Detailed Serverless documentation specifies five minutes without outbound packets, sampled so actual sleep is roughly 5–10 minutes. Private-network traffic and responses count. Enabling Serverless requires a deployment to affect the container. | Every recurring source of packets matters. Even a DB-free endpoint can keep the app awake when repeatedly called externally. |
-| Unikraft | `on` waits for connections/HTTP requests to finish; `idle` can suspend inactive TCP connections. Active HTTP requests prevent suspension. Stateful mode resumes a snapshot. | Quiesce connections deliberately and explicitly protect background work from premature suspension. |
+| Layer    | Documented behavior                                                                                                                                                                                                                                 | Consequence                                                                                                                  |
+|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| Neon     | Normally suspends after five minutes without active queries. Idle-in-transaction connections count as active; ordinary idle connections do not necessarily block suspension. New connection requests can reset inactivity.                          | Stop empty SQL polling and connection churn; do not force-close active transactions.                                         |
+| Railway  | Detailed Serverless documentation specifies five minutes without outbound packets, sampled so actual sleep is roughly 5–10 minutes. Private-network traffic and responses count. Enabling Serverless requires a deployment to affect the container. | Every recurring source of packets matters. Even a DB-free endpoint can keep the app awake when repeatedly called externally. |
+| Unikraft | `on` waits for connections/HTTP requests to finish; `idle` can suspend inactive TCP connections. Active HTTP requests prevent suspension. Stateful mode resumes a snapshot.                                                                         | Quiesce connections deliberately and explicitly protect background work from premature suspension.                           |
 
 Provider sources: [Neon compute lifecycle](https://neon.com/docs/introduction/compute-lifecycle),
 [Neon compute management](https://neon.com/docs/manage/endpoints/),
@@ -271,8 +276,8 @@ settings and the applicable plan. See [Neon usage calculations](https://neon.com
   scheduler from existing durable domain records on startup; use committed
   mutations to register, reschedule, cancel, or activate work. In-memory hints
   cannot be the sole record of an obligation. Define how all supported writers
-  invalidate hints; initially retain the existing single-process boundary.
-  **Complete when:** restart and a crash between commit and notification recover
+  invalidate hints; initially retain the existing single-process boundary. **Complete when:** restart and a crash
+  between commit and notification recover
   work, and creating an earlier deadline updates the scheduler immediately.
 
 - [ ] **SCH-04 — Implement local scheduling and catch-up.** Arm the nearest
@@ -307,8 +312,8 @@ settings and the applicable plan. See [Neon usage calculations](https://neon.com
 - [ ] **SCH-08 — Make scheduler migration incremental and observable.** Migrate
   each inventory item below independently. Report pending work, next deadline,
   active holds, and unknown/unmigrated blockers through local diagnostics.
-  Avoid periodic SQL or remote reporting merely to observe inactivity.
-  **Complete when:** an operator can explain why a stack is awake and a migrated
+  Avoid periodic SQL or remote reporting merely to observe inactivity. **Complete when:** an operator can explain why a
+  stack is awake and a migrated
   lane can be rolled back without duplicate processing. Preserve the telemetry
   review rules if any first-party event contract changes.
 
@@ -370,7 +375,8 @@ flowchart LR
   active-work holds to the provider's sleep controls. Unikraft exposes a
   reference-counted disable mechanism; account for its signal delay. **Complete
   when:** startup, transactions, agent control, finalization, and cleanup cannot
-  be suspended halfway through accepted work. See [Unikraft application sleep controls](https://unikraft.com/docs/tutorials/scale-to-zero-triggers).
+  be suspended halfway through accepted work.
+  See [Unikraft application sleep controls](https://unikraft.com/docs/tutorials/scale-to-zero-triggers).
 
 - [ ] **WAKE-07 — Validate wake concentration and cost.** Capacity-test concurrent
   scheduled wakes, apply bounded dispatch, and use jitter only where semantics
@@ -399,8 +405,8 @@ flowchart LR
 - [ ] **DB-03 — Cover every client and socket.** Better Auth shares the main DB;
   the optional plugin migration pool uses the same idle configuration. Utility,
   backup, and dedicated advisory-lock connections are bounded work. The audited
-  postgres.js version has a 60-second TCP keepalive; keepalive is not SQL.
-  **Complete when:** all pools can reach zero when idle, reserved/active work is
+  postgres.js version has a 60-second TCP keepalive; keepalive is not SQL. **Complete when:** all pools can reach zero
+  when idle, reserved/active work is
   protected, and no new persistent LISTEN or health-ping connection is introduced
   as a substitute for polling. Sources:
   [DB client](../../packages/db/src/client.ts),
@@ -424,8 +430,8 @@ flowchart LR
 - [ ] **DB-05 — Audit external probes and configured endpoints.** Inspect the
   fleet gateway, uptime monitors, deployment checks, DB pool settings, and Neon
   suspend configuration. The [ECS example](../../docker/ecs-task-definition.json)
-  probes every 30 seconds; it is not evidence of Railway fleet behavior.
-  **Complete when:** sleeping is an expected state, repeated checks do not wake
+  probes every 30 seconds; it is not evidence of Railway fleet behavior. **Complete when:** sleeping is an expected
+  state, repeated checks do not wake
   tenants or reconnect to Neon, and readiness errors remain distinguishable
   from intentional sleep. Railway's built-in health checks are deployment-only:
   [provider documentation](https://docs.railway.com/deployments/healthchecks).
@@ -489,8 +495,8 @@ Longer polling intervals alone do not complete an item.
   recovery, and Teams protocol maintenance. GitHub pre-ingress recovery
   must still inspect provider history: a lost callback has no local queue row.
   This slice does **not** yet make the whole chat subsystem quiet. Independent
-  DB roots/direct SQL require startup recovery, as with the other migrated queues.
-  **Complete when:** all remaining lanes are demand/deadline-driven and a tenant
+  DB roots/direct SQL require startup recovery, as with the other migrated queues. **Complete when:** all remaining
+  lanes are demand/deadline-driven and a tenant
   with no chat obligations issues no chat SQL. Sources:
   [app.ts](../../server/src/app.ts),
   [chat-delivery-work.ts](../../server/src/services/chat-delivery-work.ts),
@@ -502,8 +508,8 @@ Longer polling intervals alone do not complete an item.
   objects sharing the database owner wake the app worker after commit. The
   worker restores its next deadline from persisted inbound/outbound retries and
   catch-up state. No active inboxes means no recurring email SQL or timer.
-  Configured inboxes retain one-minute catch-up and live socket lease renewal
-  (NET-01/NET-02); this does not yet make an active inbox sleep indefinitely.
+  Configured inboxes retain one-minute catch-up and live socket lease renewal (NET-01/NET-02); this does not yet make an
+  active inbox sleep indefinitely.
   Intent reconciliation survives ambiguous transaction outcomes. Warm standby
   suppresses SQL, and idle drain defers dispatch without losing its wake.
   No new tables or provider infrastructure. Independent database roots and
@@ -531,8 +537,8 @@ Longer polling intervals alone do not complete an item.
 
 - [ ] **JOB-05 — Public MCP and Dot event dispatch.** Current: **2s** per started
   dispatcher, including SQL-backed enablement, expiry, and delivery scans.
-  Change: cache capability state and schedule delivery/retry/expiry work.
-  **Complete when:** disabled/empty dispatchers are DB-free and pending events
+  Change: cache capability state and schedule delivery/retry/expiry work. **Complete when:** disabled/empty dispatchers
+  are DB-free and pending events
   retain subscription scope, expiry, and replay safety. Source:
   [events.ts](../../server/src/services/public-mcp/events.ts).
 
@@ -545,8 +551,8 @@ Longer polling intervals alone do not complete an item.
   [worker and producer contract](../idle-execution-control.md).
 
 - [ ] **JOB-07 — Plugin job scheduling.** Current: **30s** SQL even without jobs.
-  Change: register nearest `nextRunAt` and signal registration/update/removal.
-  **Complete when:** empty plugins/jobs produce no scheduler SQL and due jobs
+  Change: register nearest `nextRunAt` and signal registration/update/removal. **Complete when:** empty plugins/jobs
+  produce no scheduler SQL and due jobs
   retain atomic ownership. The plugin job coordinator itself is event-driven,
   not another periodic loop. Sources:
   [plugin-job-scheduler.ts](../../server/src/services/plugin-job-scheduler.ts),
@@ -584,8 +590,8 @@ Longer polling intervals alone do not complete an item.
 
 - [ ] **JOB-12 — External-object refresh.** Current: **30s** scans, including a
   DB feature check when disabled. Change: invalidate cached capability on settings
-  changes; register `nextRefreshAt`; use webhook signals where supported.
-  **Complete when:** disabled/empty state is quiet and promised refresh freshness
+  changes; register `nextRefreshAt`; use webhook signals where supported. **Complete when:** disabled/empty state is
+  quiet and promised refresh freshness
   has an owned deadline. Sources:
   [external-objects.ts](../../server/src/services/external-objects.ts),
   [instance-settings.ts](../../server/src/services/instance-settings.ts).
@@ -627,8 +633,8 @@ Longer polling intervals alone do not complete an item.
   [idle-environment-cleanup.md](../idle-environment-cleanup.md) for producer scope,
   recovery, tests, and remaining limits.
 
-- [x] **JOB-18 — Adapter login and setup-token reapers.** Replaced the default
-  **30s** empty scans with commit-aware workers, session/promotion expiry
+- [x] **JOB-18 — Adapter login and setup-token reapers.** Replaced the default **30s** empty scans with commit-aware
+  workers, session/promotion expiry
   deadlines, and retries for concrete failed cleanup. Existing session and lease
   rows remain authoritative; no queue table was added. Startup reconstructs work,
   and drain retains deferred generations. Tagged orphan recovery protects live
@@ -642,7 +648,8 @@ Longer polling intervals alone do not complete an item.
   changes and the earliest existing active-session expiry. Startup reconstructs
   deadlines; empty and terminal history disarm. Failed reconciliation and first
   writes retain their wake through drain. Provider teardown and historical cleanup
-  remain with the existing services. See [idle-environment-cleanup.md](../idle-environment-cleanup.md#custom-image-setup-expiry).
+  remain with the existing services.
+  See [idle-environment-cleanup.md](../idle-environment-cleanup.md#custom-image-setup-expiry).
 
 - [ ] **JOB-20 — Tool connection health.** Current: **30s** DB inventory;
   provider probes are conditional. Change: check on use/configuration change,
@@ -669,8 +676,8 @@ Longer polling intervals alone do not complete an item.
   Source: [index.ts](../../server/src/index.ts).
 
 - [ ] **JOB-23 — Connection continuation delivery.** Current: **30s** outbox
-  scans. Change: committed signals, retry deadlines, and startup reconciliation.
-  **Complete when:** newly available connections resume eligible work once,
+  scans. Change: committed signals, retry deadlines, and startup reconciliation. **Complete when:** newly available
+  connections resume eligible work once,
   preserve execution gates, and have no empty SQL loop. Source:
   [index.ts](../../server/src/index.ts).
 
@@ -702,8 +709,8 @@ Longer polling intervals alone do not complete an item.
 
 - [ ] **JOB-28 — Dependencies, task watchdogs, silent runs, and stale locks.**
   Current: additional **30s** scans. Change: dependency/run transition signals,
-  active-run-only monitoring, actual timeout deadlines, and startup backstops.
-  **Complete when:** recovery remains scoped and fenced, and a completed task
+  active-run-only monitoring, actual timeout deadlines, and startup backstops. **Complete when:** recovery remains
+  scoped and fenced, and a completed task
   still receives any owed watchdog review. Source:
   [heartbeat.ts](../../server/src/services/heartbeat.ts).
 
@@ -718,15 +725,15 @@ Longer polling intervals alone do not complete an item.
 - [ ] **JOB-30 — Replace the main tick and its disabled branch.** Current:
   default **30s** main tick; setting `HEARTBEAT_SCHEDULER_ENABLED=false` still
   leaves accounting, external-object, cleanup, and GitHub work, plus independent
-  workers. Change: migrate all lanes before retiring aggregate polling.
-  **Complete when:** disabled scheduling semantics remain documented and no
+  workers. Change: migrate all lanes before retiring aggregate polling. **Complete when:** disabled scheduling semantics
+  remain documented and no
   legacy fallback quietly reintroduces recurring SQL. Sources:
   [index.ts](../../server/src/index.ts), [config.ts](../../server/src/config.ts).
 
 ## 5. Connectors and transport lifetime
 
-- [ ] **NET-01 — AgentMail socket ownership.** Current: outbound WebSocket and
-  **20s** DB lease renewal; its renewal bypasses the top-level background gate.
+- [ ] **NET-01 — AgentMail socket ownership.** Current: outbound WebSocket and **20s** DB lease renewal; its renewal
+  bypasses the top-level background gate.
   Change: prefer webhook mode for hosted stacks; otherwise retain an awake
   receiver or use shared durable ingress. **Complete when:** explicit suspend
   closes all associated timers and message reception/replay still works.
@@ -740,8 +747,8 @@ Longer polling intervals alone do not complete an item.
 
 - [ ] **NET-03 — Discord Gateway.** Current: persistent connection and **5s** DB
   ownership renewal. Change: keep unsupported stacks awake initially; evaluate
-  a shared ingress worker owning the connection, lease, and durable delivery.
-  **Complete when:** idle tenant sleep does not silently stop timely reception
+  a shared ingress worker owning the connection, lease, and durable delivery. **Complete when:** idle tenant sleep does
+  not silently stop timely reception
   or weaken ownership fencing. Sources:
   [chat-channels.ts](../../server/src/services/chat-channels.ts),
   [chat-sdk-runtime.ts](../../server/src/services/chat-sdk-runtime.ts).
@@ -787,17 +794,17 @@ demand. Preserve real-time behavior while a person is actively using the app.
 - [ ] **UI-01 — Live WebSocket and fallback polling.** Hidden tabs already close
   the main socket; visible tabs receive **30s** pings and use **15s** refetch
   fallback when disconnected. Change: distinguish intentional sleep from
-  outage and decide whether unattended visible tabs may become inactive.
-  **Complete when:** reconnection does not create a self-wake loop and returning
+  outage and decide whether unattended visible tabs may become inactive. **Complete when:** reconnection does not create
+  a self-wake loop and returning
   users reconcile missed state. Source:
   [LiveUpdatesProvider.tsx](../../ui/src/context/LiveUpdatesProvider.tsx).
 
 - [ ] **UI-02 — Stable page queries.** Current issue views poll at **1–3s**,
-  browser/artifact views at **3–5s**, and agents/costs/reviews/settings at
-  **5–60s**. Change: extend event invalidation and active-work-only fallback;
+  browser/artifact views at **3–5s**, and agents/costs/reviews/settings at **5–60s**. Change: extend event invalidation
+  and active-work-only fallback;
   reuse [polling.ts](../../ui/src/lib/polling.ts) and
-  [useSharedPolling.ts](../../ui/src/hooks/useSharedPolling.ts).
-  **Complete when:** idle views stop artificial demand without hiding updates;
+  [useSharedPolling.ts](../../ui/src/hooks/useSharedPolling.ts). **Complete when:** idle views stop artificial demand
+  without hiding updates;
   multiple tabs do not duplicate avoidable work. Starting sources:
   [IssueDetail.tsx](../../ui/src/pages/IssueDetail.tsx),
   [Costs.tsx](../../ui/src/pages/Costs.tsx),
@@ -810,8 +817,8 @@ demand. Preserve real-time behavior while a person is actively using the app.
   cannot keep waking its tenant indefinitely. Source:
   [CloudAccessGate.tsx](../../ui/src/components/CloudAccessGate.tsx).
 
-- [ ] **UI-04 — Service-worker update checks.** Current update check is
-  **hourly**, regardless of visibility. Change: check on foreground activity or
+- [ ] **UI-04 — Service-worker update checks.** Current update check is **hourly**, regardless of visibility. Change:
+  check on foreground activity or
   serve shell/update assets from shared static hosting. **Complete when:** a
   parked hidden tab does not periodically wake its tenant to fetch `/sw.js`.
   Source: [service-worker-updates.ts](../../ui/src/lib/service-worker-updates.ts).
@@ -823,8 +830,8 @@ demand. Preserve real-time behavior while a person is actively using the app.
   Sources: [bridge.ts](../../ui/src/plugins/bridge.ts),
   [plugin routes](../../server/src/routes/plugins.ts).
 
-- [ ] **UI-06 — Setup and enrollment polling.** OAuth/chat setup often polls at
-  **1.5–3s**, email setup at **10s**, commonly while pending. Change: keep these
+- [ ] **UI-06 — Setup and enrollment polling.** OAuth/chat setup often polls at **1.5–3s**, email setup at **10s**,
+  commonly while pending. Change: keep these
   responsive during the bounded workflow; stop on terminal state, close, or
   inactivity with a deliberate resume path. **Complete when:** abandoned setup
   creates neither permanent demand nor lost completion evidence. Sources:

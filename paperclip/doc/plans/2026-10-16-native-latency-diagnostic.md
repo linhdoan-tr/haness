@@ -59,7 +59,6 @@ wait-for-all failure handling and unsupported transport behavior. Compare one
 matched real-Daytona candidate against the saved baseline; provider variation
 must remain separate from the launch phase saving.
 
-
 ## Candidate result
 
 On frozen source `e9404a585000`, the same model, Daytona image, Linux runner
@@ -88,7 +87,6 @@ passes. The broad pre-existing support-suite failures above remain recorded.
 No additional paid iteration or unchanged PAP message is needed for this slice.
 Complete final-branch CI and review before any PAP rollout.
 
-
 ## Review corrections
 
 The first review identifies that diagnostic metadata alone does not enforce its
@@ -99,9 +97,10 @@ cases already pass explicit `--max-automatic-retries 0`; none is retried.
 
 The Pi profile pin has a separate stale expectation from the already-merged
 preconfigured-home profile update. Update both metadata expectations from 22 to
+
 23. Recomputing the old suite with only profileVersion 22 reproduces the old
-pinned hash exactly; the new expected hash changes only that metadata value.
-All 72 Pi identity/control/evidence tests pass. The full authorized support run
-passes 2,763 cases before adding the retry regression. This does not rewrite the
-original failed support invocation. Native production source remains identical
-to the measured optimization.
+    pinned hash exactly; the new expected hash changes only that metadata value.
+    All 72 Pi identity/control/evidence tests pass. The full authorized support run
+    passes 2,763 cases before adding the retry regression. This does not rewrite the
+    original failed support invocation. Native production source remains identical
+    to the measured optimization.

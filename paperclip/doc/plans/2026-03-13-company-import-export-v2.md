@@ -4,8 +4,10 @@ Status: Proposed implementation plan
 Date: 2026-03-13
 Audience: Product and engineering
 Supersedes for package-format direction:
+
 - `doc/plans/2026-02-16-module-system.md` sections that describe company templates as JSON-only
-- `docs/specs/cliphub-plan.md` assumptions about blueprint bundle shape where they conflict with the markdown-first package model
+- `docs/specs/cliphub-plan.md` assumptions about blueprint bundle shape where they conflict with the markdown-first
+  package model
 
 ## 1. Purpose
 
@@ -15,7 +17,8 @@ The core shift is:
 
 - move from a Paperclip-specific JSON-first portability package toward a markdown-first package format
 - make GitHub repositories first-class package sources
-- treat the company package model as an extension of the existing Agent Skills ecosystem instead of inventing a separate skill format
+- treat the company package model as an extension of the existing Agent Skills ecosystem instead of inventing a separate
+  skill format
 - support company, team, agent, and skill reuse without requiring a central registry
 
 The normative package format draft lives in:
@@ -50,7 +53,8 @@ The new direction is:
 8. package graph resolution at import time
 9. entity-level import UI with dependency-aware tree selection
 10. `skills.sh` compatibility is a V1 requirement for skill packages and skill installation flows
-11. adapter-aware skill sync surfaces so Paperclip can read, diff, enable, disable, and reconcile skills where the adapter supports it
+11. adapter-aware skill sync surfaces so Paperclip can read, diff, enable, disable, and reconcile skills where the
+    adapter supports it
 
 ## 3. Product Goals
 
@@ -59,21 +63,21 @@ The new direction is:
 - A user can point Paperclip at a local folder or GitHub repo and import a company package without any registry.
 - A package is readable and writable by humans with normal git workflows.
 - A package can contain:
-  - company definition
-  - org subtree / team definition
-  - agent definitions
-  - optional starter projects and tasks
-  - reusable skills
+    - company definition
+    - org subtree / team definition
+    - agent definitions
+    - optional starter projects and tasks
+    - reusable skills
 - V1 skill support is compatible with the existing `skills.sh` / Agent Skills ecosystem.
 - A user can import into:
-  - a new company
-  - an existing company
+    - a new company
+    - an existing company
 - Import preview shows:
-  - what will be created
-  - what will be updated
-  - what is skipped
-  - what is referenced externally
-  - what needs secrets or approvals
+    - what will be created
+    - what will be updated
+    - what is skipped
+    - what is referenced externally
+    - what needs secrets or approvals
 - Export preserves attribution, licensing, and pinned upstream references.
 - Export produces a clean vendor-neutral package plus a Paperclip sidecar.
 - `companies.sh` can later act as a discovery/index layer over repos implementing this format.
@@ -83,11 +87,11 @@ The new direction is:
 - No central registry is required for package validity.
 - This is not full database backup/restore.
 - This does not attempt to export runtime state like:
-  - heartbeat runs
-  - API keys
-  - spend totals
-  - run sessions
-  - transient workspaces
+    - heartbeat runs
+    - API keys
+    - spend totals
+    - run sessions
+    - transient workspaces
 - This does not require a first-class runtime `teams` table before team portability ships.
 
 ## 4. Current State In Repo
@@ -106,7 +110,8 @@ Current product limitations:
 2. Adapter-specific skill sync remains uneven across adapters and must degrade cleanly when unsupported.
 3. Projects and starter tasks should stay opt-in on export rather than default package content.
 4. Import/export still needs stronger coverage around attribution, pin verification, and executable-package warnings.
-5. The current markdown frontmatter parser is intentionally lightweight and should stay constrained to the documented shape.
+5. The current markdown frontmatter parser is intentionally lightweight and should stay constrained to the documented
+   shape.
 
 ## 5. Canonical Package Direction
 
@@ -152,18 +157,19 @@ Resolution model:
 - if the skill is external or referenced, the skill package owns that complexity
 - exporters should prefer shortname-based associations in `AGENTS.md`
 - importers should resolve the shortname against local package skills first, then referenced or installed company skills
+
 ### 5.4 Base Package Vs Paperclip Extension
 
 The repo format should have two layers:
 
 - base package:
-  - minimal, readable, social, vendor-neutral
-  - implicit folder discovery by convention
-  - no Paperclip-only runtime fields by default
+    - minimal, readable, social, vendor-neutral
+    - implicit folder discovery by convention
+    - no Paperclip-only runtime fields by default
 - Paperclip extension:
-  - `.paperclip.yaml`
-  - adapter/runtime/permissions/budget/workspace fidelity
-  - emitted by Paperclip tools as a sidecar while the base package stays readable
+    - `.paperclip.yaml`
+    - adapter/runtime/permissions/budget/workspace fidelity
+    - emitted by Paperclip tools as a sidecar while the base package stays readable
 
 ### 5.5 Relationship To Current V1 Manifest
 
@@ -354,7 +360,8 @@ Planned Paperclip behavior:
 - if an adapter supports read, Paperclip should show current skills in the UI
 - if an adapter supports write, Paperclip should let the user enable/disable imported skills
 - if an adapter supports sync, Paperclip should compute desired vs actual state and offer reconcile actions
-- if an adapter does not support these capabilities, the UI should still show the package-level desired skills but mark them unmanaged
+- if an adapter does not support these capabilities, the UI should still show the package-level desired skills but mark
+  them unmanaged
 
 ## 9. Export Behavior
 
@@ -394,7 +401,8 @@ They should be opt-in through selectors such as:
 - `--issues PAP-1,PAP-3`
 - `--project-issues project-shortname-1,project-shortname-2`
 
-This supports “clean public company package” workflows where a maintainer exports a follower-facing company package without bundling active work items every time.
+This supports “clean public company package” workflows where a maintainer exports a follower-facing company package
+without bundling active work items every time.
 
 ### 9.3 Export Units
 
@@ -512,16 +520,16 @@ Export UI:
 Import UI:
 
 - source entry:
-  - upload/folder where supported
-  - GitHub URL
-  - generic URL
+    - upload/folder where supported
+    - GitHub URL
+    - generic URL
 - preview pane with:
-  - resolved package root
-  - dependency tree
-  - checkboxes by entity
-  - trust/licensing warnings
-  - secrets requirements
-  - collision plan
+    - resolved package root
+    - dependency tree
+    - checkboxes by entity
+    - trust/licensing warnings
+    - secrets requirements
+    - collision plan
 
 ### 13.2 Team Import UX
 
@@ -614,21 +622,25 @@ Docs to update later as implementation lands:
 
 ## 16. Open Questions
 
-1. Should imported skill packages be stored as managed package files in Paperclip storage, or only referenced at import time?
+1. Should imported skill packages be stored as managed package files in Paperclip storage, or only referenced at import
+   time?
    Decision: managed package files should support both company-scoped reuse and agent-scoped attachment.
-2. What is the minimum adapter skill interface needed to make the UI useful across Claude Code, Codex, OpenClaw, and future adapters?
+2. What is the minimum adapter skill interface needed to make the UI useful across Claude Code, Codex, OpenClaw, and
+   future adapters?
    Decision: use the baseline interface in section 8.5.
 3. Should Paperclip support direct local folder selection in the web UI, or keep that CLI-only initially?
 4. Do we want optional generated lock files in phase 2, or defer them until provenance work?
 5. How strict should pinning be by default for GitHub references:
-   - warn on unpinned
-   - or block in normal mode
-6. Is package-provenance grouping enough for imported teams, or do we expect product requirements soon that would justify a first-class runtime `teams` table?
+    - warn on unpinned
+    - or block in normal mode
+6. Is package-provenance grouping enough for imported teams, or do we expect product requirements soon that would
+   justify a first-class runtime `teams` table?
    Decision: provenance grouping is enough for the import/export product model for now.
 
 ## 17. Recommendation
 
-Engineering should treat this as the current plan of record for company import/export beyond the existing V1 portability feature.
+Engineering should treat this as the current plan of record for company import/export beyond the existing V1 portability
+feature.
 
 Immediate next steps:
 

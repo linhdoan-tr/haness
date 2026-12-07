@@ -67,11 +67,11 @@ bundle check — see [Known gaps](#known-gaps-and-boundaries)).
 The 16 groups and case counts are fixed by the capability contract:
 
 | Group | Cases | Group | Cases | Group | Cases | Group | Cases |
-| --- | ---: | --- | ---: | --- | ---: | --- | ---: |
-| hb | 5 | co | 6 | st | 8 | cm | 6 |
-| se | 4 | su | 4 | bl | 5 | dp | 3 |
-| ix | 9 | ap | 6 | ar | 4 | er | 9 |
-| rf | 22 | mh | 4 | rs | 3 | wk | 8 |
+|-------|------:|-------|------:|-------|------:|-------|------:|
+| hb    |     5 | co    |     6 | st    |     8 | cm    |     6 |
+| se    |     4 | su    |     4 | bl    |     5 | dp    |     3 |
+| ix    |     9 | ap    |     6 | ar    |     4 | er    |     9 |
+| rf    |    22 | mh    |     4 | rs    |     3 | wk    |     8 |
 
 ## 2. Open the scenario explorer (about 2 minutes)
 
@@ -173,7 +173,6 @@ pnpm --filter @paperclipai/paperclip-runner docs:validate
 - Plan: Capability plan, issue `TASK-16897` (see its `#document-plan` document).
 - Child issues: 7A capability inventory (TASK-16898), 7B UX map (TASK-16899),
   7C mock adapter (TASK-16900), 7D semantic tools and authorization (TASK-16901,
-  security gate TASK-16902, remediation TASK-16909), 7E conformance suite
-  (TASK-16903), 7F browser explorer (TASK-16904, UX gate TASK-16905), 7G docs and
-  evidence (TASK-16906), 7H clean-room QA (TASK-16907), Capability checkpoint
-  (TASK-16908).
+  security gate TASK-16902, remediation TASK-16909), 7E conformance suite (TASK-16903), 7F browser explorer (TASK-16904,
+  UX gate TASK-16905), 7G docs and
+  evidence (TASK-16906), 7H clean-room QA (TASK-16907), Capability checkpoint (TASK-16908).

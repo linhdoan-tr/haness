@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { accessApi, type CurrentBoardAccess } from "@/api/access";
-import { queryKeys } from "@/lib/queryKeys";
-import { useOptionalCompany } from "@/context/CompanyContext";
+import {useQuery} from "@tanstack/react-query";
+import {accessApi, type CurrentBoardAccess} from "@/api/access";
+import {queryKeys} from "@/lib/queryKeys";
+import {useOptionalCompany} from "@/context/CompanyContext";
 
 /**
  * Whether a board may invite people to `companyId` on a self-hosted instance,
@@ -16,19 +16,19 @@ import { useOptionalCompany } from "@/context/CompanyContext";
  * shortcut that would otherwise end in a permission error.
  */
 export function canInviteCompanyMembers(
-  companyId: string | null | undefined,
-  boardAccess: CurrentBoardAccess | undefined,
+    companyId: string | null | undefined,
+    boardAccess: CurrentBoardAccess | undefined,
 ): boolean {
-  if (!boardAccess) return false;
-  if (boardAccess.source === "local_implicit" || boardAccess.isInstanceAdmin) return true;
-  if (!companyId) return false;
-  const membership = boardAccess.memberships?.find(
-    (item) => item.companyId === companyId && item.status === "active",
-  );
-  return membership?.membershipRole === "owner" ||
-    membership?.membershipRole === "admin" ||
-    membership?.membershipRole === "operator" ||
-    membership?.membershipRole === "member";
+    if (!boardAccess) return false;
+    if (boardAccess.source === "local_implicit" || boardAccess.isInstanceAdmin) return true;
+    if (!companyId) return false;
+    const membership = boardAccess.memberships?.find(
+        (item) => item.companyId === companyId && item.status === "active",
+    );
+    return membership?.membershipRole === "owner" ||
+        membership?.membershipRole === "admin" ||
+        membership?.membershipRole === "operator" ||
+        membership?.membershipRole === "member";
 }
 
 /**
@@ -38,12 +38,12 @@ export function canInviteCompanyMembers(
  * (see `useCloudSidebarLinks`).
  */
 export function useCanInviteCompanyMembers(enabled = true): boolean {
-  const company = useOptionalCompany();
-  const boardAccess = useQuery({
-    queryKey: queryKeys.access.currentBoardAccess,
-    queryFn: () => accessApi.getCurrentBoardAccess(),
-    enabled,
-    staleTime: 30_000,
-  });
-  return enabled && canInviteCompanyMembers(company?.selectedCompanyId, boardAccess.data);
+    const company = useOptionalCompany();
+    const boardAccess = useQuery({
+        queryKey: queryKeys.access.currentBoardAccess,
+        queryFn: () => accessApi.getCurrentBoardAccess(),
+        enabled,
+        staleTime: 30_000,
+    });
+    return enabled && canInviteCompanyMembers(company?.selectedCompanyId, boardAccess.data);
 }

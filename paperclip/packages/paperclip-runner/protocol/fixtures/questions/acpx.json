@@ -9,7 +9,9 @@
       "requestedSchema": {
         "type": "object",
         "title": "Deployment input",
-        "required": ["environment"],
+        "required": [
+          "environment"
+        ],
         "properties": {
           "environment": {
             "type": "string",
@@ -62,7 +64,9 @@
     "schema": "paperclip.question_response.v1",
     "answers": {
       "field-1-environment-ba5285161ba6": {
-        "selectedOptionIds": ["option-1"]
+        "selectedOptionIds": [
+          "option-1"
+        ]
       }
     }
   },

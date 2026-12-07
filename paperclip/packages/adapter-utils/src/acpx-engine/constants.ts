@@ -54,32 +54,32 @@ export const ACPX_TOOL_STALLED_ERROR_CODE = "acpx_tool_stalled";
 // pending tool calls; tool titles, names, and inputs never leave the run.
 // Any other reported kind is collapsed to "unknown".
 export const ACP_TOOL_KINDS = [
-  "read", "edit", "delete", "move", "search", "execute", "think", "fetch", "switch_mode", "other",
+    "read", "edit", "delete", "move", "search", "execute", "think", "fetch", "switch_mode", "other",
 ] as const;
 
 // Closed labels for how a sandbox agent process session ended. Run failure
 // reports copy only these values.
 export const ACP_PROCESS_TERMINAL_SOURCES = [
-  "remote_event", "input_delivery", "output_poll", "output_stream", "proxy_close",
+    "remote_event", "input_delivery", "output_poll", "output_stream", "proxy_close",
 ] as const;
 
 export const ACP_PROCESS_TERMINAL_SIGNALS = [
-  "SIGHUP", "SIGINT", "SIGQUIT", "SIGILL", "SIGABRT", "SIGFPE", "SIGKILL",
-  "SIGSEGV", "SIGPIPE", "SIGALRM", "SIGTERM", "SIGBUS", "SIGXCPU", "SIGXFSZ",
+    "SIGHUP", "SIGINT", "SIGQUIT", "SIGILL", "SIGABRT", "SIGFPE", "SIGKILL",
+    "SIGSEGV", "SIGPIPE", "SIGALRM", "SIGTERM", "SIGBUS", "SIGXCPU", "SIGXFSZ",
 ] as const;
 
 export const ACPX_ADAPTER_AGENT_IDS = {
-  claude_local: "claude",
-  codex_local: "codex",
-  gemini_local: "gemini",
-  kimi_local: "kimi",
-  custom_acp: "custom",
+    claude_local: "claude",
+    codex_local: "codex",
+    gemini_local: "gemini",
+    kimi_local: "kimi",
+    custom_acp: "custom",
 } as const;
 
 export type AcpxAdapterType = keyof typeof ACPX_ADAPTER_AGENT_IDS;
 export type AcpxAgentId = (typeof ACPX_ADAPTER_AGENT_IDS)[AcpxAdapterType];
 
 export function acpxAgentIdForAdapterType(adapterType: string | null | undefined): AcpxAgentId | null {
-  if (!adapterType) return null;
-  return ACPX_ADAPTER_AGENT_IDS[adapterType as AcpxAdapterType] ?? null;
+    if (!adapterType) return null;
+    return ACPX_ADAPTER_AGENT_IDS[adapterType as AcpxAdapterType] ?? null;
 }

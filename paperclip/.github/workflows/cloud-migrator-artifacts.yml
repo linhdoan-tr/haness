@@ -3,10 +3,10 @@ run-name: Cloud migrator artifacts ${{ github.sha }}
 
 on:
   push:
-    branches: [master]
+    branches: [ master ]
   workflow_dispatch:
 
-permissions: {}
+permissions: { }
 concurrency:
   group: cloud-migrator-artifacts-${{ github.sha }}
   cancel-in-progress: false

@@ -96,7 +96,6 @@ the same source. Full chat/publication/startup acceptance is running in a fresh
 database; its result and remote PR checks remain required. Parent #17662 at
 01efd3f4f7 has all 53 checks passing, fresh Greptile 5/5, and no review threads.
 
-
 ## Current-parent acceptance (October 28)
 
 The original query, authority checks, update predicate, and producer/lifecycle
@@ -132,7 +131,6 @@ hashes. Fresh remote checks and exact-current-head Greptile review remain requir
 This acceptance does not prove deployed host/database suspension or extend Cloud
 alarm coverage. The separate missed-webhook obligation remains for the next slice.
 
-
 ## Browser CI clipboard read repair (October 28)
 
 Head `1453a4447c0d4d33f713ae3e00734c7950f95426` received fresh Greptile 5/5 with
@@ -167,7 +165,6 @@ The earlier 287-case backend acceptance therefore retains the same source bytes.
 Fresh current-head CI and Greptile review are required for this repair; the old
 head's score does not satisfy that gate. Both earlier CI failures remain recorded
 in run 40777754306, including attempts 1 and 2, and its failed-job artifacts.
-
 
 ## Ponytail startup boundary correction
 

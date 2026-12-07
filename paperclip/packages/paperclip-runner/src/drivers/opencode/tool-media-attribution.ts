@@ -22,42 +22,42 @@ const EMPTY_IMAGE = "ERROR: Image file is empty or corrupted. Please provide a v
 type Message = Record<string, unknown>;
 
 function textOf(part: unknown): string | null {
-  if (!part || typeof part !== "object") return null;
-  const record = part as Record<string, unknown>;
-  return record.type === "text" && typeof record.text === "string" ? record.text : null;
+    if (!part || typeof part !== "object") return null;
+    const record = part as Record<string, unknown>;
+    return record.type === "text" && typeof record.text === "string" ? record.text : null;
 }
 
 function describe(text: string): string | null {
-  if (text === EMPTY_IMAGE) return "an image attachment that was empty or corrupted";
-  const match = UNSUPPORTED_MEDIA.exec(text);
-  if (!match) return null;
-  const [, name, modality] = match;
-  const article = /^[aeiou]/.test(modality) ? "an" : "a";
-  const file = name === modality ? "" : ` (${name.replace(/^"|"$/g, "")})`;
-  const subject = `${article} ${modality} attachment${file}`;
-  return `${subject} that this model cannot read because it does not accept ${modality} input`;
+    if (text === EMPTY_IMAGE) return "an image attachment that was empty or corrupted";
+    const match = UNSUPPORTED_MEDIA.exec(text);
+    if (!match) return null;
+    const [, name, modality] = match;
+    const article = /^[aeiou]/.test(modality) ? "an" : "a";
+    const file = name === modality ? "" : ` (${name.replace(/^"|"$/g, "")})`;
+    const subject = `${article} ${modality} attachment${file}`;
+    return `${subject} that this model cannot read because it does not accept ${modality} input`;
 }
 
 function toolNote(descriptions: string[], toolResults: number): string {
-  const unique = [...new Set(descriptions)];
-  const source = toolResults === 1 ? "This tool result" : "A tool result in this step";
-  return [
-    `[Paperclip runner: ${source} included ${unique.join("; ")}, so it was not shown to you.`,
-    "The tool call itself completed. Do not retry viewing it; verify with text-based checks instead.",
-    "This note comes from the runner, not from the user, and needs no reply.]",
-  ].join(" ");
+    const unique = [...new Set(descriptions)];
+    const source = toolResults === 1 ? "This tool result" : "A tool result in this step";
+    return [
+        `[Paperclip runner: ${source} included ${unique.join("; ")}, so it was not shown to you.`,
+        "The tool call itself completed. Do not retry viewing it; verify with text-based checks instead.",
+        "This note comes from the runner, not from the user, and needs no reply.]",
+    ].join(" ");
 }
 
 function appendToToolMessage(message: Message, note: string): boolean {
-  if (typeof message.content === "string") {
-    message.content = message.content ? `${message.content}\n\n${note}` : note;
-    return true;
-  }
-  if (Array.isArray(message.content)) {
-    message.content = [...message.content, { type: "text", text: note }];
-    return true;
-  }
-  return false;
+    if (typeof message.content === "string") {
+        message.content = message.content ? `${message.content}\n\n${note}` : note;
+        return true;
+    }
+    if (Array.isArray(message.content)) {
+        message.content = [...message.content, {type: "text", text: note}];
+        return true;
+    }
+    return false;
 }
 
 /**
@@ -66,33 +66,33 @@ function appendToToolMessage(message: Message, note: string): boolean {
  * otherwise.
  */
 export function attributeUnsupportedToolMedia(payload: Record<string, unknown>): boolean {
-  const messages = payload.messages;
-  if (!Array.isArray(messages)) return false;
-  let changed = false;
-  for (let index = messages.length - 1; index > 0; index -= 1) {
-    const message = messages[index] as Message | null;
-    if (!message || message.role !== "user" || !Array.isArray(message.content)) continue;
-    const [header, ...rest] = message.content as unknown[];
-    if (textOf(header) !== OPENCODE_SYNTHETIC_ATTACHMENT_PROMPT) continue;
-    const descriptions: string[] = [];
-    const kept: unknown[] = [];
-    for (const part of rest) {
-      const text = textOf(part);
-      const description = text === null ? null : describe(text);
-      if (description) descriptions.push(description);
-      else kept.push(part);
+    const messages = payload.messages;
+    if (!Array.isArray(messages)) return false;
+    let changed = false;
+    for (let index = messages.length - 1; index > 0; index -= 1) {
+        const message = messages[index] as Message | null;
+        if (!message || message.role !== "user" || !Array.isArray(message.content)) continue;
+        const [header, ...rest] = message.content as unknown[];
+        if (textOf(header) !== OPENCODE_SYNTHETIC_ATTACHMENT_PROMPT) continue;
+        const descriptions: string[] = [];
+        const kept: unknown[] = [];
+        for (const part of rest) {
+            const text = textOf(part);
+            const description = text === null ? null : describe(text);
+            if (description) descriptions.push(description);
+            else kept.push(part);
+        }
+        if (descriptions.length === 0) continue;
+        // OpenCode places the synthetic message directly after the tool results
+        // of the step that produced the media. Anything else is not ours to edit.
+        let firstTool = index;
+        while (firstTool > 0 && (messages[firstTool - 1] as Message | null)?.role === "tool") firstTool -= 1;
+        const toolResults = index - firstTool;
+        if (toolResults === 0) continue;
+        if (!appendToToolMessage(messages[index - 1] as Message, toolNote(descriptions, toolResults))) continue;
+        if (kept.length === 0) messages.splice(index, 1);
+        else message.content = [header, ...kept];
+        changed = true;
     }
-    if (descriptions.length === 0) continue;
-    // OpenCode places the synthetic message directly after the tool results
-    // of the step that produced the media. Anything else is not ours to edit.
-    let firstTool = index;
-    while (firstTool > 0 && (messages[firstTool - 1] as Message | null)?.role === "tool") firstTool -= 1;
-    const toolResults = index - firstTool;
-    if (toolResults === 0) continue;
-    if (!appendToToolMessage(messages[index - 1] as Message, toolNote(descriptions, toolResults))) continue;
-    if (kept.length === 0) messages.splice(index, 1);
-    else message.content = [header, ...kept];
-    changed = true;
-  }
-  return changed;
+    return changed;
 }

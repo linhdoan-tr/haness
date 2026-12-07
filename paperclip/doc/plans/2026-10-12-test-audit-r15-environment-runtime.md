@@ -23,14 +23,14 @@ resolution/redaction, timeout precedence, session and recovery cases remain.
 
 ## Exact-parent proof
 
-| Phase | Passed | Failed | Filtered/pending |
-|---|---|---|---|
-| Full baseline | 162 | 0 | 0 |
-| Full candidate | 161 | 0 | 0 |
-| Unmutated keeper control | 1 | 0 | 160 |
-| Production mutation, intended keeper | 0 | 1 | 160 |
-| Owner restored, full candidate | 161 | 0 | 0 |
-| All source reverted, full parent | 162 | 0 | 0 |
+| Phase                                | Passed | Failed | Filtered/pending |
+|--------------------------------------|--------|--------|------------------|
+| Full baseline                        | 162    | 0      | 0                |
+| Full candidate                       | 161    | 0      | 0                |
+| Unmutated keeper control             | 1      | 0      | 160              |
+| Production mutation, intended keeper | 0      | 1      | 160              |
+| Owner restored, full candidate       | 161    | 0      | 0                |
+| All source reverted, full parent     | 162    | 0      | 0                |
 
 Proof-only production mutation at `environment-runtime.ts:4047`: acquisition
 returns `lease: { ...lease, executionWorkspaceId: lease.executionWorkspaceId

@@ -4,6 +4,7 @@ Status: Proposed
 Date: 2026-04-06
 Audience: Product and engineering
 Related:
+
 - `doc/SPEC-implementation.md`
 - `doc/PRODUCT.md`
 - `doc/plans/2026-03-14-adapter-skill-sync-rollout.md`
@@ -36,7 +37,8 @@ Observed behavior:
 
 - `agent/smart_model_routing.py` implements a conservative classifier for "simple" turns
 - the cheap path only triggers for short, single-line, non-code, non-URL, non-tool-heavy messages
-- complexity is detected with hardcoded thresholds plus a keyword denylist like `debug`, `implement`, `test`, `plan`, `tool`, `docker`, and similar terms
+- complexity is detected with hardcoded thresholds plus a keyword denylist like `debug`, `implement`, `test`, `plan`,
+  `tool`, `docker`, and similar terms
 - if the cheap route cannot be resolved, Hermes silently falls back to the primary model
 
 Important architectural detail:
@@ -54,11 +56,13 @@ That separation is a better fit for Paperclip than copying Hermes' exact keyword
 
 ## 3. Current Paperclip State
 
-Paperclip already has the right execution shape for adapter-specific routing, but it currently assumes one model per heartbeat run.
+Paperclip already has the right execution shape for adapter-specific routing, but it currently assumes one model per
+heartbeat run.
 
 Current implementation facts:
 
-- `server/src/services/heartbeat.ts` builds rich run context, including `paperclipWake`, workspace metadata, and session handoff context
+- `server/src/services/heartbeat.ts` builds rich run context, including `paperclipWake`, workspace metadata, and session
+  handoff context
 - each adapter receives a single resolved `config` object and executes once
 - built-in local adapters read one `config.model` and pass it directly to the underlying CLI
 - UI config today exposes one main `model` field plus adapter-specific thinking-effort controls
@@ -112,7 +116,8 @@ Notes:
 - `cheapModel` is adapter-specific, not global
 - adapters that cannot safely support this block simply ignore it
 
-For adapters with provider-specific model fields later, the shape can expand to include provider/base-url overrides. V1 should start simple.
+For adapters with provider-specific model fields later, the shape can expand to include provider/base-url overrides. V1
+should start simple.
 
 ## 5.2 Routing policy
 
@@ -281,16 +286,19 @@ Reasons:
 
 - Hermes is optimizing free-form conversational turns
 - Paperclip agents run structured, issue-scoped heartbeats with explicit task and workspace context
-- Paperclip already knows whether a run is fresh vs resumed, issue-scoped vs approval follow-up, and what workspace/session exists
+- Paperclip already knows whether a run is fresh vs resumed, issue-scoped vs approval follow-up, and what
+  workspace/session exists
 - those execution facts are stronger routing signals than prompt keyword matching
 
-If Paperclip later wants a cheap-only completion path for trivial runs, that can be a second-stage feature built on observed run data, not the first implementation.
+If Paperclip later wants a cheap-only completion path for trivial runs, that can be a second-stage feature built on
+observed run data, not the first implementation.
 
 ## 10. Risks
 
 ## 10.1 Duplicate or noisy comments
 
-If the cheap phase posts an update and the primary phase posts another near-identical update, the issue thread gets worse.
+If the cheap phase posts an update and the primary phase posts another near-identical update, the issue thread gets
+worse.
 
 Mitigation:
 
@@ -359,4 +367,5 @@ Paperclip should ship smart model routing as:
 - session-safe
 - cost-truthful
 
-The right V1 is not "choose the cheapest model for simple prompts." The right V1 is "use a cheap model for bounded orchestration work on fresh runs, then hand off to the primary model for the real task."
+The right V1 is not "choose the cheapest model for simple prompts." The right V1 is "use a cheap model for bounded
+orchestration work on fresh runs, then hand off to the primary model for the real task."

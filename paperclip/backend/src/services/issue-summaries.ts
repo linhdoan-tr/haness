@@ -1,69 +1,75 @@
-import { issueDisplayStatusSql } from "./issue-display-status.js";
-import { and, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
-import { activityLog, issueComments, issueReadStates, issueThreadInteractions, issues, type Db } from "@paperclipai/db";
-import { ISSUE_SUMMARIES_MAX_IDS } from "@paperclipai/shared";
-import { directHumanCommentCondition } from "./issue-participation.js";
-import { inboxVisibleForUserCondition, mineParticipationIssueIds, unreadForUserCondition } from "./issues.js";
-import { externalConversationStateSql } from "./slack-conversation-state.js";
+import {issueDisplayStatusSql} from "./issue-display-status.js";
+import {and, eq, inArray, isNull, sql, type SQL} from "drizzle-orm";
+import {activityLog, type Db, issueComments, issueReadStates, issues, issueThreadInteractions} from "@paperclipai/db";
+import {ISSUE_SUMMARIES_MAX_IDS} from "@paperclipai/shared";
+import {directHumanCommentCondition} from "./issue-participation.js";
+import {inboxVisibleForUserCondition, mineParticipationIssueIds, unreadForUserCondition} from "./issues.js";
+import {externalConversationStateSql} from "./slack-conversation-state.js";
 
 /** A bounded projection with the columns needed by task-read authorization. */
 export async function listIssueSummaries(
-  db: Db,
-  companyId: string,
-  ids: readonly string[],
-  readCondition: SQL<boolean>,
+    db: Db,
+    companyId: string,
+    ids: readonly string[],
+    readCondition: SQL<boolean>,
 ) {
-  if (ids.length > ISSUE_SUMMARIES_MAX_IDS) throw new Error("Too many issue summary IDs");
-  if (ids.length === 0) return [];
-  const rows = await db.select({
-    id: issues.id,
-    companyId: issues.companyId,
-    title: issues.title,
-    identifier: issues.identifier,
-    status: issues.status,
-    displayStatus: issueDisplayStatusSql(),
-    updatedAt: issues.updatedAt,
-    externalConversationState: externalConversationStateSql(),
-    projectId: issues.projectId,
-    parentId: issues.parentId,
-    assigneeAgentId: issues.assigneeAgentId,
-    assigneeUserId: issues.assigneeUserId,
-  }).from(issues).where(and(
-    eq(issues.companyId, companyId),
-    inArray(issues.id, [...ids]),
-    isNull(issues.hiddenAt),
-    readCondition,
-  ));
-  const byId = new Map(rows.map((row) => [row.id, row]));
-  return [...new Set(ids)].flatMap((id) => {
-    const row = byId.get(id);
-    return row ? [row] : [];
-  });
+    if (ids.length > ISSUE_SUMMARIES_MAX_IDS) throw new Error("Too many issue summary IDs");
+    if (ids.length === 0) return [];
+    const rows = await db.select({
+        id: issues.id,
+        companyId: issues.companyId,
+        title: issues.title,
+        identifier: issues.identifier,
+        status: issues.status,
+        displayStatus: issueDisplayStatusSql(),
+        updatedAt: issues.updatedAt,
+        externalConversationState: externalConversationStateSql(),
+        projectId: issues.projectId,
+        parentId: issues.parentId,
+        assigneeAgentId: issues.assigneeAgentId,
+        assigneeUserId: issues.assigneeUserId,
+    }).from(issues).where(and(
+        eq(issues.companyId, companyId),
+        inArray(issues.id, [...ids]),
+        isNull(issues.hiddenAt),
+        readCondition,
+    ));
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    return [...new Set(ids)].flatMap((id) => {
+        const row = byId.get(id);
+        return row ? [row] : [];
+    });
 }
 
 /** Counts stay on the server. Aggregate viewer facts once per readable task,
  * then evaluate the shared inbox rule without repeated comment/read lookups. */
 export async function listIssueNavigationState(
-  db: Db,
-  companyId: string,
-  ids: readonly string[],
-  readCondition: SQL<boolean>,
-  userId: string,
+    db: Db,
+    companyId: string,
+    ids: readonly string[],
+    readCondition: SQL<boolean>,
+    userId: string,
 ) {
-  if (ids.length > ISSUE_SUMMARIES_MAX_IDS) throw new Error("Too many issue summary IDs");
-  if (!ids.length) return new Map();
-  const requested = sql.join(ids.map(id => sql`${id}::uuid`), sql`, `);
-  const participation = mineParticipationIssueIds(db, companyId, userId);
-  const unread = unreadForUserCondition(companyId, userId, {
-    lastCommentAt: sql`issues.last_comment_at`, lastReadAt: sql`issues.last_read_at`,
-    lastExternalCommentAt: sql`issues.last_external_comment_at`,
-  });
-  // Explicit SQL preserves qualification inside the shared correlated rules.
-  // MATERIALIZED prevents PostgreSQL from repeating privacy and viewer facts
-  // across the task-state and child-count branches of the final union.
-  const rows = await db.execute<{
-    kind: string; id: string; unread: boolean; participant: boolean; archived: boolean; total: number; unread_count: number;
-  }>(sql`
+    if (ids.length > ISSUE_SUMMARIES_MAX_IDS) throw new Error("Too many issue summary IDs");
+    if (!ids.length) return new Map();
+    const requested = sql.join(ids.map(id => sql`${id}::uuid`), sql`, `);
+    const participation = mineParticipationIssueIds(db, companyId, userId);
+    const unread = unreadForUserCondition(companyId, userId, {
+        lastCommentAt: sql`issues.last_comment_at`, lastReadAt: sql`issues.last_read_at`,
+        lastExternalCommentAt: sql`issues.last_external_comment_at`,
+    });
+    // Explicit SQL preserves qualification inside the shared correlated rules.
+    // MATERIALIZED prevents PostgreSQL from repeating privacy and viewer facts
+    // across the task-state and child-count branches of the final union.
+    const rows = await db.execute<{
+        kind: string;
+        id: string;
+        unread: boolean;
+        participant: boolean;
+        archived: boolean;
+        total: number;
+        unread_count: number;
+    }>(sql`
     with navigation_candidates as materialized (
       select ${issues.id}, ${issues.parentId}, ${issues.conversationAgentId},
         case when ${issues.id} in (${requested}) then not (${inboxVisibleForUserCondition(companyId, userId)}) else false end as archived
@@ -131,13 +137,13 @@ export async function listIssueNavigationState(
       from navigation_candidates c left join navigation_state s on s.id = c.id
       where c.parent_id in (${requested}) and c.conversation_agent_id is null group by c.parent_id
   `);
-  const tasks = new Map(rows.filter(row => row.kind === "task").map(row => [row.id, row]));
-  const children = new Map(rows.filter(row => row.kind === "children").map(row => [row.id, row]));
-  return new Map(ids.map(id => [id, {
-    isParticipantForMe: tasks.get(id)?.participant ?? false,
-    isUnreadForMe: tasks.get(id)?.unread ?? false,
-    isArchivedForMe: tasks.get(id)?.archived ?? false,
-    subtaskCount: children.get(id)?.total ?? 0,
-    unreadSubtaskCount: children.get(id)?.unread_count ?? 0,
-  }]));
+    const tasks = new Map(rows.filter(row => row.kind === "task").map(row => [row.id, row]));
+    const children = new Map(rows.filter(row => row.kind === "children").map(row => [row.id, row]));
+    return new Map(ids.map(id => [id, {
+        isParticipantForMe: tasks.get(id)?.participant ?? false,
+        isUnreadForMe: tasks.get(id)?.unread ?? false,
+        isArchivedForMe: tasks.get(id)?.archived ?? false,
+        subtaskCount: children.get(id)?.total ?? 0,
+        unreadSubtaskCount: children.get(id)?.unread_count ?? 0,
+    }]));
 }

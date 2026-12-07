@@ -1,19 +1,26 @@
 # Scaled Kanban Board Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:
+> executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make the Issues Kanban board usable with hundreds of issues by adding compact high-volume rendering, collapsed cold lanes, and per-column reveal controls.
+**Goal:** Make the Issues Kanban board usable with hundreds of issues by adding compact high-volume rendering, collapsed
+cold lanes, and per-column reveal controls.
 
-**Architecture:** Keep the change UI-only. `IssuesList` owns persisted board density preferences in existing company-scoped view state, while `KanbanBoard` owns lane rendering, card density, collapsed rails, and per-column "show more" state.
+**Architecture:** Keep the change UI-only. `IssuesList` owns persisted board density preferences in existing
+company-scoped view state, while `KanbanBoard` owns lane rendering, card density, collapsed rails, and per-column "show
+more" state.
 
-**Tech Stack:** React 19, TypeScript, Vite, Vitest/jsdom, `@dnd-kit/core`, `@dnd-kit/sortable`, Tailwind utility classes.
+**Tech Stack:** React 19, TypeScript, Vite, Vitest/jsdom, `@dnd-kit/core`, `@dnd-kit/sortable`, Tailwind utility
+classes.
 
 ---
 
 ## File Structure
 
-- Modify `ui/src/components/IssuesList.tsx`: extend `IssueViewState`, derive high-volume board preferences, add toolbar controls, pass props into `KanbanBoard`.
-- Modify `ui/src/components/KanbanBoard.tsx`: add compact cards, collapsed rail lanes, visible-card limits, and per-column reveal behavior.
+- Modify `ui/src/components/IssuesList.tsx`: extend `IssueViewState`, derive high-volume board preferences, add toolbar
+  controls, pass props into `KanbanBoard`.
+- Modify `ui/src/components/KanbanBoard.tsx`: add compact cards, collapsed rail lanes, visible-card limits, and
+  per-column reveal behavior.
 - Create `ui/src/components/KanbanBoard.test.tsx`: focused tests for high-volume behavior and drag/drop update callback.
 - Modify `ui/src/components/IssuesList.test.tsx`: update the mocked `KanbanBoard` expectations for new props.
 - Keep `doc/plans/2026-05-05-scaled-kanban-board-design.md` as the design source of truth.
@@ -21,6 +28,7 @@
 ## Task 1: Add Kanban Board Scaling Mechanics
 
 **Files:**
+
 - Modify: `ui/src/components/KanbanBoard.tsx`
 - Create: `ui/src/components/KanbanBoard.test.tsx`
 
@@ -73,13 +81,18 @@ initialVisibleCount?: number;
 revealIncrement?: number;
 ```
 
-Add per-status visible-count state keyed by status. Expanded columns render `issues.slice(0, visibleCount)` and show a button when hidden issues remain. Collapsed columns render a narrow droppable rail with status icon, label, and count, but no cards.
+Add per-status visible-count state keyed by status. Expanded columns render `issues.slice(0, visibleCount)` and show a
+button when hidden issues remain. Collapsed columns render a narrow droppable rail with status icon, label, and count,
+but no cards.
 
-Reset per-status visible-count state when `initialVisibleCount` or `revealIncrement` changes so choosing a smaller cards-per-column preset does not leave a column expanded past the newly selected page size.
+Reset per-status visible-count state when `initialVisibleCount` or `revealIncrement` changes so choosing a smaller
+cards-per-column preset does not leave a column expanded past the newly selected page size.
 
 - [ ] **Step 4: Preserve drag/drop**
 
-Keep `DndContext`, `SortableContext`, and `handleDragEnd` status detection. Because collapsed rails use `useDroppable({ id: status })`, dropping a visible card onto a rail continues to resolve `targetStatus` through the existing status-id branch.
+Keep `DndContext`, `SortableContext`, and `handleDragEnd` status detection. Because collapsed rails use
+`useDroppable({ id: status })`, dropping a visible card onto a rail continues to resolve `targetStatus` through the
+existing status-id branch.
 
 - [ ] **Step 5: Run focused test**
 
@@ -101,6 +114,7 @@ git commit -m "Scale kanban board columns"
 ## Task 2: Wire Board Density State Into IssuesList
 
 **Files:**
+
 - Modify: `ui/src/components/IssuesList.tsx`
 - Modify: `ui/src/components/IssuesList.test.tsx`
 
@@ -208,6 +222,7 @@ git commit -m "Wire issue board density controls"
 ## Task 3: Verification And PR Prep
 
 **Files:**
+
 - Verify existing changes only.
 
 - [ ] **Step 1: Run targeted UI tests**
@@ -245,6 +260,8 @@ Read `.github/PULL_REQUEST_TEMPLATE.md` and use it for the PR body. Include:
 
 ## Self-Review
 
-- Spec coverage: The plan covers compact high-volume board cards, collapsed cold lanes, cards-per-column presets, per-column reveal controls, persisted board preferences, current API reuse, and focused tests.
+- Spec coverage: The plan covers compact high-volume board cards, collapsed cold lanes, cards-per-column presets,
+  per-column reveal controls, persisted board preferences, current API reuse, and focused tests.
 - Placeholder scan: No unresolved markers or unspecified implementation placeholders remain.
-- Type consistency: The plan consistently uses `boardCardDensity`, `boardColdLaneMode`, `boardColumnPageSize`, `compactCards`, `collapsedStatuses`, `initialVisibleCount`, and `revealIncrement`.
+- Type consistency: The plan consistently uses `boardCardDensity`, `boardColdLaneMode`, `boardColumnPageSize`,
+  `compactCards`, `collapsedStatuses`, `initialVisibleCount`, and `revealIncrement`.

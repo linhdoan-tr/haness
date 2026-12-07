@@ -48,31 +48,28 @@
 // maps such a frame back to its plugin key and tags the event with it.
 
 import {
-  buildBrowserErrorContext,
-  buildQueryErrorContext,
-  classifyRejectionReason,
-  classifyThrownValue,
-  readBrowserErrorState,
-  readPageLifecycle,
-  startPageDiagnostics,
-  takeRejectionEventSnapshot,
-  type BrowserErrorDetails,
+    type BrowserErrorDetails,
+    buildBrowserErrorContext,
+    buildQueryErrorContext,
+    classifyRejectionReason,
+    classifyThrownValue,
+    readBrowserErrorState,
+    readPageLifecycle,
+    startPageDiagnostics,
+    takeRejectionEventSnapshot,
 } from "./browser-error-context";
-import {
-  readFetchInitiator,
-  readFetchWrapperState,
-  startFetchRejectionDiagnostics,
-} from "./fetch-rejection-origin";
-import { isIntentionalAbortReason } from "./intentional-abort";
-import { readPluginModuleOrigin } from "./plugin-module-origins";
+import {readFetchInitiator, readFetchWrapperState, startFetchRejectionDiagnostics,} from "./fetch-rejection-origin";
+import {isIntentionalAbortReason} from "./intentional-abort";
+import {readPluginModuleOrigin} from "./plugin-module-origins";
 
 let queue: Promise<void> = Promise.resolve();
 
 /** Run gate operations one at a time, in call order. */
 function enqueue(op: () => Promise<void>): Promise<void> {
-  const next = queue.then(op);
-  queue = next.catch(() => {});
-  return next;
+    const next = queue.then(op);
+    queue = next.catch(() => {
+    });
+    return next;
 }
 
 /** The `@sentry/browser` module shape, resolved once. */
@@ -94,28 +91,30 @@ let sentry: SentryBrowserModule | null = null;
  * a no-op because a client is already started.
  */
 export function initBrowserErrorMonitoring(dsn: string, environment?: string | null): Promise<void> {
-  return enqueue(async () => {
-    if (sentry) return;
-    try {
-      const Sentry = await import("@sentry/browser");
-      // Before init: the rejection snapshot listener must precede the SDK's
-      // `onunhandledrejection` handler. Diagnostics never block monitoring.
-      try {
-        startPageDiagnostics();
-      } catch { /* diagnostic unavailable */ }
-      try {
-        startFetchRejectionDiagnostics();
-      } catch { /* diagnostic unavailable */ }
-      Sentry.init(buildBrowserSentryInitOptions(dsn, environment));
-      sentry = Sentry;
-    } catch (err) {
-      // The dynamic import or the init call failed. Fall through with a
-      // single diagnostic. The gate fails open — the app keeps running
-      // without error monitoring rather than crashing on an opt-in feature.
-      // eslint-disable-next-line no-console
-      console.error("[paperclip] Sentry browser bootstrap failed", err);
-    }
-  });
+    return enqueue(async () => {
+        if (sentry) return;
+        try {
+            const Sentry = await import("@sentry/browser");
+            // Before init: the rejection snapshot listener must precede the SDK's
+            // `onunhandledrejection` handler. Diagnostics never block monitoring.
+            try {
+                startPageDiagnostics();
+            } catch { /* diagnostic unavailable */
+            }
+            try {
+                startFetchRejectionDiagnostics();
+            } catch { /* diagnostic unavailable */
+            }
+            Sentry.init(buildBrowserSentryInitOptions(dsn, environment));
+            sentry = Sentry;
+        } catch (err) {
+            // The dynamic import or the init call failed. Fall through with a
+            // single diagnostic. The gate fails open — the app keeps running
+            // without error monitoring rather than crashing on an opt-in feature.
+            // eslint-disable-next-line no-console
+            console.error("[paperclip] Sentry browser bootstrap failed", err);
+        }
+    });
 }
 
 /**
@@ -130,40 +129,40 @@ export function initBrowserErrorMonitoring(dsn: string, environment?: string | n
  * Detaching first removes that window instead of leaving it open.
  */
 export function teardownBrowserErrorMonitoring(): Promise<void> {
-  return enqueue(async () => {
-    const Sentry = sentry;
-    sentry = null;
-    if (!Sentry) return;
-    // Read the client before detaching it. The scope holds no client after
-    // detach, so the close step below needs this reference to flush and
-    // close the right client.
-    const client = Sentry.getClient();
-    // Detach first, close second — the opposite order from a plain
-    // `Sentry.close()` call, which reads the client off the current scope
-    // and would find nothing to close if detach ran first. A separate
-    // guarded try keeps this step unable to reject, unlike a bare finally
-    // block: a thrown error here would still reach the caller, and
-    // `SentryGate.tsx` discards this function's returned promise with a
-    // bare `void` call, so a rejection would surface as an unhandled
-    // promise rejection in the browser.
-    try {
-      Sentry.getCurrentScope().setClient(undefined);
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error("[paperclip] Sentry client detach failed", err);
-    }
-    // A second, separate guarded try, for the same reason as the one
-    // above: this step must never reject the returned promise.
-    try {
-      // Awaiting matters: the client flushes buffered events to Sentry
-      // during close; a caller that does not wait may navigate away, or
-      // the page may unload, before the flush finishes.
-      await client?.close(2_000);
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error("[paperclip] Sentry teardownBrowserErrorMonitoring failed", err);
-    }
-  });
+    return enqueue(async () => {
+        const Sentry = sentry;
+        sentry = null;
+        if (!Sentry) return;
+        // Read the client before detaching it. The scope holds no client after
+        // detach, so the close step below needs this reference to flush and
+        // close the right client.
+        const client = Sentry.getClient();
+        // Detach first, close second — the opposite order from a plain
+        // `Sentry.close()` call, which reads the client off the current scope
+        // and would find nothing to close if detach ran first. A separate
+        // guarded try keeps this step unable to reject, unlike a bare finally
+        // block: a thrown error here would still reach the caller, and
+        // `SentryGate.tsx` discards this function's returned promise with a
+        // bare `void` call, so a rejection would surface as an unhandled
+        // promise rejection in the browser.
+        try {
+            Sentry.getCurrentScope().setClient(undefined);
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.error("[paperclip] Sentry client detach failed", err);
+        }
+        // A second, separate guarded try, for the same reason as the one
+        // above: this step must never reject the returned promise.
+        try {
+            // Awaiting matters: the client flushes buffered events to Sentry
+            // during close; a caller that does not wait may navigate away, or
+            // the page may unload, before the flush finishes.
+            await client?.close(2_000);
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.error("[paperclip] Sentry teardownBrowserErrorMonitoring failed", err);
+        }
+    });
 }
 
 /**
@@ -172,13 +171,13 @@ export function teardownBrowserErrorMonitoring(): Promise<void> {
  * DSN on the session), or when bootstrap failed.
  */
 export function captureBrowserException(error: unknown, details?: BrowserErrorDetails): void {
-  let context: ReturnType<typeof buildBrowserErrorContext> | undefined;
-  try {
-    if (details) context = buildBrowserErrorContext(details);
-  } catch {
-    // Diagnostics must never replace the original exception or its recovery UI.
-  }
-  enqueueCapture(error, context);
+    let context: ReturnType<typeof buildBrowserErrorContext> | undefined;
+    try {
+        if (details) context = buildBrowserErrorContext(details);
+    } catch {
+        // Diagnostics must never replace the original exception or its recovery UI.
+    }
+    enqueueCapture(error, context);
 }
 
 /**
@@ -186,52 +185,52 @@ export function captureBrowserException(error: unknown, details?: BrowserErrorDe
  * its query key. Never throws, and is a no-op until the gate opens.
  */
 export function captureQueryException(error: unknown, queryKey: readonly unknown[]): void {
-  let context: ReturnType<typeof buildQueryErrorContext> | undefined;
-  try {
-    context = buildQueryErrorContext(error, queryKey);
-  } catch {
-    // Diagnostics must never replace the original exception.
-  }
-  enqueueCapture(error, context);
+    let context: ReturnType<typeof buildQueryErrorContext> | undefined;
+    try {
+        context = buildQueryErrorContext(error, queryKey);
+    } catch {
+        // Diagnostics must never replace the original exception.
+    }
+    enqueueCapture(error, context);
 }
 
 function enqueueCapture(
-  error: unknown,
-  context: ReturnType<typeof buildBrowserErrorContext> | ReturnType<typeof buildQueryErrorContext> | undefined,
+    error: unknown,
+    context: ReturnType<typeof buildBrowserErrorContext> | ReturnType<typeof buildQueryErrorContext> | undefined,
 ): void {
-  void enqueue(async () => {
-    try {
-      if (context) sentry?.captureException(error, context);
-      else sentry?.captureException(error);
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error("[paperclip] Sentry captureException failed", err);
-    }
-  });
+    void enqueue(async () => {
+        try {
+            if (context) sentry?.captureException(error, context);
+            else sentry?.captureException(error);
+        } catch (err) {
+            // eslint-disable-next-line no-console
+            console.error("[paperclip] Sentry captureException failed", err);
+        }
+    });
 }
 
 export const BROWSER_EXTENSION_SCRIPT_URLS: readonly RegExp[] = [
-  /^(?:chrome|moz|safari|safari-web|ms-browser)-extension:\/\//i,
-  /^webpack:\/\/jam-extension\//,
+    /^(?:chrome|moz|safari|safari-web|ms-browser)-extension:\/\//i,
+    /^webpack:\/\/jam-extension\//,
 ];
 
 const POSTHOG_REQUEST_TIMEOUT_MESSAGE = /^PostHog request timed out(?: after \d+ms)?$/;
 
 export function isPostHogRequestTimeout(reason: unknown): boolean {
-  try {
-    return reason instanceof Error
-      && reason.name === "AbortError"
-      && POSTHOG_REQUEST_TIMEOUT_MESSAGE.test(reason.message);
-  } catch {
-    return false;
-  }
+    try {
+        return reason instanceof Error
+            && reason.name === "AbortError"
+            && POSTHOG_REQUEST_TIMEOUT_MESSAGE.test(reason.message);
+    } catch {
+        return false;
+    }
 }
 
 function isGlobalOnError(event: { exception?: { values?: Array<{ mechanism?: { type?: string } }> } }) {
-  return event.exception?.values?.some((value) =>
-    value.mechanism?.type === "onerror"
-    || value.mechanism?.type === "auto.browser.global_handlers.onerror",
-  ) ?? false;
+    return event.exception?.values?.some((value) =>
+        value.mechanism?.type === "onerror"
+        || value.mechanism?.type === "auto.browser.global_handlers.onerror",
+    ) ?? false;
 }
 
 /**
@@ -241,82 +240,82 @@ function isGlobalOnError(event: { exception?: { values?: Array<{ mechanism?: { t
  * captured-event shape against the true SDK, not a stand-in.
  */
 export function buildBrowserSentryInitOptions(
-  dsn: string,
-  environment?: string | null,
+    dsn: string,
+    environment?: string | null,
 ): BrowserSentryInitOptions {
-  return {
-    dsn,
-    environment: environment ?? undefined,
-    // Use the loaded bundle's build, even when the server has since deployed.
-    release:
-      typeof __PAPERCLIP_BUILD_COMMIT__ === "string"
-        ? __PAPERCLIP_BUILD_COMMIT__
-        : undefined,
-    tracesSampleRate: 0,
-    sendDefaultPii: false,
-    ignoreErrors: ["__firefox__"],
-    denyUrls: [...BROWSER_EXTENSION_SCRIPT_URLS],
-    beforeSend: (event, hint) => {
-      const isUnhandledRejection = event.exception?.values?.some((value) =>
-        value.mechanism?.type === "onunhandledrejection"
-        || value.mechanism?.type === "auto.browser.global_handlers.onunhandledrejection",
-      ) ?? false;
-      if (
-        isUnhandledRejection
-        && (isIntentionalAbortReason(hint.originalException) || isPostHogRequestTimeout(hint.originalException))
-      ) {
-        takeRejectionEventSnapshot(classifyRejectionReason(hint.originalException));
-        return null;
-      }
-      // Global handlers do not pass through our React boundaries. Give their
-      // reports the same bounded document state, without URLs or breadcrumbs.
-      // Preserve a boundary's earlier snapshot across the asynchronous queue.
-      try {
-        event.contexts = {
-          ...event.contexts,
-          browser_state: event.contexts?.browser_state ?? readBrowserErrorState(),
-          page_lifecycle: event.contexts?.page_lifecycle ?? readPageLifecycle(),
-        };
-        event.tags = {
-          ...event.tags,
-          browser_build_mode: import.meta.env.DEV ? "development" : "production",
-        };
-        // A plugin UI module runs from a random `blob:` URL. Name the plugin
-        // whose module holds the innermost such frame, never the URL.
-        const pluginModule = readPluginModuleOrigin(event.exception?.values);
-        if (pluginModule) event.tags.browser_plugin_module = pluginModule;
-        if (isGlobalOnError(event)) {
-          event.tags.browser_thrown_kind = classifyThrownValue(hint.originalException);
-        }
-        if (isUnhandledRejection) {
-          // The SDK supplies the rejected value directly. Classify without
-          // reading object properties, coercing strings, or copying its value.
-          const kind = classifyRejectionReason(hint.originalException);
-          event.tags.browser_rejection_kind = kind;
-          if (kind === "object") {
-            // A stackless network error carries no caller. Record who started
-            // the request, as an enum, and whether another script wraps fetch.
-            event.tags.browser_fetch_initiator = readFetchInitiator(hint.originalException);
-            const wrapper = readFetchWrapperState();
-            if (wrapper) event.tags.browser_fetch_wrapper = wrapper;
-          }
-          // Whether the browser or a script dispatched the event, and which
-          // promise implementation carried it. Without a stack these are the
-          // remaining attribution facts for an `undefined` rejection.
-          const rejection = takeRejectionEventSnapshot(kind);
-          if (rejection) {
-            event.tags.browser_rejection_event = rejection.trusted ? "trusted" : "synthetic";
-            event.contexts.rejection_event = rejection;
-          }
-        }
-      } catch {
-        // Diagnostics must not replace or discard the original error.
-      }
-      return event;
-    },
-    integrations: (defaults) =>
-      defaults.filter(
-        (integration) => integration.name !== "HttpContext" && integration.name !== "Breadcrumbs",
-      ),
-  };
+    return {
+        dsn,
+        environment: environment ?? undefined,
+        // Use the loaded bundle's build, even when the server has since deployed.
+        release:
+            typeof __PAPERCLIP_BUILD_COMMIT__ === "string"
+                ? __PAPERCLIP_BUILD_COMMIT__
+                : undefined,
+        tracesSampleRate: 0,
+        sendDefaultPii: false,
+        ignoreErrors: ["__firefox__"],
+        denyUrls: [...BROWSER_EXTENSION_SCRIPT_URLS],
+        beforeSend: (event, hint) => {
+            const isUnhandledRejection = event.exception?.values?.some((value) =>
+                value.mechanism?.type === "onunhandledrejection"
+                || value.mechanism?.type === "auto.browser.global_handlers.onunhandledrejection",
+            ) ?? false;
+            if (
+                isUnhandledRejection
+                && (isIntentionalAbortReason(hint.originalException) || isPostHogRequestTimeout(hint.originalException))
+            ) {
+                takeRejectionEventSnapshot(classifyRejectionReason(hint.originalException));
+                return null;
+            }
+            // Global handlers do not pass through our React boundaries. Give their
+            // reports the same bounded document state, without URLs or breadcrumbs.
+            // Preserve a boundary's earlier snapshot across the asynchronous queue.
+            try {
+                event.contexts = {
+                    ...event.contexts,
+                    browser_state: event.contexts?.browser_state ?? readBrowserErrorState(),
+                    page_lifecycle: event.contexts?.page_lifecycle ?? readPageLifecycle(),
+                };
+                event.tags = {
+                    ...event.tags,
+                    browser_build_mode: import.meta.env.DEV ? "development" : "production",
+                };
+                // A plugin UI module runs from a random `blob:` URL. Name the plugin
+                // whose module holds the innermost such frame, never the URL.
+                const pluginModule = readPluginModuleOrigin(event.exception?.values);
+                if (pluginModule) event.tags.browser_plugin_module = pluginModule;
+                if (isGlobalOnError(event)) {
+                    event.tags.browser_thrown_kind = classifyThrownValue(hint.originalException);
+                }
+                if (isUnhandledRejection) {
+                    // The SDK supplies the rejected value directly. Classify without
+                    // reading object properties, coercing strings, or copying its value.
+                    const kind = classifyRejectionReason(hint.originalException);
+                    event.tags.browser_rejection_kind = kind;
+                    if (kind === "object") {
+                        // A stackless network error carries no caller. Record who started
+                        // the request, as an enum, and whether another script wraps fetch.
+                        event.tags.browser_fetch_initiator = readFetchInitiator(hint.originalException);
+                        const wrapper = readFetchWrapperState();
+                        if (wrapper) event.tags.browser_fetch_wrapper = wrapper;
+                    }
+                    // Whether the browser or a script dispatched the event, and which
+                    // promise implementation carried it. Without a stack these are the
+                    // remaining attribution facts for an `undefined` rejection.
+                    const rejection = takeRejectionEventSnapshot(kind);
+                    if (rejection) {
+                        event.tags.browser_rejection_event = rejection.trusted ? "trusted" : "synthetic";
+                        event.contexts.rejection_event = rejection;
+                    }
+                }
+            } catch {
+                // Diagnostics must not replace or discard the original error.
+            }
+            return event;
+        },
+        integrations: (defaults) =>
+            defaults.filter(
+                (integration) => integration.name !== "HttpContext" && integration.name !== "Breadcrumbs",
+            ),
+    };
 }

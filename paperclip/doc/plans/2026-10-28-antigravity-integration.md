@@ -63,20 +63,20 @@ credential, permission, budget, result, and task-state authority.
 
 Evidence labels describe the actual boundary, not inferred product support.
 
-| Capability | Native evidence | Runner/product qualification | Remaining work |
-| --- | --- | --- | --- |
-| Distribution | Registry-observed 1.4.3, macOS ARM64 archive checksum verified | Unqualified | Complete closure verification and clean setup |
-| Initialization | Credential-free observed: ACP v1, `antigravity-acp` 1.4.3 | Unqualified | Actual installed ACPX path |
-| Auth | Observed methods: personal OAuth, business OAuth, Gemini API key, Agent Platform | Unqualified | Bound account, settings isolation and revoke |
-| Missing auth | Observed `session/new` rejects with authentication-required error | Unqualified | Product diagnostic and routing |
-| Instructions | Advertises `_meta.antigravity.systemPrompt.append` | Unverified | Exact create/load content acknowledgment and live behavior |
-| Models | Account-dependent; official issue reports client-dependent catalogs | Unverified | Exact model selection/ack on create/load; no identity spoofing |
-| Native questions | Upstream ACPX identifies `interaction_` permission callbacks as questions | Unverified | Preserve option identity and human round trip |
-| MCP | Advertises HTTP/SSE support | Unverified | Scoped tool discovery/invocation and result acceptance |
-| Media | Advertises image/audio/embedded context | Unverified | End-to-end conversion; no UI promise yet |
-| Continuity | Advertises load/list/resume | Unverified | Process/session distinctions, fencing and failure recovery |
-| Shutdown | Credential-free observed stdin EOF exits 0 after init/auth rejection | Unverified during work | Stop, native-child loss and bounded descendant cleanup |
-| Usage/cost | Historical issue reports missing ACP usage | Unverified | Inspect current receipts; absent is unknown, not zero |
+| Capability       | Native evidence                                                                  | Runner/product qualification | Remaining work                                                 |
+|------------------|----------------------------------------------------------------------------------|------------------------------|----------------------------------------------------------------|
+| Distribution     | Registry-observed 1.4.3, macOS ARM64 archive checksum verified                   | Unqualified                  | Complete closure verification and clean setup                  |
+| Initialization   | Credential-free observed: ACP v1, `antigravity-acp` 1.4.3                        | Unqualified                  | Actual installed ACPX path                                     |
+| Auth             | Observed methods: personal OAuth, business OAuth, Gemini API key, Agent Platform | Unqualified                  | Bound account, settings isolation and revoke                   |
+| Missing auth     | Observed `session/new` rejects with authentication-required error                | Unqualified                  | Product diagnostic and routing                                 |
+| Instructions     | Advertises `_meta.antigravity.systemPrompt.append`                               | Unverified                   | Exact create/load content acknowledgment and live behavior     |
+| Models           | Account-dependent; official issue reports client-dependent catalogs              | Unverified                   | Exact model selection/ack on create/load; no identity spoofing |
+| Native questions | Upstream ACPX identifies `interaction_` permission callbacks as questions        | Unverified                   | Preserve option identity and human round trip                  |
+| MCP              | Advertises HTTP/SSE support                                                      | Unverified                   | Scoped tool discovery/invocation and result acceptance         |
+| Media            | Advertises image/audio/embedded context                                          | Unverified                   | End-to-end conversion; no UI promise yet                       |
+| Continuity       | Advertises load/list/resume                                                      | Unverified                   | Process/session distinctions, fencing and failure recovery     |
+| Shutdown         | Credential-free observed stdin EOF exits 0 after init/auth rejection             | Unverified during work       | Stop, native-child loss and bounded descendant cleanup         |
+| Usage/cost       | Historical issue reports missing ACP usage                                       | Unverified                   | Inspect current receipts; absent is unknown, not zero          |
 
 Public references:
 
@@ -89,16 +89,16 @@ Public references:
 
 ## Acceptance ledger
 
-| Gate | Required observation | Current verdict |
-| --- | --- | --- |
-| Native admission | Installed dependency verifies exact model and instructions before first prompt and after load | Real create passed; loaded session and model behavior still pending |
-| Scoped tools | Real semantic/MCP round trip; wrong-company/revoked/stale authority denied | Unattempted |
-| Ordinary task | Browser/server/DB/Runner/provider; verified file/artifact, accepted result, durable task state, cleanup | Account/model selected; product execution remains gated pending acceptance |
-| Human decisions | Native question/permission identity, correct response, duplicate/stale denial, loss expiry | Unattempted |
-| Stop/lifecycle | Startup/work/pending-input Stop, spontaneous child loss, bounded shutdown and no late revival | Unattempted |
-| Setup | Connect/select/save/reopen/Test/reconnect/revoke in selected environment | Real personal connect/save/reload/account catalog passed; agent Test/reconnect/revoke pending |
-| Distribution | Clean installed package, explicit setup, verified closure and tamper/missing rejection | Final `.4` cold public setup bundle passed on macOS ARM64; other platforms unqualified |
-| Compatibility/checks | Focused existing native and legacy regressions; required repo checks | Focused checks passed; full typecheck/build passed; full suite incomplete due host PostgreSQL resources; final impact checks running |
+| Gate                 | Required observation                                                                                    | Current verdict                                                                                                                      |
+|----------------------|---------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| Native admission     | Installed dependency verifies exact model and instructions before first prompt and after load           | Real create passed; loaded session and model behavior still pending                                                                  |
+| Scoped tools         | Real semantic/MCP round trip; wrong-company/revoked/stale authority denied                              | Unattempted                                                                                                                          |
+| Ordinary task        | Browser/server/DB/Runner/provider; verified file/artifact, accepted result, durable task state, cleanup | Account/model selected; product execution remains gated pending acceptance                                                           |
+| Human decisions      | Native question/permission identity, correct response, duplicate/stale denial, loss expiry              | Unattempted                                                                                                                          |
+| Stop/lifecycle       | Startup/work/pending-input Stop, spontaneous child loss, bounded shutdown and no late revival           | Unattempted                                                                                                                          |
+| Setup                | Connect/select/save/reopen/Test/reconnect/revoke in selected environment                                | Real personal connect/save/reload/account catalog passed; agent Test/reconnect/revoke pending                                        |
+| Distribution         | Clean installed package, explicit setup, verified closure and tamper/missing rejection                  | Final `.4` cold public setup bundle passed on macOS ARM64; other platforms unqualified                                               |
+| Compatibility/checks | Focused existing native and legacy regressions; required repo checks                                    | Focused checks passed; full typecheck/build passed; full suite incomplete due host PostgreSQL resources; final impact checks running |
 
 Credential-free discovery is not a passed Product E2E cell. Original failures and
 later attempts retain their own candidate identity. No shipping candidate is
@@ -169,16 +169,16 @@ execution remains rejected pending separate qualification.
 
 ### Preserved failures and limits
 
-| Observation | Resolution or remaining limit |
-| --- | --- |
-| Imported patch CLI top-level await broke CJS setup bundling | Removed the imported CLI entry branch; public-layout bundle subsequently installed the real archive successfully |
-| New Rust pending-profile regression initially failed formatting | Formatted the assertion and regenerated affected unpublished identities; full typecheck subsequently passed |
-| Native embedded PostgreSQL could not create host semaphore/shared-memory resources | Preserved failed launch. Started a disposable PostgreSQL 18 container with an owned volume and loopback-only port; fresh source onboarding, health, bootstrap and browser rendering passed |
-| One credential test could not acquire its deterministic TCP quorum | Failed closed before staging. A later fresh-directory run passed all 20 focused cases. Host observation found 1,781 reservations in the relevant ephemeral range; the exact original colliding reservations were not captured, so causality is not claimed |
-| Review found SDK cached-helper override, hidden browser/hook setup and interactive refresh fallback | Corrected the actual native boundaries and added actual-source regressions; original candidate observations are not transferred to replacement hashes |
-| Missing source vendor-shim exports caused the first new server OAuth tests to fail | Added the explicit exports; focused rerun is required/recorded separately |
-| Full test run repeatedly failed native PostgreSQL initialization on the shared host | Full suite did not complete. All 16 affected native-session DB cases subsequently passed using the supported external test-DB seam and a separate disposable PostgreSQL container; later full-suite groups remain unrun |
-| One existing route test exceeded its 15-second deadline during concurrent checks | Other 94 tests passed; the unchanged route test subsequently passed alone with its original timeout |
+| Observation                                                                                                       | Resolution or remaining limit                                                                                                                                                                                                                                                                                                                                                                   |
+|-------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Imported patch CLI top-level await broke CJS setup bundling                                                       | Removed the imported CLI entry branch; public-layout bundle subsequently installed the real archive successfully                                                                                                                                                                                                                                                                                |
+| New Rust pending-profile regression initially failed formatting                                                   | Formatted the assertion and regenerated affected unpublished identities; full typecheck subsequently passed                                                                                                                                                                                                                                                                                     |
+| Native embedded PostgreSQL could not create host semaphore/shared-memory resources                                | Preserved failed launch. Started a disposable PostgreSQL 18 container with an owned volume and loopback-only port; fresh source onboarding, health, bootstrap and browser rendering passed                                                                                                                                                                                                      |
+| One credential test could not acquire its deterministic TCP quorum                                                | Failed closed before staging. A later fresh-directory run passed all 20 focused cases. Host observation found 1,781 reservations in the relevant ephemeral range; the exact original colliding reservations were not captured, so causality is not claimed                                                                                                                                      |
+| Review found SDK cached-helper override, hidden browser/hook setup and interactive refresh fallback               | Corrected the actual native boundaries and added actual-source regressions; original candidate observations are not transferred to replacement hashes                                                                                                                                                                                                                                           |
+| Missing source vendor-shim exports caused the first new server OAuth tests to fail                                | Added the explicit exports; focused rerun is required/recorded separately                                                                                                                                                                                                                                                                                                                       |
+| Full test run repeatedly failed native PostgreSQL initialization on the shared host                               | Full suite did not complete. All 16 affected native-session DB cases subsequently passed using the supported external test-DB seam and a separate disposable PostgreSQL container; later full-suite groups remain unrun                                                                                                                                                                         |
+| One existing route test exceeded its 15-second deadline during concurrent checks                                  | Other 94 tests passed; the unchanged route test subsequently passed alone with its original timeout                                                                                                                                                                                                                                                                                             |
 | First authenticated native session returned exact receipts but installed ACPX rejected its grouped model selector | Native create and model setter both acknowledged `gemini-3.8-flash-low` and the exact 112 instruction bytes. ACPX preferred the separate family selector `gemini-3.8-flash`, producing an effective-model mismatch. Zero prompts were sent; native process, command lease, managed-home writeback and deletion all completed. Preserve this failed attempt while fixing the provider projection |
 
 The local environment is a fresh checkout instance with an isolated Docker
@@ -196,8 +196,8 @@ typecheck/build passed and the complete test suite remains environment-blocked.
 
 The fresh instance's saved personal Google subscription returned its account
 catalog through the ordinary authorized metadata API: `gemini-3.8-flash-high`,
-`gemini-3.8-flash-medium`, and `gemini-3.8-flash-low`. The first slice selects
-**`gemini-3.8-flash-low`** unchanged. This is an acceptance choice, not a product
+`gemini-3.8-flash-medium`, and `gemini-3.8-flash-low`. The first slice selects **`gemini-3.8-flash-low`** unchanged.
+This is an acceptance choice, not a product
 allowlist. The user authorized the named account and fresh local test drive.
 
 First prove native create/model/instruction admission without a prompt. Then
@@ -310,11 +310,11 @@ Google Antigravity connects, finishes setup, and completes a real task. Retain
 each failed attempt. Include a follow-up turn and independent output evidence;
 the original request expects useful results over multiple turns.
 
-| Required outcome | Current evidence | Remaining gap | Next action / owner |
-| --- | --- | --- | --- |
-| Ordinary Google setup and activation | Fresh `.5` agent passed ordinary picker, saved account reuse, native Test, actual readiness and clean task handoff | No gap in the declared local setup path | Preserve the 38-screen walkthrough and exact candidate identity |
-| Real native task and follow-up | `.5` first task and follow-up delivered exact 61/119-byte files, retained the native conversation and persisted Done | No gap in the declared local two-turn task path | Preserve independent bytes, decision lineage and native retirement evidence |
-| Local release qualification | Exact native model/instruction receipt and physical native cleanup | Product authority, interactions, cancellation and installed path cells | Prove the local contract with exact candidate identity before changing release flags |
+| Required outcome                     | Current evidence                                                                                                     | Remaining gap                                                          | Next action / owner                                                                  |
+|--------------------------------------|----------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| Ordinary Google setup and activation | Fresh `.5` agent passed ordinary picker, saved account reuse, native Test, actual readiness and clean task handoff   | No gap in the declared local setup path                                | Preserve the 38-screen walkthrough and exact candidate identity                      |
+| Real native task and follow-up       | `.5` first task and follow-up delivered exact 61/119-byte files, retained the native conversation and persisted Done | No gap in the declared local two-turn task path                        | Preserve independent bytes, decision lineage and native retirement evidence          |
+| Local release qualification          | Exact native model/instruction receipt and physical native cleanup                                                   | Product authority, interactions, cancellation and installed path cells | Prove the local contract with exact candidate identity before changing release flags |
 
 The initial acceptance target remains the local darwin-arm64 test drive and the
 selected Google subscription connection. Candidate authorization is bound to
@@ -338,8 +338,7 @@ Google connection and original evidence were unchanged. The remaining native
 continuation and taskless timer corrections are being tested there before the
 next recorded setup/task attempt.
 
-The second full setup attempt
-(`antigravity-setup-task-iteration-2-1793289638292`) reused the saved Google
+The second full setup attempt (`antigravity-setup-task-iteration-2-1793289638292`) reused the saved Google
 subscription, reached Configure with Gemini 3.8 Flash Low, and exposed enabled
 Test and Finish controls. The real prompt-free runtime Test failed and disabled
 Finish. Its expanded details offered only a generic account/model verification

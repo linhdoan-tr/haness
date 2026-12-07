@@ -44,20 +44,20 @@ starts after dashboard recent-task refresh and two seconds of settling.
 Usability requires the existing connector list and search controls; no
 `networkidle` wait is used. Own builds/tests finished before this comparison.
 
-| Median | Baseline | Candidate |
-| --- | ---: | ---: |
-| Cold Apps usable | 3748ms | 3668ms |
-| In-app Apps usable | 1019ms | 783ms |
-| Sidebar refresh complete after navigation | 3157ms | 3170ms |
-| Recent-task request span | 246ms | 244ms |
-| Recent-task requests, cold | 5 full details | 1 summary; 0 details |
-| Recent-task decoded body bytes | 45,442 | 1,160 |
-| Recent-task encoded body bytes | 5,715 | 372 |
-| All API requests, cold | 35 | 31 |
-| Cold long-task time | 1942ms | 1923ms |
-| Cold scripting time | 2.120s | 2.025s |
-| In-app long-task time | 546ms | 479ms |
-| In-app scripting time | 0.677s | 0.620s |
+| Median                                    |       Baseline |            Candidate |
+|-------------------------------------------|---------------:|---------------------:|
+| Cold Apps usable                          |         3748ms |               3668ms |
+| In-app Apps usable                        |         1019ms |                783ms |
+| Sidebar refresh complete after navigation |         3157ms |               3170ms |
+| Recent-task request span                  |          246ms |                244ms |
+| Recent-task requests, cold                | 5 full details | 1 summary; 0 details |
+| Recent-task decoded body bytes            |         45,442 |                1,160 |
+| Recent-task encoded body bytes            |          5,715 |                  372 |
+| All API requests, cold                    |             35 |                   31 |
+| Cold long-task time                       |         1942ms |               1923ms |
+| Cold scripting time                       |         2.120s |               2.025s |
+| In-app long-task time                     |          546ms |                479ms |
+| In-app scripting time                     |         0.677s |               0.620s |
 
 Encoded bytes fell 93.5%; decoded bytes fell 97.4%. The request span is essentially
 unchanged (246ms to 244ms), so no meaningful local API latency gain is claimed.

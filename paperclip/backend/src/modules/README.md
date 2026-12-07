@@ -104,8 +104,8 @@ Deleting an agent refuses unsettled admissions on its runs and removes settled
 ones, with their sets, together with the runs. Company deletion removes the company's admissions before its runs and
 projects.
 
-The proposed global lock order for the admission transaction is: company row
-(`FOR NO KEY UPDATE`), native finalization recovery owner, the whole project set
+The proposed global lock order for the admission transaction is: company row (`FOR NO KEY UPDATE`), native finalization
+recovery owner, the whole project set
 in ascending ID order (`FOR NO KEY UPDATE`, one statement), issues, wake
 requests, the run, the external-admission advisory lock, the admission row and
 its charges, then budget reservations. Policy updates take the same project

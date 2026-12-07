@@ -46,7 +46,7 @@ const HTML_OPENER_RE = /[A-Za-z!/?]/;
 // An opening fence may follow blockquote/list container markers. Capture the
 // whole prefix so the closing scan can preserve that container context.
 const FENCE_OPEN_RE =
-  /^( {0,3}(?:(?:> ?|(?:[-+*]|\d{1,9}[.)]) +))*)(`{3,}|~{3,})(.*)$/;
+    /^( {0,3}(?:(?:> ?|(?:[-+*]|\d{1,9}[.)]) +))*)(`{3,}|~{3,})(.*)$/;
 const LIST_MARKER_RE = /(?:[-+*]|\d{1,9}[.)]) +/g;
 const BLOCKQUOTE_MARKER_RE = />/g;
 const FENCE_CLOSE_RE = /^( *)(`{3,}|~{3,})[ \t]*$/;
@@ -59,26 +59,26 @@ const INDENTED_CODE_RE = /^(?: {4}|\t)/;
 // is not an autolink (it is also not HTML, so escaping it is harmless).
 const AUTOLINK_URI_RE = /^<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>\x00-\x1f]*>/;
 const AUTOLINK_EMAIL_RE =
-  /^<[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*>/;
+    /^<[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*>/;
 /** A pointed-bracket link destination may hold spaces but never `<` or `>`. */
 const POINTED_DESTINATION_RE = /^<[^<>\n]*>/;
 
 type Mode = "escape" | "unescape";
 
 function isHtmlOpener(char: string | undefined): boolean {
-  return char !== undefined && HTML_OPENER_RE.test(char);
+    return char !== undefined && HTML_OPENER_RE.test(char);
 }
 
 function stripBlockquotePrefix(line: string, depth: number): string | null {
-  let rest = line;
+    let rest = line;
 
-  for (let i = 0; i < depth; i += 1) {
-    const marker = /^ {0,3}> ?/.exec(rest);
-    if (!marker) return null;
-    rest = rest.slice(marker[0].length);
-  }
+    for (let i = 0; i < depth; i += 1) {
+        const marker = /^ {0,3}> ?/.exec(rest);
+        if (!marker) return null;
+        rest = rest.slice(marker[0].length);
+    }
 
-  return rest;
+    return rest;
 }
 
 /**
@@ -90,20 +90,20 @@ function stripBlockquotePrefix(line: string, depth: number): string | null {
  * that happens to follow one.
  */
 function findCodeSpanEnd(text: string, contentStart: number, runLength: number): number {
-  let i = contentStart;
+    let i = contentStart;
 
-  while (i < text.length) {
-    if (text[i] !== "`") {
-      i += 1;
-      continue;
+    while (i < text.length) {
+        if (text[i] !== "`") {
+            i += 1;
+            continue;
+        }
+        let run = 1;
+        while (text[i + run] === "`") run += 1;
+        if (run === runLength) return i + run;
+        i += run;
     }
-    let run = 1;
-    while (text[i + run] === "`") run += 1;
-    if (run === runLength) return i + run;
-    i += run;
-  }
 
-  return -1;
+    return -1;
 }
 
 /**
@@ -120,15 +120,15 @@ function findCodeSpanEnd(text: string, contentStart: number, runLength: number):
  * identifies a link destination.
  */
 function matchProtectedConstruct(rest: string, emitted: string): string | null {
-  const autolink = AUTOLINK_URI_RE.exec(rest) ?? AUTOLINK_EMAIL_RE.exec(rest);
-  if (autolink) return autolink[0];
+    const autolink = AUTOLINK_URI_RE.exec(rest) ?? AUTOLINK_EMAIL_RE.exec(rest);
+    if (autolink) return autolink[0];
 
-  if (emitted.endsWith("](")) {
-    const destination = POINTED_DESTINATION_RE.exec(rest);
-    if (destination) return destination[0];
-  }
+    if (emitted.endsWith("](")) {
+        const destination = POINTED_DESTINATION_RE.exec(rest);
+        if (destination) return destination[0];
+    }
 
-  return null;
+    return null;
 }
 
 /**
@@ -136,160 +136,160 @@ function matchProtectedConstruct(rest: string, emitted: string): string | null {
  * rewrite the angle brackets the parser would treat as HTML.
  */
 function transformInlineChunk(text: string, mode: Mode): string {
-  let out = "";
-  let i = 0;
+    let out = "";
+    let i = 0;
 
-  while (i < text.length) {
-    const char = text[i];
+    while (i < text.length) {
+        const char = text[i];
 
-    if (char === "`") {
-      let run = 1;
-      while (text[i + run] === "`") run += 1;
-      const end = findCodeSpanEnd(text, i + run, run);
-      if (end !== -1) {
-        // A matched code span: its contents are literal, copy them through.
-        out += text.slice(i, end);
-        i = end;
-        continue;
-      }
-      // An unmatched run is ordinary text and protects nothing after it.
-      out += text.slice(i, i + run);
-      i += run;
-      continue;
+        if (char === "`") {
+            let run = 1;
+            while (text[i + run] === "`") run += 1;
+            const end = findCodeSpanEnd(text, i + run, run);
+            if (end !== -1) {
+                // A matched code span: its contents are literal, copy them through.
+                out += text.slice(i, end);
+                i = end;
+                continue;
+            }
+            // An unmatched run is ordinary text and protects nothing after it.
+            out += text.slice(i, i + run);
+            i += run;
+            continue;
+        }
+
+        if (char === "\\") {
+            if (
+                mode === "unescape"
+                && text[i + 1] === "<"
+                && isHtmlOpener(text[i + 2])
+                && matchProtectedConstruct(text.slice(i + 1), out) === null
+            ) {
+                out += "<";
+                i += 2;
+                continue;
+            }
+            // Copy the escape pair through untouched. This is what keeps backslash
+            // parity intact: `\\<name>` is a literal backslash followed by markup, so
+            // the `<` after it is still eligible for escaping, while the `<` in an
+            // already-escaped `\<name>` is skipped.
+            out += text.slice(i, i + 2);
+            i += 2;
+            continue;
+        }
+
+        if (mode === "escape" && char === "<" && isHtmlOpener(text[i + 1])) {
+            const protectedConstruct = matchProtectedConstruct(text.slice(i), out);
+            if (protectedConstruct) {
+                out += protectedConstruct;
+                i += protectedConstruct.length;
+                continue;
+            }
+
+            out += "\\<";
+            i += 1;
+            continue;
+        }
+
+        out += char;
+        i += 1;
     }
 
-    if (char === "\\") {
-      if (
-        mode === "unescape"
-        && text[i + 1] === "<"
-        && isHtmlOpener(text[i + 2])
-        && matchProtectedConstruct(text.slice(i + 1), out) === null
-      ) {
-        out += "<";
-        i += 2;
-        continue;
-      }
-      // Copy the escape pair through untouched. This is what keeps backslash
-      // parity intact: `\\<name>` is a literal backslash followed by markup, so
-      // the `<` after it is still eligible for escaping, while the `<` in an
-      // already-escaped `\<name>` is skipped.
-      out += text.slice(i, i + 2);
-      i += 2;
-      continue;
-    }
-
-    if (mode === "escape" && char === "<" && isHtmlOpener(text[i + 1])) {
-      const protectedConstruct = matchProtectedConstruct(text.slice(i), out);
-      if (protectedConstruct) {
-        out += protectedConstruct;
-        i += protectedConstruct.length;
-        continue;
-      }
-
-      out += "\\<";
-      i += 1;
-      continue;
-    }
-
-    out += char;
-    i += 1;
-  }
-
-  return out;
+    return out;
 }
 
 function transformAngleBrackets(markdown: string, mode: Mode): string {
-  const lines = markdown.split("\n");
-  const out: string[] = [];
-  let chunk: string[] = [];
+    const lines = markdown.split("\n");
+    const out: string[] = [];
+    let chunk: string[] = [];
 
-  const flushChunk = () => {
-    if (chunk.length === 0) return;
-    out.push(transformInlineChunk(chunk.join("\n"), mode));
-    chunk = [];
-  };
+    const flushChunk = () => {
+        if (chunk.length === 0) return;
+        out.push(transformInlineChunk(chunk.join("\n"), mode));
+        chunk = [];
+    };
 
-  let fenceChar = ""; // "" when not inside a fenced code block
-  let fenceLen = 0;
-  let fenceBlockquoteDepth = 0;
-  let fenceCloseIndentMax = 3;
-  // A paragraph is open while the previous line held inline content. Indented
-  // code cannot interrupt a paragraph, so a 4-space-indented line is a lazy
-  // continuation of the prose above it rather than code.
-  let paragraphOpen = false;
+    let fenceChar = ""; // "" when not inside a fenced code block
+    let fenceLen = 0;
+    let fenceBlockquoteDepth = 0;
+    let fenceCloseIndentMax = 3;
+    // A paragraph is open while the previous line held inline content. Indented
+    // code cannot interrupt a paragraph, so a 4-space-indented line is a lazy
+    // continuation of the prose above it rather than code.
+    let paragraphOpen = false;
 
-  for (const line of lines) {
-    if (fenceChar) {
-      flushChunk();
-      out.push(line);
+    for (const line of lines) {
+        if (fenceChar) {
+            flushChunk();
+            out.push(line);
 
-      const closeCandidate = stripBlockquotePrefix(line, fenceBlockquoteDepth);
-      const closeMatch = closeCandidate ? FENCE_CLOSE_RE.exec(closeCandidate) : null;
+            const closeCandidate = stripBlockquotePrefix(line, fenceBlockquoteDepth);
+            const closeMatch = closeCandidate ? FENCE_CLOSE_RE.exec(closeCandidate) : null;
 
-      if (closeMatch) {
-        const indent = closeMatch[1].length;
-        const run = closeMatch[2];
-        if (indent <= fenceCloseIndentMax && run[0] === fenceChar && run.length >= fenceLen) {
-          fenceChar = "";
-          fenceLen = 0;
-          fenceBlockquoteDepth = 0;
-          fenceCloseIndentMax = 3;
+            if (closeMatch) {
+                const indent = closeMatch[1].length;
+                const run = closeMatch[2];
+                if (indent <= fenceCloseIndentMax && run[0] === fenceChar && run.length >= fenceLen) {
+                    fenceChar = "";
+                    fenceLen = 0;
+                    fenceBlockquoteDepth = 0;
+                    fenceCloseIndentMax = 3;
+                }
+            }
+
+            continue;
         }
-      }
 
-      continue;
+        const fenceMatch = FENCE_OPEN_RE.exec(line);
+
+        if (fenceMatch) {
+            const prefix = fenceMatch[1];
+            const run = fenceMatch[2];
+            const char = run[0];
+            const rest = fenceMatch[3];
+
+            // A backtick info string may not itself contain a backtick (CommonMark);
+            // such a line is not a valid opening fence.
+            if (!(char === "`" && rest.includes("`"))) {
+                const listMarkers = prefix.match(LIST_MARKER_RE) ?? [];
+                flushChunk();
+                out.push(line);
+                fenceChar = char;
+                fenceLen = run.length;
+                fenceBlockquoteDepth = (prefix.match(BLOCKQUOTE_MARKER_RE) ?? []).length;
+                // A list's continuation indent includes its marker and following spaces.
+                // A closing fence may add CommonMark's normal 0–3 spaces after that.
+                fenceCloseIndentMax =
+                    (listMarkers.length > 0 ? listMarkers.reduce((sum, marker) => sum + marker.length, 0) : 0) + 3;
+                paragraphOpen = false;
+                continue;
+            }
+        }
+
+        // Block structure is measured on the line's own content, after any
+        // blockquote markers, so quoted prose and quoted code are classified the
+        // same way as their unquoted equivalents.
+        const content = line.replace(BLOCKQUOTE_PREFIX_RE, "");
+
+        if (content.trim().length === 0) {
+            flushChunk();
+            out.push(line);
+            paragraphOpen = false;
+            continue;
+        }
+
+        if (!paragraphOpen && INDENTED_CODE_RE.test(content)) {
+            flushChunk();
+            out.push(line);
+            continue;
+        }
+
+        paragraphOpen = true;
+        chunk.push(line);
     }
 
-    const fenceMatch = FENCE_OPEN_RE.exec(line);
-
-    if (fenceMatch) {
-      const prefix = fenceMatch[1];
-      const run = fenceMatch[2];
-      const char = run[0];
-      const rest = fenceMatch[3];
-
-      // A backtick info string may not itself contain a backtick (CommonMark);
-      // such a line is not a valid opening fence.
-      if (!(char === "`" && rest.includes("`"))) {
-        const listMarkers = prefix.match(LIST_MARKER_RE) ?? [];
-        flushChunk();
-        out.push(line);
-        fenceChar = char;
-        fenceLen = run.length;
-        fenceBlockquoteDepth = (prefix.match(BLOCKQUOTE_MARKER_RE) ?? []).length;
-        // A list's continuation indent includes its marker and following spaces.
-        // A closing fence may add CommonMark's normal 0–3 spaces after that.
-        fenceCloseIndentMax =
-          (listMarkers.length > 0 ? listMarkers.reduce((sum, marker) => sum + marker.length, 0) : 0) + 3;
-        paragraphOpen = false;
-        continue;
-      }
-    }
-
-    // Block structure is measured on the line's own content, after any
-    // blockquote markers, so quoted prose and quoted code are classified the
-    // same way as their unquoted equivalents.
-    const content = line.replace(BLOCKQUOTE_PREFIX_RE, "");
-
-    if (content.trim().length === 0) {
-      flushChunk();
-      out.push(line);
-      paragraphOpen = false;
-      continue;
-    }
-
-    if (!paragraphOpen && INDENTED_CODE_RE.test(content)) {
-      flushChunk();
-      out.push(line);
-      continue;
-    }
-
-    paragraphOpen = true;
-    chunk.push(line);
-  }
-
-  flushChunk();
-  return out.join("\n");
+    flushChunk();
+    return out.join("\n");
 }
 
 /**
@@ -298,8 +298,8 @@ function transformAngleBrackets(markdown: string, mode: Mode): string {
  * untouched. Idempotent.
  */
 export function escapeUnsupportedAngleBrackets(markdown: string): string {
-  if (!markdown.includes("<")) return markdown;
-  return transformAngleBrackets(markdown, "escape");
+    if (!markdown.includes("<")) return markdown;
+    return transformAngleBrackets(markdown, "escape");
 }
 
 /**
@@ -312,6 +312,6 @@ export function escapeUnsupportedAngleBrackets(markdown: string): string {
  * live link rather than reversing anything. Idempotent.
  */
 export function unescapeAngleBracketEscapes(markdown: string): string {
-  if (!markdown.includes("\\<")) return markdown;
-  return transformAngleBrackets(markdown, "unescape");
+    if (!markdown.includes("\\<")) return markdown;
+    return transformAngleBrackets(markdown, "unescape");
 }

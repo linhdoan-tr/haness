@@ -58,7 +58,8 @@ transaction's identity and commit/rollback outcome. Existing writers cover
 lineage receipts, run state, interactions, endpoint/resource configuration,
 identity and membership. Failed-publication replay and operator retry now supply
 the affected issue to `notifyChatPublicationWork`: they can restore an existing
-base working publication without any new run event. The lifecycle projector also signals native progress before creating a first
+base working publication without any new run event. The lifecycle projector also signals native progress before creating
+a first
 working publication. A long transaction can give that publication an older
 transaction-start timestamp but commit after an event was already inspected.
 Routine transport claim bookkeeping retains its narrower notification behavior.
@@ -157,8 +158,8 @@ same-run Slack response-recovery test failed before the repair. Its persisted
 serialization of a Drizzle table through the caller's database handle.
 
 The new native-progress notifier serialized the entire structurally compatible
-scope argument. Existing lifecycle callers legitimately pass wider domain inputs
-(including `db`) through that typed boundary. Serialize only `companyId` and
+scope argument. Existing lifecycle callers legitimately pass wider domain inputs (including `db`) through that typed
+boundary. Serialize only `companyId` and
 `issueId`, as the lifecycle notifier already does; do not constrain every caller
 or serialize domain/private fields into work hints.
 
@@ -194,7 +195,6 @@ server typecheck passes in `/tmp/sleep29-atomic-progress-typecheck.log`.
 Greptile reviewed `3447973f6f` at 5/5 with no threads. A new full CI/review pass
 is required for this second repair; do not carry forward readiness from its
 parent head.
-
 
 ## Current milestone-parent acceptance (October 28)
 

@@ -1,7 +1,7 @@
 /** Form-open tokens stay issued: resolving the canonical question revokes their
  * authority. A processed submission additionally needs its exact answer receipt. */
 export function completedQuestionFormAction(a: string): string {
-  const resolved = `EXISTS (SELECT 1 FROM issue_thread_interactions interaction
+    const resolved = `EXISTS (SELECT 1 FROM issue_thread_interactions interaction
     JOIN chat_conversations conversation ON conversation.issue_id = interaction.issue_id AND conversation.company_id = interaction.company_id
     JOIN chat_publications publication ON publication.id::text = ${a}.payload->>'publicationId'
       AND publication.company_id = interaction.company_id AND publication.issue_id = interaction.issue_id
@@ -11,7 +11,7 @@ export function completedQuestionFormAction(a: string): string {
         SELECT 1 FROM chat_endpoints endpoint WHERE endpoint.id = ${a}.endpoint_id AND endpoint.company_id = ${a}.company_id AND endpoint.provider = 'slack'))) AND interaction.status IN ('answered', 'cancelled', 'expired')
       AND interaction.resolved_at IS NOT NULL AND conversation.id = ${a}.conversation_id
       AND conversation.endpoint_id = ${a}.endpoint_id AND publication.payload->>'interactionId' = interaction.id::text)`;
-  return `(${a}.kind IN ('question_form_open', 'question_form_submit') AND ${a}.payload->>'version' = '1'
+    return `(${a}.kind IN ('question_form_open', 'question_form_submit') AND ${a}.payload->>'version' = '1'
     AND ${resolved} AND (
       (${a}.kind = 'question_form_open' AND (${a}.status = 'issued' OR (${a}.status = 'expired'
         AND ${a}.result->>'code' IN ('question_form_submitted', 'interaction_resolved_elsewhere'))) AND EXISTS (
@@ -39,7 +39,7 @@ export function completedQuestionFormAction(a: string): string {
 /** The terminal interaction writer expires its unused callback tokens after a
  * board/sibling resolution. Expiry alone never proves canonical completion. */
 export function completedExpiredChatControl(a: string): string {
-  return `${a}.kind = 'confirmation_response' AND ${a}.status = 'expired'
+    return `${a}.kind = 'confirmation_response' AND ${a}.status = 'expired'
     AND ${a}.result->>'code' = 'interaction_resolved_elsewhere' AND ${a}.payload->>'version' = '1'
     AND ${a}.payload->>'decision' IN ('accept', 'reject') AND EXISTS (
       SELECT 1 FROM issue_thread_interactions interaction JOIN chat_publications publication

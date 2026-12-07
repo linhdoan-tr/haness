@@ -136,7 +136,6 @@ temporary roots, so reused retained rows would refer to deleted fixture paths.
 The baseline and failure logs are retained under `/tmp/sleep41-*` locally; the PR
 records the outcomes for reviewers without requiring access to those files.
 
-
 ## Updated parent and current acceptance (2026-10-28)
 
 The existing duty was merged normally with the verified instruction-commit
@@ -151,14 +150,14 @@ Owned domain/schema edits and unrelated upstream blobs are preserved.
 Current source `7184877830e2b4f56d61fe7eb6b8c3d92e1353e6` passes **284 cases across six complete files**,
 with no skips. The verbose case records give these counts:
 
-| Complete file | Passing cases |
-| --- | ---: |
-| src/__tests__/agent-directory-working-copies.test.ts | 101 |
-| src/services/heartbeat/run-lifecycle.test.ts | 31 |
-| src/__tests__/agent-instruction-working-copies.test.ts | 38 |
-| src/services/heartbeat/recovery.test.ts | 45 |
-| src/__tests__/server-startup-feedback-export.test.ts | 55 |
-| src/services/heartbeat/instruction-working-copy.test.ts | 14 |
+| Complete file                                           | Passing cases |
+|---------------------------------------------------------|--------------:|
+| src/__tests__/agent-directory-working-copies.test.ts    |           101 |
+| src/services/heartbeat/run-lifecycle.test.ts            |            31 |
+| src/__tests__/agent-instruction-working-copies.test.ts  |            38 |
+| src/services/heartbeat/recovery.test.ts                 |            45 |
+| src/__tests__/server-startup-feedback-export.test.ts    |            55 |
+| src/services/heartbeat/instruction-working-copy.test.ts |            14 |
 
 Instruction copies, directory copies, and heartbeat recovery each use a distinct
 new disposable PostgreSQL database migrated before the fixtures. Lifecycle
@@ -173,7 +172,6 @@ The cleanup index is valid and ready on both fresh and upgraded databases.
 This verifies safe migration and worker behavior, not deployed sleep or Cloud
 alarm delivery. Final publication still requires the actual landed parent
 ancestry and fresh current-head review and CI.
-
 
 ## Published parent review cleanup
 
@@ -205,8 +203,8 @@ logs and the original command receipt remain. No owner tests ran in that failed
 attempt. Commands now select the actual database build and current migration
 order by name rather than position.
 
-At `e7753d731810ad342468213129ddab4345fb1e4c`, the corrected run passes all
-**284 cases in six complete files**, with no skips, in 50.01 seconds. Four unused
+At `e7753d731810ad342468213129ddab4345fb1e4c`, the corrected run passes all **284 cases in six complete files**, with no
+skips, in 50.01 seconds. Four unused
 PostgreSQL 17 databases migrated through 0407 isolate the destructive fixtures.
 The embedded-only lifecycle test temporarily used its own external fixture
 because this host cannot start more embedded clusters; its fixture import was
@@ -226,8 +224,8 @@ parent squash ancestry and new published-head gates remain required.
 
 A normal merge carries the updated instruction-recovery parent and its bounded
 retry-cancellation dependency. Both complete patches and every unrelated upstream
-blob are preserved. Source `70a6800eea874bdb87685bf6eea66de79c48b577` passes all
-**284 cases in six complete files**, without skips, in 48.88 seconds. Four new
+blob are preserved. Source `70a6800eea874bdb87685bf6eea66de79c48b577` passes all **284 cases in six complete files**,
+without skips, in 48.88 seconds. Four new
 PostgreSQL 17 databases migrated through 0407 isolate the fixtures. The temporary
 external lifecycle fixture is restored exactly; all original assertions and
 limits remain unchanged. Actual database build, types/build, boundaries and exact

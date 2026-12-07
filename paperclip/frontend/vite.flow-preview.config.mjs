@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "path";
-import { fileURLToPath } from "url";
-import { defineConfig } from "vite";
+import {fileURLToPath} from "url";
+import {defineConfig} from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -40,37 +40,37 @@ const OUT_DIR = "dist-flow-preview";
  * itself breaks nothing.
  */
 const previewAsIndex = {
-  name: "flow-preview-html-as-index",
-  closeBundle() {
-    const built = path.resolve(__dirname, OUT_DIR, "connect-flow-preview.html");
-    if (!fs.existsSync(built)) return;
-    fs.renameSync(built, path.resolve(__dirname, OUT_DIR, "index.html"));
-  },
+    name: "flow-preview-html-as-index",
+    closeBundle() {
+        const built = path.resolve(__dirname, OUT_DIR, "connect-flow-preview.html");
+        if (!fs.existsSync(built)) return;
+        fs.renameSync(built, path.resolve(__dirname, OUT_DIR, "index.html"));
+    },
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), previewAsIndex],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-      lexical: path.resolve(__dirname, "./node_modules/lexical/dist/Lexical.mjs"),
+    plugins: [react(), tailwindcss(), previewAsIndex],
+    resolve: {
+        alias: {
+            "@": path.resolve(__dirname, "./src"),
+            lexical: path.resolve(__dirname, "./node_modules/lexical/dist/Lexical.mjs"),
+        },
     },
-  },
-  build: {
-    outDir: OUT_DIR,
-    emptyOutDir: true,
-    minify: "esbuild",
-    rollupOptions: {
-      input: [
-        path.resolve(__dirname, "connect-flow-preview.html"),
-        // The same sequence rendered by the real wizard rather than a harness,
-        // so the shipped code path can be walked from the same deployment.
-        path.resolve(__dirname, "wizard-preview.html"),
-      ],
+    build: {
+        outDir: OUT_DIR,
+        emptyOutDir: true,
+        minify: "esbuild",
+        rollupOptions: {
+            input: [
+                path.resolve(__dirname, "connect-flow-preview.html"),
+                // The same sequence rendered by the real wizard rather than a harness,
+                // so the shipped code path can be walked from the same deployment.
+                path.resolve(__dirname, "wizard-preview.html"),
+            ],
+        },
     },
-  },
-  esbuild: {
-    drop: ["console", "debugger"],
-    legalComments: "none",
-  },
+    esbuild: {
+        drop: ["console", "debugger"],
+        legalComments: "none",
+    },
 });

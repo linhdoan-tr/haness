@@ -15,7 +15,7 @@ next separate slice. `voiceInboundService.pruneHistory` currently runs from
 The existing retention policy deletes only denied, expired or ended admissions
 with no session or intake task, confirmed provider cleanup, and both expiresAt
 and updatedAt at least seven days old. Preserve that policy. The actual deletion
-deadline is max(expiresAt, updatedAt) + seven days. Never treat unconfirmed cleanup
+deadline is max (expiresAt, updatedAt) + seven days. Never treat unconfirmed cleanup
 or a terminal UI label as deletable history.
 
 ## Owners and producer boundary
@@ -162,7 +162,6 @@ both sides and completing the merge, all 134 voice/app cases passed on that stil
 unused voice database. Logs: `/tmp/sleep24-denial-acceptance.log` (parse failure),
 `/tmp/sleep24-denial-acceptance-fixed.log` (134 pass).
 
-
 ## Current-parent paging and restart acceptance, October 28
 
 This revision normally merges cleanup parent `b8b12199b9185e6318319cceb9511f5285734e41`.
@@ -230,14 +229,12 @@ wake integration. Call reports remain their own duty. Current-head reviews,
 all CI and earlier stack landing remain required; an older passing score or
 inherited local acceptance cannot replace these gates.
 
-
 The prior published head `daca270a99` had a failed server (4/12) check in run
 40557790710, job 122386307340. Its actual log records a runner shutdown signal
 and operation cancellation before the suite completed. This is incomplete
 acceptance, not a passing run or an established product flake. The trusted runner
 selection also had a cancelled check. The source failure log is preserved at
 `/tmp/sleep24-daca-server4-failed.log`. New-head CI must complete independently.
-
 
 ## Configuration rescan review repair, October 28
 

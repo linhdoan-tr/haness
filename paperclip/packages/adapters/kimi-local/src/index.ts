@@ -1,4 +1,4 @@
-import { buildSandboxNpmInstallCommand } from "@paperclipai/adapter-utils";
+import {buildSandboxNpmInstallCommand} from "@paperclipai/adapter-utils";
 
 export const type = "kimi_local";
 export const label = "Kimi Code CLI (local)";
@@ -8,10 +8,10 @@ export const SANDBOX_INSTALL_COMMAND = buildSandboxNpmInstallCommand("@moonshot-
 export const DEFAULT_KIMI_LOCAL_MODEL = "kimi-code/kimi-for-coding";
 
 export const models = [
-  { id: DEFAULT_KIMI_LOCAL_MODEL, label: "K2.8 Preview" },
-  { id: "kimi-code/kimi-for-coding-highspeed", label: "K2.7 Coding Highspeed" },
-  { id: "kimi-code/k3", label: "K3" },
-  { id: "kimi-code/k3-256k", label: "K3 (256K)" },
+    {id: DEFAULT_KIMI_LOCAL_MODEL, label: "K2.8 Preview"},
+    {id: "kimi-code/kimi-for-coding-highspeed", label: "K2.7 Coding Highspeed"},
+    {id: "kimi-code/k3", label: "K3"},
+    {id: "kimi-code/k3-256k", label: "K3 (256K)"},
 ];
 
 /**
@@ -28,13 +28,13 @@ export type KimiEffort = (typeof KIMI_SUPPORTED_EFFORTS)[number];
  * sync with `models` above; only these accept KIMI_MODEL_THINKING_EFFORT.
  */
 export const EFFORT_CAPABLE_MODELS = new Set<string>([
-  DEFAULT_KIMI_LOCAL_MODEL,
-  "kimi-code/k3",
-  "kimi-code/k3-256k",
+    DEFAULT_KIMI_LOCAL_MODEL,
+    "kimi-code/k3",
+    "kimi-code/k3-256k",
 ]);
 
 export function modelSupportsEffort(model: string): boolean {
-  return EFFORT_CAPABLE_MODELS.has(model.trim());
+    return EFFORT_CAPABLE_MODELS.has(model.trim());
 }
 
 /**
@@ -43,12 +43,12 @@ export function modelSupportsEffort(model: string): boolean {
  * default_effort in place instead of forwarding an invalid tier.
  */
 export function resolveKimiThinkingEffort(effort: string): KimiEffort | null {
-  const normalized = effort.trim().toLowerCase();
-  if (!normalized) return null;
-  if (normalized === "medium") return "high";
-  return (KIMI_SUPPORTED_EFFORTS as readonly string[]).includes(normalized)
-    ? (normalized as KimiEffort)
-    : null;
+    const normalized = effort.trim().toLowerCase();
+    if (!normalized) return null;
+    if (normalized === "medium") return "high";
+    return (KIMI_SUPPORTED_EFFORTS as readonly string[]).includes(normalized)
+        ? (normalized as KimiEffort)
+        : null;
 }
 
 export const agentConfigurationDoc = `# kimi_local agent configuration

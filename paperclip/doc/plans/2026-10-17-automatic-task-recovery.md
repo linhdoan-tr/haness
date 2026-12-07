@@ -8,14 +8,14 @@ its maintainer completion decision.
 
 ## Acceptance
 
-| Case | Expected behavior | Evidence |
-| --- | --- | --- |
-| Yield after saving an eligible task monitor | Omitted continuation resolves from current server state; the original monitor remains the wake path. | Real tool-boundary regression and server admission tests. |
-| Yield without a valid wait, stale owner, or invalid explicit continuation | No invented passive wait or successful completion; useful correction feedback. | Refusal controls. |
-| Provider-pack timeout or unavailable command result | Bounded infrastructure retry, with a diagnostic distinct from a proved integrity mismatch. | Command-boundary fault tests and existing recovery bounds. |
-| Actual provider-pack mismatch | Preserve exact source work and existing ownership/integrity holds; no speculative replay. | Failure classification and retention controls. |
-| Automatic recovery, then restored execution | No task repair form or recovery-needed warning; retain ordinary Working/finishing presentation. | Shared production components in Storybook and a running-app walkthrough. |
-| Recovery cannot safely continue | Concise truthful blocker with inspection; technical repair stays with the operator. | Existing native/legacy holds, saved messages, retry refusal, mobile and keyboard coverage. |
+| Case                                                                      | Expected behavior                                                                                    | Evidence                                                                                   |
+|---------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| Yield after saving an eligible task monitor                               | Omitted continuation resolves from current server state; the original monitor remains the wake path. | Real tool-boundary regression and server admission tests.                                  |
+| Yield without a valid wait, stale owner, or invalid explicit continuation | No invented passive wait or successful completion; useful correction feedback.                       | Refusal controls.                                                                          |
+| Provider-pack timeout or unavailable command result                       | Bounded infrastructure retry, with a diagnostic distinct from a proved integrity mismatch.           | Command-boundary fault tests and existing recovery bounds.                                 |
+| Actual provider-pack mismatch                                             | Preserve exact source work and existing ownership/integrity holds; no speculative replay.            | Failure classification and retention controls.                                             |
+| Automatic recovery, then restored execution                               | No task repair form or recovery-needed warning; retain ordinary Working/finishing presentation.      | Shared production components in Storybook and a running-app walkthrough.                   |
+| Recovery cannot safely continue                                           | Concise truthful blocker with inspection; technical repair stays with the operator.                  | Existing native/legacy holds, saved messages, retry refusal, mobile and keyboard coverage. |
 
 ## Delivery slices and ownership
 

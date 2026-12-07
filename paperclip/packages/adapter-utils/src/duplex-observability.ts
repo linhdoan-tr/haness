@@ -41,12 +41,12 @@ export const DUPLEX_COUNTER_SESSION_LEAK_TOTAL = "sandbox_duplex_session_leak_to
  * reaches a sink by accident.
  */
 export const DUPLEX_DIMENSION_KEYS = [
-  "provider",
-  "transport",
-  "outcome",
-  "fallback_reason",
-  "loss_class",
-  "loss_reason",
+    "provider",
+    "transport",
+    "outcome",
+    "fallback_reason",
+    "loss_class",
+    "loss_reason",
 ] as const;
 
 /** One dimension key from the closed set. */
@@ -74,17 +74,17 @@ export type DuplexOutcomeValue = "ok" | "error";
  * moved the run to `queue_v1` one time.
  */
 export type DuplexFallbackReason =
-  | "gate_off"
-  | "capability_absent"
-  | "route_busy"
-  | "entrypoint_sync_failed"
-  | "broker_construction_failed"
-  | "channel_open_failed"
-  | "ready_invalid"
-  | "ready_nonce_mismatch"
-  | "ready_timeout"
-  | "contaminated"
-  | "preface_missing";
+    | "gate_off"
+    | "capability_absent"
+    | "route_busy"
+    | "entrypoint_sync_failed"
+    | "broker_construction_failed"
+    | "channel_open_failed"
+    | "ready_invalid"
+    | "ready_nonce_mismatch"
+    | "ready_timeout"
+    | "contaminated"
+    | "preface_missing";
 
 /** The class of a terminal loss, relative to the first request dispatch. */
 export type DuplexLossClass = "pre_dispatch" | "post_dispatch";
@@ -100,13 +100,13 @@ export type DuplexLossClass = "pre_dispatch" | "post_dispatch";
  * `other`, so no raw provider text reaches a sink.
  */
 export const DUPLEX_LOSS_REASONS = [
-  "stdin_eof",
-  "provider_exit",
-  "heartbeat_timeout",
-  "rpc_failure",
-  "write_error",
-  "transport_closed",
-  "other",
+    "stdin_eof",
+    "provider_exit",
+    "heartbeat_timeout",
+    "rpc_failure",
+    "write_error",
+    "transport_closed",
+    "other",
 ] as const;
 
 /** One typed loss reason from the closed set. */
@@ -121,9 +121,9 @@ const LOSS_REASONS: ReadonlySet<string> = new Set<string>(DUPLEX_LOSS_REASONS);
  * missing value, so a raw provider string never reaches a sink.
  */
 export function normalizeDuplexLossReason(value: string | null | undefined): DuplexLossReason {
-  return typeof value === "string" && LOSS_REASONS.has(value)
-    ? (value as DuplexLossReason)
-    : "other";
+    return typeof value === "string" && LOSS_REASONS.has(value)
+        ? (value as DuplexLossReason)
+        : "other";
 }
 
 /**
@@ -134,12 +134,12 @@ export function normalizeDuplexLossReason(value: string | null | undefined): Dup
  * or the pseudo-terminal channel process exit.
  */
 export const HTTP2_TELEMETRY_EVENT_NAMES = [
-  "session_error",
-  "session_goaway",
-  "session_stall",
-  "write_error",
-  "transport_closed",
-  "channel_exit",
+    "session_error",
+    "session_goaway",
+    "session_stall",
+    "write_error",
+    "transport_closed",
+    "channel_exit",
 ] as const;
 
 /** One event name from the closed HTTP/2 event set. */
@@ -155,12 +155,12 @@ const HTTP2_EVENT_NAMES: ReadonlySet<string> = new Set<string>(HTTP2_TELEMETRY_E
  * set of values across every transport.
  */
 const HTTP2_EVENT_TO_LOSS_REASON: Readonly<Record<Http2TelemetryEventName, DuplexLossReason>> = {
-  session_error: "rpc_failure",
-  session_goaway: "transport_closed",
-  session_stall: "heartbeat_timeout",
-  write_error: "write_error",
-  transport_closed: "transport_closed",
-  channel_exit: "provider_exit",
+    session_error: "rpc_failure",
+    session_goaway: "transport_closed",
+    session_stall: "heartbeat_timeout",
+    write_error: "write_error",
+    transport_closed: "transport_closed",
+    channel_exit: "provider_exit",
 };
 
 /**
@@ -171,11 +171,11 @@ const HTTP2_EVENT_TO_LOSS_REASON: Readonly<Record<Http2TelemetryEventName, Duple
  * a raw provider string never reaches a sink.
  */
 export function mapHttp2EventToDuplexLossReason(
-  event: string | null | undefined,
+    event: string | null | undefined,
 ): DuplexLossReason {
-  return typeof event === "string" && HTTP2_EVENT_NAMES.has(event)
-    ? HTTP2_EVENT_TO_LOSS_REASON[event as Http2TelemetryEventName]
-    : "other";
+    return typeof event === "string" && HTTP2_EVENT_NAMES.has(event)
+        ? HTTP2_EVENT_TO_LOSS_REASON[event as Http2TelemetryEventName]
+        : "other";
 }
 
 /** The one approved public provider value. */
@@ -195,9 +195,9 @@ const APPROVED_PROVIDERS: ReadonlySet<string> = new Set<string>([DUPLEX_APPROVED
  * plugin key never reaches a sink. A missing key also maps to `other`.
  */
 export function normalizeDuplexProvider(key: string | null | undefined): DuplexProviderValue {
-  return typeof key === "string" && APPROVED_PROVIDERS.has(key)
-    ? (key as DuplexProviderValue)
-    : DUPLEX_PROVIDER_OTHER;
+    return typeof key === "string" && APPROVED_PROVIDERS.has(key)
+        ? (key as DuplexProviderValue)
+        : DUPLEX_PROVIDER_OTHER;
 }
 
 /**
@@ -206,32 +206,32 @@ export function normalizeDuplexProvider(key: string | null | undefined): DuplexP
  * carries an empty dimension.
  */
 export interface DuplexObservabilityDimensions {
-  provider: DuplexProviderValue;
-  transport: DuplexTransportValue;
-  outcome?: DuplexOutcomeValue;
-  fallback_reason?: DuplexFallbackReason;
-  loss_class?: DuplexLossClass;
-  loss_reason?: DuplexLossReason;
+    provider: DuplexProviderValue;
+    transport: DuplexTransportValue;
+    outcome?: DuplexOutcomeValue;
+    fallback_reason?: DuplexFallbackReason;
+    loss_class?: DuplexLossClass;
+    loss_reason?: DuplexLossReason;
 }
 
 /** One span record the host records. The request span carries a latency. */
 export interface DuplexObservabilitySpanRecord {
-  name: string;
-  dimensions: DuplexObservabilityDimensions;
-  /** The request latency in milliseconds. Only the request span sets it. */
-  latencyMs?: number;
+    name: string;
+    dimensions: DuplexObservabilityDimensions;
+    /** The request latency in milliseconds. Only the request span sets it. */
+    latencyMs?: number;
 }
 
 /** One counter increment the host records. */
 export interface DuplexObservabilityCounterRecord {
-  metric: string;
-  dimensions: DuplexObservabilityDimensions;
+    metric: string;
+    dimensions: DuplexObservabilityDimensions;
 }
 
 /** One event the host emits. */
 export interface DuplexObservabilityEventRecord {
-  name: string;
-  dimensions: DuplexObservabilityDimensions;
+    name: string;
+    dimensions: DuplexObservabilityDimensions;
 }
 
 /**
@@ -242,32 +242,38 @@ export interface DuplexObservabilityEventRecord {
  * never reaches it.
  */
 export interface DuplexObservabilityRecorder {
-  recordSpan(record: DuplexObservabilitySpanRecord): void;
-  incrementCounter(record: DuplexObservabilityCounterRecord): void;
-  emitEvent(record: DuplexObservabilityEventRecord): void;
+    recordSpan(record: DuplexObservabilitySpanRecord): void;
+
+    incrementCounter(record: DuplexObservabilityCounterRecord): void;
+
+    emitEvent(record: DuplexObservabilityEventRecord): void;
 }
 
 /** A no-op recorder. Every method does nothing, so the surface stays inert. */
 export const NOOP_DUPLEX_OBSERVABILITY_RECORDER: DuplexObservabilityRecorder = {
-  recordSpan() {},
-  incrementCounter() {},
-  emitEvent() {},
+    recordSpan() {
+    },
+    incrementCounter() {
+    },
+    emitEvent() {
+    },
 };
 
 /** One channel-open attempt. The caller reports exactly one terminal. */
 export interface DuplexChannelOpenAttempt {
-  /**
-   * The channel opened and readiness passed. Record the channel-open span with
-   * the `ok` outcome, increment the channel-open counter, and emit the transport
-   * event for the duplex transport.
-   */
-  ready(): void;
-  /**
-   * The channel did not open or readiness failed. Record the channel-open span
-   * with the `error` outcome, increment the fallback counter, and emit the
-   * transport event for the file bridge.
-   */
-  fallback(reason: DuplexFallbackReason): void;
+    /**
+     * The channel opened and readiness passed. Record the channel-open span with
+     * the `ok` outcome, increment the channel-open counter, and emit the transport
+     * event for the duplex transport.
+     */
+    ready(): void;
+
+    /**
+     * The channel did not open or readiness failed. Record the channel-open span
+     * with the `error` outcome, increment the fallback counter, and emit the
+     * transport event for the file bridge.
+     */
+    fallback(reason: DuplexFallbackReason): void;
 }
 
 /**
@@ -276,38 +282,42 @@ export interface DuplexChannelOpenAttempt {
  * the fixed names and dimensions, then calls the recorder inside an error swallow.
  */
 export interface DuplexObservability {
-  /** Begin a channel-open attempt. The caller reports `ready` or `fallback`. */
-  startChannelOpen(): DuplexChannelOpenAttempt;
-  /**
-   * Record a fallback to the file bridge with no channel-open attempt. Use it for
-   * `gate_off` and `capability_absent`, where the host opens no channel.
-   */
-  recordFallback(reason: DuplexFallbackReason): void;
-  /** Record one duplex request span with its latency and outcome. */
-  recordRequest(record: { latencyMs: number; outcome: DuplexOutcomeValue }): void;
-  /**
-   * Record one terminal channel loss. The caller passes the loss class and the
-   * typed, closed loss reason. The loss counter and the transport loss event carry
-   * both dimensions. No raw provider text rides either sink.
-   */
-  recordLoss(lossClass: DuplexLossClass, lossReason: DuplexLossReason): void;
-  /** Record one leaked provider session on teardown. */
-  recordSessionLeak(): void;
+    /** Begin a channel-open attempt. The caller reports `ready` or `fallback`. */
+    startChannelOpen(): DuplexChannelOpenAttempt;
+
+    /**
+     * Record a fallback to the file bridge with no channel-open attempt. Use it for
+     * `gate_off` and `capability_absent`, where the host opens no channel.
+     */
+    recordFallback(reason: DuplexFallbackReason): void;
+
+    /** Record one duplex request span with its latency and outcome. */
+    recordRequest(record: { latencyMs: number; outcome: DuplexOutcomeValue }): void;
+
+    /**
+     * Record one terminal channel loss. The caller passes the loss class and the
+     * typed, closed loss reason. The loss counter and the transport loss event carry
+     * both dimensions. No raw provider text rides either sink.
+     */
+    recordLoss(lossClass: DuplexLossClass, lossReason: DuplexLossReason): void;
+
+    /** Record one leaked provider session on teardown. */
+    recordSessionLeak(): void;
 }
 
 /** The options for {@link createDuplexObservability}. */
 export interface DuplexObservabilityOptions {
-  /** The injected recorder. The default is the no-op recorder. */
-  recorder?: DuplexObservabilityRecorder | null;
-  /** The raw provider key. The facade maps it through the allowlist one time. */
-  providerKey?: string | null;
-  /**
-   * The transport value the facade stamps on every non-file record (a channel
-   * open, a request, a loss, a session leak). The default is `duplex`, so an
-   * existing caller that names no transport sees no change. The host passes
-   * `http2` for the `http2_v1` path.
-   */
-  transport?: DuplexTransportValue;
+    /** The injected recorder. The default is the no-op recorder. */
+    recorder?: DuplexObservabilityRecorder | null;
+    /** The raw provider key. The facade maps it through the allowlist one time. */
+    providerKey?: string | null;
+    /**
+     * The transport value the facade stamps on every non-file record (a channel
+     * open, a request, a loss, a session leak). The default is `duplex`, so an
+     * existing caller that names no transport sees no change. The host passes
+     * `http2` for the `http2_v1` path.
+     */
+    transport?: DuplexTransportValue;
 }
 
 /**
@@ -317,99 +327,99 @@ export interface DuplexObservabilityOptions {
  * missing recorder yields a facade whose methods do nothing.
  */
 export function createDuplexObservability(options: DuplexObservabilityOptions = {}): DuplexObservability {
-  const recorder = options.recorder ?? NOOP_DUPLEX_OBSERVABILITY_RECORDER;
-  const provider = normalizeDuplexProvider(options.providerKey);
-  const transport: DuplexTransportValue = options.transport ?? "duplex";
+    const recorder = options.recorder ?? NOOP_DUPLEX_OBSERVABILITY_RECORDER;
+    const provider = normalizeDuplexProvider(options.providerKey);
+    const transport: DuplexTransportValue = options.transport ?? "duplex";
 
-  const safeSpan = (record: DuplexObservabilitySpanRecord): void => {
-    try {
-      recorder.recordSpan(record);
-    } catch {
-      // Observability must not break the request path.
-    }
-  };
-  const safeCounter = (record: DuplexObservabilityCounterRecord): void => {
-    try {
-      recorder.incrementCounter(record);
-    } catch {
-      // Observability must not break the request path.
-    }
-  };
-  const safeEvent = (record: DuplexObservabilityEventRecord): void => {
-    try {
-      recorder.emitEvent(record);
-    } catch {
-      // Observability must not break the request path.
-    }
-  };
-
-  const recordFallback = (reason: DuplexFallbackReason): void => {
-    const dimensions: DuplexObservabilityDimensions = {
-      provider,
-      transport: "file",
-      outcome: "error",
-      fallback_reason: reason,
+    const safeSpan = (record: DuplexObservabilitySpanRecord): void => {
+        try {
+            recorder.recordSpan(record);
+        } catch {
+            // Observability must not break the request path.
+        }
     };
-    safeCounter({ metric: DUPLEX_COUNTER_FALLBACK_TOTAL, dimensions });
-    safeEvent({ name: DUPLEX_TRANSPORT_EVENT, dimensions });
-  };
+    const safeCounter = (record: DuplexObservabilityCounterRecord): void => {
+        try {
+            recorder.incrementCounter(record);
+        } catch {
+            // Observability must not break the request path.
+        }
+    };
+    const safeEvent = (record: DuplexObservabilityEventRecord): void => {
+        try {
+            recorder.emitEvent(record);
+        } catch {
+            // Observability must not break the request path.
+        }
+    };
 
-  return {
-    startChannelOpen(): DuplexChannelOpenAttempt {
-      let settled = false;
-      return {
-        ready(): void {
-          if (settled) return;
-          settled = true;
-          const dimensions: DuplexObservabilityDimensions = {
+    const recordFallback = (reason: DuplexFallbackReason): void => {
+        const dimensions: DuplexObservabilityDimensions = {
             provider,
-            transport,
-            outcome: "ok",
-          };
-          safeSpan({ name: DUPLEX_SPAN_CHANNEL_OPEN, dimensions });
-          safeCounter({ metric: DUPLEX_COUNTER_CHANNEL_OPEN_TOTAL, dimensions });
-          safeEvent({ name: DUPLEX_TRANSPORT_EVENT, dimensions });
+            transport: "file",
+            outcome: "error",
+            fallback_reason: reason,
+        };
+        safeCounter({metric: DUPLEX_COUNTER_FALLBACK_TOTAL, dimensions});
+        safeEvent({name: DUPLEX_TRANSPORT_EVENT, dimensions});
+    };
+
+    return {
+        startChannelOpen(): DuplexChannelOpenAttempt {
+            let settled = false;
+            return {
+                ready(): void {
+                    if (settled) return;
+                    settled = true;
+                    const dimensions: DuplexObservabilityDimensions = {
+                        provider,
+                        transport,
+                        outcome: "ok",
+                    };
+                    safeSpan({name: DUPLEX_SPAN_CHANNEL_OPEN, dimensions});
+                    safeCounter({metric: DUPLEX_COUNTER_CHANNEL_OPEN_TOTAL, dimensions});
+                    safeEvent({name: DUPLEX_TRANSPORT_EVENT, dimensions});
+                },
+                fallback(reason: DuplexFallbackReason): void {
+                    if (settled) return;
+                    settled = true;
+                    // The channel-open span records the failed attempt on the duplex
+                    // transport; the counter and the event record the file-bridge fallback.
+                    // The span carries `fallback_reason` on this fallback path only, so a
+                    // reader can group the failed opens by reason. `fallback_reason` is a
+                    // closed dimension key, so no new key reaches a sink.
+                    safeSpan({
+                        name: DUPLEX_SPAN_CHANNEL_OPEN,
+                        dimensions: {provider, transport, outcome: "error", fallback_reason: reason},
+                    });
+                    recordFallback(reason);
+                },
+            };
         },
-        fallback(reason: DuplexFallbackReason): void {
-          if (settled) return;
-          settled = true;
-          // The channel-open span records the failed attempt on the duplex
-          // transport; the counter and the event record the file-bridge fallback.
-          // The span carries `fallback_reason` on this fallback path only, so a
-          // reader can group the failed opens by reason. `fallback_reason` is a
-          // closed dimension key, so no new key reaches a sink.
-          safeSpan({
-            name: DUPLEX_SPAN_CHANNEL_OPEN,
-            dimensions: { provider, transport, outcome: "error", fallback_reason: reason },
-          });
-          recordFallback(reason);
+        recordFallback,
+        recordRequest(record: { latencyMs: number; outcome: DuplexOutcomeValue }): void {
+            safeSpan({
+                name: DUPLEX_SPAN_REQUEST,
+                dimensions: {provider, transport, outcome: record.outcome},
+                latencyMs: record.latencyMs,
+            });
         },
-      };
-    },
-    recordFallback,
-    recordRequest(record: { latencyMs: number; outcome: DuplexOutcomeValue }): void {
-      safeSpan({
-        name: DUPLEX_SPAN_REQUEST,
-        dimensions: { provider, transport, outcome: record.outcome },
-        latencyMs: record.latencyMs,
-      });
-    },
-    recordLoss(lossClass: DuplexLossClass, lossReason: DuplexLossReason): void {
-      const dimensions: DuplexObservabilityDimensions = {
-        provider,
-        transport,
-        outcome: "error",
-        loss_class: lossClass,
-        loss_reason: lossReason,
-      };
-      safeCounter({ metric: DUPLEX_COUNTER_LOSS_TOTAL, dimensions });
-      safeEvent({ name: DUPLEX_TRANSPORT_EVENT, dimensions });
-    },
-    recordSessionLeak(): void {
-      safeCounter({
-        metric: DUPLEX_COUNTER_SESSION_LEAK_TOTAL,
-        dimensions: { provider, transport, outcome: "error" },
-      });
-    },
-  };
+        recordLoss(lossClass: DuplexLossClass, lossReason: DuplexLossReason): void {
+            const dimensions: DuplexObservabilityDimensions = {
+                provider,
+                transport,
+                outcome: "error",
+                loss_class: lossClass,
+                loss_reason: lossReason,
+            };
+            safeCounter({metric: DUPLEX_COUNTER_LOSS_TOTAL, dimensions});
+            safeEvent({name: DUPLEX_TRANSPORT_EVENT, dimensions});
+        },
+        recordSessionLeak(): void {
+            safeCounter({
+                metric: DUPLEX_COUNTER_SESSION_LEAK_TOTAL,
+                dimensions: {provider, transport, outcome: "error"},
+            });
+        },
+    };
 }

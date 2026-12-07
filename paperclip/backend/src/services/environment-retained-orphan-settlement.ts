@@ -1,13 +1,13 @@
-import { and, eq, inArray, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
-import { environmentLeases, heartbeatRuns, issueRecoveryActions, type Db } from "@paperclipai/db";
-import { writeEnvironmentCleanup } from "./environment-cleanup-notifications.js";
-import { nativeWorkspaceExportPendingForLease } from "./native-runtime/native-workspace-finalization-state.js";
-import { abandonedWorkspaceFilesHeldOnLeaseRowSql } from "./remote-workspace-abandoned-files-hold.js";
-import type { OwnerProof } from "./owner-proof.js";
-import type { InProgressRecord, SettleOutcome } from "./recovery/ownership-registry.js";
-import { hasRemoteTerminationReceipt } from "./remote-execution-termination.js";
-import { ORPHANED_SANDBOX_RECOVERY_KEY, prepareSupersededWarmSandboxStop } from "./sandbox-stop-and-retain.js";
-import { REUSABLE_SANDBOX_KEPT_AFTER_REPLACEMENT_KEY } from "./reusable-sandbox-kept-marker.js";
+import {and, eq, inArray, ne, notInArray, or, sql, type SQL} from "drizzle-orm";
+import {type Db, environmentLeases, heartbeatRuns, issueRecoveryActions} from "@paperclipai/db";
+import {writeEnvironmentCleanup} from "./environment-cleanup-notifications.js";
+import {nativeWorkspaceExportPendingForLease} from "./native-runtime/native-workspace-finalization-state.js";
+import {abandonedWorkspaceFilesHeldOnLeaseRowSql} from "./remote-workspace-abandoned-files-hold.js";
+import type {OwnerProof} from "./owner-proof.js";
+import type {InProgressRecord, SettleOutcome} from "./recovery/ownership-registry.js";
+import {hasRemoteTerminationReceipt} from "./remote-execution-termination.js";
+import {ORPHANED_SANDBOX_RECOVERY_KEY, prepareSupersededWarmSandboxStop} from "./sandbox-stop-and-retain.js";
+import {REUSABLE_SANDBOX_KEPT_AFTER_REPLACEMENT_KEY} from "./reusable-sandbox-kept-marker.js";
 
 /** Failure reason on a retained orphan sandbox released for destruction. */
 export const RETAINED_ORPHAN_RELEASED_REASON = "retained_orphan_sandbox_released";
@@ -21,12 +21,12 @@ type LeaseRow = typeof environmentLeases.$inferSelect;
 /** A retained orphan: the ownership settle stopped and kept its sandbox, and
  * the stop is confirmed. Or an abandoned warm sandbox (see below). */
 export function retainedOrphanSandboxCondition() {
-  return or(orphanedRunSandboxCondition(), abandonedWarmSandboxCondition(), supersededRunningWarmSandboxCondition());
+    return or(orphanedRunSandboxCondition(), abandonedWarmSandboxCondition(), supersededRunningWarmSandboxCondition());
 }
 
 /** The newest lease row for its sandbox: an older row was handed on. */
 function newestRowForSandbox() {
-  return sql`not exists (select 1 from environment_leases newer where newer.id <> ${environmentLeases.id}
+    return sql`not exists (select 1 from environment_leases newer where newer.id <> ${environmentLeases.id}
       and newer.provider = ${environmentLeases.provider} and newer.provider_lease_id = ${environmentLeases.providerLeaseId}
       and (newer.created_at > ${environmentLeases.createdAt}
         or (newer.created_at = ${environmentLeases.createdAt} and newer.id > ${environmentLeases.id})))`;
@@ -37,12 +37,12 @@ function newestRowForSandbox() {
  * task is bound to the lease's workspace, so reuse, which matches the exact
  * workspace and agent, can never pick the sandbox again. */
 function taskMovedToAnotherWorkspace() {
-  return and(sql`${environmentLeases.executionWorkspaceId} is not null`,
-    sql`exists (select 1 from issues task where task.id = ${environmentLeases.issueId}
+    return and(sql`${environmentLeases.executionWorkspaceId} is not null`,
+        sql`exists (select 1 from issues task where task.id = ${environmentLeases.issueId}
       and task.company_id = ${environmentLeases.companyId}
       and task.execution_workspace_id is not null
       and task.execution_workspace_id <> ${environmentLeases.executionWorkspaceId})`,
-    sql`not exists (select 1 from issues bound where bound.company_id = ${environmentLeases.companyId}
+        sql`not exists (select 1 from issues bound where bound.company_id = ${environmentLeases.companyId}
       and bound.execution_workspace_id = ${environmentLeases.executionWorkspaceId})`);
 }
 
@@ -54,10 +54,10 @@ function taskMovedToAnotherWorkspace() {
  * confirms the stop, it is an abandoned warm sandbox and is destroyed.
  */
 export function supersededRunningWarmSandboxCondition() {
-  return and(eq(environmentLeases.status, "retained"), eq(environmentLeases.leasePolicy, "reuse_by_environment"),
-    eq(environmentLeases.cleanupStatus, "success"), sql`${environmentLeases.heartbeatRunId} is not null`,
-    sql`${environmentLeases.provider} is not null`, sql`${environmentLeases.providerLeaseId} is not null`,
-    newestRowForSandbox(), taskMovedToAnotherWorkspace());
+    return and(eq(environmentLeases.status, "retained"), eq(environmentLeases.leasePolicy, "reuse_by_environment"),
+        eq(environmentLeases.cleanupStatus, "success"), sql`${environmentLeases.heartbeatRunId} is not null`,
+        sql`${environmentLeases.provider} is not null`, sql`${environmentLeases.providerLeaseId} is not null`,
+        newestRowForSandbox(), taskMovedToAnotherWorkspace());
 }
 
 /**
@@ -72,25 +72,25 @@ export function supersededRunningWarmSandboxCondition() {
  * existing columns only. A row without a confirmed stop is never listed.
  */
 export function abandonedWarmSandboxCondition() {
-  return and(eq(environmentLeases.leasePolicy, "reuse_by_environment"), eq(environmentLeases.cleanupStatus, "success"),
-    sql`${environmentLeases.heartbeatRunId} is not null`, sql`${environmentLeases.provider} is not null`,
-    sql`${environmentLeases.providerLeaseId} is not null`,
-    sql`${environmentLeases.metadata}#>>'{remoteExecutionTermination,state}' = 'stopped'`,
-    sql`${environmentLeases.metadata}#>>'{remoteExecutionTermination,leaseId}' = ${environmentLeases.id}::text`,
-    sql`${environmentLeases.metadata}#>>'{remoteExecutionTermination,runId}' = ${environmentLeases.heartbeatRunId}::text`,
-    newestRowForSandbox(),
-    or(eq(environmentLeases.status, "failed"), and(eq(environmentLeases.status, "released"), taskMovedToAnotherWorkspace())));
+    return and(eq(environmentLeases.leasePolicy, "reuse_by_environment"), eq(environmentLeases.cleanupStatus, "success"),
+        sql`${environmentLeases.heartbeatRunId} is not null`, sql`${environmentLeases.provider} is not null`,
+        sql`${environmentLeases.providerLeaseId} is not null`,
+        sql`${environmentLeases.metadata}#>>'{remoteExecutionTermination,state}' = 'stopped'`,
+        sql`${environmentLeases.metadata}#>>'{remoteExecutionTermination,leaseId}' = ${environmentLeases.id}::text`,
+        sql`${environmentLeases.metadata}#>>'{remoteExecutionTermination,runId}' = ${environmentLeases.heartbeatRunId}::text`,
+        newestRowForSandbox(),
+        or(eq(environmentLeases.status, "failed"), and(eq(environmentLeases.status, "released"), taskMovedToAnotherWorkspace())));
 }
 
 function orphanedRunSandboxCondition() {
-  return and(eq(environmentLeases.status, "released"), eq(environmentLeases.cleanupStatus, "success"),
-    // An ephemeral lease only: a reusable lease stays for warm reuse, and a
-    // retain-on-failure lease belongs to workspace restore recovery.
-    eq(environmentLeases.leasePolicy, "ephemeral"),
-    sql`${environmentLeases.heartbeatRunId} is not null`, sql`${environmentLeases.provider} is not null`,
-    sql`${environmentLeases.providerLeaseId} is not null`,
-    sql`${environmentLeases.metadata} ? ${ORPHANED_SANDBOX_RECOVERY_KEY}`,
-    sql`${environmentLeases.metadata} ? 'sandboxStopAndRetainReceipt'`);
+    return and(eq(environmentLeases.status, "released"), eq(environmentLeases.cleanupStatus, "success"),
+        // An ephemeral lease only: a reusable lease stays for warm reuse, and a
+        // retain-on-failure lease belongs to workspace restore recovery.
+        eq(environmentLeases.leasePolicy, "ephemeral"),
+        sql`${environmentLeases.heartbeatRunId} is not null`, sql`${environmentLeases.provider} is not null`,
+        sql`${environmentLeases.providerLeaseId} is not null`,
+        sql`${environmentLeases.metadata} ? ${ORPHANED_SANDBOX_RECOVERY_KEY}`,
+        sql`${environmentLeases.metadata} ? 'sandboxStopAndRetainReceipt'`);
 }
 
 /** SQL mirror of the "held only while the stop is a usable source" checks in
@@ -98,9 +98,9 @@ function orphanedRunSandboxCondition() {
  * reference clears or its retention window ends. The settle re-checks all of
  * them, plus the pending native export, under the row lock. */
 export function softlyHeldSql(now?: Date) {
-  const at = now ? sql`${now.toISOString()}::timestamptz` : sql`now()`;
-  const issue = sql`coalesce(run.native_issue_id, run.issue_id, ${environmentLeases.issueId})`;
-  return sql`(${environmentLeases.expiresAt} is null or ${environmentLeases.expiresAt} > ${at}) and (
+    const at = now ? sql`${now.toISOString()}::timestamptz` : sql`now()`;
+    const issue = sql`coalesce(run.native_issue_id, run.issue_id, ${environmentLeases.issueId})`;
+    return sql`(${environmentLeases.expiresAt} is null or ${environmentLeases.expiresAt} > ${at}) and (
     exists (select 1 from issue_recovery_actions action, heartbeat_runs run
       where run.id = ${environmentLeases.heartbeatRunId} and action.company_id = ${environmentLeases.companyId}
       and action.source_issue_id = ${issue} and action.status not in ('resolved', 'cancelled'))
@@ -111,7 +111,7 @@ export function softlyHeldSql(now?: Date) {
 }
 
 function alwaysHeldSql() {
-  return sql`(${environmentLeases.metadata} ?| array['nativeWorkspaceExportResume', 'sandboxStopAndRetain',
+    return sql`(${environmentLeases.metadata} ?| array['nativeWorkspaceExportResume', 'sandboxStopAndRetain',
       'workspaceRestoreRecovery', 'workspaceRecoveryCleanup', 'runnerTaskSourceConsumer', ${REUSABLE_SANDBOX_KEPT_AFTER_REPLACEMENT_KEY}]
     or ${abandonedWorkspaceFilesHeldOnLeaseRowSql()}
     or coalesce(${environmentLeases.metadata}->>'pendingCleanupInFlight', 'false') = 'true'
@@ -149,32 +149,32 @@ function alwaysHeldSql() {
 /** Retained orphans that nothing appears to reference now. */
 // The listing is built once, so it reads the database clock.
 export function releasableRetainedOrphanCondition(now?: Date) {
-  return onlyForRetainedOrphans(sql`not ${alwaysHeldSql()} and not (${softlyHeldSql(now)})`);
+    return onlyForRetainedOrphans(sql`not ${alwaysHeldSql()} and not (${softlyHeldSql(now)})`);
 }
 
 function retainedOrphanCandidateCondition() {
-  return and(eq(environmentLeases.cleanupStatus, "success"), sql`${environmentLeases.heartbeatRunId} is not null`,
-    sql`${environmentLeases.provider} is not null`, sql`${environmentLeases.providerLeaseId} is not null`,
-    or(and(eq(environmentLeases.status, "released"), eq(environmentLeases.leasePolicy, "ephemeral"),
-      sql`${environmentLeases.metadata} ? ${ORPHANED_SANDBOX_RECOVERY_KEY}`,
-      sql`${environmentLeases.metadata} ? 'sandboxStopAndRetainReceipt'`),
-    and(eq(environmentLeases.leasePolicy, "reuse_by_environment"), inArray(environmentLeases.status, ["released", "failed"]),
-      sql`coalesce(${environmentLeases.metadata}#>>'{remoteExecutionTermination,state}' = 'stopped', false)`),
-    and(eq(environmentLeases.status, "retained"), eq(environmentLeases.leasePolicy, "reuse_by_environment"),
-      sql`${environmentLeases.executionWorkspaceId} is not null`)));
+    return and(eq(environmentLeases.cleanupStatus, "success"), sql`${environmentLeases.heartbeatRunId} is not null`,
+        sql`${environmentLeases.provider} is not null`, sql`${environmentLeases.providerLeaseId} is not null`,
+        or(and(eq(environmentLeases.status, "released"), eq(environmentLeases.leasePolicy, "ephemeral"),
+                sql`${environmentLeases.metadata} ? ${ORPHANED_SANDBOX_RECOVERY_KEY}`,
+                sql`${environmentLeases.metadata} ? 'sandboxStopAndRetainReceipt'`),
+            and(eq(environmentLeases.leasePolicy, "reuse_by_environment"), inArray(environmentLeases.status, ["released", "failed"]),
+                sql`coalesce(${environmentLeases.metadata}#>>'{remoteExecutionTermination,state}' = 'stopped', false)`),
+            and(eq(environmentLeases.status, "retained"), eq(environmentLeases.leasePolicy, "reuse_by_environment"),
+                sql`${environmentLeases.executionWorkspaceId} is not null`)));
 }
 
 function onlyForRetainedOrphans(condition: SQL, candidate: SQL | undefined = retainedOrphanSandboxCondition()) {
-  return and(retainedOrphanCandidateCondition(), sql`(case when ${candidate} then ${condition} else false end)`);
+    return and(retainedOrphanCandidateCondition(), sql`(case when ${candidate} then ${condition} else false end)`);
 }
 
 /** When the next retained orphan's retention window ends while only soft
  * references hold it; the reconciler wakes then to release it. */
 export async function nextRetainedOrphanDueAt(db: Db, now: Date): Promise<Date | null> {
-  const [row] = await db.select({ due: sql<string | null>`min(${environmentLeases.expiresAt})` }).from(environmentLeases)
-    .where(onlyForRetainedOrphans(sql`not ${alwaysHeldSql()} and ${softlyHeldSql(now)}`,
-      and(retainedOrphanSandboxCondition(), sql`${environmentLeases.expiresAt} is not null`)));
-  return row?.due ? new Date(row.due) : null;
+    const [row] = await db.select({due: sql<string | null>`min(${environmentLeases.expiresAt})`}).from(environmentLeases)
+        .where(onlyForRetainedOrphans(sql`not ${alwaysHeldSql()} and ${softlyHeldSql(now)}`,
+            and(retainedOrphanSandboxCondition(), sql`${environmentLeases.expiresAt} is not null`)));
+    return row?.due ? new Date(row.due) : null;
 }
 
 /**
@@ -204,85 +204,102 @@ export async function nextRetainedOrphanDueAt(db: Db, now: Date): Promise<Date |
  * provider itself and never runs on the turn path.
  */
 export async function settleRetainedOrphanSandbox(db: Db, record: InProgressRecord,
-  context: { now: Date; proof: OwnerProof }): Promise<SettleOutcome> {
-  if (!record.runId) return { settled: false, reason: "lease_has_no_run" };
-  const runId = record.runId;
-  return db.transaction(async transaction => {
-    const tx = transaction as unknown as Db;
-    // Re-judge the row under its lock with the same listing predicate.
-    const [lease] = await tx.select().from(environmentLeases).where(and(eq(environmentLeases.id, record.recordId),
-      eq(environmentLeases.heartbeatRunId, runId), retainedOrphanSandboxCondition())).for("update");
-    if (!lease || !lease.provider || !lease.providerLeaseId) return { settled: false, reason: "no_longer_a_retained_orphan" };
-    const held = await heldBy(tx, lease, runId, context.now);
-    if (held) return { settled: false, reason: held };
-    if (lease.status === "retained") {
-      // Still running: stop it first. The confirmed stop makes it destroyable.
-      const stopping = await prepareSupersededWarmSandboxStop(tx, lease,
-        { recoveredOrphanedRunLease: true, supersededWarmSandbox: true, ownerProof: context.proof.reason });
-      return stopping ? { settled: true, reason: context.proof.reason } : { settled: false, reason: "lease_changed_since_proof" };
-    }
-    if (!hasRemoteTerminationReceipt(lease)
-      || (lease.leasePolicy === "ephemeral" ? !lease.metadata?.[ORPHANED_SANDBOX_RECOVERY_KEY] : lease.leasePolicy !== "reuse_by_environment")) {
-      return { settled: false, reason: "no_longer_a_retained_orphan" };
-    }
-    const status = lease.status;
-    const now = context.now;
-    // The destroy is queued through the recognized stopped-cleanup contract
-    // (`workspaceRecoveryCleanup` with the verified stop receipt), so admission
-    // and Retry keep treating the sandbox as stopped while it waits.
-    const released = await writeEnvironmentCleanup(tx, write => write.update(environmentLeases).set({
-      status: "pending_cleanup", cleanupStatus: "failed",
-      failureReason: RETAINED_ORPHAN_RELEASED_REASON, updatedAt: now,
-      metadata: sql`(${environmentLeases.metadata} - 'remoteExecutionTermination') || ${JSON.stringify({
-        workspaceRecoveryCleanup: { runId, stopReceipt: lease.metadata?.remoteExecutionTermination,
-          reason: RETAINED_ORPHAN_RELEASED_REASON, releasedAt: now.toISOString(), ownerProof: context.proof.reason },
-        pendingCleanupInFlight: false, pendingCleanupRetryAfterMs: 0, pendingCleanupRetryAttempts: 0,
-        pendingCleanupLeaseExpiresAtMs: 0 })}::jsonb`,
-    }).where(and(eq(environmentLeases.id, lease.id), eq(environmentLeases.heartbeatRunId, runId),
-      eq(environmentLeases.status, status), eq(environmentLeases.cleanupStatus, "success"),
-      sql`${environmentLeases.metadata} = ${JSON.stringify(lease.metadata)}::jsonb`))
-      .returning({ id: environmentLeases.id }), { companyId: lease.companyId, runId, leaseId: lease.id });
-    return released.length ? { settled: true, reason: context.proof.reason } : { settled: false, reason: "lease_changed_since_proof" };
-  });
+                                                  context: { now: Date; proof: OwnerProof }): Promise<SettleOutcome> {
+    if (!record.runId) return {settled: false, reason: "lease_has_no_run"};
+    const runId = record.runId;
+    return db.transaction(async transaction => {
+        const tx = transaction as unknown as Db;
+        // Re-judge the row under its lock with the same listing predicate.
+        const [lease] = await tx.select().from(environmentLeases).where(and(eq(environmentLeases.id, record.recordId),
+            eq(environmentLeases.heartbeatRunId, runId), retainedOrphanSandboxCondition())).for("update");
+        if (!lease || !lease.provider || !lease.providerLeaseId) return {
+            settled: false,
+            reason: "no_longer_a_retained_orphan"
+        };
+        const held = await heldBy(tx, lease, runId, context.now);
+        if (held) return {settled: false, reason: held};
+        if (lease.status === "retained") {
+            // Still running: stop it first. The confirmed stop makes it destroyable.
+            const stopping = await prepareSupersededWarmSandboxStop(tx, lease,
+                {recoveredOrphanedRunLease: true, supersededWarmSandbox: true, ownerProof: context.proof.reason});
+            return stopping ? {settled: true, reason: context.proof.reason} : {
+                settled: false,
+                reason: "lease_changed_since_proof"
+            };
+        }
+        if (!hasRemoteTerminationReceipt(lease)
+            || (lease.leasePolicy === "ephemeral" ? !lease.metadata?.[ORPHANED_SANDBOX_RECOVERY_KEY] : lease.leasePolicy !== "reuse_by_environment")) {
+            return {settled: false, reason: "no_longer_a_retained_orphan"};
+        }
+        const status = lease.status;
+        const now = context.now;
+        // The destroy is queued through the recognized stopped-cleanup contract
+        // (`workspaceRecoveryCleanup` with the verified stop receipt), so admission
+        // and Retry keep treating the sandbox as stopped while it waits.
+        const released = await writeEnvironmentCleanup(tx, write => write.update(environmentLeases).set({
+            status: "pending_cleanup", cleanupStatus: "failed",
+            failureReason: RETAINED_ORPHAN_RELEASED_REASON, updatedAt: now,
+            metadata: sql`(${environmentLeases.metadata} - 'remoteExecutionTermination') || ${JSON.stringify({
+                workspaceRecoveryCleanup: {
+                    runId,
+                    stopReceipt: lease.metadata?.remoteExecutionTermination,
+                    reason: RETAINED_ORPHAN_RELEASED_REASON,
+                    releasedAt: now.toISOString(),
+                    ownerProof: context.proof.reason
+                },
+                pendingCleanupInFlight: false, pendingCleanupRetryAfterMs: 0, pendingCleanupRetryAttempts: 0,
+                pendingCleanupLeaseExpiresAtMs: 0
+            })}::jsonb`,
+        }).where(and(eq(environmentLeases.id, lease.id), eq(environmentLeases.heartbeatRunId, runId),
+            eq(environmentLeases.status, status), eq(environmentLeases.cleanupStatus, "success"),
+            sql`${environmentLeases.metadata} = ${JSON.stringify(lease.metadata)}::jsonb`))
+            .returning({id: environmentLeases.id}), {companyId: lease.companyId, runId, leaseId: lease.id});
+        return released.length ? {settled: true, reason: context.proof.reason} : {
+            settled: false,
+            reason: "lease_changed_since_proof"
+        };
+    });
 }
 
 async function heldBy(tx: Db, lease: LeaseRow, runId: string, now: Date): Promise<string | null> {
-  const metadata = lease.metadata ?? {};
-  const [run] = await tx.select({ status: heartbeatRuns.status, issueId: heartbeatRuns.issueId,
-    nativeIssueId: heartbeatRuns.nativeIssueId }).from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
-  if (run && !TERMINAL_RUN_STATUSES.includes(run.status)) return "run_active";
+    const metadata = lease.metadata ?? {};
+    const [run] = await tx.select({
+        status: heartbeatRuns.status, issueId: heartbeatRuns.issueId,
+        nativeIssueId: heartbeatRuns.nativeIssueId
+    }).from(heartbeatRuns).where(eq(heartbeatRuns.id, runId));
+    if (run && !TERMINAL_RUN_STATUSES.includes(run.status)) return "run_active";
 
-  // Always held: an operation on this sandbox is still in progress.
-  if (metadata.nativeWorkspaceExportResume !== undefined) return "native_export_resume";
-  if (metadata.sandboxStopAndRetain !== undefined) return "stop_and_retain_intent";
-  if (metadata.pendingCleanupInFlight === true) return "cleanup_claim_in_flight";
-  if (metadata.workspaceRestoreRecovery !== undefined) return "workspace_restore_recovery";
-  if (metadata.workspaceRecoveryCleanup !== undefined) return "workspace_recovery_cleanup";
-  if (metadata.runnerTaskSourceConsumer !== undefined) return "source_recovery_consumer";
-  if (metadata[REUSABLE_SANDBOX_KEPT_AFTER_REPLACEMENT_KEY] !== undefined) return "kept_after_replacement";
-  const shutdown = metadata.legacyShutdownWorkspaceSettlement as Record<string, unknown> | undefined;
-  if (shutdown?.state === "pending") return "legacy_shutdown_fence";
-  const [other] = await tx.select({ id: environmentLeases.id }).from(environmentLeases).where(and(
-    ne(environmentLeases.id, lease.id), eq(environmentLeases.provider, lease.provider!),
-    eq(environmentLeases.providerLeaseId, lease.providerLeaseId!),
-    inArray(environmentLeases.status, ["active", "retained", "pending_cleanup"]))).limit(1);
-  if (other) return "provider_resource_shared";
+    // Always held: an operation on this sandbox is still in progress.
+    if (metadata.nativeWorkspaceExportResume !== undefined) return "native_export_resume";
+    if (metadata.sandboxStopAndRetain !== undefined) return "stop_and_retain_intent";
+    if (metadata.pendingCleanupInFlight === true) return "cleanup_claim_in_flight";
+    if (metadata.workspaceRestoreRecovery !== undefined) return "workspace_restore_recovery";
+    if (metadata.workspaceRecoveryCleanup !== undefined) return "workspace_recovery_cleanup";
+    if (metadata.runnerTaskSourceConsumer !== undefined) return "source_recovery_consumer";
+    if (metadata[REUSABLE_SANDBOX_KEPT_AFTER_REPLACEMENT_KEY] !== undefined) return "kept_after_replacement";
+    const shutdown = metadata.legacyShutdownWorkspaceSettlement as Record<string, unknown> | undefined;
+    if (shutdown?.state === "pending") return "legacy_shutdown_fence";
+    const [other] = await tx.select({id: environmentLeases.id}).from(environmentLeases).where(and(
+        ne(environmentLeases.id, lease.id), eq(environmentLeases.provider, lease.provider!),
+        eq(environmentLeases.providerLeaseId, lease.providerLeaseId!),
+        inArray(environmentLeases.status, ["active", "retained", "pending_cleanup"]))).limit(1);
+    if (other) return "provider_resource_shared";
 
-  // A pending native export is an active preservation operation; the cleanup
-  // sweep would defer the destroy anyway, so it always holds the sandbox.
-  if (await nativeWorkspaceExportPendingForLease(tx, lease)) return "workspace_preservation_pending";
-  // Held only while the stopped sandbox is still a usable workspace source.
-  if (lease.expiresAt && lease.expiresAt <= now) return null;
-  const issueId = run?.nativeIssueId ?? run?.issueId ?? lease.issueId;
-  if (!issueId) return null;
-  const [action] = await tx.select({ id: issueRecoveryActions.id }).from(issueRecoveryActions).where(and(
-    eq(issueRecoveryActions.companyId, lease.companyId), eq(issueRecoveryActions.sourceIssueId, issueId),
-    notInArray(issueRecoveryActions.status, ["resolved", "cancelled"]))).limit(1);
-  if (action) return "recovery_action_open";
-  const [next] = await tx.select({ id: heartbeatRuns.id }).from(heartbeatRuns).where(and(
-    eq(heartbeatRuns.companyId, lease.companyId), ne(heartbeatRuns.id, runId),
-    inArray(heartbeatRuns.status, OPEN_RUN_STATUSES),
-    sql`(${heartbeatRuns.issueId} = ${issueId} or ${heartbeatRuns.nativeIssueId} = ${issueId})`)).limit(1);
-  if (next) return "issue_run_pending";
-  return null;
+    // A pending native export is an active preservation operation; the cleanup
+    // sweep would defer the destroy anyway, so it always holds the sandbox.
+    if (await nativeWorkspaceExportPendingForLease(tx, lease)) return "workspace_preservation_pending";
+    // Held only while the stopped sandbox is still a usable workspace source.
+    if (lease.expiresAt && lease.expiresAt <= now) return null;
+    const issueId = run?.nativeIssueId ?? run?.issueId ?? lease.issueId;
+    if (!issueId) return null;
+    const [action] = await tx.select({id: issueRecoveryActions.id}).from(issueRecoveryActions).where(and(
+        eq(issueRecoveryActions.companyId, lease.companyId), eq(issueRecoveryActions.sourceIssueId, issueId),
+        notInArray(issueRecoveryActions.status, ["resolved", "cancelled"]))).limit(1);
+    if (action) return "recovery_action_open";
+    const [next] = await tx.select({id: heartbeatRuns.id}).from(heartbeatRuns).where(and(
+        eq(heartbeatRuns.companyId, lease.companyId), ne(heartbeatRuns.id, runId),
+        inArray(heartbeatRuns.status, OPEN_RUN_STATUSES),
+        sql`(${heartbeatRuns.issueId} = ${issueId} or ${heartbeatRuns.nativeIssueId} = ${issueId})`)).limit(1);
+    if (next) return "issue_run_pending";
+    return null;
 }

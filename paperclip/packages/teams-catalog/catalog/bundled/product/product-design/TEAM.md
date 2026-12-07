@@ -25,20 +25,27 @@ requiredSkills:
 
 # Product Design
 
-A minimal design team built around a single Principal Product Designer. Install alongside an existing engineering team to add wireframing, design critique, and UX-quality review capacity.
+A minimal design team built around a single Principal Product Designer. Install alongside an existing engineering team
+to add wireframing, design critique, and UX-quality review capacity.
 
 ## Contents
 
-- `UXDesigner` — Principal Product Designer and team root. Produces wireframes, runs design critiques, and reviews UX-visible PRs.
+- `UXDesigner` — Principal Product Designer and team root. Produces wireframes, runs design critiques, and reviews
+  UX-visible PRs.
 - `product-design` project — rolling backlog for design specs, reviews, and system updates.
-- `weekly-design-review` routine — recurring designer-owned check-in to triage open design work and catch UX regressions early.
+- `weekly-design-review` routine — recurring designer-owned check-in to triage open design work and catch UX regressions
+  early.
 
 ## Skill rationale
 
 - `wireframe` (bundled) — structured low-fidelity wireframing for new flows.
-- `design-critique` (optional skill catalog) — structured visual/UX critique format. Installs from the skill catalog as a prerequisite at team install time.
+- `design-critique` (optional skill catalog) — structured visual/UX critique format. Installs from the skill catalog as
+  a prerequisite at team install time.
 - `task-planning` — defines scope and review steps for larger design asks.
 
 ## Migration notes
 
-Derived from the `UXDesigner` template in `skills/paperclip-create-agent/references/agents/uxdesigner.md`. The agent has a short role description; installed design skills carry its work procedures. The catalog remains at trust level `markdown_only`. Adapter type is intentionally omitted from frontmatter; the import preview lets operators pick `claude_local`, `codex_local`, or another adapter at install time.
+Derived from the `UXDesigner` template in `skills/paperclip-create-agent/references/agents/uxdesigner.md`. The agent has
+a short role description; installed design skills carry its work procedures. The catalog remains at trust level
+`markdown_only`. Adapter type is intentionally omitted from frontmatter; the import preview lets operators pick
+`claude_local`, `codex_local`, or another adapter at install time.

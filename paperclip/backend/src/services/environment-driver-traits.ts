@@ -14,8 +14,8 @@
  * instead of a driver-name condition.
  */
 
-import type { EnvironmentDriver } from "@paperclipai/shared";
-import type { SandboxCapabilityKey } from "./environment-runtime.js";
+import type {EnvironmentDriver} from "@paperclipai/shared";
+import type {SandboxCapabilityKey} from "./environment-runtime.js";
 
 /**
  * The static capability support definition for one environment driver. It names
@@ -30,9 +30,9 @@ import type { SandboxCapabilityKey } from "./environment-runtime.js";
  * instead of matching the driver name.
  */
 export interface EnvironmentDriverCapabilitySupport {
-  readonly driver: EnvironmentDriver;
-  /** The capability keys the driver family can support. */
-  readonly supportedCapabilities: ReadonlySet<SandboxCapabilityKey>;
+    readonly driver: EnvironmentDriver;
+    /** The capability keys the driver family can support. */
+    readonly supportedCapabilities: ReadonlySet<SandboxCapabilityKey>;
 }
 
 const NO_CAPABILITY_SUPPORT: ReadonlySet<SandboxCapabilityKey> = new Set<SandboxCapabilityKey>();
@@ -42,15 +42,15 @@ const NO_CAPABILITY_SUPPORT: ReadonlySet<SandboxCapabilityKey> = new Set<Sandbox
 // above), so it cannot read `SANDBOX_CAPABILITY_KEYS` from there. Keep this
 // list equal to that list.
 const ALL_CAPABILITY_SUPPORT: ReadonlySet<SandboxCapabilityKey> = new Set<SandboxCapabilityKey>([
-  "reusableLeases",
-  "nativeSyncIn",
-  "nativeSyncOut",
-  "persistentProcessSessions",
-  "independentControlCommands",
-  "incrementalSessionOutput",
-  "concurrentSyncOperations",
-  "duplexCommandStream",
-  "runnerWebSocketIngress",
+    "reusableLeases",
+    "nativeSyncIn",
+    "nativeSyncOut",
+    "persistentProcessSessions",
+    "independentControlCommands",
+    "incrementalSessionOutput",
+    "concurrentSyncOperations",
+    "duplexCommandStream",
+    "runnerWebSocketIngress",
 ]);
 
 /**
@@ -72,13 +72,13 @@ const ALL_CAPABILITY_SUPPORT: ReadonlySet<SandboxCapabilityKey> = new Set<Sandbo
  *   verified methods and the declaration.
  */
 export const ENVIRONMENT_DRIVER_CAPABILITY_SUPPORT: Record<
-  EnvironmentDriver,
-  EnvironmentDriverCapabilitySupport
+    EnvironmentDriver,
+    EnvironmentDriverCapabilitySupport
 > = {
-  local: { driver: "local", supportedCapabilities: NO_CAPABILITY_SUPPORT },
-  ssh: { driver: "ssh", supportedCapabilities: NO_CAPABILITY_SUPPORT },
-  sandbox: { driver: "sandbox", supportedCapabilities: ALL_CAPABILITY_SUPPORT },
-  plugin: { driver: "plugin", supportedCapabilities: ALL_CAPABILITY_SUPPORT },
+    local: {driver: "local", supportedCapabilities: NO_CAPABILITY_SUPPORT},
+    ssh: {driver: "ssh", supportedCapabilities: NO_CAPABILITY_SUPPORT},
+    sandbox: {driver: "sandbox", supportedCapabilities: ALL_CAPABILITY_SUPPORT},
+    plugin: {driver: "plugin", supportedCapabilities: ALL_CAPABILITY_SUPPORT},
 };
 
 /**
@@ -87,42 +87,42 @@ export const ENVIRONMENT_DRIVER_CAPABILITY_SUPPORT: Record<
  * family; it never varies per lease.
  */
 export interface EnvironmentDriverTraits {
-  readonly driver: EnvironmentDriver;
-  /**
-   * True when the driver realizes a workspace through the runtime driver's
-   * `realizeWorkspace` method. Read by the run orchestrator
-   * (`environment-run-orchestrator.ts`, `realizeForRun`) to decide whether to
-   * call the driver before it resolves the execution target. The `plugin`
-   * driver skips this step: its execution target resolves the workspace
-   * itself, so the orchestrator never calls `realizeWorkspace` for it.
-   */
-  readonly realizesWorkspace: boolean;
-  /**
-   * True when the driver runs the workspace on a target other than the host
-   * file system. Read by `isRemoteExecutionEnvironmentDriver`
-   * (`heartbeat.ts`) to decide whether a host-local directory path is present
-   * on the run target.
-   */
-  readonly runsWorkspaceOffHost: boolean;
-  /**
-   * True when the driver stages a multi-source remote workspace through a
-   * confined per-project runtime. Read by `isConfinedRemoteStagingDriver`
-   * (`heartbeat.ts`) to decide whether a referenced (mentioned) project
-   * stages under that confinement guard.
-   */
-  readonly confinesStagedProjects: boolean;
-  /**
-   * True when the driver resolves a per-lease capability snapshot that a
-   * consumer reads today. Read by `resolveEnvironmentExecutionTarget`
-   * (`environment-execution-target.ts`) to decide whether to call the
-   * general capability resolver for a lease on this driver.
-   *
-   * Only the `sandbox` driver has a consumer today. The `plugin` driver
-   * implements `resolveCapabilities`, but no consumer reads a plugin
-   * snapshot yet, so this stays `false` for `plugin` here. A change to
-   * `true` changes runtime behavior, so the board owns that decision.
-   */
-  readonly hasLeaseCapabilityModel: boolean;
+    readonly driver: EnvironmentDriver;
+    /**
+     * True when the driver realizes a workspace through the runtime driver's
+     * `realizeWorkspace` method. Read by the run orchestrator
+     * (`environment-run-orchestrator.ts`, `realizeForRun`) to decide whether to
+     * call the driver before it resolves the execution target. The `plugin`
+     * driver skips this step: its execution target resolves the workspace
+     * itself, so the orchestrator never calls `realizeWorkspace` for it.
+     */
+    readonly realizesWorkspace: boolean;
+    /**
+     * True when the driver runs the workspace on a target other than the host
+     * file system. Read by `isRemoteExecutionEnvironmentDriver`
+     * (`heartbeat.ts`) to decide whether a host-local directory path is present
+     * on the run target.
+     */
+    readonly runsWorkspaceOffHost: boolean;
+    /**
+     * True when the driver stages a multi-source remote workspace through a
+     * confined per-project runtime. Read by `isConfinedRemoteStagingDriver`
+     * (`heartbeat.ts`) to decide whether a referenced (mentioned) project
+     * stages under that confinement guard.
+     */
+    readonly confinesStagedProjects: boolean;
+    /**
+     * True when the driver resolves a per-lease capability snapshot that a
+     * consumer reads today. Read by `resolveEnvironmentExecutionTarget`
+     * (`environment-execution-target.ts`) to decide whether to call the
+     * general capability resolver for a lease on this driver.
+     *
+     * Only the `sandbox` driver has a consumer today. The `plugin` driver
+     * implements `resolveCapabilities`, but no consumer reads a plugin
+     * snapshot yet, so this stays `false` for `plugin` here. A change to
+     * `true` changes runtime behavior, so the board owns that decision.
+     */
+    readonly hasLeaseCapabilityModel: boolean;
 }
 
 /**
@@ -131,34 +131,34 @@ export interface EnvironmentDriverTraits {
  * it.
  */
 export const ENVIRONMENT_DRIVER_TRAITS: Record<EnvironmentDriver, EnvironmentDriverTraits> = {
-  local: {
-    driver: "local",
-    realizesWorkspace: true,
-    runsWorkspaceOffHost: false,
-    confinesStagedProjects: false,
-    hasLeaseCapabilityModel: false,
-  },
-  ssh: {
-    driver: "ssh",
-    realizesWorkspace: true,
-    runsWorkspaceOffHost: true,
-    confinesStagedProjects: false,
-    hasLeaseCapabilityModel: false,
-  },
-  sandbox: {
-    driver: "sandbox",
-    realizesWorkspace: true,
-    runsWorkspaceOffHost: true,
-    confinesStagedProjects: true,
-    hasLeaseCapabilityModel: true,
-  },
-  plugin: {
-    driver: "plugin",
-    realizesWorkspace: false,
-    runsWorkspaceOffHost: true,
-    confinesStagedProjects: false,
-    hasLeaseCapabilityModel: false,
-  },
+    local: {
+        driver: "local",
+        realizesWorkspace: true,
+        runsWorkspaceOffHost: false,
+        confinesStagedProjects: false,
+        hasLeaseCapabilityModel: false,
+    },
+    ssh: {
+        driver: "ssh",
+        realizesWorkspace: true,
+        runsWorkspaceOffHost: true,
+        confinesStagedProjects: false,
+        hasLeaseCapabilityModel: false,
+    },
+    sandbox: {
+        driver: "sandbox",
+        realizesWorkspace: true,
+        runsWorkspaceOffHost: true,
+        confinesStagedProjects: true,
+        hasLeaseCapabilityModel: true,
+    },
+    plugin: {
+        driver: "plugin",
+        realizesWorkspace: false,
+        runsWorkspaceOffHost: true,
+        confinesStagedProjects: false,
+        hasLeaseCapabilityModel: false,
+    },
 };
 
 /**
@@ -167,10 +167,10 @@ export const ENVIRONMENT_DRIVER_TRAITS: Record<EnvironmentDriver, EnvironmentDri
  * drivers above are the only registered drivers today).
  */
 export function getEnvironmentDriverTraits(
-  driver: string | null | undefined,
+    driver: string | null | undefined,
 ): EnvironmentDriverTraits | null {
-  if (!driver) return null;
-  return Object.prototype.hasOwnProperty.call(ENVIRONMENT_DRIVER_TRAITS, driver)
-    ? ENVIRONMENT_DRIVER_TRAITS[driver as EnvironmentDriver]
-    : null;
+    if (!driver) return null;
+    return Object.prototype.hasOwnProperty.call(ENVIRONMENT_DRIVER_TRAITS, driver)
+        ? ENVIRONMENT_DRIVER_TRAITS[driver as EnvironmentDriver]
+        : null;
 }

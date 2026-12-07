@@ -56,18 +56,18 @@ other polling duties.
 Notifications carry only company and optional run IDs. They register intent before
 the write and use the existing outer-transaction/uncertain-outcome protocol.
 
-| Mutation owner | Why it matters |
-| --- | --- |
-| Status decision commit/replay | Can restore the current decision and phase; new effects already delivered remain quiet. |
-| Pending-effect dispatcher/materializer | Retires an existing obligation and refreshes remembered deadlines. |
-| Preserved-result finalization | Reactivates accepted-result history. |
-| Workspace export retry and historical export recovery | Restore accepted-result eligibility. |
-| Persisted-attention replay | Rebinds an existing decision and clears its lease/retry. Its DB-only write now has an explicit transaction. |
-| Finalizer claim and retryable failure | Claim can clear a later retry; failure releases ownership and changes the next retry. |
-| Coordinator-store claim/renewal and retry | An existing owner can shorten its lease; release can move eligibility earlier. |
-| Retained-session cleanup success/failure | Releases the coordinator lease. |
-| Native execution failure/release | Can leave a saved result eligible and release its lease. The final DB-only release now has an explicit transaction. |
-| Abandoned execution-control recovery | Releases ownership of an already accepted result. |
+| Mutation owner                                        | Why it matters                                                                                                      |
+|-------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| Status decision commit/replay                         | Can restore the current decision and phase; new effects already delivered remain quiet.                             |
+| Pending-effect dispatcher/materializer                | Retires an existing obligation and refreshes remembered deadlines.                                                  |
+| Preserved-result finalization                         | Reactivates accepted-result history.                                                                                |
+| Workspace export retry and historical export recovery | Restore accepted-result eligibility.                                                                                |
+| Persisted-attention replay                            | Rebinds an existing decision and clears its lease/retry. Its DB-only write now has an explicit transaction.         |
+| Finalizer claim and retryable failure                 | Claim can clear a later retry; failure releases ownership and changes the next retry.                               |
+| Coordinator-store claim/renewal and retry             | An existing owner can shorten its lease; release can move eligibility earlier.                                      |
+| Retained-session cleanup success/failure              | Releases the coordinator lease.                                                                                     |
+| Native execution failure/release                      | Can leave a saved result eligible and release its lease. The final DB-only release now has an explicit transaction. |
+| Abandoned execution-control recovery                  | Releases ownership of an already accepted result.                                                                   |
 
 The audit enumerated 34 coordinator writes that change phase, result, decision,
 lease, or retry fields, then inspected their guards. Provider execution claims,
@@ -95,10 +95,10 @@ added 10,000 delivered effects and 10,000 completed coordinators, with one eligi
 pending effect. The committed fixture matters: an earlier rolled-back experiment
 could not consistently use the newly built partial index under its old snapshot.
 
-| Discovery | Existing indexes | Pending-effect index only | Both new indexes |
-| --- | ---: | ---: | ---: |
-| Global startup | 2.247 ms | 1.080 ms | 0.036 ms |
-| Company scope | 1.807 ms | 1.048 ms | 0.015 ms |
+| Discovery      | Existing indexes | Pending-effect index only | Both new indexes |
+|----------------|-----------------:|--------------------------:|-----------------:|
+| Global startup |         2.247 ms |                  1.080 ms |         0.036 ms |
+| Company scope  |         1.807 ms |                  1.048 ms |         0.015 ms |
 
 Without the indexes, discovery filtered 10,809 delivered effects and scanned 10,353
 coordinators. The partial effect index selects pending/failed rows; the partial
@@ -107,8 +107,8 @@ used index access for those relations after the change. This fixture establishes
 history cost for this query, not universal tenant-size or fleet performance.
 
 Current migration 0411 uses concurrent IF NOT EXISTS index builds through the existing
-nontransactional migration owner. Generated snapshots retain the newest five
-(0407–0411). Fresh schema application, migration replay, direct SQL replay, and
+nontransactional migration owner. Generated snapshots retain the newest five (0407–0411). Fresh schema application,
+migration replay, direct SQL replay, and
 valid/ready index checks pass. The first replay command failed before SQL because
 the tsx evaluator rejected top-level await; the corrected promise-chain command
 passed. Logs: `/tmp/sleep47-query-plan-committed.log`,
@@ -187,33 +187,33 @@ PSC/OUT/sentinel company rows remain unchanged in their inspected ID/name/prefix
 fields after both runs; each invocation appends two distinct UUID-derived
 fixture prefixes. Current per-file counts:
 
-| Complete file | Passing cases |
-| --- | ---: |
-| src/__tests__/issue-recovery-actions.test.ts | 89 |
-| src/__tests__/native-finalization-recovery.test.ts | 32 |
-| src/__tests__/native-interaction-bridge.test.ts | 7 |
-| src/__tests__/native-status-arbiter-corpus.test.ts | 94 |
-| src/__tests__/native-workspace-sync.test.ts | 10 |
-| src/__tests__/recovery-stale-issue-lock-sweep.test.ts | 40 |
-| src/__tests__/server-startup-feedback-export.test.ts | 67 |
-| src/__tests__/slack-conversation-lifecycle.test.ts | 41 |
-| src/modules/run-dispatch/adapters/postgres.test.ts | 69 |
-| src/modules/wake-queue/adapters/postgres.test.ts | 93 |
-| src/modules/wake-queue/adapters/queued-comment-postgres.test.ts | 5 |
-| src/services/execution-control-reconciliation.test.ts | 10 |
-| src/services/explicit-native-continuation.test.ts | 335 |
-| src/services/heartbeat/queue.test.ts | 32 |
-| src/services/heartbeat/recovery.test.ts | 45 |
-| src/services/heartbeat/run-control.test.ts | 51 |
-| src/services/heartbeat/run-lifecycle.test.ts | 31 |
-| src/services/heartbeat/upgrade-readiness.test.ts | 7 |
-| src/services/legacy-execution-recovery.test.ts | 15 |
-| src/services/native-runtime/native-restart-recovery.test.ts | 25 |
-| src/services/native-runtime/native-run-finalizer-telemetry.test.ts | 29 |
-| src/services/native-runtime/native-safe-replacement.test.ts | 59 |
-| src/services/native-runtime/native-session-executor.test.ts | 968 |
-| src/services/native-runtime/native-workspace-export-retry.test.ts | 80 |
-| src/services/native-runtime/native-workspace-reconstruction.test.ts | 50 |
+| Complete file                                                       | Passing cases |
+|---------------------------------------------------------------------|--------------:|
+| src/__tests__/issue-recovery-actions.test.ts                        |            89 |
+| src/__tests__/native-finalization-recovery.test.ts                  |            32 |
+| src/__tests__/native-interaction-bridge.test.ts                     |             7 |
+| src/__tests__/native-status-arbiter-corpus.test.ts                  |            94 |
+| src/__tests__/native-workspace-sync.test.ts                         |            10 |
+| src/__tests__/recovery-stale-issue-lock-sweep.test.ts               |            40 |
+| src/__tests__/server-startup-feedback-export.test.ts                |            67 |
+| src/__tests__/slack-conversation-lifecycle.test.ts                  |            41 |
+| src/modules/run-dispatch/adapters/postgres.test.ts                  |            69 |
+| src/modules/wake-queue/adapters/postgres.test.ts                    |            93 |
+| src/modules/wake-queue/adapters/queued-comment-postgres.test.ts     |             5 |
+| src/services/execution-control-reconciliation.test.ts               |            10 |
+| src/services/explicit-native-continuation.test.ts                   |           335 |
+| src/services/heartbeat/queue.test.ts                                |            32 |
+| src/services/heartbeat/recovery.test.ts                             |            45 |
+| src/services/heartbeat/run-control.test.ts                          |            51 |
+| src/services/heartbeat/run-lifecycle.test.ts                        |            31 |
+| src/services/heartbeat/upgrade-readiness.test.ts                    |             7 |
+| src/services/legacy-execution-recovery.test.ts                      |            15 |
+| src/services/native-runtime/native-restart-recovery.test.ts         |            25 |
+| src/services/native-runtime/native-run-finalizer-telemetry.test.ts  |            29 |
+| src/services/native-runtime/native-safe-replacement.test.ts         |            59 |
+| src/services/native-runtime/native-session-executor.test.ts         |           968 |
+| src/services/native-runtime/native-workspace-export-retry.test.ts   |            80 |
+| src/services/native-runtime/native-workspace-reconstruction.test.ts |            50 |
 
 Twenty-one separate fresh PostgreSQL 17 databases migrate through 0411 before
 setup. Four embedded-only fixture imports temporarily use their own external
@@ -238,7 +238,6 @@ remain identical to the accepted source, including the whole 0411 database
 tree. Publication stays held for the actual unsafe-export prerequisite merge
 and ancestry reconciliation. Fresh published-head CI and reviews remain required.
 
-
 ## Inherited CI correction checked in native-effect context
 
 Normal integration `5f7cd7bc589ad0169dfb5f33df611ead56510ca3` carries the
@@ -257,7 +256,6 @@ is not claimed as executed here. The parent audit preserves the original CI
 failure and controlled comparison, including its limit on exact CI causality.
 Actual prerequisite ancestry and fresh published-head CI/reviews remain required.
 
-
 ## Published unsafe-export parent
 
 Normal merge `01ff4da4457bf2afc3d2e5e65fa33c16d56a4e6f` adopts published prerequisite
@@ -267,7 +265,6 @@ to the accepted child. The whole 0411 database tree and all earlier acceptance
 scopes remain unchanged. Publication remains held until the unsafe-export
 parent lands and its actual ancestry is reconciled. Fresh current-head CI
 and review are still required.
-
 
 ## Actual unsafe-export squash ancestry
 

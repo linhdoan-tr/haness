@@ -1,73 +1,95 @@
 # Paperclip Chat Adapters UI Surfaces — v8
 
 Date: 2026-09-04
-Original planning base: `d593463ab6394cd356bf27448ea28bad8cccf4ec`; release qualification records the exact tested revision separately.
+Original planning base: `d593463ab6394cd356bf27448ea28bad8cccf4ec`; release qualification records the exact tested
+revision separately.
 Historical viewer and wireframes: [Git archive](./wireframes-archive.md); generated images are excluded from the PR.
 
 ## Permission model
 
-- **Provider availability:** Slack, Teams, and Telegram decide where the bot is installed or invited. GitHub decides which repositories belong to the App installation.
-- **Paperclip enablement:** Paperclip responds only in provider resources that a Paperclip administrator has enabled for this connection. Invitation or installation alone is not permission to create a task.
-- **Effective reach:** A message is eligible only when the provider delivers it, its resource is enabled in Paperclip, the connection is active, and the sender has authority for the requested action.
-- **Safe default:** The destination used for the successful setup test becomes the first enabled resource. Resources discovered later start disabled.
+- **Provider availability:** Slack, Teams, and Telegram decide where the bot is installed or invited. GitHub decides
+  which repositories belong to the App installation.
+- **Paperclip enablement:** Paperclip responds only in provider resources that a Paperclip administrator has enabled for
+  this connection. Invitation or installation alone is not permission to create a task.
+- **Effective reach:** A message is eligible only when the provider delivers it, its resource is enabled in Paperclip,
+  the connection is active, and the sender has authority for the requested action.
+- **Safe default:** The destination used for the successful setup test becomes the first enabled resource. Resources
+  discovered later start disabled.
 
 ## Access tab
 
-**Settings answers where the bot may work. Access answers who an external sender represents and what Paperclip authority applies.** A linked external identity acts as its mapped Paperclip user and is checked against current permissions on every action. An unlinked identity may be allowed under the fixed restricted profile: it can converse within enabled resources and attach safe files, but it cannot approve, change budgets, hire, manage permissions or connections, or reassign agents. The connection owner remains an internal audit and authority ceiling; it is not ordinary UI configuration.
+**Settings answers where the bot may work. Access answers who an external sender represents and what Paperclip authority
+applies.** A linked external identity acts as its mapped Paperclip user and is checked against current permissions on
+every action. An unlinked identity may be allowed under the fixed restricted profile: it can converse within enabled
+resources and attach safe files, but it cannot approve, change budgets, hire, manage permissions or connections, or
+reassign agents. The connection owner remains an internal audit and authority ceiling; it is not ordinary UI
+configuration.
 
 ## Conversations tab
 
-Each provider has one plain list. Every row contains the external conversation, Paperclip task, current state, an Open-provider link, and Open task. There is no separate binding-management section or conversation-boundary explainer. If provider access disappears, the row becomes unavailable while its history remains inspectable.
+Each provider has one plain list. Every row contains the external conversation, Paperclip task, current state, an
+Open-provider link, and Open task. There is no separate binding-management section or conversation-boundary explainer.
+If provider access disappears, the row becomes unavailable while its history remains inspectable.
 
-The former "How conversations work" screens are removed. Provider-native activation and reply behavior remains implementation documentation, not a standalone product page.
+The former "How conversations work" screens are removed. Provider-native activation and reply behavior remains
+implementation documentation, not a standalone product page.
 
 ## Five-provider implementation addendum — 2026-09-06
 
-Discord now uses the same product shell even though the v8 generated wireframe inventory below predates that implementation. Its current UI contract is:
+Discord now uses the same product shell even though the v8 generated wireframe inventory below predates that
+implementation. Its current UI contract is:
 
-- **Setup:** enter a customer-owned Application ID, Server ID, and write-only bot token; inspect the server-pinned `bot`-scope install URL; connect; then enable and test one channel. No webhook URL, interactions key, slash command, managed provisioning, or delivery-mode choice appears.
-- **Settings:** show provider identity and only the plausible direct-message reach switch. Provider capabilities are automatic.
-- **Access:** list Discord text channels available to the installed bot, with Paperclip enablement as an independent narrower allowlist, plus linked numeric Discord-user identities and the unlinked-participation policy.
-- **Conversations:** show the Discord thread or DM generation, Paperclip task, current state, **Open Discord**, and **Open task**. There are no detach or rebinding controls.
-- **Activity:** show Gateway/runtime health, durable deliveries/publications, redacted provider failures, and contextual reconnect/rotation actions.
+- **Setup:** enter a customer-owned Application ID, Server ID, and write-only bot token; inspect the server-pinned `bot`
+  -scope install URL; connect; then enable and test one channel. No webhook URL, interactions key, slash command,
+  managed provisioning, or delivery-mode choice appears.
+- **Settings:** show provider identity and only the plausible direct-message reach switch. Provider capabilities are
+  automatic.
+- **Access:** list Discord text channels available to the installed bot, with Paperclip enablement as an independent
+  narrower allowlist, plus linked numeric Discord-user identities and the unlinked-participation policy.
+- **Conversations:** show the Discord thread or DM generation, Paperclip task, current state, **Open Discord**, and
+  **Open task**. There are no detach or rebinding controls.
+- **Activity:** show Gateway/runtime health, durable deliveries/publications, redacted provider failures, and contextual
+  reconnect/rotation actions.
 
-The linked v8 SVGs remain a four-provider visual-design artifact; they are not evidence that Discord is absent from the product or that Discord has passed live qualification. The live browser runbook and dated qualification result are the current five-provider acceptance sources.
+The linked v8 SVGs remain a four-provider visual-design artifact; they are not evidence that Discord is absent from the
+product or that Discord has passed live qualification. The live browser runbook and dated qualification result are the
+current five-provider acceptance sources.
 
 ## Screen inventory
 
-| ID | Group | Surface | Title | Desktop | Mobile |
-|---|---|---|---|---|---|
-| 01 | Start | Shared | Connectors | 1280×800 | 375×812 |
-| 02 | Start | Shared | Choose how to connect | 1280×800 | 375×812 |
-| 03 | Start | Shared | Which agent do you want to chat with? | 1280×800 | 375×812 |
-| 13 | Slack | Setup | Connect a Slack app | 1280×800 | 375×812 |
-| 41 | Slack | Setup | Try Maya in Slack | 1280×800 | 375×944 |
-| 14 | Slack | Settings | Slack settings | 1280×984 | 375×1072 |
-| 26 | Slack | Access | Slack access | 1280×880 | 375×920 |
-| 27 | Slack | Conversations | Slack conversations | 1280×800 | 375×916 |
-| 28 | Slack | Activity | Slack activity | 1280×1200 | 375×1640 |
-| 16 | GitHub | Setup | Create or connect a GitHub App | 1280×920 | 375×1312 |
-| 46 | GitHub | Setup | Try Maya in GitHub | 1280×800 | 375×812 |
-| 17 | GitHub | Settings | GitHub settings | 1280×816 | 375×896 |
-| 30 | GitHub | Access | GitHub access | 1280×880 | 375×920 |
-| 31 | GitHub | Conversations | GitHub conversations | 1280×800 | 375×916 |
-| 32 | GitHub | Activity | GitHub activity | 1280×1200 | 375×1640 |
-| 19 | Microsoft Teams | Setup | Create Maya for Microsoft Teams | 1280×800 | 375×1080 |
-| 49 | Microsoft Teams | Setup | Install Maya in Microsoft Teams | 1280×800 | 375×888 |
-| 50 | Microsoft Teams | Setup | Try Maya in Microsoft Teams | 1280×800 | 375×1000 |
-| 48 | Microsoft Teams | Setup | Microsoft provider setup details | 1280×1064 | 375×1496 |
-| 20 | Microsoft Teams | Settings | Microsoft Teams settings | 1280×1064 | 375×1176 |
-| 34 | Microsoft Teams | Access | Microsoft Teams access | 1280×880 | 375×920 |
-| 35 | Microsoft Teams | Conversations | Microsoft Teams conversations | 1280×800 | 375×916 |
-| 36 | Microsoft Teams | Activity | Microsoft Teams activity | 1280×1200 | 375×1640 |
-| 22 | Telegram | Setup | Create Maya in Telegram | 1280×800 | 375×1128 |
-| 51 | Telegram | Setup | Try Maya in Telegram | 1280×800 | 375×832 |
-| 23 | Telegram | Settings | Telegram settings | 1280×984 | 375×1072 |
-| 38 | Telegram | Access | Telegram access | 1280×880 | 375×920 |
-| 39 | Telegram | Conversations | Telegram conversations | 1280×800 | 375×916 |
-| 40 | Telegram | Activity | Telegram activity | 1280×1200 | 375×1640 |
-| 11 | Paperclip | Task | Externally connected task | 1280×800 | 375×812 |
-| 12 | Paperclip | Agent | Agent Channels | 1280×800 | 375×812 |
+| ID | Group           | Surface       | Title                                 | Desktop   | Mobile   |
+|----|-----------------|---------------|---------------------------------------|-----------|----------|
+| 01 | Start           | Shared        | Connectors                            | 1280×800  | 375×812  |
+| 02 | Start           | Shared        | Choose how to connect                 | 1280×800  | 375×812  |
+| 03 | Start           | Shared        | Which agent do you want to chat with? | 1280×800  | 375×812  |
+| 13 | Slack           | Setup         | Connect a Slack app                   | 1280×800  | 375×812  |
+| 41 | Slack           | Setup         | Try Maya in Slack                     | 1280×800  | 375×944  |
+| 14 | Slack           | Settings      | Slack settings                        | 1280×984  | 375×1072 |
+| 26 | Slack           | Access        | Slack access                          | 1280×880  | 375×920  |
+| 27 | Slack           | Conversations | Slack conversations                   | 1280×800  | 375×916  |
+| 28 | Slack           | Activity      | Slack activity                        | 1280×1200 | 375×1640 |
+| 16 | GitHub          | Setup         | Create or connect a GitHub App        | 1280×920  | 375×1312 |
+| 46 | GitHub          | Setup         | Try Maya in GitHub                    | 1280×800  | 375×812  |
+| 17 | GitHub          | Settings      | GitHub settings                       | 1280×816  | 375×896  |
+| 30 | GitHub          | Access        | GitHub access                         | 1280×880  | 375×920  |
+| 31 | GitHub          | Conversations | GitHub conversations                  | 1280×800  | 375×916  |
+| 32 | GitHub          | Activity      | GitHub activity                       | 1280×1200 | 375×1640 |
+| 19 | Microsoft Teams | Setup         | Create Maya for Microsoft Teams       | 1280×800  | 375×1080 |
+| 49 | Microsoft Teams | Setup         | Install Maya in Microsoft Teams       | 1280×800  | 375×888  |
+| 50 | Microsoft Teams | Setup         | Try Maya in Microsoft Teams           | 1280×800  | 375×1000 |
+| 48 | Microsoft Teams | Setup         | Microsoft provider setup details      | 1280×1064 | 375×1496 |
+| 20 | Microsoft Teams | Settings      | Microsoft Teams settings              | 1280×1064 | 375×1176 |
+| 34 | Microsoft Teams | Access        | Microsoft Teams access                | 1280×880  | 375×920  |
+| 35 | Microsoft Teams | Conversations | Microsoft Teams conversations         | 1280×800  | 375×916  |
+| 36 | Microsoft Teams | Activity      | Microsoft Teams activity              | 1280×1200 | 375×1640 |
+| 22 | Telegram        | Setup         | Create Maya in Telegram               | 1280×800  | 375×1128 |
+| 51 | Telegram        | Setup         | Try Maya in Telegram                  | 1280×800  | 375×832  |
+| 23 | Telegram        | Settings      | Telegram settings                     | 1280×984  | 375×1072 |
+| 38 | Telegram        | Access        | Telegram access                       | 1280×880  | 375×920  |
+| 39 | Telegram        | Conversations | Telegram conversations                | 1280×800  | 375×916  |
+| 40 | Telegram        | Activity      | Telegram activity                     | 1280×1200 | 375×1640 |
+| 11 | Paperclip       | Task          | Externally connected task             | 1280×800  | 375×812  |
+| 12 | Paperclip       | Agent         | Agent Channels                        | 1280×800  | 375×812  |
 
 ## Annotation and action notes
 
@@ -115,9 +137,11 @@ Purpose: Bring your own Slack app using Paperclip's prepared manifest.
 Actions:
 
 - **Connect Slack app:** Stores the two write-only credentials and verifies the Slack bot identity and required scopes.
-- **Open Slack app settings:** Opens Slack's app-management page where the operator creates and installs the customer-owned App.
+- **Open Slack app settings:** Opens Slack's app-management page where the operator creates and installs the
+  customer-owned App.
 
-Rationale: Bring-your-own credentials are the complete shipped path; no managed installation is required or currently shown.
+Rationale: Bring-your-own credentials are the complete shipped path; no managed installation is required or currently
+shown.
 
 ### 41 · Try Maya in Slack
 
@@ -129,7 +153,8 @@ Purpose: Start one task and reply to it once.
 
 Actions:
 
-- **Open Slack:** Opens the installed workspace while Paperclip waits for the root mention and thread reply to complete setup.
+- **Open Slack:** Opens the installed workspace while Paperclip waits for the root mention and thread reply to complete
+  setup.
 
 Rationale: Installation health and automatic verification do not belong on an instruction screen.
 
@@ -152,7 +177,8 @@ Purpose: Decide how people are identified when they message Maya.
 2. The restricted profile permits task conversation but never Paperclip governance.
 3. Linked accounts map a stable Slack workspace ID + user ID to a Paperclip user and can be revoked.
 
-Rationale: Settings controls where the bot works; Access controls who external people represent and which authority model applies.
+Rationale: Settings controls where the bot works; Access controls who external people represent and which authority
+model applies.
 
 ### 27 · Slack conversations
 
@@ -181,16 +207,20 @@ Purpose: Bring your own dedicated GitHub App and verify it with Paperclip.
 
 1. The customer-owned App path is the complete shipped setup; no managed App Manifest exchange is required.
 2. Paperclip generates the webhook secret and never returns it from normal endpoint reads.
-3. Grant Metadata read, Issues and Pull requests read/write, plus Issue comment and Pull request review comment events; installation lifecycle events are automatic.
+3. Grant Metadata read, Issues and Pull requests read/write, plus Issue comment and Pull request review comment events;
+   installation lifecycle events are automatic.
 4. GitHub installation scope and Paperclip repository enablement remain independent reach controls.
 
 Actions:
 
 - **Generate webhook secret:** Creates and stores the webhook secret, then exposes its one-time copy value.
-- **Open new GitHub App form:** Opens GitHub App registration; GitHub remains the authority for App ownership and repository installation.
-- **Connect and verify:** Authenticates with the App ID and private key, verifies the immutable App identity, required permissions and events, installation, and signed webhook ping.
+- **Open new GitHub App form:** Opens GitHub App registration; GitHub remains the authority for App ownership and
+  repository installation.
+- **Connect and verify:** Authenticates with the App ID and private key, verifies the immutable App identity, required
+  permissions and events, installation, and signed webhook ping.
 
-Rationale: Bring-your-own App credentials are sufficient to ship and preserve one provider bot identity per Paperclip agent.
+Rationale: Bring-your-own App credentials are sufficient to ship and preserve one provider bot identity per Paperclip
+agent.
 
 ### 46 · Try Maya in GitHub
 
@@ -202,7 +232,8 @@ Purpose: Start one task in an installed repository.
 
 Actions:
 
-- **Open GitHub:** Opens an installed repository while Paperclip waits for the first signed mention and follow-up to complete setup.
+- **Open GitHub:** Opens an installed repository while Paperclip waits for the first signed mention and follow-up to
+  complete setup.
 
 Rationale: A signed provider round trip proves installation, reach, identity, and conversation continuity.
 
@@ -224,7 +255,8 @@ Purpose: Decide how people are identified when they mention Maya.
 2. The restricted profile permits task conversation but never Paperclip governance.
 3. Linked accounts map a stable GitHub host + numeric user ID to a Paperclip user and can be revoked.
 
-Rationale: Settings controls where the bot works; Access controls who external people represent and which authority model applies.
+Rationale: Settings controls where the bot works; Access controls who external people represent and which authority
+model applies.
 
 ### 31 · GitHub conversations
 
@@ -273,7 +305,8 @@ Purpose: Publish or upload the customer-owned app, then add it in Teams.
 
 Actions:
 
-- **Open Teams Developer Portal:** Opens the provider-owned app surface; tenant policy may require administrator approval.
+- **Open Teams Developer Portal:** Opens the provider-owned app surface; tenant policy may require administrator
+  approval.
 
 Rationale: Customer-owned registration is required; Microsoft owns the app artifact and installation.
 
@@ -327,7 +360,8 @@ Purpose: Decide how people are identified when they message Maya.
 2. The restricted profile permits task conversation but never Paperclip governance.
 3. Linked accounts map a stable Microsoft tenant ID + Entra object ID to a Paperclip user and can be revoked.
 
-Rationale: Settings controls where the bot works; Access controls who external people represent and which authority model applies.
+Rationale: Settings controls where the bot works; Access controls who external people represent and which authority
+model applies.
 
 ### 35 · Microsoft Teams conversations
 
@@ -375,7 +409,8 @@ Purpose: Send the bot its first message.
 
 Actions:
 
-- **Open Maya in Telegram:** Opens the bot's t.me link while Paperclip waits for the first verified private message to complete setup.
+- **Open Maya in Telegram:** Opens the bot's t.me link while Paperclip waits for the first verified private message to
+  complete setup.
 
 Rationale: A private chat is Telegram's shortest path from BotFather token to a working Paperclip conversation.
 
@@ -398,7 +433,8 @@ Purpose: Decide how people are identified when they message Maya.
 2. The restricted profile permits task conversation but never Paperclip governance.
 3. Linked accounts map a stable Telegram bot ID + numeric user ID to a Paperclip user and can be revoked.
 
-Rationale: Settings controls where the bot works; Access controls who external people represent and which authority model applies.
+Rationale: Settings controls where the bot works; Access controls who external people represent and which authority
+model applies.
 
 ### 39 · Telegram conversations
 
@@ -430,7 +466,8 @@ Purpose: A normal Paperclip task connected to its provider conversation.
 3. Eligible agent output shows publication status.
 4. Board comments remain internal unless Send to channel is selected.
 
-Rationale: The agent assignment stays fixed for the lifetime of the external task; a different agent requires a new connection.
+Rationale: The agent assignment stays fixed for the lifetime of the external task; a different agent requires a new
+connection.
 
 ### 12 · Agent Channels
 

@@ -11,13 +11,14 @@ Context: Follow-up from run `faeab00e-7857-4acc-b2b2-86f6d078adb4`
 Root cause is explicit route logic:
 
 - `server/src/routes/agents.ts` currently blocks any agent patching another agent:
-  - `if (req.actor.type === "agent" && req.actor.agentId !== id) { ... "Agent can only modify itself" }`
+    - `if (req.actor.type === "agent" && req.actor.agentId !== id) { ... "Agent can only modify itself" }`
 
 So even though the CEO has hire permission, the route still enforces old self-only patch behavior.
 
 ## 1.2 Why comment quality felt wrong
 
-- `skills/paperclip/SKILL.md` and `skills/paperclip/references/api-reference.md` do not currently require markdown formatting quality for status comments (links, structure, readable updates).
+- `skills/paperclip/SKILL.md` and `skills/paperclip/references/api-reference.md` do not currently require markdown
+  formatting quality for status comments (links, structure, readable updates).
 - Agents therefore produce plain prose comments with raw IDs, not linked entities.
 
 ## 1.3 Issue↔Approval linkage gap
@@ -196,9 +197,9 @@ Add comment standard:
 
 - Use markdown sections
 - Include links for related entities:
-  - approval: `/approvals/{id}`
-  - agent: `/agents/{id}`
-  - issue: `/issues/{id}`
+    - approval: `/approvals/{id}`
+    - agent: `/agents/{id}`
+    - issue: `/issues/{id}`
 
 ## 6.2 `skills/paperclip-create-agent/SKILL.md`
 
@@ -242,8 +243,8 @@ Require:
 ## 9. Risks and Mitigations
 
 - Risk: permission escalation via generic PATCH.
-  - Mitigation: isolate privileged fields and validate actor scope.
+    - Mitigation: isolate privileged fields and validate actor scope.
 - Risk: rollback corruption.
-  - Mitigation: snapshot-before/snapshot-after + transaction + tests.
+    - Mitigation: snapshot-before/snapshot-after + transaction + tests.
 - Risk: ambiguous linking semantics.
-  - Mitigation: explicit join table + unique constraints + typed relationship field.
+    - Mitigation: explicit join table + unique constraints + typed relationship field.

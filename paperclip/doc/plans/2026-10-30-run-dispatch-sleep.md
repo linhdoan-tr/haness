@@ -21,7 +21,9 @@ bounded and operator-requested retries, recovery retries, native capacity and
 safe-replacement successors, and the existing retry-cancellation transition
 boundary. Shared runtime changes do not impose a spacing floor on a saved deadline.
 
-An idle queue has no recurring read or timer-driven dispatch attempt. Notifications batch for one second and carry the changed company to queued dispatch. Known retry deadlines still preempt batching. Cancellation-owned retries stay with their cancellation worker and do not retain a promotion deadline.
+An idle queue has no recurring read or timer-driven dispatch attempt. Notifications batch for one second and carry the
+changed company to queued dispatch. Known retry deadlines still preempt batching. Cancellation-owned retries stay with
+their cancellation worker and do not retain a promotion deadline.
 
 The supported writer contract is service writes through the shared database
 connection scope, including caller-owned and nested transactions. Existing

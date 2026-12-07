@@ -1,5 +1,5 @@
-import { EventEmitter } from "node:events";
-import type { LiveEvent, LiveEventType } from "@paperclipai/shared";
+import {EventEmitter} from "node:events";
+import type {LiveEvent, LiveEventType} from "@paperclipai/shared";
 
 type LiveEventPayload = Record<string, unknown>;
 type LiveEventListener = (event: LiveEvent) => void;
@@ -11,48 +11,48 @@ const allCompanyEvents = Symbol("all-company-live-events");
 let nextEventId = 0;
 
 function toLiveEvent(input: {
-  companyId: string;
-  type: LiveEventType;
-  payload?: LiveEventPayload;
+    companyId: string;
+    type: LiveEventType;
+    payload?: LiveEventPayload;
 }): LiveEvent {
-  nextEventId += 1;
-  return {
-    id: nextEventId,
-    companyId: input.companyId,
-    type: input.type,
-    createdAt: new Date().toISOString(),
-    payload: input.payload ?? {},
-  };
+    nextEventId += 1;
+    return {
+        id: nextEventId,
+        companyId: input.companyId,
+        type: input.type,
+        createdAt: new Date().toISOString(),
+        payload: input.payload ?? {},
+    };
 }
 
 export function publishLiveEvent(input: {
-  companyId: string;
-  type: LiveEventType;
-  payload?: LiveEventPayload;
+    companyId: string;
+    type: LiveEventType;
+    payload?: LiveEventPayload;
 }) {
-  const event = toLiveEvent(input);
-  emitter.emit(input.companyId, event);
-  emitter.emit(allCompanyEvents, event);
-  return event;
+    const event = toLiveEvent(input);
+    emitter.emit(input.companyId, event);
+    emitter.emit(allCompanyEvents, event);
+    return event;
 }
 
 export function publishGlobalLiveEvent(input: {
-  type: LiveEventType;
-  payload?: LiveEventPayload;
+    type: LiveEventType;
+    payload?: LiveEventPayload;
 }) {
-  const event = toLiveEvent({ companyId: "*", type: input.type, payload: input.payload });
-  emitter.emit("*", event);
-  return event;
+    const event = toLiveEvent({companyId: "*", type: input.type, payload: input.payload});
+    emitter.emit("*", event);
+    return event;
 }
 
 export function subscribeCompanyLiveEvents(companyId: string, listener: LiveEventListener) {
-  emitter.on(companyId, listener);
-  return () => emitter.off(companyId, listener);
+    emitter.on(companyId, listener);
+    return () => emitter.off(companyId, listener);
 }
 
 export function subscribeGlobalLiveEvents(listener: LiveEventListener) {
-  emitter.on("*", listener);
-  return () => emitter.off("*", listener);
+    emitter.on("*", listener);
+    return () => emitter.off("*", listener);
 }
 
 /**
@@ -61,6 +61,6 @@ export function subscribeGlobalLiveEvents(listener: LiveEventListener) {
  * global instance events retain their existing routing semantics.
  */
 export function subscribeAllCompanyLiveEvents(listener: LiveEventListener) {
-  emitter.on(allCompanyEvents, listener);
-  return () => emitter.off(allCompanyEvents, listener);
+    emitter.on(allCompanyEvents, listener);
+    return () => emitter.off(allCompanyEvents, listener);
 }

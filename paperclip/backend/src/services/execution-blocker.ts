@@ -1,30 +1,61 @@
-import { isPreDispatchReviewWait, neverStartedDispatchCancellationPredicate } from "./pre-dispatch-review-wait.js";
-import { canonicalExecutionUuid } from "./execution-identity.js";
-import { preDispatchExecutionWaitRecoveryActionPredicate } from "./pre-dispatch-execution-wait.js";
-import { effectiveReconciliationHoldPredicate } from "./pre-dispatch-execution-evidence.js";
-import { legacyShutdownBeforeDispatchCondition } from "./legacy-shutdown-before-dispatch.js";
-import { and, desc, eq, gt, inArray, not, or, sql, type SQL } from "drizzle-orm";
-import { conversationRecoveryActionPredicate, getConversationOwnershipBlocker } from "./conversation-continuation.js";
-import { z } from "zod";
-import { agentWakeupRequests, chatConversations, chatEndpoints, environmentLeases, heartbeatRunEvents, heartbeatRuns, issueComments, issues, issueRecoveryActions, nativeRunFinalizations, nativeRunResults, toolConnections, workspaceOperations, type Db } from "@paperclipai/db";
-import { canContinueCancelledRun, readRunCancellation } from "./run-cancellation.js";
-import { canRetryStoppedRun } from "./cancelled-native-startup.js";
-import { heldRetryOffersRetry, heldTaskRetryRefusals } from "./task-retry-eligibility.js";
-import { queuedCommentIdsFromWakePayload } from "./issue-queued-comment-queue.js";
-import { readRunFailureCause, withoutSqlStatementText, type ExecutionBlocker } from "@paperclipai/shared";
-import { hasRequiredWorkspaceRecovery, LEGACY_WORKSPACE_RECOVERY_SCHEMA, nativeRunHasNoWorkspaceAccess } from "./workspace-restore-recovery-state.js";
-import { unreconciledNativeExportPredicate } from "./native-runtime/native-workspace-reconstruction.js";
-import { hasRecoveredCleanupStopReceipt, hasRemoteTerminationReceipt } from "./remote-execution-termination.js";
-import { readNativeWorkspaceSyncReference } from "./native-runtime/native-workspace-sync.js";
-import { completedWorkspaceRecoveryCondition, hasVerifiedWorkspaceRepair, recoveredWorkMessage, savedWorkOffersRetry, workspaceRecoveryDisplay } from "./workspace-recovery-receipt.js";
-import { nativeManualAdmissionHoldsExecution } from "./native-runtime/native-runner-ownership.js";
-import { PROCESS_IDENTITY_RECORDED, PROCESS_START_REQUESTED } from "./native-local-process-stop.js";
-import { NATIVE_CLEANUP_SETTLING_MESSAGE, NATIVE_SESSION_CLEANUP_QUARANTINED } from "./native-runtime/completed-turn-cleanup.js";
-import { EXECUTION_FINALIZATION_DEADLINE_EXCEEDED, EXECUTION_FINALIZATION_DEADLINE_MESSAGE } from "./execution-control-deadline.js";
-import { NATIVE_HUMAN_SELF_HANDOFF_KEY } from "./native-runtime/native-human-self-handoff.js";
+import {isPreDispatchReviewWait, neverStartedDispatchCancellationPredicate} from "./pre-dispatch-review-wait.js";
+import {canonicalExecutionUuid} from "./execution-identity.js";
+import {preDispatchExecutionWaitRecoveryActionPredicate} from "./pre-dispatch-execution-wait.js";
+import {effectiveReconciliationHoldPredicate} from "./pre-dispatch-execution-evidence.js";
+import {legacyShutdownBeforeDispatchCondition} from "./legacy-shutdown-before-dispatch.js";
+import {and, desc, eq, gt, inArray, not, or, sql, type SQL} from "drizzle-orm";
+import {conversationRecoveryActionPredicate, getConversationOwnershipBlocker} from "./conversation-continuation.js";
+import {z} from "zod";
+import {
+    agentWakeupRequests,
+    chatConversations,
+    chatEndpoints,
+    type Db,
+    environmentLeases,
+    heartbeatRunEvents,
+    heartbeatRuns,
+    issueComments,
+    issueRecoveryActions,
+    issues,
+    nativeRunFinalizations,
+    nativeRunResults,
+    toolConnections,
+    workspaceOperations
+} from "@paperclipai/db";
+import {canContinueCancelledRun, readRunCancellation} from "./run-cancellation.js";
+import {canRetryStoppedRun} from "./cancelled-native-startup.js";
+import {heldRetryOffersRetry, heldTaskRetryRefusals} from "./task-retry-eligibility.js";
+import {queuedCommentIdsFromWakePayload} from "./issue-queued-comment-queue.js";
+import {type ExecutionBlocker, readRunFailureCause, withoutSqlStatementText} from "@paperclipai/shared";
+import {
+    hasRequiredWorkspaceRecovery,
+    LEGACY_WORKSPACE_RECOVERY_SCHEMA,
+    nativeRunHasNoWorkspaceAccess
+} from "./workspace-restore-recovery-state.js";
+import {unreconciledNativeExportPredicate} from "./native-runtime/native-workspace-reconstruction.js";
+import {hasRecoveredCleanupStopReceipt, hasRemoteTerminationReceipt} from "./remote-execution-termination.js";
+import {readNativeWorkspaceSyncReference} from "./native-runtime/native-workspace-sync.js";
+import {
+    completedWorkspaceRecoveryCondition,
+    hasVerifiedWorkspaceRepair,
+    recoveredWorkMessage,
+    savedWorkOffersRetry,
+    workspaceRecoveryDisplay
+} from "./workspace-recovery-receipt.js";
+import {nativeManualAdmissionHoldsExecution} from "./native-runtime/native-runner-ownership.js";
+import {PROCESS_IDENTITY_RECORDED, PROCESS_START_REQUESTED} from "./native-local-process-stop.js";
+import {
+    NATIVE_CLEANUP_SETTLING_MESSAGE,
+    NATIVE_SESSION_CLEANUP_QUARANTINED
+} from "./native-runtime/completed-turn-cleanup.js";
+import {
+    EXECUTION_FINALIZATION_DEADLINE_EXCEEDED,
+    EXECUTION_FINALIZATION_DEADLINE_MESSAGE
+} from "./execution-control-deadline.js";
+import {NATIVE_HUMAN_SELF_HANDOFF_KEY} from "./native-runtime/native-human-self-handoff.js";
 
 const blockerContextKeys = ["issueId", "taskId", "source", "connectionIntentResolution",
-  "interactionKind", "interactionStatus", "mutation", "interactionId"] as const;
+    "interactionKind", "interactionStatus", "mutation", "interactionId"] as const;
 const blockerProfileKeys = ["adapterDispatch", "nativeExecutionInput", "nativeWorkspaceSync", "remoteWorkspace", "legacyWorkspaceRecoveryMigration", "finalizedWorkspaceRecoveryMigration"] as const;
 const blockerContextColumn = sql<Record<string, unknown> | null>`case
   when ${heartbeatRuns.contextSnapshot} is null then null else (
@@ -48,48 +79,48 @@ const blockerProfileColumn = sql<Record<string, unknown> | null>`case
     where field.key in (${sql.join(blockerProfileKeys.map(key => sql`${key}`), sql`, `)})
   ) end`;
 const blockerRunFields = {
-  id: heartbeatRuns.id,
-  companyId: heartbeatRuns.companyId,
-  agentId: heartbeatRuns.agentId,
-  status: heartbeatRuns.status,
-  startedAt: heartbeatRuns.startedAt,
-  finishedAt: heartbeatRuns.finishedAt,
-  error: heartbeatRuns.error,
-  errorCode: heartbeatRuns.errorCode,
-  issueId: heartbeatRuns.issueId,
-  nativeIssueId: heartbeatRuns.nativeIssueId,
-  nativeSessionId: heartbeatRuns.nativeSessionId,
-  runtimeMode: heartbeatRuns.runtimeMode,
-  runtimeModeResolvedAt: heartbeatRuns.runtimeModeResolvedAt,
-  driverKind: heartbeatRuns.driverKind,
-  processPid: heartbeatRuns.processPid,
-  processGroupId: heartbeatRuns.processGroupId,
-  processStartedAt: heartbeatRuns.processStartedAt,
-  sessionIdAfter: heartbeatRuns.sessionIdAfter,
-  controllerBootId: heartbeatRuns.controllerBootId,
-  controllerLeaseExpiresAt: heartbeatRuns.controllerLeaseExpiresAt,
-  executionStage: heartbeatRuns.executionStage,
-  resultJson: heartbeatRuns.resultJson,
-  contextSnapshot: blockerContextColumn,
-  runnerProfileJson: blockerProfileColumn,
+    id: heartbeatRuns.id,
+    companyId: heartbeatRuns.companyId,
+    agentId: heartbeatRuns.agentId,
+    status: heartbeatRuns.status,
+    startedAt: heartbeatRuns.startedAt,
+    finishedAt: heartbeatRuns.finishedAt,
+    error: heartbeatRuns.error,
+    errorCode: heartbeatRuns.errorCode,
+    issueId: heartbeatRuns.issueId,
+    nativeIssueId: heartbeatRuns.nativeIssueId,
+    nativeSessionId: heartbeatRuns.nativeSessionId,
+    runtimeMode: heartbeatRuns.runtimeMode,
+    runtimeModeResolvedAt: heartbeatRuns.runtimeModeResolvedAt,
+    driverKind: heartbeatRuns.driverKind,
+    processPid: heartbeatRuns.processPid,
+    processGroupId: heartbeatRuns.processGroupId,
+    processStartedAt: heartbeatRuns.processStartedAt,
+    sessionIdAfter: heartbeatRuns.sessionIdAfter,
+    controllerBootId: heartbeatRuns.controllerBootId,
+    controllerLeaseExpiresAt: heartbeatRuns.controllerLeaseExpiresAt,
+    executionStage: heartbeatRuns.executionStage,
+    resultJson: heartbeatRuns.resultJson,
+    contextSnapshot: blockerContextColumn,
+    runnerProfileJson: blockerProfileColumn,
 };
 
 /** Appended when the person can retry the stopped run on this task. */
 export const EXECUTION_BLOCKER_PERSON_RETRY_ACTION =
-  "A person can use Retry on this task, or send it a new message, to continue once the previous execution has stopped. Agents cannot retry it for them.";
+    "A person can use Retry on this task, or send it a new message, to continue once the previous execution has stopped. Agents cannot retry it for them.";
 
 export async function hasPendingRunCleanup(db: Db, companyId: string, runId: string): Promise<boolean> {
-  if (await nativeManualAdmissionHoldsExecution(db, { companyId, runId })) return true;
-  // Recovery saved the files and re-stopped this sandbox before queueing its
-  // destroy. That destroy is resource cleanup, not a live owner of the run.
-  const recoveredStopped = (await db.select().from(environmentLeases).where(and(
-    eq(environmentLeases.companyId, companyId), eq(environmentLeases.heartbeatRunId, runId),
-    sql`${environmentLeases.metadata}->'workspaceRecoveryCleanup' is not null`,
-  ))).filter(hasRecoveredCleanupStopReceipt).map(lease => lease.id);
-  // A missing predecessor row owns nothing: deleting a run nulls its leases'
-  // run reference and removes its finalization coordinator. Failing closed on
-  // absence stranded the successor with no next action (invariants 3 and 7).
-  const [state] = await db.execute<{ pending: boolean }>(sql`SELECT EXISTS (SELECT 1 FROM ${heartbeatRuns}
+    if (await nativeManualAdmissionHoldsExecution(db, {companyId, runId})) return true;
+    // Recovery saved the files and re-stopped this sandbox before queueing its
+    // destroy. That destroy is resource cleanup, not a live owner of the run.
+    const recoveredStopped = (await db.select().from(environmentLeases).where(and(
+        eq(environmentLeases.companyId, companyId), eq(environmentLeases.heartbeatRunId, runId),
+        sql`${environmentLeases.metadata}->'workspaceRecoveryCleanup' is not null`,
+    ))).filter(hasRecoveredCleanupStopReceipt).map(lease => lease.id);
+    // A missing predecessor row owns nothing: deleting a run nulls its leases'
+    // run reference and removes its finalization coordinator. Failing closed on
+    // absence stranded the successor with no next action (invariants 3 and 7).
+    const [state] = await db.execute<{ pending: boolean }>(sql`SELECT EXISTS (SELECT 1 FROM ${heartbeatRuns}
     WHERE ${heartbeatRuns.companyId} = ${companyId} AND ${heartbeatRuns.id} = ${runId} AND (
     ${heartbeatRuns.runnerProfileJson}->>'nativeWorkspaceFinalizationOwner' IS NOT NULL
     OR EXISTS (SELECT 1 FROM ${environmentLeases}
@@ -113,17 +144,17 @@ export async function hasPendingRunCleanup(db: Db, companyId: string, runId: str
       WHERE ${nativeRunFinalizations.companyId} = ${companyId} AND ${nativeRunFinalizations.runId} = ${runId}
         AND (${nativeRunFinalizations.leaseOwner} IS NOT NULL
           OR ${nativeRunFinalizations.phase} NOT IN ('committed', 'applied', 'terminal_failure'))) AS pending`);
-  return state?.pending === true;
+    return state?.pending === true;
 }
 
 /** Resolved recovery bookkeeping can still carry an effective no-replay hold. */
 export function executionBlockerPredicate() {
-  return and(
-    not(conversationRecoveryActionPredicate()!),
-    not(preDispatchExecutionWaitRecoveryActionPredicate()),
-    // Holds saved before shutdown certified pre-dispatch interruptions carry
-    // the same row proof; they have no unknown outcome to reconcile.
-    sql`not (${issueRecoveryActions.cause} = 'legacy_execution_requires_reconciliation' and exists (
+    return and(
+        not(conversationRecoveryActionPredicate()!),
+        not(preDispatchExecutionWaitRecoveryActionPredicate()),
+        // Holds saved before shutdown certified pre-dispatch interruptions carry
+        // the same row proof; they have no unknown outcome to reconcile.
+        sql`not (${issueRecoveryActions.cause} = 'legacy_execution_requires_reconciliation' and exists (
       select 1 from ${heartbeatRuns}
       where ${heartbeatRuns.companyId} = ${issueRecoveryActions.companyId}
         and ${heartbeatRuns.id} = ${canonicalExecutionUuid(sql`coalesce(${issueRecoveryActions.evidence}->>'runId', ${issueRecoveryActions.evidence}->>'sourceRunId')`)}
@@ -132,7 +163,7 @@ export function executionBlockerPredicate() {
         and coalesce(${issueRecoveryActions.evidence}->>'workspaceRestoreFailure', '') <> 'restore_unsafe_archive'
         and ${issueRecoveryActions.evidence}->'workspaceRestoreRecovery' is null
     ))`,
-    sql`not (${issueRecoveryActions.cause} = 'legacy_execution_requires_reconciliation' and exists (
+        sql`not (${issueRecoveryActions.cause} = 'legacy_execution_requires_reconciliation' and exists (
       select 1 from ${heartbeatRuns}
       where ${heartbeatRuns.companyId} = ${issueRecoveryActions.companyId}
         and ${heartbeatRuns.id} = ${canonicalExecutionUuid(sql`coalesce(${issueRecoveryActions.evidence}->>'runId', ${issueRecoveryActions.evidence}->>'sourceRunId')`)}
@@ -143,12 +174,12 @@ export function executionBlockerPredicate() {
         and coalesce(${issueRecoveryActions.evidence}->>'workspaceRestoreFailure', '') <> 'restore_unsafe_archive'
         and coalesce(${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema', '') <> ${LEGACY_WORKSPACE_RECOVERY_SCHEMA}
     ))`,
-    or(unreconciledNativeExportPredicate(), effectiveReconciliationHoldPredicate()),
-  );
+        or(unreconciledNativeExportPredicate(), effectiveReconciliationHoldPredicate()),
+    );
 }
 
 export function nativeExecutionRecoveryActionPredicate() {
-  return sql`exists (select 1 from ${heartbeatRuns}
+    return sql`exists (select 1 from ${heartbeatRuns}
     where ${heartbeatRuns.companyId} = ${issueRecoveryActions.companyId}
       and ${heartbeatRuns.id}::text = coalesce(${issueRecoveryActions.evidence}->>'runId', ${issueRecoveryActions.evidence}->>'sourceRunId')
       and ${heartbeatRuns.runtimeMode} = 'native')`;
@@ -161,22 +192,22 @@ export function nativeExecutionRecoveryActionPredicate() {
 // (spans, process identity, lifecycle) count only when they name turn or
 // provider work.
 export const PROVIDER_STARTUP_EVENT_TYPES = ["harness.starting", "harness.ready", "harness.diagnostic", "harness.exited",
-  "session.starting", "session.started", "session.resuming", "session.resumed", "session.reconciled", "session.updated",
-  "session.capabilities.updated", "session.closed", "session.failed", "workspace.ready", "runtime.phase.changed",
-  "runtime.activity.recorded", "provider.notice.recorded", "auth.credentials.updated", "run.attached", "run.detached",
-  "mcp_app.discovered", "mcp_app.initializing", "mcp_app.ready", "mcp_app.resource.resolved",
-  "mcp_app.host_context.changed", "mcp_app.teardown", "mcp_app.failed"] as const;
+    "session.starting", "session.started", "session.resuming", "session.resumed", "session.reconciled", "session.updated",
+    "session.capabilities.updated", "session.closed", "session.failed", "workspace.ready", "runtime.phase.changed",
+    "runtime.activity.recorded", "provider.notice.recorded", "auth.credentials.updated", "run.attached", "run.detached",
+    "mcp_app.discovered", "mcp_app.initializing", "mcp_app.ready", "mcp_app.resource.resolved",
+    "mcp_app.host_context.changed", "mcp_app.teardown", "mcp_app.failed"] as const;
 const SERVER_TURN_WORK_EVENT_PREFIXES = ["turn.", "item.", "tool.", "semantic_tool.", "run.result."] as const;
 const SERVER_TURN_WORK_EVENT_TYPES = ["provider.event", "provider.rpc_result"] as const;
 
 const anyPrefix = (eventType: SQL, prefixes: readonly string[]) =>
-  sql.join(prefixes.map(prefix => sql`starts_with(${eventType}, ${prefix})`), sql` or `);
+    sql.join(prefixes.map(prefix => sql`starts_with(${eventType}, ${prefix})`), sql` or `);
 const anyType = (eventType: SQL, types: readonly string[]) =>
-  sql`${eventType} in (${sql.join(types.map(type => sql`${type}`), sql`, `)})`;
+    sql`${eventType} in (${sql.join(types.map(type => sql`${type}`), sql`, `)})`;
 
 /** SQL truth for an event row (alias columns) that may prove provider turn work. */
 export function providerTurnWorkEventCondition(eventType: SQL, sourceEventId: SQL) {
-  return sql`((${sourceEventId} is not null and not ${anyType(eventType, PROVIDER_STARTUP_EVENT_TYPES)})
+    return sql`((${sourceEventId} is not null and not ${anyType(eventType, PROVIDER_STARTUP_EVENT_TYPES)})
     or ${anyType(eventType, SERVER_TURN_WORK_EVENT_TYPES)} or ${anyPrefix(eventType, SERVER_TURN_WORK_EVENT_PREFIXES)})`;
 }
 
@@ -187,7 +218,7 @@ export function providerTurnWorkEventCondition(eventType: SQL, sourceEventId: SQ
  * the SQL alias of the stopped run.
  */
 export function stoppedBeforeProviderTurnCondition() {
-  return sql`(stopped.status = 'cancelled' and stopped.runtime_mode = 'native'
+    return sql`(stopped.status = 'cancelled' and stopped.runtime_mode = 'native'
     and stopped.result_json->'nativeCancellation'->>'schema' = 'paperclip.native-cancellation.v1'
     and stopped.result_json->'nativeCancellation'->>'runId' = stopped.id::text
     and stopped.result_json->'nativeCancellation'->>'scope' = 'run'
@@ -201,7 +232,7 @@ export function stoppedBeforeProviderTurnCondition() {
 }
 
 export function interruptedPreparationBeforeProviderWorkCondition() {
-  return sql`(stopped.status = 'interrupted' and stopped.runtime_mode = 'legacy'
+    return sql`(stopped.status = 'interrupted' and stopped.runtime_mode = 'legacy'
     and stopped.runtime_mode_resolved_at is null and stopped.execution_stage = 'preparing'
     and stopped.runner_profile_json#>>'{adapterDispatch,adapterType}' = 'paperclip_runner'
     and stopped.runner_profile_json->'nativeExecutionInput' is null
@@ -257,15 +288,15 @@ export function interruptedPreparationBeforeProviderWorkCondition() {
  * own recorded hand-off is released the same way.
  */
 export function restoreHoldReleasedForCurrentOwnerPredicate() {
-  const sourceRunId = sql`coalesce(${issueRecoveryActions.evidence}->>'runId', ${issueRecoveryActions.evidence}->>'sourceRunId')`;
-  const operationIds = sql`case when jsonb_typeof(${issueRecoveryActions.evidence}#>'{systemRecovery,preservationOperationIds}') = 'array'
+    const sourceRunId = sql`coalesce(${issueRecoveryActions.evidence}->>'runId', ${issueRecoveryActions.evidence}->>'sourceRunId')`;
+    const operationIds = sql`case when jsonb_typeof(${issueRecoveryActions.evidence}#>'{systemRecovery,preservationOperationIds}') = 'array'
     then ${issueRecoveryActions.evidence}#>'{systemRecovery,preservationOperationIds}' else '[]'::jsonb end`;
-  // JSON reads are NULL for other holds. Callers negate this predicate, so it
-  // must be strictly true or false: NOT NULL would hide unrelated blockers.
-  return sql`coalesce((${and(
-    sql`${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = ${LEGACY_WORKSPACE_RECOVERY_SCHEMA}`,
-    sql`coalesce(${issueRecoveryActions.evidence}->>'workspaceRestoreFailure', '') <> 'restore_unsafe_archive'`,
-    sql`exists (select 1 from ${heartbeatRuns} stopped
+    // JSON reads are NULL for other holds. Callers negate this predicate, so it
+    // must be strictly true or false: NOT NULL would hide unrelated blockers.
+    return sql`coalesce((${and(
+        sql`${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = ${LEGACY_WORKSPACE_RECOVERY_SCHEMA}`,
+        sql`coalesce(${issueRecoveryActions.evidence}->>'workspaceRestoreFailure', '') <> 'restore_unsafe_archive'`,
+        sql`exists (select 1 from ${heartbeatRuns} stopped
       join ${issues} task on task.company_id = stopped.company_id and task.id = ${issueRecoveryActions.sourceIssueId}
       where stopped.company_id = ${issueRecoveryActions.companyId}
         and stopped.id::text = ${sourceRunId}
@@ -285,14 +316,14 @@ export function restoreHoldReleasedForCurrentOwnerPredicate() {
             and jsonb_typeof(stopped.result_json->'${sql.raw(NATIVE_HUMAN_SELF_HANDOFF_KEY)}') = 'object'
             and stopped.result_json->'${sql.raw(NATIVE_HUMAN_SELF_HANDOFF_KEY)}'->>'issueId' = task.id::text
             and stopped.result_json->'${sql.raw(NATIVE_HUMAN_SELF_HANDOFF_KEY)}'->>'assigneeUserId' = task.assignee_user_id)))`,
-    completedWorkspaceRecoveryCondition(sourceRunId),
-    // Copyback put the files back into the task workspace that the new owner
-    // reuses. A snapshot-only save needs an explicit fresh-workspace request
-    // to attach it, so that hold stays until such a request or a repair.
-    sql`not exists (select 1 from jsonb_array_elements_text(${operationIds}) saved(id)
+        completedWorkspaceRecoveryCondition(sourceRunId),
+        // Copyback put the files back into the task workspace that the new owner
+        // reuses. A snapshot-only save needs an explicit fresh-workspace request
+        // to attach it, so that hold stays until such a request or a repair.
+        sql`not exists (select 1 from jsonb_array_elements_text(${operationIds}) saved(id)
       join ${workspaceOperations} op on op.id::text = saved.id
       where op.company_id = ${issueRecoveryActions.companyId} and op.phase <> 'workspace_recovery')`,
-  )}), false)`;
+    )}), false)`;
 }
 
 /**
@@ -304,114 +335,121 @@ export function restoreHoldReleasedForCurrentOwnerPredicate() {
  * Strictly true or false, because callers negate it.
  */
 function ownNativeResumePredicate(runId: string) {
-  return sql`coalesce((${issueRecoveryActions.status} = 'active'
+    return sql`coalesce((${issueRecoveryActions.status} = 'active'
     and ${issueRecoveryActions.wakePolicy}->>'kind' = 'resume_native_run'
     and ${issueRecoveryActions.wakePolicy}->>'runId' = ${runId}
     and ${issueRecoveryActions.evidence}->>'runId' = ${runId}), false)`;
 }
 
 export function restoreHoldPredicate() {
-  return or(
-    unreconciledNativeExportPredicate(),
-    sql`${issueRecoveryActions.evidence}->>'workspaceRestoreFailure' = 'restore_unsafe_archive'`,
-    sql`${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = ${LEGACY_WORKSPACE_RECOVERY_SCHEMA}`,
-  );
+    return or(
+        unreconciledNativeExportPredicate(),
+        sql`${issueRecoveryActions.evidence}->>'workspaceRestoreFailure' = 'restore_unsafe_archive'`,
+        sql`${issueRecoveryActions.evidence}->'workspaceRestoreRecovery'->>'schema' = ${LEGACY_WORKSPACE_RECOVERY_SCHEMA}`,
+    );
 }
 
 const blockerIssueFields = {
-  id: issues.id, companyId: issues.companyId,
-  conversationAgentId: issues.conversationAgentId, conversationBoundaryCommentId: issues.conversationBoundaryCommentId,
-  status: issues.status, assigneeAgentId: issues.assigneeAgentId, statusVersion: issues.statusVersion,
-  executionRunId: issues.executionRunId, checkoutRunId: issues.checkoutRunId,
+    id: issues.id,
+    companyId: issues.companyId,
+    conversationAgentId: issues.conversationAgentId,
+    conversationBoundaryCommentId: issues.conversationBoundaryCommentId,
+    status: issues.status,
+    assigneeAgentId: issues.assigneeAgentId,
+    statusVersion: issues.statusVersion,
+    executionRunId: issues.executionRunId,
+    checkoutRunId: issues.checkoutRunId,
 };
 
 export async function getExecutionOwnershipBlocker(db: Db, companyId: string, issueId: string): Promise<ExecutionBlocker | null> {
-  const ownership = await getConversationOwnershipBlocker(db, companyId, issueId);
-  return ownership ? { ...ownership, recoveryActionId: null } : null;
+    const ownership = await getConversationOwnershipBlocker(db, companyId, issueId);
+    return ownership ? {...ownership, recoveryActionId: null} : null;
 }
 
 export async function getExecutionBlocker(db: Db, companyId: string, issueId: string, options?: {
-  conversationResetCommentId?: string | null;
-  /** The current issue row held under this transaction's issue lock. */
-  lockedIssue?: Pick<typeof issues.$inferSelect, keyof typeof blockerIssueFields>;
-  /** The native run being dispatched; its own scheduled resume does not block it. */
-  resumingNativeRunId?: string | null;
-  recoveryHoldOnly?: boolean;
+    conversationResetCommentId?: string | null;
+    /** The current issue row held under this transaction's issue lock. */
+    lockedIssue?: Pick<typeof issues.$inferSelect, keyof typeof blockerIssueFields>;
+    /** The native run being dispatched; its own scheduled resume does not block it. */
+    resumingNativeRunId?: string | null;
+    recoveryHoldOnly?: boolean;
 }): Promise<ExecutionBlocker | null> {
-  const lockedIssue = options?.lockedIssue;
-  const conversation = lockedIssue?.id === issueId && lockedIssue.companyId === companyId
-    ? lockedIssue
-    : (await db.select(blockerIssueFields).from(issues).where(and(
-      eq(issues.companyId, companyId), eq(issues.id, issueId),
-    )).limit(1))[0];
-  // Resetting model context cannot repair or recover a workspace. This hold
-  // survives conversation boundaries until the existing repair/reconciliation path clears it.
-  const [restoreHold] = await db.select().from(issueRecoveryActions).where(and(
-    eq(issueRecoveryActions.companyId, companyId),
-    eq(issueRecoveryActions.sourceIssueId, issueId),
-    executionBlockerPredicate(),
-    not(restoreHoldReleasedForCurrentOwnerPredicate()),
-    restoreHoldPredicate(),
-  )).orderBy(desc(issueRecoveryActions.updatedAt)).limit(1);
-  // A persisted user /new is an ordered context command, not a retry of uncertain work.
-  // The normal issue execution lock still serializes it behind any active turn.
-  if (!restoreHold && conversation?.conversationAgentId && options?.conversationResetCommentId) {
-    const [command] = await db.select().from(issueComments).where(and(
-      eq(issueComments.companyId, companyId), eq(issueComments.issueId, issueId),
-      eq(issueComments.id, options.conversationResetCommentId),
-    )).limit(1);
-    if (command?.authorUserId && !command.deletedAt && command.body.trim() === "/new") return null;
-  }
-  const [boundary] = conversation?.conversationAgentId && conversation.conversationBoundaryCommentId
-    ? await db.select({ createdAt: issueComments.createdAt }).from(issueComments).where(and(
-      eq(issueComments.companyId, companyId), eq(issueComments.issueId, issueId),
-      eq(issueComments.id, conversation.conversationBoundaryCommentId),
-    )).limit(1) : [];
+    const lockedIssue = options?.lockedIssue;
+    const conversation = lockedIssue?.id === issueId && lockedIssue.companyId === companyId
+        ? lockedIssue
+        : (await db.select(blockerIssueFields).from(issues).where(and(
+            eq(issues.companyId, companyId), eq(issues.id, issueId),
+        )).limit(1))[0];
+    // Resetting model context cannot repair or recover a workspace. This hold
+    // survives conversation boundaries until the existing repair/reconciliation path clears it.
+    const [restoreHold] = await db.select().from(issueRecoveryActions).where(and(
+        eq(issueRecoveryActions.companyId, companyId),
+        eq(issueRecoveryActions.sourceIssueId, issueId),
+        executionBlockerPredicate(),
+        not(restoreHoldReleasedForCurrentOwnerPredicate()),
+        restoreHoldPredicate(),
+    )).orderBy(desc(issueRecoveryActions.updatedAt)).limit(1);
+    // A persisted user /new is an ordered context command, not a retry of uncertain work.
+    // The normal issue execution lock still serializes it behind any active turn.
+    if (!restoreHold && conversation?.conversationAgentId && options?.conversationResetCommentId) {
+        const [command] = await db.select().from(issueComments).where(and(
+            eq(issueComments.companyId, companyId), eq(issueComments.issueId, issueId),
+            eq(issueComments.id, options.conversationResetCommentId),
+        )).limit(1);
+        if (command?.authorUserId && !command.deletedAt && command.body.trim() === "/new") return null;
+    }
+    const [boundary] = conversation?.conversationAgentId && conversation.conversationBoundaryCommentId
+        ? await db.select({createdAt: issueComments.createdAt}).from(issueComments).where(and(
+            eq(issueComments.companyId, companyId), eq(issueComments.issueId, issueId),
+            eq(issueComments.id, conversation.conversationBoundaryCommentId),
+        )).limit(1) : [];
 
-  const ownership = options?.recoveryHoldOnly ? null : await getExecutionOwnershipBlocker(db, companyId, issueId);
-  if (ownership) return ownership;
-  const [action] = restoreHold ? [restoreHold] : await db.select().from(issueRecoveryActions).where(and(
-    eq(issueRecoveryActions.companyId, companyId),
-    eq(issueRecoveryActions.sourceIssueId, issueId),
-    executionBlockerPredicate(),
-    not(restoreHoldReleasedForCurrentOwnerPredicate()),
-    boundary ? or(gt(issueRecoveryActions.createdAt, boundary.createdAt), nativeExecutionRecoveryActionPredicate()) : undefined,
-    options?.resumingNativeRunId ? not(ownNativeResumePredicate(options.resumingNativeRunId)) : undefined,
-  )).orderBy(desc(issueRecoveryActions.updatedAt), desc(issueRecoveryActions.id)).limit(1);
-  if (!action) return null;
-  const parsedRunId = z.string().guid().safeParse(action.evidence.runId ?? action.evidence.sourceRunId);
-  const runId = parsedRunId.success ? parsedRunId.data : null;
-  const [run] = runId ? await db.select(blockerRunFields).from(heartbeatRuns).where(and(
-    eq(heartbeatRuns.companyId, companyId), eq(heartbeatRuns.id, runId),
-  )).limit(1) : [];
-  const withoutWorkspace = Boolean(run?.driverKind === "grok_bot_mcp" && nativeRunHasNoWorkspaceAccess(run));
-  const workspaceRepairRequired = Boolean(restoreHold && !withoutWorkspace && (!run || !await hasVerifiedWorkspaceRepair(db, run)));
-  const workspaceRecoveryState = workspaceRecoveryDisplay(action.evidence, runId);
-  const reconstructableExport = ["native_workspace_sync_out_unrecoverable", "native_workspace_sync_out_retry_exhausted"].includes(action.cause);
-  const exportSource = reconstructableExport ? readNativeWorkspaceSyncReference(run?.runnerProfileJson?.nativeWorkspaceSync) : null;
-  const [exportLease] = exportSource ? await db.select().from(environmentLeases).where(and(
-    eq(environmentLeases.companyId, companyId), eq(environmentLeases.heartbeatRunId, run!.id), eq(environmentLeases.id, exportSource.leaseId),
-    eq(environmentLeases.providerLeaseId, exportSource.providerLeaseId),
-  )).limit(1) : [];
-  const canReconstructWorkspace = Boolean(exportLease && hasRemoteTerminationReceipt(exportLease)
-    && (exportLease.metadata?.remoteExecutionTermination as { state?: string } | undefined)?.state === "destroyed"
-    && !action.evidence.executionReconciliation && conversation && ["blocked", "in_progress"].includes(conversation.status)
-    && !conversation.executionRunId && !conversation.checkoutRunId && conversation.assigneeAgentId === run?.agentId);
-  const reconstructionPending = Boolean((action.evidence.executionReconciliation as { workspaceReconstruction?: unknown } | undefined)?.workspaceReconstruction
-    && action.evidence.continuationDelivery === "pending");
-  const queue = await db.select({ payload: agentWakeupRequests.payload }).from(agentWakeupRequests).where(and(
-    eq(agentWakeupRequests.companyId, companyId), eq(agentWakeupRequests.status, "deferred_issue_execution"),
-    sql`${agentWakeupRequests.payload}->>'issueId' = ${issueId}`,
-  ));
-  const savedIds = [...new Set(queue.flatMap(entry => {
-    const context = entry.payload?._paperclipWakeContext as Record<string, unknown> | undefined;
-    return [...queuedCommentIdsFromWakePayload(entry.payload), entry.payload?.commentId, context?.wakeCommentId]
-      .filter((id): id is string => z.string().guid().safeParse(id).success);
-  }))];
-  const saved = savedIds.length ? await db.select({ id: issueComments.id }).from(issueComments).where(and(
-    eq(issueComments.companyId, companyId), eq(issueComments.issueId, issueId),
-    inArray(issueComments.id, savedIds), eq(issueComments.authorType, "user"), sql`${issueComments.deletedAt} is null`,
-    sql`not exists (select 1 from (
+    const ownership = options?.recoveryHoldOnly ? null : await getExecutionOwnershipBlocker(db, companyId, issueId);
+    if (ownership) return ownership;
+    const [action] = restoreHold ? [restoreHold] : await db.select().from(issueRecoveryActions).where(and(
+        eq(issueRecoveryActions.companyId, companyId),
+        eq(issueRecoveryActions.sourceIssueId, issueId),
+        executionBlockerPredicate(),
+        not(restoreHoldReleasedForCurrentOwnerPredicate()),
+        boundary ? or(gt(issueRecoveryActions.createdAt, boundary.createdAt), nativeExecutionRecoveryActionPredicate()) : undefined,
+        options?.resumingNativeRunId ? not(ownNativeResumePredicate(options.resumingNativeRunId)) : undefined,
+    )).orderBy(desc(issueRecoveryActions.updatedAt), desc(issueRecoveryActions.id)).limit(1);
+    if (!action) return null;
+    const parsedRunId = z.string().guid().safeParse(action.evidence.runId ?? action.evidence.sourceRunId);
+    const runId = parsedRunId.success ? parsedRunId.data : null;
+    const [run] = runId ? await db.select(blockerRunFields).from(heartbeatRuns).where(and(
+        eq(heartbeatRuns.companyId, companyId), eq(heartbeatRuns.id, runId),
+    )).limit(1) : [];
+    const withoutWorkspace = Boolean(run?.driverKind === "grok_bot_mcp" && nativeRunHasNoWorkspaceAccess(run));
+    const workspaceRepairRequired = Boolean(restoreHold && !withoutWorkspace && (!run || !await hasVerifiedWorkspaceRepair(db, run)));
+    const workspaceRecoveryState = workspaceRecoveryDisplay(action.evidence, runId);
+    const reconstructableExport = ["native_workspace_sync_out_unrecoverable", "native_workspace_sync_out_retry_exhausted"].includes(action.cause);
+    const exportSource = reconstructableExport ? readNativeWorkspaceSyncReference(run?.runnerProfileJson?.nativeWorkspaceSync) : null;
+    const [exportLease] = exportSource ? await db.select().from(environmentLeases).where(and(
+        eq(environmentLeases.companyId, companyId), eq(environmentLeases.heartbeatRunId, run!.id), eq(environmentLeases.id, exportSource.leaseId),
+        eq(environmentLeases.providerLeaseId, exportSource.providerLeaseId),
+    )).limit(1) : [];
+    const canReconstructWorkspace = Boolean(exportLease && hasRemoteTerminationReceipt(exportLease)
+        && (exportLease.metadata?.remoteExecutionTermination as { state?: string } | undefined)?.state === "destroyed"
+        && !action.evidence.executionReconciliation && conversation && ["blocked", "in_progress"].includes(conversation.status)
+        && !conversation.executionRunId && !conversation.checkoutRunId && conversation.assigneeAgentId === run?.agentId);
+    const reconstructionPending = Boolean((action.evidence.executionReconciliation as {
+            workspaceReconstruction?: unknown
+        } | undefined)?.workspaceReconstruction
+        && action.evidence.continuationDelivery === "pending");
+    const queue = await db.select({payload: agentWakeupRequests.payload}).from(agentWakeupRequests).where(and(
+        eq(agentWakeupRequests.companyId, companyId), eq(agentWakeupRequests.status, "deferred_issue_execution"),
+        sql`${agentWakeupRequests.payload}->>'issueId' = ${issueId}`,
+    ));
+    const savedIds = [...new Set(queue.flatMap(entry => {
+        const context = entry.payload?._paperclipWakeContext as Record<string, unknown> | undefined;
+        return [...queuedCommentIdsFromWakePayload(entry.payload), entry.payload?.commentId, context?.wakeCommentId]
+            .filter((id): id is string => z.string().guid().safeParse(id).success);
+    }))];
+    const saved = savedIds.length ? await db.select({id: issueComments.id}).from(issueComments).where(and(
+        eq(issueComments.companyId, companyId), eq(issueComments.issueId, issueId),
+        inArray(issueComments.id, savedIds), eq(issueComments.authorType, "user"), sql`${issueComments.deletedAt} is null`,
+        sql`not exists (select 1 from (
       select consumed.context_snapshot->>'wakeCommentId' as comment_id,
         consumed.context_snapshot->'wakeCommentIds' as comment_ids
       from ${heartbeatRuns} consumed where consumed.company_id = ${companyId}
@@ -420,85 +458,94 @@ export async function getExecutionBlocker(db: Db, companyId: string, issueId: st
       offset 0
     ) consumed where consumed.comment_id = ${issueComments.id}::text
       or consumed.comment_ids @> jsonb_build_array(${issueComments.id}::text))`,
-  )) : [];
-  const cancellation = run ? readRunCancellation(run.resultJson) : null;
-  const eligibleContinuation = Boolean(!restoreHold && run && conversation?.assigneeAgentId === run.agentId &&
-    !["done", "cancelled"].includes(conversation.status) && canContinueCancelledRun(run));
-  // A failed run whose saved work is verifiably recovered no longer needs the
-  // hold to protect its files. Offer the same Retry that admission accepts, so
-  // an infrastructure failure (such as a restart) is not left to a new message.
-  // An intentional Stop keeps "send a new message" as its only continuation.
-  const recoveredFailure = Boolean(restoreHold && savedWorkOffersRetry(workspaceRecoveryState, run?.status, workspaceRepairRequired, action.evidence));
-  const canRetry = Boolean((!restoreHold || recoveredFailure) && run && conversation?.assigneeAgentId === run.agentId &&
-    !["done", "cancelled"].includes(conversation.status) && await canRetryStoppedRun(db, run));
-  const runError = run && canRetry && isPreDispatchReviewWait(run)
-    ? "Waiting for review; this continuation never started."
-    // Earlier releases saved operator-facing text for the cleanup gate. Show
-    // the plain wording from the code instead of the stored message.
-    : run?.errorCode === NATIVE_SESSION_CLEANUP_QUARANTINED ? NATIVE_CLEANUP_SETTLING_MESSAGE
-    : run?.errorCode === EXECUTION_FINALIZATION_DEADLINE_EXCEEDED ? EXECUTION_FINALIZATION_DEADLINE_MESSAGE
-    : cancellation?.reason ?? (run?.status === "cancelled"
-      ? "Execution was cancelled; its source was not recorded."
-      // Rows written before SQL text was kept out of run errors still carry it.
-      : run?.error ? withoutSqlStatementText(run.error, readRunFailureCause(run.resultJson)) : run?.error);
-  const [chatBinding] = eligibleContinuation || canRetry ? await db.select({
-    state: chatConversations.state, endpointStatus: chatEndpoints.status,
-    connectionStatus: toolConnections.status, connectionEnabled: toolConnections.enabled,
-  }).from(chatConversations).leftJoin(chatEndpoints, and(
-    eq(chatEndpoints.companyId, companyId), eq(chatEndpoints.id, chatConversations.endpointId),
-  )).leftJoin(toolConnections, and(
-    eq(toolConnections.companyId, companyId), eq(toolConnections.id, chatEndpoints.connectionId),
-  )).where(and(
-    eq(chatConversations.companyId, companyId), eq(chatConversations.issueId, issueId),
-  )).limit(1) : [];
-  const heldRefusal = canRetry ? (await heldTaskRetryRefusals(db, companyId, [issueId])).get(issueId) : undefined;
-  const retryOffered = canRetry && (!chatBinding || recoveredFailure) && heldRetryOffersRetry(heldRefusal);
-  const workspaceRecovery = workspaceRecoveryState?.status === "recovered"
-    ? { ...workspaceRecoveryState, message: recoveredWorkMessage(run?.status, retryOffered) }
-    : workspaceRecoveryState && { ...workspaceRecoveryState, canRetry: workspaceRecoveryState.canRetry && retryOffered };
-  let nextAction = action.status === "active" && action.cause === EXECUTION_FINALIZATION_DEADLINE_EXCEEDED
-    ? EXECUTION_FINALIZATION_DEADLINE_MESSAGE : action.nextAction;
-  // Retry is a person's control on this task. Say so, so an agent reading this
-  // record points the person to it instead of re-running the work itself.
-  if (canRetry && heldRetryOffersRetry(heldRefusal) && !eligibleContinuation) nextAction += ` ${EXECUTION_BLOCKER_PERSON_RETRY_ACTION}`;
-  if (chatBinding && !restoreHold) {
-    if (chatBinding.state === "endpoint_removed" || !chatBinding.endpointStatus || chatBinding.endpointStatus === "archived") {
-      nextAction = "This chat connection was removed. Inspect the stopped run and create a new task to continue the work.";
-    } else if (chatBinding.state === "unavailable" || !["active", "verifying"].includes(chatBinding.endpointStatus) ||
-        chatBinding.connectionStatus !== "active" || !chatBinding.connectionEnabled) {
-      nextAction = "This chat connection is unavailable. Restore access in Apps or create a new task to continue the work.";
-    } else {
-      nextAction = "Send a new chat message to continue this conversation.";
+    )) : [];
+    const cancellation = run ? readRunCancellation(run.resultJson) : null;
+    const eligibleContinuation = Boolean(!restoreHold && run && conversation?.assigneeAgentId === run.agentId &&
+        !["done", "cancelled"].includes(conversation.status) && canContinueCancelledRun(run));
+    // A failed run whose saved work is verifiably recovered no longer needs the
+    // hold to protect its files. Offer the same Retry that admission accepts, so
+    // an infrastructure failure (such as a restart) is not left to a new message.
+    // An intentional Stop keeps "send a new message" as its only continuation.
+    const recoveredFailure = Boolean(restoreHold && savedWorkOffersRetry(workspaceRecoveryState, run?.status, workspaceRepairRequired, action.evidence));
+    const canRetry = Boolean((!restoreHold || recoveredFailure) && run && conversation?.assigneeAgentId === run.agentId &&
+        !["done", "cancelled"].includes(conversation.status) && await canRetryStoppedRun(db, run));
+    const runError = run && canRetry && isPreDispatchReviewWait(run)
+        ? "Waiting for review; this continuation never started."
+        // Earlier releases saved operator-facing text for the cleanup gate. Show
+        // the plain wording from the code instead of the stored message.
+        : run?.errorCode === NATIVE_SESSION_CLEANUP_QUARANTINED ? NATIVE_CLEANUP_SETTLING_MESSAGE
+            : run?.errorCode === EXECUTION_FINALIZATION_DEADLINE_EXCEEDED ? EXECUTION_FINALIZATION_DEADLINE_MESSAGE
+                : cancellation?.reason ?? (run?.status === "cancelled"
+                ? "Execution was cancelled; its source was not recorded."
+                // Rows written before SQL text was kept out of run errors still carry it.
+                : run?.error ? withoutSqlStatementText(run.error, readRunFailureCause(run.resultJson)) : run?.error);
+    const [chatBinding] = eligibleContinuation || canRetry ? await db.select({
+        state: chatConversations.state, endpointStatus: chatEndpoints.status,
+        connectionStatus: toolConnections.status, connectionEnabled: toolConnections.enabled,
+    }).from(chatConversations).leftJoin(chatEndpoints, and(
+        eq(chatEndpoints.companyId, companyId), eq(chatEndpoints.id, chatConversations.endpointId),
+    )).leftJoin(toolConnections, and(
+        eq(toolConnections.companyId, companyId), eq(toolConnections.id, chatEndpoints.connectionId),
+    )).where(and(
+        eq(chatConversations.companyId, companyId), eq(chatConversations.issueId, issueId),
+    )).limit(1) : [];
+    const heldRefusal = canRetry ? (await heldTaskRetryRefusals(db, companyId, [issueId])).get(issueId) : undefined;
+    const retryOffered = canRetry && (!chatBinding || recoveredFailure) && heldRetryOffersRetry(heldRefusal);
+    const workspaceRecovery = workspaceRecoveryState?.status === "recovered"
+        ? {...workspaceRecoveryState, message: recoveredWorkMessage(run?.status, retryOffered)}
+        : workspaceRecoveryState && {
+        ...workspaceRecoveryState,
+        canRetry: workspaceRecoveryState.canRetry && retryOffered
+    };
+    let nextAction = action.status === "active" && action.cause === EXECUTION_FINALIZATION_DEADLINE_EXCEEDED
+        ? EXECUTION_FINALIZATION_DEADLINE_MESSAGE : action.nextAction;
+    // Retry is a person's control on this task. Say so, so an agent reading this
+    // record points the person to it instead of re-running the work itself.
+    if (canRetry && heldRetryOffersRetry(heldRefusal) && !eligibleContinuation) nextAction += ` ${EXECUTION_BLOCKER_PERSON_RETRY_ACTION}`;
+    if (chatBinding && !restoreHold) {
+        if (chatBinding.state === "endpoint_removed" || !chatBinding.endpointStatus || chatBinding.endpointStatus === "archived") {
+            nextAction = "This chat connection was removed. Inspect the stopped run and create a new task to continue the work.";
+        } else if (chatBinding.state === "unavailable" || !["active", "verifying"].includes(chatBinding.endpointStatus) ||
+            chatBinding.connectionStatus !== "active" || !chatBinding.connectionEnabled) {
+            nextAction = "This chat connection is unavailable. Restore access in Apps or create a new task to continue the work.";
+        } else {
+            nextAction = "Send a new chat message to continue this conversation.";
+        }
+    } else if (!restoreHold && run?.status === "cancelled" && !eligibleContinuation && !canRetry && action.cause === "legacy_execution_requires_reconciliation") {
+        nextAction += " Inspect the run before sending a new message to request continuation.";
     }
-  } else if (!restoreHold && run?.status === "cancelled" && !eligibleContinuation && !canRetry && action.cause === "legacy_execution_requires_reconciliation") {
-    nextAction += " Inspect the run before sending a new message to request continuation.";
-  }
 
-  if (withoutWorkspace && (restoreHold || run?.status === "cancelled") && !run?.resultJson?.externalWorkspaceInspection) {
-    nextAction = run?.driverKind === "grok_bot_mcp"
-      ? "Inspect this Bot in Grok Bot, then clear the recovery hold and verify the connection in the agent's Runtime settings before assigning more work."
-      : "Inspect the stopped work in the external agent and its connection before requesting continuation.";
-  }
+    if (withoutWorkspace && (restoreHold || run?.status === "cancelled") && !run?.resultJson?.externalWorkspaceInspection) {
+        nextAction = run?.driverKind === "grok_bot_mcp"
+            ? "Inspect this Bot in Grok Bot, then clear the recovery hold and verify the connection in the agent's Runtime settings before assigning more work."
+            : "Inspect the stopped work in the external agent and its connection before requesting continuation.";
+    }
 
-  if (run?.resultJson?.externalWorkspaceInspection && !restoreHold) {
-    nextAction = "Verify the Grok connection, then send a new message to continue. The stopped work will not be replayed.";
-  }
+    if (run?.resultJson?.externalWorkspaceInspection && !restoreHold) {
+        nextAction = "Verify the Grok connection, then send a new message to continue. The stopped work will not be replayed.";
+    }
 
-  return {
-    recoveryActionId: action.id,
-    runId,
-    // A stopped reviewer can differ from the task owner who receives the work back.
-    agentId: run?.agentId ?? null,
-    cause: action.cause,
-    nextAction: workspaceRecovery?.message ?? (reconstructionPending ? "Continuation from saved sources is queued and waiting for execution checks." : nextAction),
-    ...(workspaceRecovery ? { workspaceRecovery } : {}),
-    runStatus: run?.status ?? null,
-    runError: runError?.slice(0, 1024) ?? null,
-    canContinue: eligibleContinuation && !chatBinding,
-    canRetry: retryOffered,
-    ...(restoreHold ? { workspaceRepairRequired, canRecordWorkspaceRepair: workspaceRepairRequired && hasRequiredWorkspaceRecovery(action.evidence) } : {}),
-    savedMessageCount: saved.length,
-    ...(canReconstructWorkspace ? { canReconstructWorkspace, workspaceRecoveryStatusVersion: conversation!.statusVersion } : {}),
-    ...(reconstructionPending ? { workspaceReconstructionPending: true } : {}),
-  };
+    return {
+        recoveryActionId: action.id,
+        runId,
+        // A stopped reviewer can differ from the task owner who receives the work back.
+        agentId: run?.agentId ?? null,
+        cause: action.cause,
+        nextAction: workspaceRecovery?.message ?? (reconstructionPending ? "Continuation from saved sources is queued and waiting for execution checks." : nextAction),
+        ...(workspaceRecovery ? {workspaceRecovery} : {}),
+        runStatus: run?.status ?? null,
+        runError: runError?.slice(0, 1024) ?? null,
+        canContinue: eligibleContinuation && !chatBinding,
+        canRetry: retryOffered,
+        ...(restoreHold ? {
+            workspaceRepairRequired,
+            canRecordWorkspaceRepair: workspaceRepairRequired && hasRequiredWorkspaceRecovery(action.evidence)
+        } : {}),
+        savedMessageCount: saved.length,
+        ...(canReconstructWorkspace ? {
+            canReconstructWorkspace,
+            workspaceRecoveryStatusVersion: conversation!.statusVersion
+        } : {}),
+        ...(reconstructionPending ? {workspaceReconstructionPending: true} : {}),
+    };
 }

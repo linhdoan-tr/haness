@@ -189,9 +189,8 @@ The closed diagnostic was `github_attachment_canonical_body_mismatch`, before
 signed-target selection. The original ingress action was processed and its
 retained body was redacted. No edited ingress action existed. The exact
 current input had one `download_unavailable` omission, zero imported or
-generated files, and no artifact-view event. One native Luna run took
-**14.881 seconds**. Its final publication used one attempt and arrived
-**17.755 seconds after ingress**: “The exact new image is unavailable because
+generated files, and no artifact-view event. One native Luna run took **14.881 seconds**. Its final publication used one
+attempt and arrived **17.755 seconds after ingress**: “The exact new image is unavailable because
 it could not be imported.” Root verified that visible answer in the provider
 conversation; the task remained open. The deliberate outage is not counted as
 ordinary response latency.

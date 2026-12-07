@@ -21,9 +21,9 @@ export type LoginRunnerOutcome = "success" | "failure" | "timeout" | "cancelled"
  * result never carries a URL, a code, or a token byte.
  */
 export interface LoginRunnerResult {
-  outcome: LoginRunnerOutcome;
-  exitCode: number | null;
-  promptSurfaced: boolean;
+    outcome: LoginRunnerOutcome;
+    exitCode: number | null;
+    promptSurfaced: boolean;
 }
 
 /**
@@ -38,12 +38,12 @@ export type LoginRunnerLog = (line: string) => void;
  * option type extends this base with its own callbacks.
  */
 export interface LoginRunnerLifecycleOptions {
-  /** The host-side timeout in milliseconds. */
-  timeoutMs: number;
-  /** An optional cancellation signal. */
-  signal?: AbortSignal;
-  /** A non-leaking progress sink. It receives only fixed status lines. */
-  log?: LoginRunnerLog;
+    /** The host-side timeout in milliseconds. */
+    timeoutMs: number;
+    /** An optional cancellation signal. */
+    signal?: AbortSignal;
+    /** A non-leaking progress sink. It receives only fixed status lines. */
+    log?: LoginRunnerLog;
 }
 
 /**
@@ -52,8 +52,8 @@ export interface LoginRunnerLifecycleOptions {
  * method must be safe to call one time on every path.
  */
 export interface LoginRunnerDisposable {
-  /** Releases the driver resources. */
-  dispose(): Promise<void>;
+    /** Releases the driver resources. */
+    dispose(): Promise<void>;
 }
 
 /**
@@ -62,9 +62,9 @@ export interface LoginRunnerDisposable {
  * exit code.
  */
 export type LoginRunnerRaceResult =
-  | { kind: "exit"; exitCode: number | null }
-  | { kind: "timeout" }
-  | { kind: "cancelled" };
+    | { kind: "exit"; exitCode: number | null }
+    | { kind: "timeout" }
+    | { kind: "cancelled" };
 
 /**
  * Races the streaming `work` against the timeout and the cancellation signal. The
@@ -78,39 +78,41 @@ export type LoginRunnerRaceResult =
  * listener on the first settle.
  */
 export function raceLoginRunnerExit(
-  work: Promise<{ exitCode: number | null }>,
-  timeoutMs: number,
-  signal: AbortSignal | undefined,
+    work: Promise<{ exitCode: number | null }>,
+    timeoutMs: number,
+    signal: AbortSignal | undefined,
 ): Promise<LoginRunnerRaceResult> {
-  return new Promise<LoginRunnerRaceResult>((resolve, reject) => {
-    // The signal is already aborted. Resolve with the cancelled status now. The
-    // "abort" event does not fire again for an already-aborted signal, so a late
-    // listener never runs. The helper still consumes a late work rejection below.
-    if (signal?.aborted) {
-      work.then(
-        () => {},
-        () => {},
-      );
-      resolve({ kind: "cancelled" });
-      return;
-    }
-    let settled = false;
-    const cleanup = () => {
-      clearTimeout(timer);
-      if (signal) signal.removeEventListener("abort", onAbort);
-    };
-    const finish = (run: () => void) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      run();
-    };
-    const timer = setTimeout(() => finish(() => resolve({ kind: "timeout" })), timeoutMs);
-    const onAbort = () => finish(() => resolve({ kind: "cancelled" }));
-    if (signal) signal.addEventListener("abort", onAbort, { once: true });
-    work.then(
-      (value) => finish(() => resolve({ kind: "exit", exitCode: value.exitCode })),
-      (error) => finish(() => reject(error)),
-    );
-  });
+    return new Promise<LoginRunnerRaceResult>((resolve, reject) => {
+        // The signal is already aborted. Resolve with the cancelled status now. The
+        // "abort" event does not fire again for an already-aborted signal, so a late
+        // listener never runs. The helper still consumes a late work rejection below.
+        if (signal?.aborted) {
+            work.then(
+                () => {
+                },
+                () => {
+                },
+            );
+            resolve({kind: "cancelled"});
+            return;
+        }
+        let settled = false;
+        const cleanup = () => {
+            clearTimeout(timer);
+            if (signal) signal.removeEventListener("abort", onAbort);
+        };
+        const finish = (run: () => void) => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            run();
+        };
+        const timer = setTimeout(() => finish(() => resolve({kind: "timeout"})), timeoutMs);
+        const onAbort = () => finish(() => resolve({kind: "cancelled"}));
+        if (signal) signal.addEventListener("abort", onAbort, {once: true});
+        work.then(
+            (value) => finish(() => resolve({kind: "exit", exitCode: value.exitCode})),
+            (error) => finish(() => reject(error)),
+        );
+    });
 }

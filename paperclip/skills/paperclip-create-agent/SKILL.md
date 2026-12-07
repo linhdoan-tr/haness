@@ -105,12 +105,17 @@ curl -sS "$PAPERCLIP_API_URL/llms/agent-icons.txt" \
 - reporting line (`reportsTo`)
 - adapter type
 - `desiredSkills` from the company skill library when this role needs installed skills on day one
-- if any `desiredSkills` or adapter settings expand browser access, external-system reach, filesystem scope, or secret-handling capability, justify each one in the hire comment
+- if any `desiredSkills` or adapter settings expand browser access, external-system reach, filesystem scope, or
+  secret-handling capability, justify each one in the hire comment
 - adapter and runtime config aligned to this environment
-- leave timer heartbeats off by default; only set `runtimeConfig.heartbeat.enabled=true` with an `intervalSec` when the role genuinely needs scheduled recurring work or the user explicitly asked for it
-- if the role may handle private advisories or sensitive disclosures, confirm a confidential workflow exists first (dedicated skill or documented manual process)
+- leave timer heartbeats off by default; only set `runtimeConfig.heartbeat.enabled=true` with an `intervalSec` when the
+  role genuinely needs scheduled recurring work or the user explicitly asked for it
+- if the role may handle private advisories or sensitive disclosures, confirm a confidential workflow exists first
+  (dedicated skill or documented manual process)
 - capabilities
-- when supplying role instructions from step 4, send them as top-level `instructionsBundle.files["AGENTS.md"]` for managed-bundle adapters. Otherwise use the server default. Do not set `adapterConfig.promptTemplate` or `bootstrapPromptTemplate` for new agents.
+- when supplying role instructions from step 4, send them as top-level `instructionsBundle.files["AGENTS.md"]` for
+  managed-bundle adapters. Otherwise use the server default. Do not set `adapterConfig.promptTemplate` or
+  `bootstrapPromptTemplate` for new agents.
 - source issue linkage (`sourceIssueId` or `sourceIssueIds`) when this hire came from an issue
 
 ### 7. Review the draft against the quality checklist
@@ -144,7 +149,8 @@ curl -sS -X POST "$PAPERCLIP_API_URL/api/companies/$PAPERCLIP_COMPANY_ID/agent-h
 
 - if the response has `approval`, the hire is `pending_approval`
 - monitor and discuss on the approval thread
-- when the board approves, you will be woken with `PAPERCLIP_APPROVAL_ID`; read linked issues and close/comment follow-up
+- when the board approves, you will be woken with `PAPERCLIP_APPROVAL_ID`; read linked issues and close/comment
+  follow-up
 
 ```sh
 curl -sS "$PAPERCLIP_API_URL/api/approvals/<approval-id>" \
@@ -176,6 +182,7 @@ curl -sS "$PAPERCLIP_API_URL/api/approvals/$PAPERCLIP_APPROVAL_ID/issues" \
 ```
 
 For each linked issue, either:
+
 - close it if the approval resolved the request, or
 - comment in markdown with links to the approval and next actions.
 
@@ -204,7 +211,8 @@ The optional creation field `runner` accepts `auto`, `paperclip`, or `legacy`.
 Use `legacy` when the user needs CLI settings the native runtime cannot honor.
 For Claude this includes Chrome, custom commands/state paths, warm-process
 controls, confinement and turn limits. Native Claude uses existing API-key and
-subscription connections. Its configured effort requires provider acknowledgment. Setup and authentication errors never silently change runners.
+subscription connections. Its configured effort requires provider acknowledgment. Setup and authentication errors never
+silently change runners.
 Existing agents keep their saved execution after unrelated edits. An approved
 hire uses the configuration reviewed by the board. `inheritRuntimeFrom: caller`
 keeps its existing runtime inheritance and credential restrictions.

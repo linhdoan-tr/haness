@@ -1,10 +1,13 @@
 # Chat Adapters UI Surface Specification
 
-**Status:** historical v1 requirements inventory; current product flow is `2026-09-04-chat-adapters-ui-surfaces-v8.md`. Managed-install and helper-first concepts below are not shipped requirements.
-**Date:** 2026-09-03
-**Paperclip base:** `origin/master` at `8430bd897f01dd4b91e0970efffb71b97e5a2685` (refreshed from earlier planning references through `d593463ab6394cd356bf27448ea28bad8cccf4ec`)
-**Historical wireframes:** see the [Git archive](./wireframes-archive.md). The 19-screen inventory below is retained as architecture-coverage history, not the proposed onboarding flow. Generated images are excluded from the PR.
-**Archived wireframes:** [v1 SVG snapshot](https://github.com/paperclipai/paperclip/tree/1c4a45f0ef7d627aa98e4f3ae3116d4507386d1a/doc/plans/chat-adapters/wireframes) ([archive and regeneration notes](./wireframes-archive.md))
+**Status:** historical v1 requirements inventory; current product flow is `2026-09-04-chat-adapters-ui-surfaces-v8.md`.
+Managed-install and helper-first concepts below are not shipped requirements. **Date:** 2026-09-03 **Paperclip base:**
+`origin/master` at `8430bd897f01dd4b91e0970efffb71b97e5a2685` (refreshed from earlier planning references through
+`d593463ab6394cd356bf27448ea28bad8cccf4ec`)
+**Historical wireframes:** see the [Git archive](./wireframes-archive.md). The 19-screen inventory below is retained as
+architecture-coverage history, not the proposed onboarding flow. Generated images are excluded from the PR. **Archived
+wireframes:** [v1 SVG snapshot](https://github.com/paperclipai/paperclip/tree/1c4a45f0ef7d627aa98e4f3ae3116d4507386d1a/doc/plans/chat-adapters/wireframes)
+([archive and regeneration notes](./wireframes-archive.md))
 
 ## 1. Information architecture
 
@@ -12,15 +15,20 @@ Channel integrations extend existing Paperclip surfaces rather than adding a new
 
 - **Apps / Connectors** remains discovery and connection management.
 - Chat adapters are a native Paperclip subsystem surfaced through Apps; they are not installed or managed as a plugin.
-- A provider with channel support exposes a clearly separate **Talk to an agent here** connection method beside any **Let agents use this app** tool method.
-- A channel connection reuses the App detail shell with `Overview`, `Access`, `Behavior`, `Conversations`, and `Activity` views.
+- A provider with channel support exposes a clearly separate **Talk to an agent here** connection method beside any
+  **Let agents use this app** tool method.
+- A channel connection reuses the App detail shell with `Overview`, `Access`, `Behavior`, `Conversations`, and
+  `Activity` views.
 - Agent detail adds **Channels** under Runtime, between Tools and Governance.
-- Task detail adds a channel-source banner, external actor attribution, outbound-publication state, and detach controls only when bound.
+- Task detail adds a channel-source banner, external actor attribution, outbound-publication state, and detach controls
+  only when bound.
 - Identity linking uses a minimal public Paperclip route reached from an ephemeral provider message or DM.
 - Private self-host relay configuration lives inside the channel endpoint; it is not a global infrastructure page.
-- Slack, Teams, Discord, Telegram, and GitHub are the initial supported set. Adapter capabilities determine whether Paperclip creates a native thread, binds an existing thread, or uses the stable conversation as the issue boundary.
+- Slack, Teams, Discord, Telegram, and GitHub are the initial supported set. Adapter capabilities determine whether
+  Paperclip creates a native thread, binds an existing thread, or uses the stable conversation as the issue boundary.
 
-The default audience is a company operator connecting and governing an agent. External participants see their native provider, not these configuration screens.
+The default audience is a company operator connecting and governing an agent. External participants see their native
+provider, not these configuration screens.
 
 ## 2. Cross-surface rules
 
@@ -28,11 +36,14 @@ The default audience is a company operator connecting and governing an agent. Ex
 - Always distinguish tool access from chat presence.
 - State who can trigger the agent, where, and as which Paperclip principal before activation.
 - Describe effective permissions; never imply that a provider membership grants Paperclip authority.
-- Put safe defaults first: root mention creates/opens a provider thread and one Paperclip issue, threaded replies continue without mentions, queued overlap, public milestones only, linked-user permissions, sponsored restricted guests, agent routes off.
+- Put safe defaults first: root mention creates/opens a provider thread and one Paperclip issue, threaded replies
+  continue without mentions, queued overlap, public milestones only, linked-user permissions, sponsored restricted
+  guests, agent routes off.
 - Hide unsupported configuration and show the provider fallback beside partially supported behavior.
 - Never display secrets after save. Show secret labels, source, last rotation, and health only.
 - Every failed setup or delivery state says what happened, whether work was accepted, and the next safe action.
-- Desktop uses the existing Paperclip primary and contextual sidebars. Mobile uses the existing drawer/header pattern with one full-width content column and 48px actions.
+- Desktop uses the existing Paperclip primary and contextual sidebars. Mobile uses the existing drawer/header pattern
+  with one full-width content column and 48px actions.
 
 ## 3. Screen specifications and annotations
 
@@ -82,9 +93,11 @@ Purpose: constrain where the bot can listen and explain root-mention-to-thread a
 
 1. Workspace/tenant identity is read-only after verification.
 2. Resource allowlist supports discovery plus exact external ids.
-3. On Slack, Discord, and compatible Teams channels, a root mention creates/opens a native thread and exactly one endpoint-owned Paperclip issue; later thread replies need no mention.
+3. On Slack, Discord, and compatible Teams channels, a root mention creates/opens a native thread and exactly one
+   endpoint-owned Paperclip issue; later thread replies need no mention.
 4. DM policy explains its task boundary and proactive-DM restriction.
-5. Example panel shows root mention, bot-created thread, threaded follow-up, and ignored fresh root message; mobile puts it in a disclosure.
+5. Example panel shows root mention, bot-created thread, threaded follow-up, and ignored fresh root message; mobile puts
+   it in a disclosure.
 
 ### 06 — People and permissions
 
@@ -122,7 +135,8 @@ Purpose: provide one comprehensible safety review and a real delivery test.
 
 1. Readback names agent, bot, workspace, resources, people policy, and behavior.
 2. Provider checks distinguish credential, signature, webhook, scope, and bot-membership health.
-3. Test message instructions verify root mention, provider-thread creation, one Paperclip issue, unmentioned threaded follow-up, and fresh-root silence.
+3. Test message instructions verify root mention, provider-thread creation, one Paperclip issue, unmentioned threaded
+   follow-up, and fresh-root silence.
 4. Activation control remains disabled until required checks pass.
 5. Managed provisioning notice is informational; BYO completion is sufficient.
 
@@ -160,7 +174,8 @@ Purpose: edit the policies chosen during setup with provider fallbacks visible.
 
 Purpose: inspect the external-thread-to-issue binding ledger and prove the one-thread/one-issue invariant.
 
-1. Rows show provider resource/thread, exactly one endpoint-owned Paperclip issue, participant count, subscription, and activity.
+1. Rows show provider resource/thread, exactly one endpoint-owned Paperclip issue, participant count, subscription, and
+   activity.
 2. Filters cover active, waiting, failed, detached, and DM conversations.
 3. Selection opens a detail panel with provider and Paperclip backlinks.
 4. Detach explains that history remains and future messages may create a new task.
@@ -220,28 +235,36 @@ Purpose: let private instances receive provider events without becoming publicly
 
 Purpose: prove the design generalizes beyond Slack and specify shared empty/error language.
 
-1. Provider taxonomy covers workspace apps, comment systems, bot tokens, Meta messaging, phone/iMessage, public social, email, and embedded web.
-2. Capability columns cover mentions/messages, stream/edit, cards/actions/modals, commands, emoji, files, DMs, and ephemeral responses.
+1. Provider taxonomy covers workspace apps, comment systems, bot tokens, Meta messaging, phone/iMessage, public social,
+   email, and embedded web.
+2. Capability columns cover mentions/messages, stream/edit, cards/actions/modals, commands, emoji, files, DMs, and
+   ephemeral responses.
 3. Setup patterns show which fields are generated from the reviewed adapter registry.
 4. Maturity states are experimental, preview, stable, unavailable, and revoked.
 5. UI states cover loading, empty, degraded, permission denied, unsupported fallback, rate limited, and dead letter.
 
 ## 4. Flow map
 
-`wireframes/flow.svg` connects discovery, method choice, the seven setup decisions, activation, endpoint management, agent view, task view, identity linking, relay setup, diagnostics, detach, and rebind. Solid arrows represent the primary operator path; dashed arrows represent identity, relay, failure, and detach branches.
+`wireframes/flow.svg` connects discovery, method choice, the seven setup decisions, activation, endpoint management,
+agent view, task view, identity linking, relay setup, diagnostics, detach, and rebind. Solid arrows represent the
+primary operator path; dashed arrows represent identity, relay, failure, and detach branches.
 
 ## 5. Copy and state defaults
 
 - Use **channel connection** for the Paperclip configuration and **bot identity** for the provider-visible account.
 - Use **external participant** for an unlinked provider human and **linked user** after confirmation.
 - Use **sponsored guest** only in permission explanations, not as the person's display name.
-- Default activation on thread-capable channels: “Mention this agent in the channel. It opens a thread and one Paperclip issue; continue in that thread without mentioning it again.”
-- Existing-thread activation: “Mention this agent in a GitHub issue, pull request, discussion, or another supported existing thread. That thread binds to one Paperclip issue.”
+- Default activation on thread-capable channels: “Mention this agent in the channel. It opens a thread and one Paperclip
+  issue; continue in that thread without mentioning it again.”
+- Existing-thread activation: “Mention this agent in a GitHub issue, pull request, discussion, or another supported
+  existing thread. That thread binds to one Paperclip issue.”
 - Conversation fallback: “This provider has no nested threads; this chat or topic is the Paperclip issue boundary.”
 - Default overlap: “Queue messages on this task.”
-- Default publication: acknowledgement, coarse safe milestones, final agent output, approved artifacts, and interactions; no reasoning trace.
+- Default publication: acknowledgement, coarse safe milestones, final agent output, approved artifacts, and
+  interactions; no reasoning trace.
 - Default board composer label: “Internal note”; explicit alternate: “Send to channel.”
-- Assignment denial: “This task belongs to the channel connection for {agent}. Detach it before assigning another agent.”
+- Assignment denial: “This task belongs to the channel connection for {agent}. Detach it before assigning another
+  agent.”
 - Guest governance denial: “Link your Paperclip account and use an authorized user, or open this action in Paperclip.”
 - Unsupported feature: name the text/link fallback rather than only saying “unsupported.”
 
@@ -254,7 +277,8 @@ Purpose: prove the design generalizes beyond Slack and specify shared empty/erro
 - All key state is expressed in text, not color.
 - Annotation red is review-only and not part of the proposed UI.
 - Provider icons are grayscale placeholders with visible text labels.
-- Long ids, timestamps, delivery ids, and secret labels use the eventual machine-value style; wireframes abbreviate them without presenting real secrets.
+- Long ids, timestamps, delivery ids, and secret labels use the eventual machine-value style; wireframes abbreviate them
+  without presenting real secrets.
 
 ## 7. Acceptance matrix
 
@@ -272,6 +296,9 @@ Every architecture capability has a visible place:
 - private self-host deployment: 18;
 - provider differences and edge states: 19.
 
-The initial launch matrix is Slack, Microsoft Teams, Discord, Telegram, and GitHub. Slack and Discord use root-mention thread creation; Teams uses that mode on channel surfaces with stable post/reply threads; GitHub binds an existing issue/PR/discussion thread; Telegram uses the stable chat/topic boundary.
+The initial launch matrix is Slack, Microsoft Teams, Discord, Telegram, and GitHub. Slack and Discord use root-mention
+thread creation; Teams uses that mode on channel surfaces with stable post/reply threads; GitHub binds an existing
+issue/PR/discussion thread; Telegram uses the stable chat/topic boundary.
 
-No external provider client is wireframed: those products own their UI. The package specifies the Paperclip surfaces and describes provider-visible behavior in annotations and examples.
+No external provider client is wireframed: those products own their UI. The package specifies the Paperclip surfaces and
+describes provider-visible behavior in annotations and examples.

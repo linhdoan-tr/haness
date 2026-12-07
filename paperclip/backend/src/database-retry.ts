@@ -1,21 +1,21 @@
 /** postgres.js transient connection codes, including wrapped Drizzle errors. */
 const transientDbConnectionCodes = new Set([
-  "CONNECT_TIMEOUT",
-  "CONNECTION_CLOSED",
-  "CONNECTION_ENDED",
-  "CONNECTION_DESTROYED",
+    "CONNECT_TIMEOUT",
+    "CONNECTION_CLOSED",
+    "CONNECTION_ENDED",
+    "CONNECTION_DESTROYED",
 ]);
 
 function hasDbConnectionErrorCode(error: unknown, matches: (code: string) => boolean): boolean {
-  for (let current: unknown = error; current instanceof Error; current = current.cause) {
-    const code = (current as { code?: unknown }).code;
-    if (typeof code === "string" && matches(code)) return true;
-  }
-  return false;
+    for (let current: unknown = error; current instanceof Error; current = current.cause) {
+        const code = (current as { code?: unknown }).code;
+        if (typeof code === "string" && matches(code)) return true;
+    }
+    return false;
 }
 
 export function isTransientDbConnectionError(error: unknown): boolean {
-  return hasDbConnectionErrorCode(error, (code) => transientDbConnectionCodes.has(code));
+    return hasDbConnectionErrorCode(error, (code) => transientDbConnectionCodes.has(code));
 }
 
 /**
@@ -24,7 +24,7 @@ export function isTransientDbConnectionError(error: unknown): boolean {
  * from the database or the network: the pool was ended locally.
  */
 export function isEndedDbPoolError(error: unknown): boolean {
-  return hasDbConnectionErrorCode(error, (code) => code === "CONNECTION_ENDED");
+    return hasDbConnectionErrorCode(error, (code) => code === "CONNECTION_ENDED");
 }
 
 /**
@@ -38,12 +38,12 @@ export function isEndedDbPoolError(error: unknown): boolean {
  * Persistent failures still propagate after three total attempts.
  */
 export async function retryIdempotentDatabaseOperation<T>(run: () => Promise<T>): Promise<T> {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await run();
-    } catch (error) {
-      if (attempt >= 2 || !isTransientDbConnectionError(error)) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+    for (let attempt = 0; ; attempt += 1) {
+        try {
+            return await run();
+        } catch (error) {
+            if (attempt >= 2 || !isTransientDbConnectionError(error)) throw error;
+            await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+        }
     }
-  }
 }

@@ -7,9 +7,9 @@
 // the OpenTelemetry bootstrap (`instrumentationReady`) as a side effect of
 // loading the Sentry gate, which this module avoids.
 
-import { existsSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import {existsSync, readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+import {dirname, join} from "node:path";
 
 /**
  * Read this package's own `peerDependencies`, so the exact-version gate
@@ -19,14 +19,14 @@ import { dirname, join } from "node:path";
  * skips the version check rather than blocking startup).
  */
 function readOwnPeerDependencies(): Record<string, string> {
-  try {
-    const pkgUrl = new URL("../package.json", import.meta.url);
-    const raw = readFileSync(pkgUrl, "utf8");
-    const parsed = JSON.parse(raw) as { peerDependencies?: Record<string, string> };
-    return parsed.peerDependencies ?? {};
-  } catch {
-    return {};
-  }
+    try {
+        const pkgUrl = new URL("../package.json", import.meta.url);
+        const raw = readFileSync(pkgUrl, "utf8");
+        const parsed = JSON.parse(raw) as { peerDependencies?: Record<string, string> };
+        return parsed.peerDependencies ?? {};
+    } catch {
+        return {};
+    }
 }
 
 /**
@@ -41,27 +41,27 @@ function readOwnPeerDependencies(): Record<string, string> {
  * matching `package.json` is found.
  */
 function readInstalledPackageVersion(packageName: string): string | null {
-  try {
-    const require = createRequire(import.meta.url);
-    let dir = dirname(require.resolve(packageName));
-    for (;;) {
-      const candidate = join(dir, "package.json");
-      if (existsSync(candidate)) {
-        const parsed = JSON.parse(readFileSync(candidate, "utf8")) as {
-          name?: unknown;
-          version?: unknown;
-        };
-        if (parsed.name === packageName) {
-          return typeof parsed.version === "string" ? parsed.version : null;
+    try {
+        const require = createRequire(import.meta.url);
+        let dir = dirname(require.resolve(packageName));
+        for (; ;) {
+            const candidate = join(dir, "package.json");
+            if (existsSync(candidate)) {
+                const parsed = JSON.parse(readFileSync(candidate, "utf8")) as {
+                    name?: unknown;
+                    version?: unknown;
+                };
+                if (parsed.name === packageName) {
+                    return typeof parsed.version === "string" ? parsed.version : null;
+                }
+            }
+            const parent = dirname(dir);
+            if (parent === dir) return null;
+            dir = parent;
         }
-      }
-      const parent = dirname(dir);
-      if (parent === dir) return null;
-      dir = parent;
+    } catch {
+        return null;
     }
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -83,40 +83,40 @@ function readInstalledPackageVersion(packageName: string): string | null {
  * `detail` instead and builds its own diagnostic line — see `sentry.ts`.
  */
 export function checkExactPeerVersions(
-  packageNames: readonly string[],
-  peerDependencies: Record<string, string> = readOwnPeerDependencies(),
+    packageNames: readonly string[],
+    peerDependencies: Record<string, string> = readOwnPeerDependencies(),
 ): { ok: true } | { ok: false; diagnostic: string; detail: unknown } {
-  const missing: string[] = [];
-  const mismatched: { name: string; installed: string; expected: string }[] = [];
+    const missing: string[] = [];
+    const mismatched: { name: string; installed: string; expected: string }[] = [];
 
-  for (const name of packageNames) {
-    const expected = peerDependencies[name];
-    const installed = readInstalledPackageVersion(name);
-    if (installed === null) {
-      missing.push(name);
-    } else if (expected && installed !== expected) {
-      mismatched.push({ name, installed, expected });
+    for (const name of packageNames) {
+        const expected = peerDependencies[name];
+        const installed = readInstalledPackageVersion(name);
+        if (installed === null) {
+            missing.push(name);
+        } else if (expected && installed !== expected) {
+            mismatched.push({name, installed, expected});
+        }
     }
-  }
 
-  if (missing.length === 0 && mismatched.length === 0) return { ok: true };
+    if (missing.length === 0 && mismatched.length === 0) return {ok: true};
 
-  const parts: string[] = [];
-  if (missing.length > 0) {
-    parts.push(`the @opentelemetry/* packages are not installed: ${missing.join(", ")}`);
-  }
-  if (mismatched.length > 0) {
-    const detail = mismatched
-      .map((m) => `${m.name}@${m.installed} (expected ${m.expected})`)
-      .join(", ");
-    parts.push(`a package is installed at an unsupported version: ${detail}`);
-  }
+    const parts: string[] = [];
+    if (missing.length > 0) {
+        parts.push(`the @opentelemetry/* packages are not installed: ${missing.join(", ")}`);
+    }
+    if (mismatched.length > 0) {
+        const detail = mismatched
+            .map((m) => `${m.name}@${m.installed} (expected ${m.expected})`)
+            .join(", ");
+        parts.push(`a package is installed at an unsupported version: ${detail}`);
+    }
 
-  return {
-    ok: false,
-    diagnostic:
-      `[paperclip] OTEL_EXPORTER_OTLP_ENDPOINT is set but ${parts.join("; and ")}. ` +
-      "Continuing without tracing.",
-    detail: { missing, mismatched },
-  };
+    return {
+        ok: false,
+        diagnostic:
+            `[paperclip] OTEL_EXPORTER_OTLP_ENDPOINT is set but ${parts.join("; and ")}. ` +
+            "Continuing without tracing.",
+        detail: {missing, mismatched},
+    };
 }

@@ -78,7 +78,8 @@ Guardrails:
 - use Better Auth for human users
 - start with email/password login only
 - no email confirmation requirement in V1
-- keep implementation structured so social/SSO providers can be added later without changing membership/permission semantics
+- keep implementation structured so social/SSO providers can be added later without changing membership/permission
+  semantics
 
 ## Auth and actor model
 
@@ -107,8 +108,10 @@ Bootstrap flow:
 
 1. If no `instance_admin` user exists for the deployment, instance is in `bootstrap_pending` state.
 2. CLI command `pnpm paperclipai auth bootstrap-ceo` creates a one-time CEO onboarding invite URL for that instance.
-3. `pnpm paperclipai onboard` runs this bootstrap check and prints the invite URL automatically when `bootstrap_pending`.
-4. Visiting the app while `bootstrap_pending` shows a blocking setup page with the exact CLI command to run (`pnpm paperclipai onboard`).
+3. `pnpm paperclipai onboard` runs this bootstrap check and prints the invite URL automatically when
+   `bootstrap_pending`.
+4. Visiting the app while `bootstrap_pending` shows a blocking setup page with the exact CLI command to run
+   (`pnpm paperclipai onboard`).
 5. Accepting that CEO invite creates the first admin user and exits bootstrap mode.
 
 Security rules:
@@ -135,12 +138,13 @@ Security rules:
 
 3. `invites`
 
-- `company_id`, `invite_type` (`company_join | bootstrap_ceo`), token hash, expires_at, invited_by, revoked_at, accepted_at
+- `company_id`, `invite_type` (`company_join | bootstrap_ceo`), token hash, expires_at, invited_by, revoked_at,
+  accepted_at
 - one-time share link (no pre-bound invite email)
 - `allowed_join_types` (`human | agent | both`) for `company_join` links
 - optional defaults payload keyed by join type:
-  - human defaults: initial permissions/membership role
-  - agent defaults: proposed role/title/adapter defaults
+    - human defaults: initial permissions/membership role
+    - agent defaults: proposed role/title/adapter defaults
 
 4. `principal_permission_grants`
 
@@ -154,19 +158,19 @@ Security rules:
 - `invite_id`, `company_id`, `request_type` (`human | agent`)
 - `status` (`pending_approval | approved | rejected`)
 - common review metadata:
-  - `request_ip`
-  - `approved_by_user_id`, `approved_at`, `rejected_by_user_id`, `rejected_at`
+    - `request_ip`
+    - `approved_by_user_id`, `approved_at`, `rejected_by_user_id`, `rejected_at`
 - human request fields:
-  - `requesting_user_id`, `request_email_snapshot`
+    - `requesting_user_id`, `request_email_snapshot`
 - agent request fields:
-  - `agent_name`, `adapter_type`, `capabilities`, `created_agent_id` nullable until approved
+    - `agent_name`, `adapter_type`, `capabilities`, `created_agent_id` nullable until approved
 - each consumed invite creates exactly one join request record after join type is selected
 
 6. `issues` extension
 
 - add `assignee_user_id` nullable
 - preserve single-assignee invariant with XOR check:
-  - exactly zero or one of `assignee_agent_id` / `assignee_user_id`
+    - exactly zero or one of `assignee_agent_id` / `assignee_user_id`
 
 ## Compatibility
 
@@ -208,8 +212,8 @@ Initial approach:
 
 - represent assignment scope as an allow rule over org hierarchy
 - examples:
-  - `subtree:<agentId>` (can assign into that manager subtree)
-  - `exclude:<agentId>` (cannot assign to protected roles, e.g., CEO)
+    - `subtree:<agentId>` (can assign into that manager subtree)
+    - `exclude:<agentId>` (cannot assign to protected roles, e.g., CEO)
 
 Enforcement:
 
@@ -250,13 +254,13 @@ Security rules:
 
 - join requests generate inbox alerts for eligible approvers (`joins:approve` or admin role)
 - alerts appear in both:
-  - global/company inbox feed
-  - dedicated pending-approvals UI
+    - global/company inbox feed
+    - dedicated pending-approvals UI
 - each alert includes approve/reject actions inline (no context switch required)
 - alert payload must include:
-  - requester email when `request_type=human`
-  - source IP
-  - request type (`human | agent`)
+    - requester email when `request_type=human`
+    - source IP
+    - request type (`human | agent`)
 
 ## Human inbox and agent-to-human delegation
 
@@ -284,7 +288,8 @@ Long-lived token policy:
 
 API additions (proposed):
 
-- `GET /companies/:companyId/inbox` (human actor scoped to self; includes task items + pending join approval alerts when authorized)
+- `GET /companies/:companyId/inbox` (human actor scoped to self; includes task items + pending join approval alerts when
+  authorized)
 - `POST /companies/:companyId/issues/:issueId/assign-user`
 - `POST /companies/:companyId/invites`
 - `GET /invites/:token` (invite landing payload with `allowed_join_types`)
@@ -318,7 +323,8 @@ API additions (proposed):
 
 ## Instance settings surface
 
-This plan introduces instance-level concerns (for example bootstrap state, instance admins, invite defaults, and token policy). There is no dedicated UI surface today.
+This plan introduces instance-level concerns (for example bootstrap state, instance admins, invite defaults, and token
+policy). There is no dedicated UI surface today.
 
 V1 approach:
 
@@ -367,8 +373,8 @@ V1 approach:
 
 - extend issue assignee model for human users
 - inbox API and UI for:
-  - task assignments
-  - pending join approval alerts with inline approve/reject actions
+    - task assignments
+    - pending join approval alerts with inline approve/reject actions
 - agent-to-human assignment flow with policy checks
 
 ## Phase 6: Agent self-join and token claim
@@ -381,7 +387,8 @@ V1 approach:
 
 1. `local_trusted` starts with no login and shows board UI immediately.
 2. `local_trusted` does not expose optional human login UX in V1.
-3. `local_trusted` local implicit actor can manage instance settings, invite links, join approvals, and permission grants.
+3. `local_trusted` local implicit actor can manage instance settings, invite links, join approvals, and permission
+   grants.
 4. `cloud_hosted` cannot start without auth configured.
 5. No request in `cloud_hosted` can mutate data without authenticated actor.
 6. If no initial admin exists, app shows bootstrap instructions with CLI command.
@@ -390,7 +397,8 @@ V1 approach:
 9. Invite delivery in V1 is copy-link only (no built-in email delivery).
 10. Share-link acceptance creates a pending join request; it does not grant immediate access.
 11. Pending join requests appear as inbox alerts with inline approve/reject actions.
-12. Admin review view includes join metadata before decision (human email when applicable, source IP, and agent metadata for agent requests).
+12. Admin review view includes join metadata before decision (human email when applicable, source IP, and agent metadata
+    for agent requests).
 13. Only approved join requests unlock access:
 
 - human: active company membership + permission grants

@@ -46,16 +46,16 @@ per invocation. Full positional equality passed in every iteration. Individual
 SQL shapes are unchanged; the benchmark saves statement counts, parameters, rows,
 and treatment `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` outside timed samples.
 
-| Agents / installation | Old median ms (range) | Batch median ms (range) | SQL calls old → batch | Target lookups old → batch |
-| --- | ---: | ---: | ---: | ---: |
-| 1 / company | 5.13 (4.53–7.45) | 4.82 (4.38–5.08) | 8 → 8 | 1 → 1 |
-| 1 / partial | 5.16 (4.01–5.54) | 5.26 (4.83–6.13) | 7 → 7 | 1 → 1 |
-| 8 / company | 231.79 (221.63–238.96) | 31.11 (24.79–35.86) | 344 → 43 | 64 → 8 |
-| 8 / partial | 128.84 (114.42–160.09) | 43.07 (39.36–45.69) | 126 → 42 | 22 → 8 |
-| 32 / company | 2,804.04 (2,516.50–4,928.42) | 77.19 (75.56–132.76) | 5,216 → 163 | 1,024 → 32 |
-| 32 / partial | 697.51 (676.38–732.57) | 73.92 (73.21–77.78) | 1,464 → 162 | 280 → 32 |
-| 100 / company | 24,753.29 (23,849.21–25,019.72) | 246.39 (234.94–278.72) | 50,300 → 503 | 10,000 → 100 |
-| 100 / partial | 6,338.58 (6,239.68–6,526.36) | 236.37 (228.40–288.54) | 13,075 → 502 | 2,575 → 100 |
+| Agents / installation |           Old median ms (range) | Batch median ms (range) | SQL calls old → batch | Target lookups old → batch |
+|-----------------------|--------------------------------:|------------------------:|----------------------:|---------------------------:|
+| 1 / company           |                5.13 (4.53–7.45) |        4.82 (4.38–5.08) |                 8 → 8 |                      1 → 1 |
+| 1 / partial           |                5.16 (4.01–5.54) |        5.26 (4.83–6.13) |                 7 → 7 |                      1 → 1 |
+| 8 / company           |          231.79 (221.63–238.96) |     31.11 (24.79–35.86) |              344 → 43 |                     64 → 8 |
+| 8 / partial           |          128.84 (114.42–160.09) |     43.07 (39.36–45.69) |              126 → 42 |                     22 → 8 |
+| 32 / company          |    2,804.04 (2,516.50–4,928.42) |    77.19 (75.56–132.76) |           5,216 → 163 |                 1,024 → 32 |
+| 32 / partial          |          697.51 (676.38–732.57) |     73.92 (73.21–77.78) |           1,464 → 162 |                   280 → 32 |
+| 100 / company         | 24,753.29 (23,849.21–25,019.72) |  246.39 (234.94–278.72) |          50,300 → 503 |               10,000 → 100 |
+| 100 / partial         |    6,338.58 (6,239.68–6,526.36) |  236.37 (228.40–288.54) |          13,075 → 502 |                2,575 → 100 |
 
 At 100 agents, returned Drizzle rows fell from 60,200 to 602 for company installs
 and from 15,475 to 526 for partial installs. The one-agent controls are neutral,
@@ -123,5 +123,6 @@ database fixtures failed to initialize. A separately isolated failing native
 runner case reproduced the same PostgreSQL startup failure. This is not a full
 local test pass; the critical connection suites use the disposable Docker
 provider described above, and the complete CI suite remains a separate gate.
-Final test/CI outcomes are recorded in [PR #17945](https://github.com/paperclipai/paperclip/pull/17945); this document does not
+Final test/CI outcomes are recorded in [PR #17945](https://github.com/paperclipai/paperclip/pull/17945); this document
+does not
 substitute for a final-head check or deployed acceptance.

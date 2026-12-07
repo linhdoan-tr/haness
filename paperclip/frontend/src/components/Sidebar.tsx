@@ -4,16 +4,15 @@ import { useCoordinatorWorkspaceEnabled } from "@/hooks/useCoordinatorWorkspaceE
 import {
   Inbox,
   ListChecks,
-  CircleCheck,
   Target,
   LayoutDashboard,
   DollarSign,
   History,
   Search,
-  SquarePen,
   Network,
   Boxes,
   Repeat,
+  Workflow,
   Layers,
   GitBranch,
   Package,
@@ -38,7 +37,6 @@ import { useAgentChatEnabled } from "@/hooks/useAgentChatEnabled";
 import { useAgentChatNavigation } from "@/hooks/useAgentChatNavigation";
 import { useResponsibilitiesEnabled } from "@/hooks/useResponsibilitiesEnabled";
 import { SidebarRecentTasks } from "./SidebarRecentTasks";
-import { useDialogActions } from "../context/DialogContext";
 import { useCompany } from "../context/CompanyContext";
 import { heartbeatsApi } from "../api/heartbeats";
 import { instanceSettingsApi } from "../api/instanceSettings";
@@ -59,7 +57,6 @@ export function Sidebar({ children }: { children?: ReactNode }) {
 }
 
 function ClassicSidebar({ children }: { children?: ReactNode }) {
-  const { openNewIssue } = useDialogActions();
   const { enabled: agentChatEnabled } = useAgentChatEnabled();
   const chatNavigation = useAgentChatNavigation();
   const unreadChatCount = chatNavigation.chats.data?.filter(chat => chat.isUnreadForMe).length ?? 0;
@@ -121,25 +118,26 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
   // pattern as showWorkspacesLink above).
   const conferenceRoomChatEnabled = experimentalSettings?.enableConferenceRoomChat === true;
   // Responsibilities (experimental) is home: it leads the primary group with
-  // Chat, Tasks and Inbox directly beneath it, and Dashboard moves down into
-  // Work. Hidden until the flag is known (no-flash, same as above).
+  // Chat and Inbox directly beneath it. Tasks remains in Workspace.
+  // Hidden until the flag is known (no-flash, same as above).
   const { enabled: responsibilitiesHome } = useResponsibilitiesEnabled();
 
   const chatItem = <SidebarNavItem to="/chats" label="Chat" icon={MessageCircle} badge={unreadChatCount} badgeLabel="unread chats" />;
   // Combined Inbox + Task List: Inbox is a view inside Tasks, so the
   // unread/failed-run badge rides on Tasks.
+  // Agent Tasks is the single task concept; the legacy /issues board is retired from nav.
   const tasksItem = combinedInboxTasks ? (
     <SidebarNavItem
-      to="/issues"
+      to="/agent-tasks"
       label="Tasks"
-      icon={CircleCheck}
+      icon={ListChecks}
       badge={inboxBadge.inbox}
       badgeLabel="unread"
       badgeTone={inboxBadge.failedRuns > 0 ? "danger" : "default"}
       alert={inboxBadge.failedRuns > 0}
     />
   ) : (
-    <SidebarNavItem to="/issues" label="Tasks" icon={CircleCheck} />
+    <SidebarNavItem to="/agent-tasks" label="Tasks" icon={ListChecks} />
   );
   const inboxItem = !combinedInboxTasks ? (
     <SidebarNavItem
@@ -180,21 +178,11 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
 
       <nav className={primarySidebarStyles.nav}>
         <div className={primarySidebarStyles.group}>
-          {/* New Task button aligned with nav items */}
-          <button
-            onClick={() => openNewIssue()}
-            data-slot="icon-button"
-            className="flex items-center gap-2.5 mx-2 rounded-lg px-2 py-1.5 pointer-coarse:py-1 text-(length:--text-compact) font-medium text-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-          >
-            <SquarePen className="h-4 w-4 shrink-0" />
-            <span className="truncate">New Task</span>
-          </button>
           <SidebarNavItem to="/search" label="Search" icon={Search} />
           {responsibilitiesHome ? (
             <>
               <SidebarNavItem to="/responsibilities" label="Dashboard" icon={Compass} />
               {agentChatEnabled ? chatItem : null}
-              {tasksItem}
               {inboxItem}
             </>
           ) : (
@@ -221,14 +209,14 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
           ) : null}
         </div>
 
-        <SidebarSection label="Work" collapsible={{ open: workOpen, onOpenChange: setWorkOpen }}>
+        <SidebarSection label="Workspace" collapsible={{ open: workOpen, onOpenChange: setWorkOpen }}>
           {/* Agent Chat: Chat leads the Work group as a single row — the
               agents you talk to live in the Chat surface's own secondary rail
               (ChatContextualSidebar), not in the primary nav. */}
+          {tasksItem}
           {responsibilitiesHome ? null : (
             <>
               {chatRail ? chatItem : null}
-              {tasksItem}
             </>
           )}
           {streamlinedUiEnabled ? (
@@ -238,6 +226,7 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
             </>
           ) : null}
           <SidebarNavItem to="/routines" label="Routines" icon={Repeat} />
+          <SidebarNavItem to="/workflows" label="Workflows" icon={Workflow} />
           <SidebarNavItem to="/artifacts" label="Artifacts" icon={Package} />
           {showCases ? (
             <SidebarNavItem to="/cases" label="Cases" icon={Layers} textBadge="beta" />

@@ -8,25 +8,25 @@ const STARTS_WITH_WHITESPACE = new RegExp(`^[${PYTHON_WHITESPACE}]`);
 const WORD_JOINER = "⁠";
 
 export function antigravityNativeCommands(blocks: readonly string[]): string[] {
-  const found: string[] = [];
-  if (blocks.some(text => new RegExp(PLAN_COMMAND).test(text))) found.push("plan");
-  const joined = blocks.join("").replace(PYTHON_STRIP, "");
-  if (joined === "/logout") found.push("logout");
-  if (joined.slice(0, 6).toLowerCase() === "/usage" && (joined.length === 6 || STARTS_WITH_WHITESPACE.test(joined.slice(6)))) found.push("usage");
-  return found;
+    const found: string[] = [];
+    if (blocks.some(text => new RegExp(PLAN_COMMAND).test(text))) found.push("plan");
+    const joined = blocks.join("").replace(PYTHON_STRIP, "");
+    if (joined === "/logout") found.push("logout");
+    if (joined.slice(0, 6).toLowerCase() === "/usage" && (joined.length === 6 || STARTS_WITH_WHITESPACE.test(joined.slice(6)))) found.push("usage");
+    return found;
 }
 
 export function neutralizeAntigravityNativeCommands(blocks: readonly string[]): string[] {
-  const result = blocks.map(text => text.replace(new RegExp(PLAN_COMMAND, "g"), `$1${WORD_JOINER}/`));
-  if (antigravityNativeCommands(result).length === 0) return result;
-  const index = result.findIndex(text => leadingWhitespace(text) < text.length);
-  if (index === -1) return result;
-  const text = result[index] as string;
-  const lead = leadingWhitespace(text);
-  result[index] = `${text.slice(0, lead)}${WORD_JOINER}${text.slice(lead)}`;
-  return result;
+    const result = blocks.map(text => text.replace(new RegExp(PLAN_COMMAND, "g"), `$1${WORD_JOINER}/`));
+    if (antigravityNativeCommands(result).length === 0) return result;
+    const index = result.findIndex(text => leadingWhitespace(text) < text.length);
+    if (index === -1) return result;
+    const text = result[index] as string;
+    const lead = leadingWhitespace(text);
+    result[index] = `${text.slice(0, lead)}${WORD_JOINER}${text.slice(lead)}`;
+    return result;
 }
 
 function leadingWhitespace(text: string): number {
-  return LEADING_WHITESPACE.exec(text)?.[0].length ?? 0;
+    return LEADING_WHITESPACE.exec(text)?.[0].length ?? 0;
 }

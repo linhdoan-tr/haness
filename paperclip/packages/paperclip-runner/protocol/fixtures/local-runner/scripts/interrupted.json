@@ -6,15 +6,27 @@
       "kind": "event",
       "event_type": "item.started",
       "item_id": "item_local_runner_long_command",
-      "payload": { "kind": "command", "text": "fake long-running command" }
+      "payload": {
+        "kind": "command",
+        "text": "fake long-running command"
+      }
     },
-    { "kind": "log", "stream": "stdout", "text": "waiting for interruption" },
-    { "kind": "await_interrupt" },
+    {
+      "kind": "log",
+      "stream": "stdout",
+      "text": "waiting for interruption"
+    },
+    {
+      "kind": "await_interrupt"
+    },
     {
       "kind": "event",
       "event_type": "item.failed",
       "item_id": "item_local_runner_long_command",
-      "payload": { "kind": "command", "message": "Interrupted by the operator." }
+      "payload": {
+        "kind": "command",
+        "message": "Interrupted by the operator."
+      }
     },
     {
       "kind": "result",
@@ -27,12 +39,18 @@
           "objectiveSatisfied": false,
           "criteria": [],
           "remainingWork": [
-            { "description": "Start a replacement turn.", "blocksCompletion": true }
+            {
+              "description": "Start a replacement turn.",
+              "blocksCompletion": true
+            }
           ]
         },
         "evidence": [],
         "verification": [
-          { "commandOrCheck": "turn interruption", "status": "passed" }
+          {
+            "commandOrCheck": "turn interruption",
+            "status": "passed"
+          }
         ],
         "attentionRequests": [],
         "artifacts": [],
@@ -43,7 +61,11 @@
         }
       }
     },
-    { "kind": "event", "event_type": "session.closed", "payload": {} },
+    {
+      "kind": "event",
+      "event_type": "session.closed",
+      "payload": {}
+    },
     {
       "kind": "terminal",
       "payload": {
@@ -53,6 +75,9 @@
         "reportedWorkDisposition": "yielded"
       }
     },
-    { "kind": "exit", "code": 130 }
+    {
+      "kind": "exit",
+      "code": 130
+    }
   ]
 }

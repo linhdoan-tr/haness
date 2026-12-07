@@ -10,22 +10,22 @@ to staging, and verified there in PostHog 483530: real IDs, server events
 inside session replays, no duplicates, self-hosted output unchanged.
 Production enablement is gated on the Phase 0 compliance checklist owner.
 
-| Item | Owner | State | Evidence / link |
-| --- | --- | --- | --- |
-| Phase 0 A: install ID stability + Cloud ingest URL source | subagent | done. Stacks run on Railway with a `/paperclip` volume (state.json persists), except `single-ephemeral` stacks (new ID each boot). Legacy three-service stacks had ephemeral disks, and 126 of 166 live staging stacks are unclaimed warm-pool stacks: this explains the ID churn. No supported way to read state.json per stack. Env vars are set by fleet `env_config` campaigns (drain + restart; fleet keys override per-stack). `PAPERCLIP_TELEMETRY_ENDPOINT` lives in the fleet managed-env store. Staging vs production: separate fleets, and `isCloudStagingInstance()` by host. Production admin returned 401 | paperclip-cloud `src/providers/railway.ts:515-521`, `src/fleet/campaigns.ts:5545-5558`, `src/registry/model.ts:1300-1310` |
-| Phase 0 B: compliance checklist status | subagent | done. Original finding (2026-11-17): Terms §8 and Privacy §2 promised anonymized telemetry, which blocked any production token; resolved the same day by paperclip-website#200 (see the policy and terms row below). Consent: EU/EEA/UK/Swiss banner shipped in #22186. Still open: no subprocessor list, no SOC 2 program, PostHog DPA status unknown. No automatic PostHog deletion, by decision | paperclip-website `web/app/terms/page.tsx:146-165`, `web/app/privacy/page.tsx:59-61` |
-| Phase 0 C: PostHog entitlements | coordinator | done: session replay available pay-as-you-go ($0 now); Group analytics add-on NOT enabled (needs Dotta; not blocking: events carry `stack_id`, and the history join uses link events, not group properties); product analytics projected $1,186 this period from 40.1M events, almost all OSS | PostHog billing page, 2026-11-17 |
-| Phase 1: server direct sender | subagent | merged 55b692d; live on staging | https://github.com/paperclipai/paperclip/pull/22006 |
-| Phase 2: browser analytics | subagent | merged 8172d27; live on staging | https://github.com/paperclipai/paperclip/pull/22012 |
-| Phase 2b: visitor IP through the proxy | coordinator | merged fa8bc78 | https://github.com/paperclipai/paperclip/pull/22052 |
-| Phase 2c: replay shows text, masks marked content (Dotta's decision) | subagent | merged b56f240; live on staging | https://github.com/paperclipai/paperclip/pull/22057 |
-| Phase 2d: `company_id` on background events | subagent | merged 2a43fe3; verified on staging | https://github.com/paperclipai/paperclip/pull/22183 |
-| Phase 2e: EU/EEA/UK/Swiss consent banner | subagent | merged 3c460f2 | https://github.com/paperclipai/paperclip/pull/22186 |
-| Policy and terms update (Phase 0 B gate) | subagent | done 2026-11-17: live at https://paperclip.ing/terms/ and https://paperclip.ing/privacy/ (self-hosted telemetry scoped as anonymized; Cloud usage data with real IDs disclosed) | https://github.com/paperclipai/paperclip-website/pull/200 |
-| Phase 3a: workspace-delete cleanup (paperclip-cloud) | coordinator | REVERTED by Dotta's decision (no automatic deletion): https://github.com/paperclipai/paperclip-cloud/pull/1604. It never ran. Original notes: merged b4ddeff; inert until `CLOUD_HARNESS_POSTHOG_PERSONAL_API_KEY_SECRET_REF` is set (scopes group:read, group:write, data_deletion:write; no person scopes). Limits: PostHog has no per-group delete (properties are cleared instead); event deletion uses the alpha Data Deletion API, which PostHog must enable for 483530, needs approval per request, max 5 active; no durable retry (2 in-process retries + audit record) | https://github.com/paperclipai/paperclip-cloud/pull/1603 |
-| Phase 3b: legacy link backfill script (telemetry-backend) | subagent | merged 9c9aaae, pagination fix a2c123d; staging run: 38 of 44 stacks linked | https://github.com/paperclipai/telemetry-backend/pull/148 |
-| Phase 4: staging rollout + verification | coordinator | done 2026-11-18. Staging fleet has the token, `environment=staging`, browser analytics and `TRUST_PROXY=100.64.0.0/10`. 24 h: 5,326 server events from 58 stacks, 0 duplicate uuids; 4,620 browser events, 91% with geo; browser and server events join on one person; replay shows chrome text and masks content | paperclip.staging.paperclip.app |
-| Phase 5: production rollout | coordinator | planned, waiting on Dotta's decisions | this doc, Phase 5 |
+| Item                                                                 | Owner       | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Evidence / link                                                                                                           |
+|----------------------------------------------------------------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| Phase 0 A: install ID stability + Cloud ingest URL source            | subagent    | done. Stacks run on Railway with a `/paperclip` volume (state.json persists), except `single-ephemeral` stacks (new ID each boot). Legacy three-service stacks had ephemeral disks, and 126 of 166 live staging stacks are unclaimed warm-pool stacks: this explains the ID churn. No supported way to read state.json per stack. Env vars are set by fleet `env_config` campaigns (drain + restart; fleet keys override per-stack). `PAPERCLIP_TELEMETRY_ENDPOINT` lives in the fleet managed-env store. Staging vs production: separate fleets, and `isCloudStagingInstance()` by host. Production admin returned 401 | paperclip-cloud `src/providers/railway.ts:515-521`, `src/fleet/campaigns.ts:5545-5558`, `src/registry/model.ts:1300-1310` |
+| Phase 0 B: compliance checklist status                               | subagent    | done. Original finding (2026-11-17): Terms §8 and Privacy §2 promised anonymized telemetry, which blocked any production token; resolved the same day by paperclip-website#200 (see the policy and terms row below). Consent: EU/EEA/UK/Swiss banner shipped in #22186. Still open: no subprocessor list, no SOC 2 program, PostHog DPA status unknown. No automatic PostHog deletion, by decision                                                                                                                                                                                                                      | paperclip-website `web/app/terms/page.tsx:146-165`, `web/app/privacy/page.tsx:59-61`                                      |
+| Phase 0 C: PostHog entitlements                                      | coordinator | done: session replay available pay-as-you-go ($0 now); Group analytics add-on NOT enabled (needs Dotta; not blocking: events carry `stack_id`, and the history join uses link events, not group properties); product analytics projected $1,186 this period from 40.1M events, almost all OSS                                                                                                                                                                                                                                                                                                                           | PostHog billing page, 2026-11-17                                                                                          |
+| Phase 1: server direct sender                                        | subagent    | merged 55b692d; live on staging                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | https://github.com/paperclipai/paperclip/pull/22006                                                                       |
+| Phase 2: browser analytics                                           | subagent    | merged 8172d27; live on staging                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | https://github.com/paperclipai/paperclip/pull/22012                                                                       |
+| Phase 2b: visitor IP through the proxy                               | coordinator | merged fa8bc78                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | https://github.com/paperclipai/paperclip/pull/22052                                                                       |
+| Phase 2c: replay shows text, masks marked content (Dotta's decision) | subagent    | merged b56f240; live on staging                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | https://github.com/paperclipai/paperclip/pull/22057                                                                       |
+| Phase 2d: `company_id` on background events                          | subagent    | merged 2a43fe3; verified on staging                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | https://github.com/paperclipai/paperclip/pull/22183                                                                       |
+| Phase 2e: EU/EEA/UK/Swiss consent banner                             | subagent    | merged 3c460f2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | https://github.com/paperclipai/paperclip/pull/22186                                                                       |
+| Policy and terms update (Phase 0 B gate)                             | subagent    | done 2026-11-17: live at https://paperclip.ing/terms/ and https://paperclip.ing/privacy/ (self-hosted telemetry scoped as anonymized; Cloud usage data with real IDs disclosed)                                                                                                                                                                                                                                                                                                                                                                                                                                         | https://github.com/paperclipai/paperclip-website/pull/200                                                                 |
+| Phase 3a: workspace-delete cleanup (paperclip-cloud)                 | coordinator | REVERTED by Dotta's decision (no automatic deletion): https://github.com/paperclipai/paperclip-cloud/pull/1604. It never ran. Original notes: merged b4ddeff; inert until `CLOUD_HARNESS_POSTHOG_PERSONAL_API_KEY_SECRET_REF` is set (scopes group:read, group:write, data_deletion:write; no person scopes). Limits: PostHog has no per-group delete (properties are cleared instead); event deletion uses the alpha Data Deletion API, which PostHog must enable for 483530, needs approval per request, max 5 active; no durable retry (2 in-process retries + audit record)                                         | https://github.com/paperclipai/paperclip-cloud/pull/1603                                                                  |
+| Phase 3b: legacy link backfill script (telemetry-backend)            | subagent    | merged 9c9aaae, pagination fix a2c123d; staging run: 38 of 44 stacks linked                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | https://github.com/paperclipai/telemetry-backend/pull/148                                                                 |
+| Phase 4: staging rollout + verification                              | coordinator | done 2026-11-18. Staging fleet has the token, `environment=staging`, browser analytics and `TRUST_PROXY=100.64.0.0/10`. 24 h: 5,326 server events from 58 stacks, 0 duplicate uuids; 4,620 browser events, 91% with geo; browser and server events join on one person; replay shows chrome text and masks content                                                                                                                                                                                                                                                                                                       | paperclip.staging.paperclip.app                                                                                           |
+| Phase 5: production rollout                                          | coordinator | planned, waiting on Dotta's decisions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | this doc, Phase 5                                                                                                         |
 
 ### Continuous deployment rule
 
@@ -90,14 +90,14 @@ reverted (paperclip-cloud#1604); it never ran.
 
 ## How each existing event is built today
 
-| PostHog field | Built by the backend as |
-| --- | --- |
-| `event` | Client event name, unchanged |
-| `timestamp` | Client `occurredAt` |
-| `distinct_id` | `HMAC-SHA256(LOADER_POSTHOG_ID_HASH_SECRET, "posthog:v1:install_id:" + sha256(rawInstallId))` |
-| Dimensions | Client dimensions after enum fallback normalization. `agent_id` is HMAC-hashed by the backend; `task_id` and private source refs are salted-hashed on the client (`hashPrivateRef`) |
-| Metadata | `app`, `schema_version`, `source`, `deployment_source`, `version`, `event_date`, `hour`, `ingested_at`, `normalized_properties` |
-| Flags | `$process_person_profile: false`, location lookup off |
+| PostHog field | Built by the backend as                                                                                                                                                             |
+|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `event`       | Client event name, unchanged                                                                                                                                                        |
+| `timestamp`   | Client `occurredAt`                                                                                                                                                                 |
+| `distinct_id` | `HMAC-SHA256(LOADER_POSTHOG_ID_HASH_SECRET, "posthog:v1:install_id:" + sha256(rawInstallId))`                                                                                       |
+| Dimensions    | Client dimensions after enum fallback normalization. `agent_id` is HMAC-hashed by the backend; `task_id` and private source refs are salted-hashed on the client (`hashPrivateRef`) |
+| Metadata      | `app`, `schema_version`, `source`, `deployment_source`, `version`, `event_date`, `hour`, `ingested_at`, `normalized_properties`                                                     |
+| Flags         | `$process_person_profile: false`, location lookup off                                                                                                                               |
 
 `rawInstallId` is a random UUID that the server creates on first boot and
 stores in `<instance root>/telemetry/state.json`. That anonymization exists for
@@ -108,15 +108,15 @@ and needs real IDs instead.
 
 ### Real IDs from now on
 
-| What | PostHog field | Value |
-| --- | --- | --- |
-| Workspace | group `workspace`, key | Raw stack ID (`PAPERCLIP_CLOUD_STACK_ID`), the same key on server and browser |
-| Workspace properties | `$groupidentify` | stack slug, primary host, plan, created_at |
-| Person (browser) | `distinct_id` via `identify()` | Paperclip user ID |
-| Person properties | `$set` | email, name (decided 2026-11-17). Set only on the person profile, never on event properties, so deleting the person removes them |
-| Server events | `distinct_id` | Acting user ID when a person triggered it; otherwise `workspace:<stackId>` |
-| Server events | properties | `stack_id`, `environment` (from `PAPERCLIP_POSTHOG_ENVIRONMENT`, required), `user_id` (when known), raw `agent_id`, raw `task_id`, `company_id` |
-| Browser to server link | `$session_id`, `$window_id` | Sent by posthog-js tracing headers on API requests and copied onto server events triggered by that request |
+| What                   | PostHog field                  | Value                                                                                                                                           |
+|------------------------|--------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| Workspace              | group `workspace`, key         | Raw stack ID (`PAPERCLIP_CLOUD_STACK_ID`), the same key on server and browser                                                                   |
+| Workspace properties   | `$groupidentify`               | stack slug, primary host, plan, created_at                                                                                                      |
+| Person (browser)       | `distinct_id` via `identify()` | Paperclip user ID                                                                                                                               |
+| Person properties      | `$set`                         | email, name (decided 2026-11-17). Set only on the person profile, never on event properties, so deleting the person removes them                |
+| Server events          | `distinct_id`                  | Acting user ID when a person triggered it; otherwise `workspace:<stackId>`                                                                      |
+| Server events          | properties                     | `stack_id`, `environment` (from `PAPERCLIP_POSTHOG_ENVIRONMENT`, required), `user_id` (when known), raw `agent_id`, raw `task_id`, `company_id` |
+| Browser to server link | `$session_id`, `$window_id`    | Sent by posthog-js tracing headers on API requests and copied onto server events triggered by that request                                      |
 
 Server events with no acting person keep `$process_person_profile: false`, so
 `workspace:<stackId>` never turns into a fake person. Events a user triggers
@@ -135,7 +135,7 @@ join does not depend on the paid Group analytics add-on (group properties are
 not stored without it):
 
 - On startup the server sends one `cloud.workspace_started` event with
-  `stack_id` and `install_hash` = sha256(raw install ID). That value is not
+  `stack_id` and `install_hash` = sha256 (raw install ID). That value is not
   secret; it is the canonical install ID the collector already computes.
 - A one-time operator script (in `telemetry-backend`, which owns the hashing)
   reads distinct `(stack_id, install_hash)` pairs from those events, computes
@@ -183,26 +183,26 @@ the collector or directly to PostHog, never both.
 ### Phase 0: confirm and decide (no code)
 
 - [ ] Compliance checklist (owner: whoever owns Cloud compliance; not legal
-      advice):
-  - Privacy policy names PostHog as a processor and covers product analytics
-    and session recording.
-  - PostHog data processing agreement signed. The US region relies on Standard
-    Contractual Clauses or the EU–US Data Privacy Framework for EU users.
-  - Consent approach for EU visitors: a banner, or cookieless mode until the
-    visitor consents.
-  - PostHog access goes through SSO, least privilege, and limited access to
-    replays. Retention periods set. PostHog added to the SOC 2 vendor list.
+  advice):
+    - Privacy policy names PostHog as a processor and covers product analytics
+      and session recording.
+    - PostHog data processing agreement signed. The US region relies on Standard
+      Contractual Clauses or the EU–US Data Privacy Framework for EU users.
+    - Consent approach for EU visitors: a banner, or cookieless mode until the
+      visitor consents.
+    - PostHog access goes through SSO, least privilege, and limited access to
+      replays. Retention periods set. PostHog added to the SOC 2 vendor list.
 - [x] Check whether install IDs survive redeploys on Cloud. Result: mostly
-      yes now, but historically no (see the state table).
+  yes now, but historically no (see the state table).
 - [ ] Find where Cloud stacks get the Cloud ingest URL (`V2_CLOUD_INGEST_PATH`);
-      it is not in `paperclip-cloud` source. The direct sender replaces it.
+  it is not in `paperclip-cloud` source. The direct sender replaces it.
 - [ ] Check the PostHog plan for group analytics (paid add-on) and session
-      replay quotas.
+  replay quotas.
 
 ### Phase 1: server sends directly on Cloud (paperclip repo, one PR)
 
-- Add a direct sending path to `TelemetryClient`. When the server is Cloud
-  (`isCloudManagedInstance()`) and `PAPERCLIP_POSTHOG_PROJECT_TOKEN` is set,
+- Add a direct sending path to `TelemetryClient`. When the server is Cloud (`isCloudManagedInstance()`) and
+  `PAPERCLIP_POSTHOG_PROJECT_TOKEN` is set,
   batches go to PostHog through `posthog-node` (loaded with dynamic `import()`,
   so self-hosted installs never load it). Otherwise behavior is unchanged.
 - On the direct path, ID dimensions are raw (`agent_id`, `task_id`, user and
@@ -213,8 +213,8 @@ the collector or directly to PostHog, never both.
   working.
 - Keep `deployment_source: "cloud"`, `app`, `version`, `schema_version` and
   `source`, so filters built on today's properties keep working.
-- Request context: an Express middleware reads posthog-js tracing headers
-  (`X-POSTHOG-SESSION-ID`, `X-POSTHOG-WINDOW-ID`). Only on Cloud, it stores
+- Request context: an Express middleware reads posthog-js tracing headers (`X-POSTHOG-SESSION-ID`,
+  `X-POSTHOG-WINDOW-ID`). Only on Cloud, it stores
   them in request-scoped context so events emitted during that request carry
   `$session_id` and `$window_id`. It ignores `X-POSTHOG-DISTINCT-ID`. The
   acting user always comes from the authenticated request.
@@ -226,15 +226,14 @@ the collector or directly to PostHog, never both.
 - Flush on shutdown so deploy restarts don't drop queued events.
 - Kill switch: `PAPERCLIP_POSTHOG_DIRECT=0` sends through the collector again.
 - Tests:
-  - Self-hosted installs (no Cloud env) never import `posthog-node`, keep
-    posting to `/ingest`, and still hash private refs.
-  - On Cloud: real IDs and the workspace group on every event.
-  - On Cloud: a private repo `source_ref` stays hashed
-    (`source_ref_hashed: true`).
-  - `cloud.workspace_started` reaches the PostHog sender with `stack_id` and
-    `install_hash`. `install_hash` appears on no other event.
-  - No double sending: one batch goes to exactly one sender.
-  - Session headers are ignored on self-hosted installs.
+    - Self-hosted installs (no Cloud env) never import `posthog-node`, keep
+      posting to `/ingest`, and still hash private refs.
+    - On Cloud: real IDs and the workspace group on every event.
+    - On Cloud: a private repo `source_ref` stays hashed (`source_ref_hashed: true`).
+    - `cloud.workspace_started` reaches the PostHog sender with `stack_id` and
+      `install_hash`. `install_hash` appears on no other event.
+    - No double sending: one batch goes to exactly one sender.
+    - Session headers are ignored on self-hosted installs.
 
 ### Phase 2: browser analytics on Cloud (paperclip repo, one PR)
 
@@ -248,10 +247,10 @@ the collector or directly to PostHog, never both.
   when it receives a token. This keeps cold loads in the OSS and Cloud bundles
   as fast as they are today.
 - `posthog.init` settings:
-  - pageviews on history changes, pageleave, autocapture, web vitals, heatmaps
-  - `person_profiles: "identified_only"`
-  - tracing headers on our own API host only
-  - every event also gets `deployment_source: "cloud"` and `environment`
+    - pageviews on history changes, pageleave, autocapture, web vitals, heatmaps
+    - `person_profiles: "identified_only"`
+    - tracing headers on our own API host only
+    - every event also gets `deployment_source: "cloud"` and `environment`
 - After sign-in: `identify(userId, props)` and
   `group("workspace", stackId, props)`. On sign-out: `reset()`.
 - Session replay is on. All inputs and all text are masked by default. Only UI
@@ -287,13 +286,13 @@ the collector or directly to PostHog, never both.
 ### Phase 4: rollout
 
 1. Staging stacks first, for 24 hours:
-   - Events show real IDs.
-   - Each stack sends `cloud.workspace_started` with `install_hash`. After
-     the backfill, `cloud.workspace_legacy_link` events join pre-switch
-     events to their stack.
-   - Server events triggered from the UI show up in that user's session replay.
-   - No duplicate uuids.
-   - Per-hour counts are within normal variance.
+    - Events show real IDs.
+    - Each stack sends `cloud.workspace_started` with `install_hash`. After
+      the backfill, `cloud.workspace_legacy_link` events join pre-switch
+      events to their stack.
+    - Server events triggered from the UI show up in that user's session replay.
+    - No duplicate uuids.
+    - Per-hour counts are within normal variance.
 2. Production, by turning on direct sending through fleet config. No Paperclip
    release is needed to switch back.
 3. In PostHog, set the project's internal/test filter to exclude
@@ -311,16 +310,16 @@ each step is verified before the next one starts.
 #### Prerequisites
 
 - [ ] Production release gate: see the release gate table in "Revised plan"
-      below (the single list of required PRs and what each enables).
+  below (the single list of required PRs and what each enables).
 - [ ] Dotta signs in to `admin.paperclip.app` in the coordinator's browser
-      pane (the coordinator has no production admin access).
+  pane (the coordinator has no production admin access).
 - [x] Decision: consent approach for browser analytics (Stage B). Dotta chose
-      option 1, the EU/UK consent banner (2026-11-18), merged in #22186. It
-      must be live on every production stack before Stage B is staged.
+  option 1, the EU/UK consent banner (2026-11-18), merged in #22186. It
+  must be live on every production stack before Stage B is staged.
 - [ ] PostHog: set a billing limit on Session replay before Stage B, so a
-      spike cannot run up the bill.
+  spike cannot run up the bill.
 - [ ] PostHog: set the project's internal/test account filter to exclude
-      `environment = staging`.
+  `environment = staging`.
 
 #### Revised plan: stage settings for the team's deploys (Dotta, 2026-11-18)
 
@@ -333,13 +332,13 @@ a canary first" mechanics of Steps 1 and 4 below. Steps 2, 3 and 5 still apply.
 
 Release gate (each PR and what it enables on a stack):
 
-| PR | Enables |
-| --- | --- |
-| #22006 | Server events straight to PostHog (needs the token) |
-| #22183 | `company_id` on background server events |
-| #22012 | Browser analytics and replay (needs the browser flag) |
-| #22052 | Visitor location through the `/_ph` proxy |
-| #22057 | Replay shows interface text and masks marked content |
+| PR     | Enables                                                     |
+|--------|-------------------------------------------------------------|
+| #22006 | Server events straight to PostHog (needs the token)         |
+| #22183 | `company_id` on background server events                    |
+| #22012 | Browser analytics and replay (needs the browser flag)       |
+| #22052 | Visitor location through the `/_ph` proxy                   |
+| #22057 | Replay shows interface text and masks marked content        |
 | #22186 | EU/EEA/UK/Swiss consent banner before any browser analytics |
 
 Harness check (anyone can run it; `/healthz` is public, the 401 in the state
@@ -396,8 +395,8 @@ waits for #22186 for exactly this reason.
 When the production app release that contains this work rolls out, stacks
 with staged settings start sending analytics on their new deployment:
 
-- Stage A: server events go straight to PostHog with real IDs
-  (`environment=production`) instead of through the collector. Self-hosted
+- Stage A: server events go straight to PostHog with real IDs (`environment=production`) instead of through the
+  collector. Self-hosted
   installs are unaffected.
 - Stage B (only once staged, after a deploy containing #22186 has finished on
   every production stack): browser analytics
@@ -410,6 +409,7 @@ Canary checks are in steps 2 and 4 above.
 
 Rollback (each one is an `env_config` campaign; without `applyOnNextDeploy`
 it restarts the targets, with it the change waits for the next deploy):
+
 - Server events back to the collector: `PAPERCLIP_POSTHOG_DIRECT=0`.
 - Browser analytics off: remove `PAPERCLIP_POSTHOG_BROWSER_ENABLED` (removal
   cannot use `applyOnNextDeploy`).
@@ -473,32 +473,32 @@ Decided: option 1 (Dotta, 2026-11-18). The options considered:
 ## Success criteria
 
 - [ ] The Web analytics and Product analytics pages for 483530 show Cloud
-      visitors, sessions, pages and countries, and no self-hosted traffic.
+  visitors, sessions, pages and countries, and no self-hosted traffic.
 - [ ] Given a user ID or stack ID, you can find that user's or workspace's
-      events, sessions and replays in PostHog, including server events from
-      their session.
+  events, sessions and replays in PostHog, including server events from
+  their session.
 - [ ] For workspaces that existed before the switch, pre-switch events can be
-      joined to the workspace through `cloud.workspace_legacy_link` events.
+  joined to the workspace through `cloud.workspace_legacy_link` events.
 - [ ] No signing key is stored anywhere in Cloud infrastructure.
 - [ ] No duplicate events. Server event uuids are derived from a stable
-      per-event key (the same formula the loader uses), so
-      `count() = uniq(uuid)` for Cloud server events on cutover day detects a
-      double send. Per-event, per-hour counts also stay within the
-      pre-cutover baseline.
+  per-event key (the same formula the loader uses), so
+  `count() = uniq(uuid)` for Cloud server events on cutover day detects a
+  double send. Per-event, per-hour counts also stay within the
+  pre-cutover baseline.
 - [ ] Self-hosted traffic is unchanged in volume, shape and anonymization.
-      Self-hosted builds never load `posthog-node` or `posthog-js`.
+  Self-hosted builds never load `posthog-node` or `posthog-js`.
 - [ ] Session replays play back with customer content masked.
 - [ ] Cold load time on Cloud is not measurably worse (before/after numbers).
 
 ## Risks and mitigations
 
-| Risk | Mitigation |
-| --- | --- |
-| Real IDs leak into the OSS path | Direct-path-only code branch; tests that self-hosted output stays hashed |
-| Install IDs weren't stable on Cloud | History joins through `cloud.workspace_legacy_link` events; new events use the stack ID, which is stable |
-| Customer content or pasted secrets show up in replays or autocapture | Mask all inputs and content areas by default; exclude credential fields; review sample replays before production |
-| A deletion request leaves PII behind | Email and name only on person profiles; deletion requests are handled explicitly by a person |
-| An enterprise customer forbids recording | Per-workspace replay and analytics switch |
-| Tracing headers spoofed by a client | Used only to link to a session, never to authorize; acting user comes from the authenticated request, not the header |
-| Ad blockers drop browser events | First-party reverse proxy |
-| Events lost on deploy restarts | Flush on shutdown; posthog-node retries |
+| Risk                                                                 | Mitigation                                                                                                           |
+|----------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| Real IDs leak into the OSS path                                      | Direct-path-only code branch; tests that self-hosted output stays hashed                                             |
+| Install IDs weren't stable on Cloud                                  | History joins through `cloud.workspace_legacy_link` events; new events use the stack ID, which is stable             |
+| Customer content or pasted secrets show up in replays or autocapture | Mask all inputs and content areas by default; exclude credential fields; review sample replays before production     |
+| A deletion request leaves PII behind                                 | Email and name only on person profiles; deletion requests are handled explicitly by a person                         |
+| An enterprise customer forbids recording                             | Per-workspace replay and analytics switch                                                                            |
+| Tracing headers spoofed by a client                                  | Used only to link to a session, never to authorize; acting user comes from the authenticated request, not the header |
+| Ad blockers drop browser events                                      | First-party reverse proxy                                                                                            |
+| Events lost on deploy restarts                                       | Flush on shutdown; posthog-node retries                                                                              |

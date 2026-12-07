@@ -13,25 +13,26 @@
  * SO_PEERCRED mechanism is required and its result is the authoritative peer
  * identity. Missing or invalid credentials fail closed.
  */
-import type { Socket } from "node:net";
-import type { PeerCredentials } from "./types.js";
+import type {Socket} from "node:net";
+import type {PeerCredentials} from "./types.js";
 
 export interface PeerResolverConfig {
-  /** Native SO_PEERCRED reader; returns null only when credentials are unavailable. */
-  soPeercred: (socket: Socket) => PeerCredentials | null;
+    /** Native SO_PEERCRED reader; returns null only when credentials are unavailable. */
+    soPeercred: (socket: Socket) => PeerCredentials | null;
 }
 
-export class PeerResolutionError extends Error {}
+export class PeerResolutionError extends Error {
+}
 
 export function createPeerResolver(config: PeerResolverConfig) {
-  return (socket: Socket): PeerCredentials => {
-    const native = config.soPeercred(socket);
-    if (native) {
-      if (![native.uid, native.gid, native.pid].every((value) => Number.isInteger(value) && value >= 0)) {
-        throw new PeerResolutionError("native peer credentials are invalid");
-      }
-      return native;
-    }
-    throw new PeerResolutionError("native peer credentials are unavailable");
-  };
+    return (socket: Socket): PeerCredentials => {
+        const native = config.soPeercred(socket);
+        if (native) {
+            if (![native.uid, native.gid, native.pid].every((value) => Number.isInteger(value) && value >= 0)) {
+                throw new PeerResolutionError("native peer credentials are invalid");
+            }
+            return native;
+        }
+        throw new PeerResolutionError("native peer credentials are unavailable");
+    };
 }

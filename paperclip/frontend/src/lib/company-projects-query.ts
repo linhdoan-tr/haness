@@ -1,11 +1,11 @@
-import { queryOptions } from "@tanstack/react-query";
-import type { Project } from "@paperclipai/shared";
-import { projectsApi } from "@/api/projects";
-import { queryKeys } from "@/lib/queryKeys";
+import {queryOptions} from "@tanstack/react-query";
+import type {Project} from "@paperclipai/shared";
+import {projectsApi} from "@/api/projects";
+import {queryKeys} from "@/lib/queryKeys";
 
 /** Active projects are exactly those the server would return without `includeArchived`. */
 export function selectActiveProjects(projects: Project[]): Project[] {
-  return projects.filter((project) => !project.archivedAt);
+    return projects.filter((project) => !project.archivedAt);
 }
 
 /**
@@ -16,11 +16,11 @@ export function selectActiveProjects(projects: Project[]): Project[] {
  * `queryKeys.projects.all(companyId)` invalidation still reaches it.
  */
 export function companyProjectsQuery(companyId: string, opts: { includeArchived?: boolean } = {}) {
-  const base = {
-    queryKey: queryKeys.projects.list(companyId, { includeArchived: true }),
-    queryFn: () => projectsApi.list(companyId, { includeArchived: true }),
-  };
-  return opts.includeArchived
-    ? queryOptions(base)
-    : queryOptions({ ...base, select: selectActiveProjects });
+    const base = {
+        queryKey: queryKeys.projects.list(companyId, {includeArchived: true}),
+        queryFn: () => projectsApi.list(companyId, {includeArchived: true}),
+    };
+    return opts.includeArchived
+        ? queryOptions(base)
+        : queryOptions({...base, select: selectActiveProjects});
 }

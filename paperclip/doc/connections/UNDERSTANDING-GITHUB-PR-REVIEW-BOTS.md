@@ -42,12 +42,12 @@ whether anything has changed.
 
 Here are the notifications involved:
 
-| What happens on GitHub | Webhook received by Paperclip |
-| --- | --- |
-| Someone comments on an issue or in a PR's main conversation | `issue_comment` |
-| Someone comments in an inline PR review thread | `pull_request_review_comment` |
-| Someone opens a PR | `pull_request`, with action `opened` |
-| Someone pushes new commits to an existing PR | `pull_request`, with action `synchronize` |
+| What happens on GitHub                                      | Webhook received by Paperclip             |
+|-------------------------------------------------------------|-------------------------------------------|
+| Someone comments on an issue or in a PR's main conversation | `issue_comment`                           |
+| Someone comments in an inline PR review thread              | `pull_request_review_comment`             |
+| Someone opens a PR                                          | `pull_request`, with action `opened`      |
+| Someone pushes new commits to an existing PR                | `pull_request`, with action `synchronize` |
 
 For example, you write `@your-bot please review this PR`. GitHub sends the comment
 to the App's webhook, and Paperclip recognizes an authorized request in its
@@ -135,14 +135,14 @@ check on the PR. The comment explains the result to a person. The check gives
 GitHub a result its rules can use. The check is attached to the exact commit
 the agent reviewed.
 
-| Review situation | What the check reports |
-| --- | --- |
-| Waiting for the agent | Queued |
-| Agent is reviewing | In progress |
-| Complete assessment meets the threshold | Success |
-| Complete assessment falls below the threshold | Failure |
-| Incomplete assessment or execution that cannot finish | A non-passing result requiring attention |
-| Complete assessment in report-only mode | Neutral; a low score does not fail the check |
+| Review situation                                      | What the check reports                       |
+|-------------------------------------------------------|----------------------------------------------|
+| Waiting for the agent                                 | Queued                                       |
+| Agent is reviewing                                    | In progress                                  |
+| Complete assessment meets the threshold               | Success                                      |
+| Complete assessment falls below the threshold         | Failure                                      |
+| Incomplete assessment or execution that cannot finish | A non-passing result requiring attention     |
+| Complete assessment in report-only mode               | Neutral; a low score does not fail the check |
 
 The threshold defaults to 5/5 and can be set from 1–5. An incomplete assessment
 cannot pass. Report-only mode is useful for feedback without enforcing a score;
@@ -178,7 +178,8 @@ A typical setup is:
 2. Open the repository's **Settings → Rules → Rulesets**.
 3. Create or edit a branch ruleset targeting the branch you merge into, such as `main`.
 4. Enable **Require status checks to pass** and add **Paperclip Review**.
-5. Select the bot App as the expected source where available, so a result from a different integration does not satisfy the requirement.
+5. Select the bot App as the expected source where available, so a result from a different integration does not satisfy
+   the requirement.
 6. Set the ruleset's enforcement to **Active** and choose bypass permissions deliberately.
 
 A classic branch-protection rule can also require the check. Organization rules
@@ -196,8 +197,8 @@ manual initiation step; it does not make the merge rule stronger.
 
 If nobody triggers a required review, the missing result prevents merging for
 users subject to the rule. If the connector receives a PR event but automatic
-execution is disallowed under its configured rating policy, it can publish
-**Authorized manual review required**. An authorized mention can then start the
+execution is disallowed under its configured rating policy, it can publish **Authorized manual review required**. An
+authorized mention can then start the
 review.
 
 GitHub plan and repository visibility affect whether these rules are available.
@@ -213,12 +214,12 @@ We can now put the two behavior choices next to each other. This is why
 “the bot reviews PRs” does not, by itself, tell you whether it runs automatically
 or whether its result is mandatory:
 
-| Review trigger | GitHub requires Paperclip Review? | What happens |
-| --- | --- | --- |
-| Mentions only | No | Optional review when someone asks. Its failing check alone does not block merging. |
-| Automatic | No | Automatic feedback. Its failing check alone does not block merging. |
-| Mentions only | Yes | Merging waits until someone requests a review and the required check passes. |
-| Automatic | Yes | Reviews run automatically. Merging waits for the required check to pass. |
+| Review trigger | GitHub requires Paperclip Review? | What happens                                                                       |
+|----------------|-----------------------------------|------------------------------------------------------------------------------------|
+| Mentions only  | No                                | Optional review when someone asks. Its failing check alone does not block merging. |
+| Automatic      | No                                | Automatic feedback. Its failing check alone does not block merging.                |
+| Mentions only  | Yes                               | Merging waits until someone requests a review and the required check passes.       |
+| Automatic      | Yes                               | Reviews run automatically. Merging waits for the required check to pass.           |
 
 Other repository rules, including formal review requirements, may independently
 block a merge in any of these scenarios.
@@ -280,8 +281,8 @@ comment-only reviews. These participate in GitHub's review policies, which are
 separate from required status checks.
 
 This is another place where the word “review” can be confusing. We have been
-talking about an agent assessing code and producing a check. Clicking GitHub's
-**Approve** button—or having a bot perform that action through the API—is a
+talking about an agent assessing code and producing a check. Clicking GitHub's **Approve** button—or having a bot
+perform that action through the API—is a
 separate operation.
 
 You may want the agent's assessment to be mandatory while still reserving
@@ -290,11 +291,11 @@ review lets you express both expectations.
 
 Three things can therefore appear on the same PR:
 
-| Item | What it means |
-| --- | --- |
-| A summary comment saying “5/5” | The bot's explanation of its assessment. |
-| A successful **Paperclip Review** check | The validated assessment satisfied the configured rating policy for that commit. |
-| A formal **Approved** review | The bot explicitly performed GitHub's approval action under separately enabled permissions. |
+| Item                                    | What it means                                                                               |
+|-----------------------------------------|---------------------------------------------------------------------------------------------|
+| A summary comment saying “5/5”          | The bot's explanation of its assessment.                                                    |
+| A successful **Paperclip Review** check | The validated assessment satisfied the configured rating policy for that commit.            |
+| A formal **Approved** review            | The bot explicitly performed GitHub's approval action under separately enabled permissions. |
 
 A 5/5 does not automatically submit a formal approval. A formal approval does
 not turn a failing check green. Neither replaces other required checks or human
@@ -311,7 +312,8 @@ See [GitHub's protected-branch and review requirements](https://docs.github.com/
 - Install the App on the intended repositories and enable them in Paperclip.
 - Enable reviews on new PRs and updated commits, plus authorized repeat mentions.
 - Set the minimum score to 5/5.
-- In GitHub, require **Paperclip Review** for the target branch, using the bot App as its expected source where available.
+- In GitHub, require **Paperclip Review** for the target branch, using the bot App as its expected source where
+  available.
 - Keep formal bot approvals off unless you specifically want that separate action.
 - Configure any human approval requirements independently.
 

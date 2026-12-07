@@ -12,6 +12,7 @@ import { ArrowLeft } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Outlet, useLocation, useNavigate, useNavigationType, useParams } from "@/lib/router";
 import { Sidebar } from "./Sidebar";
+import { SidebarIconRail } from "./CoordinatorSidebar";
 import { CompanySettingsSidebar } from "./CompanySettingsSidebar";
 import { CompanySettingsNav } from "./access/CompanySettingsNav";
 import { AppsMobileNav, AppsSidebar, appsRouteHasMobileNav, useAppsDeveloperTabs } from "./AppsSidebar";
@@ -555,6 +556,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
         {!isMobile ? (
           <SidebarShell
             open={sidebarOpen}
+            collapsedContent={coordinatorWorkspaceEnabled && !designSandbox ? <SidebarIconRail deploymentMode={health?.deploymentMode} /> : undefined}
             resizable
             storageKey={designSandbox ? "paperclip.design-proposals.sandbox.sidebar-width" : coordinatorWorkspaceEnabled ? "paperclip.coordinator.sidebar-width" : undefined}
           >
@@ -591,7 +593,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
             )}
           >
             <StandaloneBrowserControls mobile={isMobile} />
-            <BreadcrumbBar showPropertiesToggle={isAgentChatRoute} toolbarAction={chatListCollapsed ? <AgentConversationsSidebar compact /> : undefined} />
+            <BreadcrumbBar hasIconRail={coordinatorWorkspaceEnabled && !designSandbox} showPropertiesToggle={isAgentChatRoute} toolbarAction={chatListCollapsed ? <AgentConversationsSidebar compact /> : undefined} />
             {mobileContextualNav}
           </div>
           <div className={cn(
@@ -616,7 +618,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
               {!isMobile && useInsetTaskDetailHeader ? (
                 <>
                   <StandaloneBrowserControls mobile={false} />
-                  <BreadcrumbBar taskDetailLayout />
+                  <BreadcrumbBar hasIconRail={coordinatorWorkspaceEnabled && !designSandbox} taskDetailLayout />
                 </>
               ) : null}
               <main
@@ -644,7 +646,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
                   : undefined
               }
               className={cn(
-                "flex-1 p-4 outline-none md:p-6",
+                "flex-1 p-4 outline-none md:p-4",
                 desktopAgentChat && "min-w-0",
                 // The task thread owns its scrollable top spacing. Leaving the
                 // page shell's top padding in place creates a stationary dark

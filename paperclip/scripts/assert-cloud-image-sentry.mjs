@@ -21,10 +21,10 @@
 //   docker run --rm \
 //     -v "$PWD/scripts/assert-cloud-image-sentry.mjs:/app/server/.ci-sentry-probe.mjs:ro" \
 //     --entrypoint node <image> /app/server/.ci-sentry-probe.mjs
-import { createRequire } from "node:module";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import {createRequire} from "node:module";
+import {existsSync, readFileSync, realpathSync} from "node:fs";
+import {dirname, join} from "node:path";
+import {fileURLToPath} from "node:url";
 
 const serverDir = dirname(fileURLToPath(import.meta.url));
 
@@ -32,12 +32,12 @@ const serverDir = dirname(fileURLToPath(import.meta.url));
 // or missing link fails this probe before it fails a live container.
 const tsxLoaderPath = join(serverDir, "node_modules", "tsx", "dist", "loader.mjs");
 try {
-  realpathSync(tsxLoaderPath);
+    realpathSync(tsxLoaderPath);
 } catch (error) {
-  console.error(
-    `could not resolve ${tsxLoaderPath}: workers that load workspace TypeScript need this loader (${error.message})`,
-  );
-  process.exit(1);
+    console.error(
+        `could not resolve ${tsxLoaderPath}: workers that load workspace TypeScript need this loader (${error.message})`,
+    );
+    process.exit(1);
 }
 
 // Proves the ECMAScript import path resolves. `require.resolve` below
@@ -46,18 +46,18 @@ await import("@sentry/node");
 
 const require = createRequire(import.meta.url);
 let dir = dirname(require.resolve("@sentry/node"));
-for (;;) {
-  const candidate = join(dir, "package.json");
-  if (existsSync(candidate)) {
-    const parsed = JSON.parse(readFileSync(candidate, "utf8"));
-    if (parsed.name === "@sentry/node") {
-      process.stdout.write(parsed.version);
-      process.exit(0);
+for (; ;) {
+    const candidate = join(dir, "package.json");
+    if (existsSync(candidate)) {
+        const parsed = JSON.parse(readFileSync(candidate, "utf8"));
+        if (parsed.name === "@sentry/node") {
+            process.stdout.write(parsed.version);
+            process.exit(0);
+        }
     }
-  }
-  const parent = dirname(dir);
-  if (parent === dir) break;
-  dir = parent;
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
 }
 console.error("could not resolve the installed @sentry/node package");
 process.exit(1);

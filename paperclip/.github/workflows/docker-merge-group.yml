@@ -13,7 +13,7 @@ name: Docker merge-queue build
 on:
   merge_group:
 
-permissions: {}
+permissions: { }
 
 # Each merge group has its own ref; a group that the queue rebuilt replaces the
 # older run for that ref.
@@ -108,7 +108,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   build:
-    needs: [macos_runner_runtime, runner_image]
+    needs: [ macos_runner_runtime, runner_image ]
     if: ${{ !cancelled() && needs.macos_runner_runtime.result == 'success' && github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.event.merge_group.base_ref == 'refs/heads/master' }}
     strategy:
       fail-fast: false

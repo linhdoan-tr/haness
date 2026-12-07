@@ -8,6 +8,7 @@ This adapter always uses WebSocket gateway transport.
 
 - URL must be `ws://` or `wss://`
 - Connect flow follows gateway protocol:
+
 1. receive `connect.challenge`
 2. send `req connect` (protocol/client/auth/device payload)
 3. send `req agent`
@@ -32,7 +33,8 @@ By default the adapter sends a signed `device` payload in `connect` params.
 - set `disableDeviceAuth=true` to omit device signing
 - set `devicePrivateKeyPem` to pin a stable signing key
 - without `devicePrivateKeyPem`, the adapter generates an ephemeral Ed25519 keypair per run
-- when `autoPairOnFirstConnect` is enabled (default), the adapter handles one initial `pairing required` by calling `device.pair.list` + `device.pair.approve` over shared auth, then retries once.
+- when `autoPairOnFirstConnect` is enabled (default), the adapter handles one initial `pairing required` by calling
+  `device.pair.list` + `device.pair.approve` over shared auth, then retries once.
 
 ## Session Strategy
 
@@ -48,12 +50,12 @@ Resolved session key is sent as `agent.sessionKey`.
 The agent request is built as:
 
 - required fields:
-  - `message` (wake text plus optional `payloadTemplate.message`/`payloadTemplate.text` prefix)
-  - `idempotencyKey` (Paperclip `runId`)
-  - `sessionKey` (resolved strategy)
+    - `message` (wake text plus optional `payloadTemplate.message`/`payloadTemplate.text` prefix)
+    - `idempotencyKey` (Paperclip `runId`)
+    - `sessionKey` (resolved strategy)
 - optional additions:
-  - all `payloadTemplate` fields merged in
-  - `agentId` from config if set and not already in template
+    - all `payloadTemplate` fields merged in
+    - `agentId` from config if set and not already in template
 
 ## Timeouts
 

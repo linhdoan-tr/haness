@@ -9,7 +9,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
 /** Preserve manual URL editing for workspaces created before the GitHub picker. */
-export function LegacyProjectRepository({ workspace, projectRef }: { workspace: ProjectWorkspace; projectRef: string }) {
+export function LegacyProjectRepository({ workspace, projectRef, compact = false }: { workspace: ProjectWorkspace; projectRef: string; compact?: boolean }) {
   const client = useQueryClient();
   const [draft, setDraft] = useState<string | null>(null);
   const save = useMutation({
@@ -26,10 +26,10 @@ export function LegacyProjectRepository({ workspace, projectRef }: { workspace: 
     },
   });
   return <div className="flex min-w-0 flex-col gap-2">
-    <span className="text-xs text-muted-foreground">Existing repo URL</span>
-    {draft === null ? <div className="flex min-w-0 items-center gap-3 rounded-md border border-border px-3 py-2">
-      <Link className="size-4 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 flex-1 break-all text-sm">{workspace.repoUrl}</span>
+    {!compact && <span className="text-xs text-muted-foreground">Existing repo URL</span>}
+    {draft === null ? <div className={compact ? "flex min-w-0 items-center gap-3" : "flex min-w-0 items-center gap-3 rounded-md border border-border px-3 py-2"}>
+      {!compact && <Link className="size-4 shrink-0 text-muted-foreground" />}
+      <span className={compact ? "min-w-0 flex-1 break-all text-xs text-muted-foreground" : "min-w-0 flex-1 break-all text-sm"}>{workspace.repoUrl}</span>
       <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(workspace.repoUrl ?? "")}>Edit</Button>
     </div> : <form className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); if (!save.isPending) save.mutate(); }}>
       <Input aria-label="Existing repo URL" type="url" value={draft} disabled={save.isPending} onChange={(event) => setDraft(event.target.value)} />

@@ -20,8 +20,7 @@ Paperclip connects to Gauge's hosted MCP server at
   sent as an `Authorization: Bearer <key>` header.
 
 This curated connection is the polished route: it provides branding, method
-guidance, and a publish warning. The same URL can also be connected from
-**Connect your own MCP server**. See
+guidance, and a publish warning. The same URL can also be connected from **Connect your own MCP server**. See
 [Connecting any remote MCP server](./GENERIC-REMOTE-MCP.md).
 
 ## Service involvement
@@ -34,14 +33,14 @@ use the same path.
 
 ## Endpoints
 
-| Purpose | URL |
-| --- | --- |
-| MCP resource | `https://app.withgauge.com/mcp` |
-| Protected-resource metadata | `https://app.withgauge.com/.well-known/oauth-protected-resource` |
+| Purpose                       | URL                                                                |
+|-------------------------------|--------------------------------------------------------------------|
+| MCP resource                  | `https://app.withgauge.com/mcp`                                    |
+| Protected-resource metadata   | `https://app.withgauge.com/.well-known/oauth-protected-resource`   |
 | Authorization-server metadata | `https://app.withgauge.com/.well-known/oauth-authorization-server` |
-| Authorize | `https://app.withgauge.com/mcp/oauth/authorize` |
-| Token | `https://app.withgauge.com/mcp/oauth/token` |
-| Dynamic client registration | `https://app.withgauge.com/mcp/oauth/register` |
+| Authorize                     | `https://app.withgauge.com/mcp/oauth/authorize`                    |
+| Token                         | `https://app.withgauge.com/mcp/oauth/token`                        |
+| Dynamic client registration   | `https://app.withgauge.com/mcp/oauth/register`                     |
 
 The authorization server supports `authorization_code` and `refresh_token`,
 PKCE `S256`, and public clients (`token_endpoint_auth_method: none`). It
@@ -59,17 +58,16 @@ not through a scope. This is recorded as an explicit review in
 
 Browser sign-in:
 
-1. In Paperclip, open **Apps → Browse → Gauge** and click
-   **Continue to sign in**.
+1. In Paperclip, open **Apps → Browse → Gauge** and click **Continue to sign in**.
 2. Sign in to Gauge, choose the organization, and approve access.
 
 API key:
 
-1. In Gauge, open **Settings → Integrations → API Keys** and click
-   **Generate API Key**. Use a separate key for Paperclip so it can be deleted
+1. In Gauge, open **Settings → Integrations → API Keys** and click **Generate API Key**. Use a separate key for
+   Paperclip so it can be deleted
    independently.
-2. In Paperclip, open **Apps → Browse → Gauge**, open **Advanced**, choose
-   **Use an API key**, paste the key, and click **Connect**.
+2. In Paperclip, open **Apps → Browse → Gauge**, open **Advanced**, choose **Use an API key**, paste the key, and click
+   **Connect**.
 
 After either method, set publish actions to **Ask first** or **Off** on the
 connection's **Permissions** screen if agents run unattended.
@@ -125,15 +123,15 @@ with per-action policies.
 
 ## Manifest
 
-| Field | Value |
-| --- | --- |
-| Slug | `gauge` |
-| Category | `analytics` |
-| Methods | `mcp-oauth` (`dcr`, S3, scope `mcp`); `mcp-api-key` (`customer`, S3) |
-| Server URL | `https://app.withgauge.com/mcp` |
-| Credential | `authorization`, password, required |
-| Key placement | header `Authorization`, prefix `Bearer ` |
-| Console links | docs `https://docs.withgauge.com/help/mcp` |
+| Field         | Value                                                                |
+|---------------|----------------------------------------------------------------------|
+| Slug          | `gauge`                                                              |
+| Category      | `analytics`                                                          |
+| Methods       | `mcp-oauth` (`dcr`, S3, scope `mcp`); `mcp-api-key` (`customer`, S3) |
+| Server URL    | `https://app.withgauge.com/mcp`                                      |
+| Credential    | `authorization`, password, required                                  |
+| Key placement | header `Authorization`, prefix `Bearer `                             |
+| Console links | docs `https://docs.withgauge.com/help/mcp`                           |
 
 The definition is generated from the `gauge` row in
 `packages/shared/src/self-serve-mcp-research.json` and the `gauge` branch of
@@ -144,8 +142,7 @@ The definition is generated from the `gauge` row in
 `/apps/connect?source=gauge` defaults to **Sign in with Gauge**. Both methods
 share one `write` capability profile, so there is no capability picker, but
 the access step shows its description, including the publish warning, before
-sign-in. Under
-**Advanced**, **Use an API key** shows the key field; **Connect** stays
+sign-in. Under **Advanced**, **Use an API key** shows the key field; **Connect** stays
 disabled until a key is entered. A successful sign-in or key check and tool
 discovery lead to the connection's Permissions screen.
 
@@ -166,8 +163,8 @@ organization (`withgauge`, whose profile links `https://withgauge.com/`),
 published as a 460×460 transparent PNG. That file is used unchanged in both
 themes.
 
-| File | Source | SHA-256 |
-| --- | --- | --- |
+| File                                        | Source                                                        | SHA-256                                                            |
+|---------------------------------------------|---------------------------------------------------------------|--------------------------------------------------------------------|
 | `ui/public/brands/apps/gauge.png` (460×460) | `https://avatars.githubusercontent.com/u/213101673?v=4&s=512` | `bf1f63a5d30b7f6af1064b74f5f66bf5ea6454d6036a068bf8b0c926fa3f37a6` |
 
 ## Validation hook

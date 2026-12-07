@@ -15,29 +15,29 @@ export const IMPORT_JOB_POLL_INTERVAL_MS = 3000;
 const STORAGE_PREFIX = "paperclip:company-import-job";
 
 export interface StoredImportJob {
-  jobId: string;
-  pauseAutomations: boolean;
+    jobId: string;
+    pauseAutomations: boolean;
 }
 
 export function importJobStorageKey(companyId: string, packageName: string): string {
-  return `${STORAGE_PREFIX}:${companyId}:${packageName}`;
+    return `${STORAGE_PREFIX}:${companyId}:${packageName}`;
 }
 
 export function writeStoredImportJob(storageKey: string, value: StoredImportJob): void {
-  try {
-    sessionStorage.setItem(storageKey, JSON.stringify(value));
-  } catch {
-    // Storage may be unavailable (quota, privacy mode); polling still works,
-    // only reload-resume is lost.
-  }
+    try {
+        sessionStorage.setItem(storageKey, JSON.stringify(value));
+    } catch {
+        // Storage may be unavailable (quota, privacy mode); polling still works,
+        // only reload-resume is lost.
+    }
 }
 
 export function clearStoredImportJob(storageKey: string): void {
-  try {
-    sessionStorage.removeItem(storageKey);
-  } catch {
-    // Ignore storage failures; a stale entry is discarded on the next read.
-  }
+    try {
+        sessionStorage.removeItem(storageKey);
+    } catch {
+        // Ignore storage failures; a stale entry is discarded on the next read.
+    }
 }
 
 /**
@@ -46,42 +46,42 @@ export function clearStoredImportJob(storageKey: string): void {
  * most one non-terminal entry is expected.
  */
 export function readStoredImportJob(
-  companyId: string,
+    companyId: string,
 ): (StoredImportJob & { storageKey: string }) | null {
-  try {
-    const prefix = `${STORAGE_PREFIX}:${companyId}:`;
-    for (let index = 0; index < sessionStorage.length; index += 1) {
-      const key = sessionStorage.key(index);
-      if (!key || !key.startsWith(prefix)) continue;
-      const raw = sessionStorage.getItem(key);
-      if (raw) {
-        try {
-          const parsed: unknown = JSON.parse(raw);
-          if (
-            typeof parsed === "object" && parsed !== null &&
-            typeof (parsed as { jobId?: unknown }).jobId === "string"
-          ) {
-            return {
-              jobId: (parsed as { jobId: string }).jobId,
-              pauseAutomations: (parsed as { pauseAutomations?: unknown }).pauseAutomations === true,
-              storageKey: key,
-            };
-          }
-        } catch {
-          // Fall through to discard the malformed entry.
+    try {
+        const prefix = `${STORAGE_PREFIX}:${companyId}:`;
+        for (let index = 0; index < sessionStorage.length; index += 1) {
+            const key = sessionStorage.key(index);
+            if (!key || !key.startsWith(prefix)) continue;
+            const raw = sessionStorage.getItem(key);
+            if (raw) {
+                try {
+                    const parsed: unknown = JSON.parse(raw);
+                    if (
+                        typeof parsed === "object" && parsed !== null &&
+                        typeof (parsed as { jobId?: unknown }).jobId === "string"
+                    ) {
+                        return {
+                            jobId: (parsed as { jobId: string }).jobId,
+                            pauseAutomations: (parsed as { pauseAutomations?: unknown }).pauseAutomations === true,
+                            storageKey: key,
+                        };
+                    }
+                } catch {
+                    // Fall through to discard the malformed entry.
+                }
+            }
+            sessionStorage.removeItem(key);
+            index -= 1;
         }
-      }
-      sessionStorage.removeItem(key);
-      index -= 1;
+    } catch {
+        // Storage unavailable — nothing to resume.
     }
-  } catch {
-    // Storage unavailable — nothing to resume.
-  }
-  return null;
+    return null;
 }
 
 function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
@@ -90,9 +90,9 @@ function sleep(ms: number): Promise<void> {
  * backgrounded page skips status requests until it is visible again.
  */
 export async function waitForNextImportJobPoll(
-  intervalMs: number = IMPORT_JOB_POLL_INTERVAL_MS,
+    intervalMs: number = IMPORT_JOB_POLL_INTERVAL_MS,
 ): Promise<void> {
-  do {
-    await sleep(intervalMs);
-  } while (typeof document !== "undefined" && document.hidden);
+    do {
+        await sleep(intervalMs);
+    } while (typeof document !== "undefined" && document.hidden);
 }

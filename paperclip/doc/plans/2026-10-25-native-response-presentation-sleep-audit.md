@@ -134,7 +134,6 @@ adding caller wrappers. It already reaches status-decision settlement and run
 projection, but raw coordinator-store/session release and accepted-turn journal
 writers need individual inspection. Reuse is not proof that all producers exist.
 
-
 ## Local worker and locked scheduling fences
 
 The local worker now discovers exact run/coordinator/result/decision bindings,
@@ -312,7 +311,6 @@ coverage review, full PR verification, and publication remain outstanding. The o
 backstop is still present. Master was refreshed to `6bdcb70244`; the full stack
 still needs reconciliation and its earlier failing/review gates remain open.
 
-
 ## Startup integration, 2026-10-26
 
 The heartbeat facade now registers this worker with the existing task-drain gate.
@@ -336,14 +334,12 @@ is still running and has reported embedded PostgreSQL initialization failures;
 its final result and build status remain pending. No full-suite or remote check
 acceptance is claimed at this checkpoint.
 
-
 ## Review repair and current verification, 2026-10-26
 
 Published draft #17696 at `79bf36cbf8`. Greptile found a real precision gap:
 `writeRunStatus` still sent a company-only milestone hint. Every unrelated run
-status could reconstruct dormant response history. Three real-PostgreSQL cases
-(native binding, legacy context binding, and taskless run) failed before repair
-(`/tmp/sleep48-scope-before.log`).
+status could reconstruct dormant response history. Three real-PostgreSQL cases (native binding, legacy context binding,
+and taskless run) failed before repair (`/tmp/sleep48-scope-before.log`).
 
 The milestone contract now accepts an optional run identity. Status producers
 supply the task when bound and the exact run otherwise. The response fanout
@@ -360,8 +356,8 @@ different run identity within the same task and retain task-level recovery.
 An initial test mistakenly counted Drizzle subquery builder construction as a
 second SQL statement; driver-level observation corrected the measurement.
 
-The response/authority/admission selection now passes all 63 cases
-(`/tmp/sleep48-scope-acceptance.log`). Server typechecking and the workspace build
+The response/authority/admission selection now passes all 63 cases (`/tmp/sleep48-scope-acceptance.log`). Server
+typechecking and the workspace build
 pass (`/tmp/sleep48-scope-typecheck-v3.log`, `/tmp/sleep48-scope-build.log`).
 The previous full workspace typecheck passed at `79bf36cbf8`. The full local
 Vitest run was explicitly stopped after repeated embedded PostgreSQL bootstrap
@@ -377,14 +373,13 @@ shutdown signal. These failures remain recorded in `/tmp/sleep48-ci-chat3.log`,
 `/tmp/sleep48-ci-workspaces-b.log`, and `/tmp/sleep48-ci-e2e5.log`. Fresh-head CI and
 review are required after the repair; no failing gate is waived.
 
-
 ## Full-history test repair, 2026-10-26
 
 At `c4beddad1e`, fresh Greptile review is 5/5 and the scope thread is resolved.
 Remote CI passed 51 contexts but failed the chat shard and its aggregate gate:
 a second startup assertion assumed `worker.ready` drained every fair batch.
-The full local chat file finished with 1,595 passing and seven failing tests
-(`/tmp/sleep48-chat-full.log`); all seven were in the newly added worker tests.
+The full local chat file finished with 1,595 passing and seven failing tests (`/tmp/sleep48-chat-full.log`); all seven
+were in the newly added worker tests.
 
 The larger run exposed two related observation errors: startup can have another
 batch scheduled, and `nextWakeAt() === null` can be transient while a batch runs.
@@ -398,7 +393,6 @@ batch limits. All 18 affected cases pass against the retained history database
 from the full 1,602-case run (`/tmp/sleep48-settlement-history.log`), including
 single-query unrelated wakes, future deadlines, and coordinator retry release.
 The full-run failure remains recorded; fresh remote CI is still required.
-
 
 ## Current migration 0412 integration and complete acceptance
 
@@ -426,37 +420,37 @@ GitHub workflow, accepted-response worker lifecycle, authenticated late evidence
 outer commit/rollback, contention, authority registration, agent resume, startup,
 retry, drain/resume, and unrelated retained-history isolation. Per-file counts:
 
-| Complete file | Passing cases |
-| --- | ---: |
-| src/__tests__/chat-channels.integration.test.ts | 1799 |
-| src/__tests__/committed-chat-response-authority.test.ts | 7 |
-| src/__tests__/issue-recovery-actions.test.ts | 89 |
-| src/__tests__/native-finalization-recovery.test.ts | 32 |
-| src/__tests__/native-interaction-bridge.test.ts | 7 |
-| src/__tests__/native-status-arbiter-corpus.test.ts | 94 |
-| src/__tests__/native-workspace-sync.test.ts | 10 |
-| src/__tests__/recovery-stale-issue-lock-sweep.test.ts | 40 |
-| src/__tests__/server-startup-feedback-export.test.ts | 69 |
-| src/__tests__/slack-conversation-lifecycle.test.ts | 41 |
-| src/modules/run-dispatch/adapters/postgres.test.ts | 69 |
-| src/modules/wake-queue/adapters/postgres.test.ts | 93 |
-| src/modules/wake-queue/adapters/queued-comment-postgres.test.ts | 5 |
-| src/services/chat-monitor-continuation.test.ts | 21 |
-| src/services/execution-control-reconciliation.test.ts | 10 |
-| src/services/explicit-native-continuation.test.ts | 335 |
-| src/services/heartbeat/queue.test.ts | 32 |
-| src/services/heartbeat/recovery.test.ts | 45 |
-| src/services/heartbeat/run-control.test.ts | 51 |
-| src/services/heartbeat/run-lifecycle.test.ts | 34 |
-| src/services/heartbeat/upgrade-readiness.test.ts | 7 |
-| src/services/legacy-execution-recovery.test.ts | 15 |
-| src/services/native-runtime/native-restart-recovery.test.ts | 25 |
-| src/services/native-runtime/native-run-finalizer-telemetry.test.ts | 29 |
-| src/services/native-runtime/native-safe-replacement.test.ts | 59 |
-| src/services/native-runtime/native-session-executor.test.ts | 968 |
-| src/services/native-runtime/native-workspace-export-retry.test.ts | 80 |
-| src/services/native-runtime/native-workspace-reconstruction.test.ts | 50 |
-| src/services/native-runtime/paperclip-control-plane-port.test.ts | 55 |
+| Complete file                                                       | Passing cases |
+|---------------------------------------------------------------------|--------------:|
+| src/__tests__/chat-channels.integration.test.ts                     |          1799 |
+| src/__tests__/committed-chat-response-authority.test.ts             |             7 |
+| src/__tests__/issue-recovery-actions.test.ts                        |            89 |
+| src/__tests__/native-finalization-recovery.test.ts                  |            32 |
+| src/__tests__/native-interaction-bridge.test.ts                     |             7 |
+| src/__tests__/native-status-arbiter-corpus.test.ts                  |            94 |
+| src/__tests__/native-workspace-sync.test.ts                         |            10 |
+| src/__tests__/recovery-stale-issue-lock-sweep.test.ts               |            40 |
+| src/__tests__/server-startup-feedback-export.test.ts                |            69 |
+| src/__tests__/slack-conversation-lifecycle.test.ts                  |            41 |
+| src/modules/run-dispatch/adapters/postgres.test.ts                  |            69 |
+| src/modules/wake-queue/adapters/postgres.test.ts                    |            93 |
+| src/modules/wake-queue/adapters/queued-comment-postgres.test.ts     |             5 |
+| src/services/chat-monitor-continuation.test.ts                      |            21 |
+| src/services/execution-control-reconciliation.test.ts               |            10 |
+| src/services/explicit-native-continuation.test.ts                   |           335 |
+| src/services/heartbeat/queue.test.ts                                |            32 |
+| src/services/heartbeat/recovery.test.ts                             |            45 |
+| src/services/heartbeat/run-control.test.ts                          |            51 |
+| src/services/heartbeat/run-lifecycle.test.ts                        |            34 |
+| src/services/heartbeat/upgrade-readiness.test.ts                    |             7 |
+| src/services/legacy-execution-recovery.test.ts                      |            15 |
+| src/services/native-runtime/native-restart-recovery.test.ts         |            25 |
+| src/services/native-runtime/native-run-finalizer-telemetry.test.ts  |            29 |
+| src/services/native-runtime/native-safe-replacement.test.ts         |            59 |
+| src/services/native-runtime/native-session-executor.test.ts         |           968 |
+| src/services/native-runtime/native-workspace-export-retry.test.ts   |            80 |
+| src/services/native-runtime/native-workspace-reconstruction.test.ts |            50 |
+| src/services/native-runtime/paperclip-control-plane-port.test.ts    |            55 |
 
 The complete 94-case status-authority corpus also passes again on the same
 database in 16.68 seconds. It is not double-counted. Three retained PSC/OUT and
@@ -483,7 +477,6 @@ ancestry is reconciled. Fresh published-head CI and exact-head Greptile 5/5
 remain required. These checks do not establish deployed suspension, external
 Cloud alarm delivery or fleet savings.
 
-
 ## Actual native-effect prerequisite ancestry
 
 Native-effect prerequisite #17690 merged as
@@ -496,7 +489,6 @@ before publication. All accepted source, including the complete 0412 database
 tree and all 29 test files, remains byte-identical. The following edit records
 the ancestry proof. The 4171-case acceptance keeps its original source scope;
 fresh published-head CI and exact-head Greptile 5/5 are required.
-
 
 ## 2026-10-29 review repair: routine hints cannot invalidate a company
 
@@ -542,22 +534,22 @@ workflow, accepted-response lifecycle, the new regressions, and real post-close
 authority restoration. Another 1477 chat cases are outside the name pattern;
 the complete 1802-case file is not claimed for this repair run. Counts:
 
-| File | Passing cases |
-| --- | ---: |
-| src/__tests__/access-service.test.ts | 18 |
-| src/__tests__/auth-session-route.test.ts | 12 |
-| src/__tests__/board-claim.test.ts | 3 |
-| src/__tests__/chat-channels.integration.test.ts (focused) | 325 |
-| src/__tests__/committed-chat-response-authority.test.ts | 7 |
-| src/__tests__/native-finalization-recovery.test.ts | 32 |
-| src/__tests__/native-status-arbiter-corpus.test.ts | 94 |
-| src/__tests__/server-startup-feedback-export.test.ts | 69 |
-| src/modules/run-dispatch/adapters/postgres.test.ts | 69 |
-| src/modules/wake-queue/adapters/postgres.test.ts | 94 |
-| src/modules/wake-queue/application/use-cases.test.ts | 67 |
-| src/services/heartbeat/run-lifecycle.test.ts | 34 |
-| src/services/native-runtime/native-run-finalizer-telemetry.test.ts | 29 |
-| src/services/native-runtime/native-session-executor.test.ts | 968 |
+| File                                                               | Passing cases |
+|--------------------------------------------------------------------|--------------:|
+| src/__tests__/access-service.test.ts                               |            18 |
+| src/__tests__/auth-session-route.test.ts                           |            12 |
+| src/__tests__/board-claim.test.ts                                  |             3 |
+| src/__tests__/chat-channels.integration.test.ts (focused)          |           325 |
+| src/__tests__/committed-chat-response-authority.test.ts            |             7 |
+| src/__tests__/native-finalization-recovery.test.ts                 |            32 |
+| src/__tests__/native-status-arbiter-corpus.test.ts                 |            94 |
+| src/__tests__/server-startup-feedback-export.test.ts               |            69 |
+| src/modules/run-dispatch/adapters/postgres.test.ts                 |            69 |
+| src/modules/wake-queue/adapters/postgres.test.ts                   |            94 |
+| src/modules/wake-queue/application/use-cases.test.ts               |            67 |
+| src/services/heartbeat/run-lifecycle.test.ts                       |            34 |
+| src/services/native-runtime/native-run-finalizer-telemetry.test.ts |            29 |
+| src/services/native-runtime/native-session-executor.test.ts        |           968 |
 
 Eleven dedicated fresh PostgreSQL 17 databases migrate through unchanged 0412.
 The wake-queue fixture's embedded-only import temporarily uses its own external
@@ -584,7 +576,6 @@ inbound traffic's ability to request that global reconstruction and prevents
 unscoped routine traffic from rebuilding dormant response history. It does not waive an actual review
 failure or establish deployed sleep, Cloud wake delivery or fleet savings.
 Fresh published-head CI, Greptile 5/5 and a clean security scan remain required.
-
 
 A second publication guard detected master #18128 at
 `e8b78cce5bb557b086bee9ca930eeaab1d09b244`. Normal merge

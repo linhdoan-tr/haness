@@ -1,6 +1,14 @@
-import { attentionReceiptText, type AttentionItem, type AttentionFeedView, type AttentionPersonalView, type DecisionHistoryItem, type DecisionHistoryOutcomeFilter, type DecisionHistoryScope } from "@paperclipai/shared";
-import { queryKeys } from "./queryKeys";
-import { isInlineResolvable } from "./attention";
+import {
+    type AttentionFeedView,
+    type AttentionItem,
+    type AttentionPersonalView,
+    attentionReceiptText,
+    type DecisionHistoryItem,
+    type DecisionHistoryOutcomeFilter,
+    type DecisionHistoryScope
+} from "@paperclipai/shared";
+import {queryKeys} from "./queryKeys";
+import {isInlineResolvable} from "./attention";
 
 /**
  * The pending feed for one person and one view (PAP-749 plan §1). The key
@@ -9,9 +17,9 @@ import { isInlineResolvable } from "./attention";
  * navigation and the Tasks filter, so the badge always agrees with the list.
  */
 export const coordinatorAttentionQueryKey = (companyId: string, userId?: string | null, view?: AttentionFeedView) =>
-  userId === undefined && view === undefined
-    ? [...queryKeys.attention(companyId), "coordinator", "pending"] as const
-    : [...queryKeys.attention(companyId), userId, view, "coordinator", "pending"] as const;
+    userId === undefined && view === undefined
+        ? [...queryKeys.attention(companyId), "coordinator", "pending"] as const
+        : [...queryKeys.attention(companyId), userId, view, "coordinator", "pending"] as const;
 
 /**
  * The title a Needs You card leads with, so a list of cards (the Withdraw all
@@ -20,12 +28,12 @@ export const coordinatorAttentionQueryKey = (companyId: string, userId?: string 
  * task link names it; every other card has a heading.
  */
 export function coordinatorCardTitle(item: AttentionItem) {
-  const task = item.relatedIssue ?? (item.subject.kind === "issue" ? item.subject : null);
-  const inline = isInlineResolvable(item)
-    && (item.sourceKind === "issue_thread_interaction"
-      || (item.sourceKind === "review" && item.subject.kind === "issue" && item.subject.metadata?.reviewAttentionState === "stalled"));
-  if (inline && task?.title) return task.title;
-  return coordinatorCardAsk(item, task?.title ?? null) ?? item.subject.title ?? item.whyNow;
+    const task = item.relatedIssue ?? (item.subject.kind === "issue" ? item.subject : null);
+    const inline = isInlineResolvable(item)
+        && (item.sourceKind === "issue_thread_interaction"
+            || (item.sourceKind === "review" && item.subject.kind === "issue" && item.subject.metadata?.reviewAttentionState === "stalled"));
+    if (inline && task?.title) return task.title;
+    return coordinatorCardAsk(item, task?.title ?? null) ?? item.subject.title ?? item.whyNow;
 }
 
 /**
@@ -34,40 +42,42 @@ export function coordinatorCardTitle(item: AttentionItem) {
  * Staff"), which repeats the task link and asks nothing; those get an ask.
  */
 function coordinatorCardAsk(item: AttentionItem, taskTitle: string | null): string | null {
-  const title = item.subject.title?.trim() || null;
-  if (item.sourceKind === "blocker_attention" && title) return `Get “${title}” moving again`;
-  if (item.sourceKind === "agent_error_alert") {
-    const agent = item.detail?.kind === "agent_error" ? item.detail.agentName ?? title : title;
-    return agent ? `${agent} hit an error and needs help` : null;
-  }
-  if (item.sourceKind === "review" && title && title === taskTitle) return `Review “${title}”`;
-  // PAP-775 (UI1): approvals and join requests are answered on the card now.
-  if (item.sourceKind === "approval" && title && !/^approve\b/i.test(title)) return `Approve “${title}”?`;
-  if (item.sourceKind === "join_request" && title) return `Let ${title} join the company?`;
-  return null;
+    const title = item.subject.title?.trim() || null;
+    if (item.sourceKind === "blocker_attention" && title) return `Get “${title}” moving again`;
+    if (item.sourceKind === "agent_error_alert") {
+        const agent = item.detail?.kind === "agent_error" ? item.detail.agentName ?? title : title;
+        return agent ? `${agent} hit an error and needs help` : null;
+    }
+    if (item.sourceKind === "review" && title && title === taskTitle) return `Review “${title}”`;
+    // PAP-775 (UI1): approvals and join requests are answered on the card now.
+    if (item.sourceKind === "approval" && title && !/^approve\b/i.test(title)) return `Approve “${title}”?`;
+    if (item.sourceKind === "join_request" && title) return `Let ${title} join the company?`;
+    return null;
 }
 
 /** The context under a card's heading: what happened and what you can do about it. */
 export function coordinatorCardDetail(item: AttentionItem, detailLine: string | null): string | null {
-  if (item.sourceKind === "blocker_attention" && item.detail?.kind === "blocker" && !item.detail.blockingIssue) {
-    const count = item.detail.blockedTaskCount ?? 0;
-    const holding = count > 0 ? `It's holding up ${count} ${count === 1 ? "task" : "tasks"}, and no` : "No";
-    return `${holding} one is working on it. Unblock it, reassign it, or nudge its owner.`;
-  }
-  return detailLine ?? item.whyNow;
+    if (item.sourceKind === "blocker_attention" && item.detail?.kind === "blocker" && !item.detail.blockingIssue) {
+        const count = item.detail.blockedTaskCount ?? 0;
+        const holding = count > 0 ? `It's holding up ${count} ${count === 1 ? "task" : "tasks"}, and no` : "No";
+        return `${holding} one is working on it. Unblock it, reassign it, or nudge its owner.`;
+    }
+    return detailLine ?? item.whyNow;
 }
+
 export const coordinatorAttentionSummaryQueryKey = (companyId: string, userId: string | null) => [...queryKeys.attention(companyId), userId, "coordinator", "summary"] as const;
 export const coordinatorAttentionTasksQueryKey = (companyId: string, userId: string | null) => [...queryKeys.attention(companyId), userId, "coordinator", "tasks"] as const;
 
 /** Presentation-only assumption from the prototype, never a retention policy. */
 export const COORDINATOR_RECENT_DECISION_MS = 24 * 60 * 60 * 1_000;
+
 export function recentDecisionReceipts(items: DecisionHistoryItem[], now: number) {
-  return items.filter((item) => Date.parse(item.resolvedAt) + COORDINATOR_RECENT_DECISION_MS > now);
+    return items.filter((item) => Date.parse(item.resolvedAt) + COORDINATOR_RECENT_DECISION_MS > now);
 }
 
 /** One canonical pending feed, projected as distinct tasks on the Tasks surface. */
 export function pendingDecisionTaskIds(items: AttentionItem[]) {
-  return new Set(items.flatMap((item) => item.relatedIssue ? [item.relatedIssue.id] : item.subject.kind === "issue" ? [item.subject.id] : []));
+    return new Set(items.flatMap((item) => item.relatedIssue ? [item.relatedIssue.id] : item.subject.kind === "issue" ? [item.subject.id] : []));
 }
 
 /**
@@ -77,14 +87,14 @@ export function pendingDecisionTaskIds(items: AttentionItem[]) {
  * it is not an outcome here.
  */
 export const DECISION_HISTORY_OUTCOME_OPTIONS: ReadonlyArray<{ value: DecisionHistoryOutcomeFilter; label: string }> = [
-  { value: "accepted", label: "Approved" },
-  { value: "answered", label: "Answered" },
-  { value: "rejected", label: "Changes requested" },
-  { value: "decided", label: "Decided" },
-  { value: "withdrawn", label: "Withdrawn" },
-  { value: "expired", label: "Expired" },
-  { value: "issue_closed", label: "Closed with task" },
-  { value: "cancelled", label: "Cancelled" },
+    {value: "accepted", label: "Approved"},
+    {value: "answered", label: "Answered"},
+    {value: "rejected", label: "Changes requested"},
+    {value: "decided", label: "Decided"},
+    {value: "withdrawn", label: "Withdrawn"},
+    {value: "expired", label: "Expired"},
+    {value: "issue_closed", label: "Closed with task"},
+    {value: "cancelled", label: "Cancelled"},
 ];
 
 /**
@@ -93,8 +103,8 @@ export const DECISION_HISTORY_OUTCOME_OPTIONS: ReadonlyArray<{ value: DecisionHi
  * different person handled for you, and the cards that were for you.
  */
 export const DECISION_HISTORY_SCOPE_OPTIONS: ReadonlyArray<{ value: DecisionHistoryScope; label: string }> = [
-  { value: "mine", label: "Handled by me or for me" },
-  { value: "all", label: "Everyone" },
+    {value: "mine", label: "Handled by me or for me"},
+    {value: "all", label: "Everyone"},
 ];
 export const DEFAULT_DECISION_HISTORY_SCOPE: DecisionHistoryScope = "mine";
 
@@ -105,19 +115,19 @@ export const DEFAULT_DECISION_HISTORY_SCOPE: DecisionHistoryScope = "mine";
  * item review its verdict counts. Everything else keeps the server's label.
  */
 export function decisionHistoryHeadline(item: DecisionHistoryItem, userLabelMap?: ReadonlyMap<string, string> | null) {
-  const actorLabel = item.resolvedByUserId ? userLabelMap?.get(item.resolvedByUserId) ?? "someone" : null;
-  if (item.action && actorLabel) {
-    const line = attentionReceiptText({ outcome: item.action.outcome, actorLabel });
-    return item.action.detail ? `${line}: ${item.action.detail}` : line;
-  }
-  if (item.resultOutcome === "withdrawn" && actorLabel) return `Withdrawn by @${actorLabel}`;
-  return item.label;
+    const actorLabel = item.resolvedByUserId ? userLabelMap?.get(item.resolvedByUserId) ?? "someone" : null;
+    if (item.action && actorLabel) {
+        const line = attentionReceiptText({outcome: item.action.outcome, actorLabel});
+        return item.action.detail ? `${line}: ${item.action.detail}` : line;
+    }
+    if (item.resultOutcome === "withdrawn" && actorLabel) return `Withdrawn by @${actorLabel}`;
+    return item.label;
 }
 
 /** The task line of a history entry; an approval with no task names itself instead. */
 export function decisionHistoryContext(item: DecisionHistoryItem) {
-  if (!item.issueId) return item.sourceKind === "approval" ? `Approval · ${item.title}` : item.title;
-  return [item.issueIdentifier, item.issueTitle].filter(Boolean).join(" · ");
+    if (!item.issueId) return item.sourceKind === "approval" ? `Approval · ${item.title}` : item.title;
+    return [item.issueIdentifier, item.issueTitle].filter(Boolean).join(" · ");
 }
 
 /**
@@ -133,88 +143,92 @@ export type CoordinatorAssignee = "me" | "all" | "unassigned" | "company" | `use
 export const COORDINATOR_ASSIGNEE_PARAM = "for";
 
 export function coordinatorAudienceKey(item: Pick<AttentionItem, "audience">): Exclude<CoordinatorAssignee, "me" | "all"> {
-  const audience = item.audience;
-  if (audience?.kind === "user" && audience.userId) return `user:${audience.userId}`;
-  if (audience?.kind === "pool") return "unassigned";
-  return "company";
+    const audience = item.audience;
+    if (audience?.kind === "user" && audience.userId) return `user:${audience.userId}`;
+    if (audience?.kind === "pool") return "unassigned";
+    return "company";
 }
 
 /** The filter a URL shows: its view, narrowed to one person in Everyone. */
 export function coordinatorAssignee(view: AttentionPersonalView, forUserId: string | null | undefined): CoordinatorAssignee | null {
-  if (view === "archived") return null;
-  if (view === "all") return forUserId ? `user:${forUserId}` : "all";
-  return view === "mine" ? "me" : view;
+    if (view === "archived") return null;
+    if (view === "all") return forUserId ? `user:${forUserId}` : "all";
+    return view === "mine" ? "me" : view;
 }
 
 /** The view (and person) to load for a filter value; your own name is "Assigned to you". */
-export function coordinatorAssigneeTarget(assignee: CoordinatorAssignee, currentUserId: string | null | undefined): { view: AttentionPersonalView; forUserId: string | null } {
-  if (assignee === "me" || assignee === `user:${currentUserId}`) return { view: "mine", forUserId: null };
-  if (assignee.startsWith("user:")) return { view: "all", forUserId: assignee.slice(5) };
-  return { view: assignee as "all" | "unassigned" | "company", forUserId: null };
+export function coordinatorAssigneeTarget(assignee: CoordinatorAssignee, currentUserId: string | null | undefined): {
+    view: AttentionPersonalView;
+    forUserId: string | null
+} {
+    if (assignee === "me" || assignee === `user:${currentUserId}`) return {view: "mine", forUserId: null};
+    if (assignee.startsWith("user:")) return {view: "all", forUserId: assignee.slice(5)};
+    return {view: assignee as "all" | "unassigned" | "company", forUserId: null};
 }
 
 export function coordinatorAssigneeNeedsEveryone(assignee: CoordinatorAssignee) {
-  return assignee === "all" || assignee.startsWith("user:");
+    return assignee === "all" || assignee.startsWith("user:");
 }
 
 export function openingCoordinatorAssignee(kept: CoordinatorAssignee | null, everyone: boolean): CoordinatorAssignee {
-  if (kept && (everyone || !coordinatorAssigneeNeedsEveryone(kept))) return kept;
-  return "me";
+    if (kept && (everyone || !coordinatorAssigneeNeedsEveryone(kept))) return kept;
+    return "me";
 }
 
 export type NeedsYouGroup = "type" | "none" | "task" | "agent" | "project";
 const NEEDS_YOU_GROUPS: readonly NeedsYouGroup[] = ["type", "task", "agent", "project", "none"];
 
 export interface NeedsYouToolbar {
-  assignee: CoordinatorAssignee | null;
-  agentId: string;
-  project: { id: string; name: string } | null;
-  groupBy: NeedsYouGroup;
+    assignee: CoordinatorAssignee | null;
+    agentId: string;
+    project: { id: string; name: string } | null;
+    groupBy: NeedsYouGroup;
 }
 
-export const DEFAULT_NEEDS_YOU_TOOLBAR: NeedsYouToolbar = { assignee: null, agentId: "", project: null, groupBy: "type" };
+export const DEFAULT_NEEDS_YOU_TOOLBAR: NeedsYouToolbar = {assignee: null, agentId: "", project: null, groupBy: "type"};
 
 export function needsYouToolbarStorageKey(companyId: string | null | undefined, userId: string | null | undefined): string | null {
-  return companyId && userId ? `paperclip:needs-you-toolbar:v1:${encodeURIComponent(companyId)}:${encodeURIComponent(userId)}` : null;
+    return companyId && userId ? `paperclip:needs-you-toolbar:v1:${encodeURIComponent(companyId)}:${encodeURIComponent(userId)}` : null;
 }
 
 type ToolbarStorage = Pick<Storage, "getItem" | "setItem">;
+
 function browserStorage(): ToolbarStorage | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
-  }
+    try {
+        return typeof localStorage === "undefined" ? null : localStorage;
+    } catch {
+        return null;
+    }
 }
 
 function isCoordinatorAssignee(value: unknown): value is CoordinatorAssignee {
-  return value === "me" || value === "all" || value === "unassigned" || value === "company"
-    || (typeof value === "string" && value.startsWith("user:") && value.length > "user:".length);
+    return value === "me" || value === "all" || value === "unassigned" || value === "company"
+        || (typeof value === "string" && value.startsWith("user:") && value.length > "user:".length);
 }
 
 export function loadNeedsYouToolbar(key: string | null, storage: ToolbarStorage | null = browserStorage()): NeedsYouToolbar {
-  if (!key) return DEFAULT_NEEDS_YOU_TOOLBAR;
-  try {
-    const saved: unknown = JSON.parse(storage?.getItem(key) ?? "null");
-    if (!saved || typeof saved !== "object") return DEFAULT_NEEDS_YOU_TOOLBAR;
-    const { assignee, agentId, project, groupBy } = saved as Record<string, unknown>;
-    const { id, name } = (project && typeof project === "object" ? project : {}) as Record<string, unknown>;
-    return {
-      assignee: isCoordinatorAssignee(assignee) ? assignee : null,
-      agentId: typeof agentId === "string" ? agentId : "",
-      project: typeof id === "string" && id && typeof name === "string" ? { id, name } : null,
-      groupBy: NEEDS_YOU_GROUPS.find((group) => group === groupBy) ?? "type",
-    };
-  } catch {
-    return DEFAULT_NEEDS_YOU_TOOLBAR;
-  }
+    if (!key) return DEFAULT_NEEDS_YOU_TOOLBAR;
+    try {
+        const saved: unknown = JSON.parse(storage?.getItem(key) ?? "null");
+        if (!saved || typeof saved !== "object") return DEFAULT_NEEDS_YOU_TOOLBAR;
+        const {assignee, agentId, project, groupBy} = saved as Record<string, unknown>;
+        const {id, name} = (project && typeof project === "object" ? project : {}) as Record<string, unknown>;
+        return {
+            assignee: isCoordinatorAssignee(assignee) ? assignee : null,
+            agentId: typeof agentId === "string" ? agentId : "",
+            project: typeof id === "string" && id && typeof name === "string" ? {id, name} : null,
+            groupBy: NEEDS_YOU_GROUPS.find((group) => group === groupBy) ?? "type",
+        };
+    } catch {
+        return DEFAULT_NEEDS_YOU_TOOLBAR;
+    }
 }
 
 export function saveNeedsYouToolbar(key: string | null, toolbar: NeedsYouToolbar, storage: ToolbarStorage | null = browserStorage()): void {
-  if (!key) return;
-  try {
-    storage?.setItem(key, JSON.stringify(toolbar));
-  } catch {
-    return;
-  }
+    if (!key) return;
+    try {
+        storage?.setItem(key, JSON.stringify(toolbar));
+    } catch {
+        return;
+    }
 }

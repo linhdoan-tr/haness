@@ -1,14 +1,14 @@
-import { DOT_AGENT_TOOL_GUIDANCE } from "@paperclipai/shared/external-agent-guidance";
+import {DOT_AGENT_TOOL_GUIDANCE} from "@paperclipai/shared/external-agent-guidance";
 
 /** The live Dot connection prompt; callers supply an in-memory, expiring pairing code. */
-export function buildDotSetupPrompt({ companyId, agentId, resourceUrl, pairingCode, expiresAt }: {
-  companyId: string;
-  agentId: string;
-  resourceUrl: string;
-  pairingCode: string;
-  expiresAt: string;
+export function buildDotSetupPrompt({companyId, agentId, resourceUrl, pairingCode, expiresAt}: {
+    companyId: string;
+    agentId: string;
+    resourceUrl: string;
+    pairingCode: string;
+    expiresAt: string;
 }) {
-  return `Add and enable a private MCP plugin named "Paperclip Dot" using this server URL:
+    return `Add and enable a private MCP plugin named "Paperclip Dot" using this server URL:
 ${resourceUrl}
 
 Use OAuth authentication with CIMD. Reuse a plugin for this exact URL if one is already installed. If the name is already used for another URL, choose an available name such as "Paperclip Dot Test Drive" and keep the other plugin unchanged. Complete its connection in your browser: enter the one-use pairing code below in Paperclip’s "Pairing code" field. Entering the code automatically shows a scope preview without consuming the code or granting access. Verify the displayed company and agent match the IDs below, then click "Allow agent connection" to grant access and consume the code. This authorizes only the agent selected in Paperclip; operator sign-in is unnecessary. Paperclip company: ${companyId}. Agent: ${agentId}.

@@ -1,23 +1,23 @@
-import type { Agent } from "@paperclipai/shared";
-import { ONBOARDING_AGENT_STEP } from "./onboarding-route";
+import type {Agent} from "@paperclipai/shared";
+import {ONBOARDING_AGENT_STEP} from "./onboarding-route";
 
 /** Resume only the draft this browser saved, while no completed agent exists. */
 export function dashboardOnboardingOptions(
-  companyId: string,
-  agents: Pick<Agent, "id" | "companyId" | "pauseReason" | "status">[] | undefined,
-  rawDraft: string | null,
+    companyId: string,
+    agents: Pick<Agent, "id" | "companyId" | "pauseReason" | "status">[] | undefined,
+    rawDraft: string | null,
 ): { companyId: string; initialStep: 3 | 4 } | null {
-  if (!agents) return null;
-  if (agents.length === 0) return { companyId, initialStep: ONBOARDING_AGENT_STEP };
-  if (agents.some(agent => agent.pauseReason !== "setup" || agent.status === "terminated")) return null;
-  try {
-    const draft = JSON.parse(rawDraft ?? "null");
-    if (draft?.createdCompanyId !== companyId || draft.createdAgentId
-      || !agents.some(agent => agent.id === draft.setupAgentId && agent.companyId === companyId)) return null;
-    return { companyId, initialStep: 4 };
-  } catch {
-    return null;
-  }
+    if (!agents) return null;
+    if (agents.length === 0) return {companyId, initialStep: ONBOARDING_AGENT_STEP};
+    if (agents.some(agent => agent.pauseReason !== "setup" || agent.status === "terminated")) return null;
+    try {
+        const draft = JSON.parse(rawDraft ?? "null");
+        if (draft?.createdCompanyId !== companyId || draft.createdAgentId
+            || !agents.some(agent => agent.id === draft.setupAgentId && agent.companyId === companyId)) return null;
+        return {companyId, initialStep: 4};
+    } catch {
+        return null;
+    }
 }
 
 /**
@@ -38,7 +38,7 @@ const workspaceReportedCompanyIds = new Set<string>();
 
 /** Whether onboarding has already been offered automatically for this company. */
 export function hasClaimedOnboardingOffer(companyId: string): boolean {
-  return offeredCompanyIds.has(companyId);
+    return offeredCompanyIds.has(companyId);
 }
 
 /**
@@ -47,20 +47,20 @@ export function hasClaimedOnboardingOffer(companyId: string): boolean {
  * caller must not open it again.
  */
 export function claimOnboardingOffer(companyId: string): boolean {
-  if (offeredCompanyIds.has(companyId)) return false;
-  offeredCompanyIds.add(companyId);
-  return true;
+    if (offeredCompanyIds.has(companyId)) return false;
+    offeredCompanyIds.add(companyId);
+    return true;
 }
 
 /** Records a workspace-loaded analytics report once per company per page visit. */
 export function claimOnboardingWorkspaceReport(companyId: string): boolean {
-  if (workspaceReportedCompanyIds.has(companyId)) return false;
-  workspaceReportedCompanyIds.add(companyId);
-  return true;
+    if (workspaceReportedCompanyIds.has(companyId)) return false;
+    workspaceReportedCompanyIds.add(companyId);
+    return true;
 }
 
 /** Forget every offer. For tests, which must not inherit each other's state. */
 export function resetOnboardingOffers(): void {
-  offeredCompanyIds.clear();
-  workspaceReportedCompanyIds.clear();
+    offeredCompanyIds.clear();
+    workspaceReportedCompanyIds.clear();
 }

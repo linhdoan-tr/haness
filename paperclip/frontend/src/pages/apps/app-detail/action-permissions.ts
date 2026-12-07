@@ -1,11 +1,11 @@
-import { googleWorkspaceToolTitle, isCatalogEntryOffered, type ToolCatalogEntry } from "@paperclipai/shared";
+import {googleWorkspaceToolTitle, isCatalogEntryOffered, type ToolCatalogEntry} from "@paperclipai/shared";
 
 export function withoutUnavailableActions(
-  ids: Iterable<string>,
-  catalog: ReadonlyArray<Pick<ToolCatalogEntry, "id" | "status" | "quarantineReason">>,
+    ids: Iterable<string>,
+    catalog: ReadonlyArray<Pick<ToolCatalogEntry, "id" | "status" | "quarantineReason">>,
 ): string[] {
-  const unavailable = new Set(catalog.filter((entry) => !isCatalogEntryOffered(entry)).map((entry) => entry.id));
-  return [...ids].filter((id) => !unavailable.has(id));
+    const unavailable = new Set(catalog.filter((entry) => !isCatalogEntryOffered(entry)).map((entry) => entry.id));
+    return [...ids].filter((id) => !unavailable.has(id));
 }
 
 /**
@@ -16,26 +16,26 @@ export function withoutUnavailableActions(
  * same render and the last would overwrite the rest.
  */
 export function actionPermissionMutation(
-  ids: string[],
-  next: "off" | "allowed" | "ask",
-  enabledIds: Set<string>,
-  askFirstIds: Set<string>,
+    ids: string[],
+    next: "off" | "allowed" | "ask",
+    enabledIds: Set<string>,
+    askFirstIds: Set<string>,
 ) {
-  const enabled = new Set(enabledIds);
-  const askFirst = new Set(askFirstIds);
-  for (const id of ids) {
-    if (next === "off") {
-      enabled.delete(id);
-      askFirst.delete(id);
-    } else {
-      enabled.add(id);
-      if (next === "ask") askFirst.add(id);
-      else askFirst.delete(id);
+    const enabled = new Set(enabledIds);
+    const askFirst = new Set(askFirstIds);
+    for (const id of ids) {
+        if (next === "off") {
+            enabled.delete(id);
+            askFirst.delete(id);
+        } else {
+            enabled.add(id);
+            if (next === "ask") askFirst.add(id);
+            else askFirst.delete(id);
+        }
     }
-  }
-  return { enabled, askFirst };
+    return {enabled, askFirst};
 }
 
 export function actionLabel(entry: { toolName: string; title?: string | null }): string {
-  return googleWorkspaceToolTitle(entry.toolName, entry.title) ?? entry.toolName;
+    return googleWorkspaceToolTitle(entry.toolName, entry.title) ?? entry.toolName;
 }

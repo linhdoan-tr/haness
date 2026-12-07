@@ -1,6 +1,6 @@
 name: Enhancement proposal
 description: Propose an improvement to an existing Paperclip feature
-labels: [enhancement]
+labels: [ enhancement ]
 body:
   - type: markdown
     attributes:

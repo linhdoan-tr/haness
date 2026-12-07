@@ -58,7 +58,10 @@ diagnostics/
 .paperclip-local/
 .paperclip-runtime/
 /.idea/
-/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/impeccable/
 
 # Personal agent instructions
 /AGENTS.local.md
@@ -107,3 +110,15 @@ test-results/
 # Content-addressed CI task results
 .turbo/
 scripts/scale-ramp/results/
+
+# Local Impeccable review previews and captures
+/.impeccable/mocks/
+/.impeccable/review/
+/frontend/.impeccable/index.html
+/frontend/.impeccable/review.tsx
+
+/frontend/.impeccable/dist/
+/frontend/.impeccable/tsconfig.json
+/.impeccable/deepseek-preservation.json
+
+/frontend/.impeccable/build-review.mjs

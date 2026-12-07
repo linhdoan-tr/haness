@@ -11,5 +11,8 @@
     "examples/**/*.ts",
     "examples/**/*.tsx"
   ],
-  "exclude": ["**/dist/**", "**/vite.config.ts"]
+  "exclude": [
+    "**/dist/**",
+    "**/vite.config.ts"
+  ]
 }

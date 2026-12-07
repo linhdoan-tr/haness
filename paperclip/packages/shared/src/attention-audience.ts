@@ -1,4 +1,4 @@
-import type { AttentionAudienceReason, AttentionReceiptOutcome, AttentionStaleReason } from "./types/attention.js";
+import type {AttentionAudienceReason, AttentionReceiptOutcome, AttentionStaleReason} from "./types/attention.js";
 
 /**
  * The "Why me?" line for each audience reason (PAP-749 plan §1, Rule 4). The UI
@@ -7,23 +7,23 @@ import type { AttentionAudienceReason, AttentionReceiptOutcome, AttentionStaleRe
  * cannot ship without its copy.
  */
 export const ATTENTION_AUDIENCE_REASON_TEXT: Record<AttentionAudienceReason, string | null> = {
-  addressee: "Sent to you",
-  conversation: "You started this chat",
-  reviewer: "You are the reviewer",
-  assignee: "Assigned to you",
-  instigator: "You created the original task",
-  requester: "You requested this",
-  // Escalation owners (Rule 2 step 5): the project's decision owner comes
-  // before the company's default decision owner; the budget owner gets budget
-  // hard stops.
-  escalation_owner: "You are the default decision owner",
-  project_owner: "You own this project's decisions",
-  budget_owner: "You own budget escalation",
-  none: null,
+    addressee: "Sent to you",
+    conversation: "You started this chat",
+    reviewer: "You are the reviewer",
+    assignee: "Assigned to you",
+    instigator: "You created the original task",
+    requester: "You requested this",
+    // Escalation owners (Rule 2 step 5): the project's decision owner comes
+    // before the company's default decision owner; the budget owner gets budget
+    // hard stops.
+    escalation_owner: "You are the default decision owner",
+    project_owner: "You own this project's decisions",
+    budget_owner: "You own budget escalation",
+    none: null,
 };
 
 export function attentionAudienceReasonText(reason: AttentionAudienceReason): string | null {
-  return ATTENTION_AUDIENCE_REASON_TEXT[reason];
+    return ATTENTION_AUDIENCE_REASON_TEXT[reason];
 }
 
 /**
@@ -31,14 +31,14 @@ export function attentionAudienceReasonText(reason: AttentionAudienceReason): st
  * 7-day Unassigned rule). Exhaustive on purpose, like the "Why me?" copy.
  */
 export const ATTENTION_STALE_REASON_TEXT: Record<AttentionStaleReason, string> = {
-  issue_closed: "Task closed",
-  aged: "Waiting 30+ days",
-  decision_expiring: "Expires soon",
-  unowned: "No owner for 7+ days",
+    issue_closed: "Task closed",
+    aged: "Waiting 30+ days",
+    decision_expiring: "Expires soon",
+    unowned: "No owner for 7+ days",
 };
 
 export function attentionStaleReasonText(reason: AttentionStaleReason): string {
-  return ATTENTION_STALE_REASON_TEXT[reason];
+    return ATTENTION_STALE_REASON_TEXT[reason];
 }
 
 /**
@@ -49,17 +49,17 @@ export function attentionStaleReasonText(reason: AttentionStaleReason): string {
  * copy above.
  */
 export const ATTENTION_RECEIPT_OUTCOME_TEXT: Record<AttentionReceiptOutcome, string> = {
-  answered: "Answered",
-  approved: "Approved",
-  rejected: "Rejected",
-  changes_requested: "Changes requested",
-  revision_requested: "Revision requested",
-  decided: "Decided",
-  withdrawn: "Withdrawn",
-  skipped: "Skipped",
-  transferred: "Transferred",
-  kept_paused: "Kept paused",
-  limit_raised: "Limit raised",
+    answered: "Answered",
+    approved: "Approved",
+    rejected: "Rejected",
+    changes_requested: "Changes requested",
+    revision_requested: "Revision requested",
+    decided: "Decided",
+    withdrawn: "Withdrawn",
+    skipped: "Skipped",
+    transferred: "Transferred",
+    kept_paused: "Kept paused",
+    limit_raised: "Limit raised",
 };
 
 /**
@@ -67,13 +67,13 @@ export const ATTENTION_RECEIPT_OUTCOME_TEXT: Record<AttentionReceiptOutcome, str
  * @scott". Labels are display names without the `@`.
  */
 export function attentionReceiptText(input: {
-  outcome: AttentionReceiptOutcome;
-  actorLabel: string;
-  transferredToLabel?: string | null;
+    outcome: AttentionReceiptOutcome;
+    actorLabel: string;
+    transferredToLabel?: string | null;
 }): string {
-  const verb = ATTENTION_RECEIPT_OUTCOME_TEXT[input.outcome];
-  if (input.outcome === "transferred" && input.transferredToLabel) {
-    return `${verb} to @${input.transferredToLabel} by @${input.actorLabel}`;
-  }
-  return `${verb} by @${input.actorLabel}`;
+    const verb = ATTENTION_RECEIPT_OUTCOME_TEXT[input.outcome];
+    if (input.outcome === "transferred" && input.transferredToLabel) {
+        return `${verb} to @${input.transferredToLabel} by @${input.actorLabel}`;
+    }
+    return `${verb} by @${input.actorLabel}`;
 }

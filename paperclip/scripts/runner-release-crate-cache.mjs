@@ -22,12 +22,12 @@
 //   scope         print the compiler/checkout part of the key
 //   mark-current  make a restored artifact set newer than the checkout, or
 //                 discard an incomplete one so cargo rebuilds instead
-import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { existsSync, readdirSync, rmSync, statSync, utimesSync, lstatSync } from "node:fs";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {existsSync, lstatSync, readdirSync, rmSync, statSync, utimesSync} from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import {fileURLToPath} from "node:url";
 
 export const RUNNER_PACKAGE = "packages/paperclip-runner";
 const RELEASE_DIR = `${RUNNER_PACKAGE}/runner/target/release`;
@@ -37,18 +37,18 @@ const RELEASE_DIR = `${RUNNER_PACKAGE}/runner/target/release`;
 // lib's rlib/rmeta and dep-info, the bin and its dep-info under deps, and the
 // uplifted executable the staging step copies into dist/bin.
 export const CACHED_PATHS = [
-  `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*`,
-  `${RELEASE_DIR}/deps/libpaperclip_runner_core-*`,
-  `${RELEASE_DIR}/deps/paperclip_runner_core-*.d`,
-  `${RELEASE_DIR}/deps/paperclip_runnerd-*`,
-  `${RELEASE_DIR}/paperclip-runnerd`,
-  `${RELEASE_DIR}/paperclip-runnerd.d`,
-  // The process-table library is the crate's one workspace dependency. Cargo
-  // rebuilds a dependent whose workspace dependency is newer than it, so the
-  // library's lib unit is cached and marked current with the crate.
-  `${RELEASE_DIR}/.fingerprint/paperclip-process-table-*`,
-  `${RELEASE_DIR}/deps/libpaperclip_process_table-*`,
-  `${RELEASE_DIR}/deps/paperclip_process_table-*.d`,
+    `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*`,
+    `${RELEASE_DIR}/deps/libpaperclip_runner_core-*`,
+    `${RELEASE_DIR}/deps/paperclip_runner_core-*.d`,
+    `${RELEASE_DIR}/deps/paperclip_runnerd-*`,
+    `${RELEASE_DIR}/paperclip-runnerd`,
+    `${RELEASE_DIR}/paperclip-runnerd.d`,
+    // The process-table library is the crate's one workspace dependency. Cargo
+    // rebuilds a dependent whose workspace dependency is newer than it, so the
+    // library's lib unit is cached and marked current with the crate.
+    `${RELEASE_DIR}/.fingerprint/paperclip-process-table-*`,
+    `${RELEASE_DIR}/deps/libpaperclip_process_table-*`,
+    `${RELEASE_DIR}/deps/paperclip_process_table-*.d`,
 ];
 
 // Every file the release build of the crate reads, as hashFiles() patterns:
@@ -58,16 +58,16 @@ export const CACHED_PATHS = [
 // nothing and keeps the include_str! guard test simple: every include in the
 // crate, whatever its form, must land under one of these patterns.
 export const HASHED_INPUTS = [
-  `${RUNNER_PACKAGE}/rust-toolchain.toml`,
-  `${RUNNER_PACKAGE}/acpx-profiles.json`,
-  `${RUNNER_PACKAGE}/antigravity-distributions.json`,
-  `${RUNNER_PACKAGE}/runner/Cargo.toml`,
-  `${RUNNER_PACKAGE}/runner/Cargo.lock`,
-  `${RUNNER_PACKAGE}/runner/crates/**`,
-  `${RUNNER_PACKAGE}/protocol/**`,
-  `${RUNNER_PACKAGE}/test-fixtures/**`,
-  `${RUNNER_PACKAGE}/test/fixtures/**`,
-  "tests/runner-e2e/fixtures/**",
+    `${RUNNER_PACKAGE}/rust-toolchain.toml`,
+    `${RUNNER_PACKAGE}/acpx-profiles.json`,
+    `${RUNNER_PACKAGE}/antigravity-distributions.json`,
+    `${RUNNER_PACKAGE}/runner/Cargo.toml`,
+    `${RUNNER_PACKAGE}/runner/Cargo.lock`,
+    `${RUNNER_PACKAGE}/runner/crates/**`,
+    `${RUNNER_PACKAGE}/protocol/**`,
+    `${RUNNER_PACKAGE}/test-fixtures/**`,
+    `${RUNNER_PACKAGE}/test/fixtures/**`,
+    "tests/runner-e2e/fixtures/**",
 ];
 
 // A restored set is usable only when both units are complete: everything
@@ -80,31 +80,40 @@ export const HASHED_INPUTS = [
 // Anything less than this set is discarded, with the missing file named in
 // the job log, so cargo sees a plain miss rather than a half-restored crate.
 export const REQUIRED = [
-  { label: "the lib fingerprint hash", glob: `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*/lib-paperclip_runner_core` },
-  { label: "the lib dep-info", glob: `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*/dep-lib-paperclip_runner_core` },
-  { label: "the lib rlib", glob: `${RELEASE_DIR}/deps/libpaperclip_runner_core-*.rlib` },
-  { label: "the lib rmeta", glob: `${RELEASE_DIR}/deps/libpaperclip_runner_core-*.rmeta` },
-  { label: "the bin fingerprint hash", glob: `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*/bin-paperclip-runnerd` },
-  { label: "the bin dep-info", glob: `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*/dep-bin-paperclip-runnerd` },
-  { label: "the bin under deps", glob: `${RELEASE_DIR}/deps/paperclip_runnerd-*`, exclude: /\.d$/ },
-  ...processTableRequired(RELEASE_DIR),
+    {
+        label: "the lib fingerprint hash",
+        glob: `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*/lib-paperclip_runner_core`
+    },
+    {
+        label: "the lib dep-info",
+        glob: `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*/dep-lib-paperclip_runner_core`
+    },
+    {label: "the lib rlib", glob: `${RELEASE_DIR}/deps/libpaperclip_runner_core-*.rlib`},
+    {label: "the lib rmeta", glob: `${RELEASE_DIR}/deps/libpaperclip_runner_core-*.rmeta`},
+    {
+        label: "the bin fingerprint hash",
+        glob: `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*/bin-paperclip-runnerd`
+    },
+    {label: "the bin dep-info", glob: `${RELEASE_DIR}/.fingerprint/paperclip-runner-core-*/dep-bin-paperclip-runnerd`},
+    {label: "the bin under deps", glob: `${RELEASE_DIR}/deps/paperclip_runnerd-*`, exclude: /\.d$/},
+    ...processTableRequired(RELEASE_DIR),
 ];
 
 /** The lib unit of the process-table workspace dependency, in `directory`. */
 export function processTableRequired(directory) {
-  const fingerprint = `${directory}/.fingerprint/paperclip-process-table-*`;
-  return [
-    { label: "the process-table lib fingerprint hash", glob: `${fingerprint}/lib-paperclip_process_table` },
-    { label: "the process-table lib dep-info", glob: `${fingerprint}/dep-lib-paperclip_process_table` },
-    { label: "the process-table lib rlib", glob: `${directory}/deps/libpaperclip_process_table-*.rlib` },
-    { label: "the process-table lib rmeta", glob: `${directory}/deps/libpaperclip_process_table-*.rmeta` },
-  ];
+    const fingerprint = `${directory}/.fingerprint/paperclip-process-table-*`;
+    return [
+        {label: "the process-table lib fingerprint hash", glob: `${fingerprint}/lib-paperclip_process_table`},
+        {label: "the process-table lib dep-info", glob: `${fingerprint}/dep-lib-paperclip_process_table`},
+        {label: "the process-table lib rlib", glob: `${directory}/deps/libpaperclip_process_table-*.rlib`},
+        {label: "the process-table lib rmeta", glob: `${directory}/deps/libpaperclip_process_table-*.rmeta`},
+    ];
 }
 
 const SCHEMA = "paperclip.runner-release-crate.v1";
 
 function keySafe(value) {
-  return String(value).replace(/[^A-Za-z0-9._-]+/g, "_");
+    return String(value).replace(/[^A-Za-z0-9._-]+/g, "_");
 }
 
 /**
@@ -116,56 +125,59 @@ function keySafe(value) {
  * /home/runner/work). Hashing the root into the key turns that into a plain
  * miss instead of a restore cargo then throws away.
  */
-export function computeScope({ workspace = process.env.GITHUB_WORKSPACE ?? process.cwd(), rustcVersion = readRustcVersion() } = {}) {
-  const root = createHash("sha256").update(path.resolve(workspace)).digest("hex").slice(0, 12);
-  return `${keySafe(os.platform())}-${keySafe(os.arch())}-${keySafe(rustcVersion)}-${root}`;
+export function computeScope({
+                                 workspace = process.env.GITHUB_WORKSPACE ?? process.cwd(),
+                                 rustcVersion = readRustcVersion()
+                             } = {}) {
+    const root = createHash("sha256").update(path.resolve(workspace)).digest("hex").slice(0, 12);
+    return `${keySafe(os.platform())}-${keySafe(os.arch())}-${keySafe(rustcVersion)}-${root}`;
 }
 
 export function readRustcVersion(env = process.env, cwd = process.cwd()) {
-  let output;
-  try {
-    output = execFileSync("rustc", ["--version", "--verbose"], { encoding: "utf8", env, cwd });
-  } catch {
-    return "no-rustc";
-  }
-  const field = (name) => output.match(new RegExp(`^${name}: (.+)$`, "m"))?.[1]?.trim() ?? "unknown";
-  return `${field("release")}-${field("commit-hash").slice(0, 9)}-${field("host")}`;
+    let output;
+    try {
+        output = execFileSync("rustc", ["--version", "--verbose"], {encoding: "utf8", env, cwd});
+    } catch {
+        return "no-rustc";
+    }
+    const field = (name) => output.match(new RegExp(`^${name}: (.+)$`, "m"))?.[1]?.trim() ?? "unknown";
+    return `${field("release")}-${field("commit-hash").slice(0, 9)}-${field("host")}`;
 }
 
 function expandGlob(root, pattern) {
-  // Patterns only ever use `*` inside a single path segment.
-  const segments = pattern.split("/");
-  let current = [root];
-  for (const segment of segments) {
-    const next = [];
-    for (const base of current) {
-      if (!segment.includes("*")) {
-        const candidate = path.join(base, segment);
-        if (existsSync(candidate)) next.push(candidate);
-        continue;
-      }
-      let entries;
-      try {
-        entries = readdirSync(base);
-      } catch {
-        continue;
-      }
-      const matcher = new RegExp(`^${segment.split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
-      for (const entry of entries) {
-        if (matcher.test(entry)) next.push(path.join(base, entry));
-      }
+    // Patterns only ever use `*` inside a single path segment.
+    const segments = pattern.split("/");
+    let current = [root];
+    for (const segment of segments) {
+        const next = [];
+        for (const base of current) {
+            if (!segment.includes("*")) {
+                const candidate = path.join(base, segment);
+                if (existsSync(candidate)) next.push(candidate);
+                continue;
+            }
+            let entries;
+            try {
+                entries = readdirSync(base);
+            } catch {
+                continue;
+            }
+            const matcher = new RegExp(`^${segment.split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
+            for (const entry of entries) {
+                if (matcher.test(entry)) next.push(path.join(base, entry));
+            }
+        }
+        current = next;
     }
-    current = next;
-  }
-  return current.sort();
+    return current.sort();
 }
 
 function walk(target, visit) {
-  const info = lstatSync(target);
-  visit(target, info);
-  if (info.isDirectory()) {
-    for (const entry of readdirSync(target)) walk(path.join(target, entry), visit);
-  }
+    const info = lstatSync(target);
+    visit(target, info);
+    if (info.isDirectory()) {
+        for (const entry of readdirSync(target)) walk(path.join(target, entry), visit);
+    }
 }
 
 /**
@@ -174,58 +186,68 @@ function walk(target, visit) {
  * older than the build. When the set is incomplete, remove whatever was
  * restored and report it: cargo then compiles the crate as on a miss.
  */
-export function markCurrent({ root = process.env.GITHUB_WORKSPACE ?? process.cwd(), now = new Date(),
-  required = REQUIRED, cachedPaths = CACHED_PATHS, schema = SCHEMA } = {}) {
-  const missing = required.find(({ glob, exclude }) => expandGlob(root, glob).filter((entry) => !exclude?.test(entry)).length === 0);
-  const matched = cachedPaths.flatMap((pattern) => expandGlob(root, pattern));
-  if (missing) {
-    for (const target of matched) rmSync(target, { recursive: true, force: true });
-    return { schema, action: "discarded", reason: `incomplete: ${missing.label} is missing`, removed: matched.length };
-  }
-  let files = 0;
-  let bytes = 0;
-  const seen = new Set();
-  for (const target of matched) {
-    walk(target, (entry, info) => {
-      if (info.isSymbolicLink()) return;
-      utimesSync(entry, now, now);
-      if (info.isFile()) {
-        files += 1;
-        // The uplifted binary is a hard link to the one under deps.
-        const { ino, size } = statSync(entry);
-        if (!seen.has(ino)) {
-          seen.add(ino);
-          bytes += size;
-        }
-      }
-    });
-  }
-  return { schema, action: "marked", files, bytes };
+export function markCurrent({
+                                root = process.env.GITHUB_WORKSPACE ?? process.cwd(), now = new Date(),
+                                required = REQUIRED, cachedPaths = CACHED_PATHS, schema = SCHEMA
+                            } = {}) {
+    const missing = required.find(({
+                                       glob,
+                                       exclude
+                                   }) => expandGlob(root, glob).filter((entry) => !exclude?.test(entry)).length === 0);
+    const matched = cachedPaths.flatMap((pattern) => expandGlob(root, pattern));
+    if (missing) {
+        for (const target of matched) rmSync(target, {recursive: true, force: true});
+        return {
+            schema,
+            action: "discarded",
+            reason: `incomplete: ${missing.label} is missing`,
+            removed: matched.length
+        };
+    }
+    let files = 0;
+    let bytes = 0;
+    const seen = new Set();
+    for (const target of matched) {
+        walk(target, (entry, info) => {
+            if (info.isSymbolicLink()) return;
+            utimesSync(entry, now, now);
+            if (info.isFile()) {
+                files += 1;
+                // The uplifted binary is a hard link to the one under deps.
+                const {ino, size} = statSync(entry);
+                if (!seen.has(ino)) {
+                    seen.add(ino);
+                    bytes += size;
+                }
+            }
+        });
+    }
+    return {schema, action: "marked", files, bytes};
 }
 
 function main(argv) {
-  const [command] = argv;
-  switch (command) {
-    case "paths":
-      process.stdout.write(`${CACHED_PATHS.join("\n")}\n`);
-      return 0;
-    case "hashed-inputs":
-      process.stdout.write(`${HASHED_INPUTS.join("\n")}\n`);
-      return 0;
-    case "scope":
-      process.stdout.write(`${computeScope()}\n`);
-      return 0;
-    case "mark-current": {
-      const result = markCurrent();
-      process.stdout.write(`${JSON.stringify(result)}\n`);
-      return 0;
+    const [command] = argv;
+    switch (command) {
+        case "paths":
+            process.stdout.write(`${CACHED_PATHS.join("\n")}\n`);
+            return 0;
+        case "hashed-inputs":
+            process.stdout.write(`${HASHED_INPUTS.join("\n")}\n`);
+            return 0;
+        case "scope":
+            process.stdout.write(`${computeScope()}\n`);
+            return 0;
+        case "mark-current": {
+            const result = markCurrent();
+            process.stdout.write(`${JSON.stringify(result)}\n`);
+            return 0;
+        }
+        default:
+            process.stderr.write("usage: runner-release-crate-cache.mjs <paths|hashed-inputs|scope|mark-current>\n");
+            return 2;
     }
-    default:
-      process.stderr.write("usage: runner-release-crate-cache.mjs <paths|hashed-inputs|scope|mark-current>\n");
-      return 2;
-  }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = main(process.argv.slice(2));
+    process.exitCode = main(process.argv.slice(2));
 }

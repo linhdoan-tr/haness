@@ -46,17 +46,17 @@ New-issue automation must be opt-in and cannot widen existing connection default
 
 ## Live acceptance matrix
 
-| Case | Trigger | Independent acceptance evidence |
-| --- | --- | --- |
-| Wizard | Create and install dedicated App | Same draft/agent binding survives redirects; vault credentials, verified signed delivery, correct App identity, exactly the selected repository, automatic completion |
-| PR open | Create tiny harmless test PR | Real provider delivery, one Paperclip task and successful run, complete 5/5 assessment, successful Paperclip Review check on current head, bot-authored ASCII animal comment |
-| PR update | Push a second harmless commit | New head gets a fresh review/check; old assessment cannot pass for new head; conversation remains associated with the same task |
-| Issue open | Create a test issue | Provider `issues:opened` delivery admits one task/run and one dedicated-bot ASCII reply |
-| Allowed mention | `cryppadotta` mentions actual bot login on a separate existing issue | Exactly one authorized task/run and a bot-authored animal reply |
-| Denied mention | Another verified available actor mentions bot, or temporarily remove the initiating user from the allowlist | Real GitHub delivery is recorded as denied; no new agent run or animal reply. Restore policy afterward. Do not claim a second-human test if unavailable |
-| No mention | Plain comment on an unrelated existing issue | No task starts merely because the bot receives comments |
-| Duplicate | Redeliver a successful GitHub delivery | Delivery/session idempotency prevents duplicate tasks or publications |
-| Persistence | Reload/restart after connection | Same App, draft, repository restrictions, identity, and settings; a later real event still works |
+| Case            | Trigger                                                                                                     | Independent acceptance evidence                                                                                                                                              |
+|-----------------|-------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Wizard          | Create and install dedicated App                                                                            | Same draft/agent binding survives redirects; vault credentials, verified signed delivery, correct App identity, exactly the selected repository, automatic completion        |
+| PR open         | Create tiny harmless test PR                                                                                | Real provider delivery, one Paperclip task and successful run, complete 5/5 assessment, successful Paperclip Review check on current head, bot-authored ASCII animal comment |
+| PR update       | Push a second harmless commit                                                                               | New head gets a fresh review/check; old assessment cannot pass for new head; conversation remains associated with the same task                                              |
+| Issue open      | Create a test issue                                                                                         | Provider `issues:opened` delivery admits one task/run and one dedicated-bot ASCII reply                                                                                      |
+| Allowed mention | `cryppadotta` mentions actual bot login on a separate existing issue                                        | Exactly one authorized task/run and a bot-authored animal reply                                                                                                              |
+| Denied mention  | Another verified available actor mentions bot, or temporarily remove the initiating user from the allowlist | Real GitHub delivery is recorded as denied; no new agent run or animal reply. Restore policy afterward. Do not claim a second-human test if unavailable                      |
+| No mention      | Plain comment on an unrelated existing issue                                                                | No task starts merely because the bot receives comments                                                                                                                      |
+| Duplicate       | Redeliver a successful GitHub delivery                                                                      | Delivery/session idempotency prevents duplicate tasks or publications                                                                                                        |
+| Persistence     | Reload/restart after connection                                                                             | Same App, draft, repository restrictions, identity, and settings; a later real event still works                                                                             |
 
 ## Execution and fixes
 
@@ -80,20 +80,26 @@ states and sanitized runtime logs in the temporary evidence directory. Record
 source revision, settings revision, time, and model costs alongside results.
 Close disposable issues/PRs and remove their test branch after qualification;
 retain the bot and test-drive data for the user's inspection unless asked to remove
-them. Stop the public tunnel and relay at the end. Retain the private test runtime for inspection, with restart commands.
+them. Stop the public tunnel and relay at the end. Retain the private test runtime for inspection, with restart
+commands.
 
 ## Progress and remaining qualification
 
-Updated 2026-10-07 after the final live retests. **The organization-owned App and all requested bot behaviors passed.** Six GitHub-triggered native runs succeeded. The final configuration is revision 4, with cryppadotta as the only permitted linked member. The same draft, connection, App, repository restriction, identity and vaulted credentials survived a restart. The historical diagnostics below record failures that were fixed or superseded; they are not pending handoffs.
+Updated 2026-10-07 after the final live retests. **The organization-owned App and all requested bot behaviors passed.**
+Six GitHub-triggered native runs succeeded. The final configuration is revision 4, with cryppadotta as the only
+permitted linked member. The same draft, connection, App, repository restriction, identity and vaulted credentials
+survived a restart. The historical diagnostics below record failures that were fixed or superseded; they are not pending
+handoffs.
 
-Independent proof is saved in `live-e2e-proof.json`. The live acceptance results and remaining qualification limits are recorded at the end of this plan.
+Independent proof is saved in `live-e2e-proof.json`. The live acceptance results and remaining qualification limits are
+recorded at the end of this plan.
 
 - Cloud staging advertises `githubApps.version=2` and `sealed_gateway` at
   `https://my-staging.paperclip.app/v1/connector/capabilities`. Production does
   not yet advertise this capability; this test uses staging explicitly.
 - Test server is pinned to port **3110** after a sibling dev instance acquired
-  3109. The sibling was left untouched. Same company, agent, draft, and vault
-  survived the restart.
+    3109. The sibling was left untouched. Same company, agent, draft, and vault
+          survived the restart.
 - trycloudflare: `https://drew-changes-emacs-analyze.trycloudflare.com`. Its local
   relay on 23109 exposes only a landing page and redacted `/api/health`;
   mutations and trusted board routes are denied. GitHub uses Cloud gateway
@@ -103,7 +109,8 @@ Independent proof is saved in `live-e2e-proof.json`. The live acceptance results
   and random ASCII animals through task-bound bot tools.
 - Draft `d5918d73-be6a-46b7-bf89-01e396c84ce8` retains organization `paperclipai`
   and suggested name `Animal Bot E2E 20261007` after reload/restart.
-- Cloud enrollment for **http://localhost:3110** is approved. Human sign-in and access confirmation completed. Installation selected only the designated test repository, and the dedicated App identity was linked and confirmed.
+- Cloud enrollment for **http://localhost:3110** is approved. Human sign-in and access confirmation completed.
+  Installation selected only the designated test repository, and the dedicated App identity was linked and confirmed.
 - Existing Daytona environment `49bd3525-7d3b-4edf-b719-95e48431ea06` uses the
   authorized vaulted key and snapshot `fleet-sbx-01e815d1e284-5caa7196b56e`.
   Low-trust and sandbox isolation remain enforced; periodic heartbeats are off.
@@ -117,8 +124,11 @@ Independent proof is saved in `live-e2e-proof.json`. The live acceptance results
 - Server/UI targeted typechecks and UI token gates passed.
 - Full `pnpm -r typecheck` and `pnpm build` passed.
 - Final full typecheck and build passed after the enrollment fixes.
-- Full `pnpm test:run` failed: **29 files failed, 711 passed, 59 skipped; 6 tests failed, 12,958 passed, 3,464 skipped**. Most failed suites could not bootstrap embedded PostgreSQL. Other failures include adapter accounting and large Git/Teams timeout cases. Do not label the full suite green or claim a verified baseline.
-- New origin/enrollment-return tests: **23 passed**. GitHub integration regression including bound-registration origin changes: **30 passed**. Wizard UI including same-draft enrollment return: **14 passed**. Token gates passed.
+- Full `pnpm test:run` failed: **29 files failed, 711 passed, 59 skipped; 6 tests failed, 12,958 passed, 3,464
+  skipped**. Most failed suites could not bootstrap embedded PostgreSQL. Other failures include adapter accounting and
+  large Git/Teams timeout cases. Do not label the full suite green or claim a verified baseline.
+- New origin/enrollment-return tests: **23 passed**. GitHub integration regression including bound-registration origin
+  changes: **30 passed**. Wizard UI including same-draft enrollment return: **14 passed**. Token gates passed.
 
 ### Real runtime evidence
 
@@ -131,8 +141,8 @@ Independent proof is saved in `live-e2e-proof.json`. The live acceptance results
   Both CLI runs failed to load `Paperclip_connections` and `Paperclip_projects`
   MCP servers because the sandbox cannot use host localhost endpoints.
 - Switched the same bot to `paperclip_runner` / Codex / `gpt-5.4` in the same
-  sandbox. Native tools use the authenticated Runner transport. GIT-2
-  (`ac96bb88-2c6b-413c-8fd8-a59b26202128`) is a bounded fresh runtime smoke.
+  sandbox. Native tools use the authenticated Runner transport. GIT-2 (`ac96bb88-2c6b-413c-8fd8-a59b26202128`) is a
+  bounded fresh runtime smoke.
 - Native run `13cda2bc-1bf4-4e97-b3b0-f189ba4e6a0a` stopped before model work:
   `runner_remote_artifact_platform_mismatch`. This Mac checkout lacks a matching
   Linux Runner artifact. Building this checkout's locked Runner source using
@@ -166,7 +176,9 @@ Sanitized evidence: `/private/tmp/paperclip-github-e2e-evidence/`.
 Full check logs: `/private/tmp/paperclip-github-e2e-full-{typecheck,tests,build}.log`.
 Linux build log: `/private/tmp/paperclip-github-e2e-runner-linux-build.log`.
 
-The live matrix is complete. No GitHub consent handoff remains pending. The earlier TES-1 monitor remains paused. Retain the App, bot and test-drive data for inspection; close only this test's disposable provider fixtures and stop the owned public relay/tunnel.
+The live matrix is complete. No GitHub consent handoff remains pending. The earlier TES-1 monitor remains paused. Retain
+the App, bot and test-drive data for inspection; close only this test's disposable provider fixtures and stop the owned
+public relay/tunnel.
 
 Restart the retained instance with:
 
@@ -181,61 +193,108 @@ Do not print the `.env` file or expose trusted board routes through the tunnel.
 
 The earlier provider fixtures are now qualified:
 
-- Mention issue: https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/1 . Created before installation to isolate mentions from issue-open automation.
-- PR: https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/pull/3 . Branch `codex/github-animals-e2e-20261007`, harmless file `paperclip-animal-e2e.txt`.
+- Mention issue: https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/1 . Created
+  before installation to isolate mentions from issue-open automation.
+- PR: https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/pull/3 . Branch
+  `codex/github-animals-e2e-20261007`, harmless file `paperclip-animal-e2e.txt`.
 - Initial head: `c1525d7a904142590babb421971e7590d0a03b26`.
 - Retest head: `b046e7e18bdda6208515088540aee438091ab120`.
-- New issues: https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/2 and https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/4 .
+- New issues: https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/2
+  and https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/4 .
 
-The following sections are chronological failure diagnoses. Their original intermediate limits are superseded by the final live results.
+The following sections are chronological failure diagnoses. Their original intermediate limits are superseded by the
+final live results.
 
 ### Live enrollment diagnosis 2026-10-07T15:17:51.100312+00:00
 
-Cloud enrollment was approved for `http://localhost:3110`. The old consent expired and was renewed with the same recipient/scope. Two actual setup defects surfaced: the enrollment return allowlist rejected the company-prefixed chat wizard path and fell back to the connector list; GitHub registration used the numeric loopback alias while Cloud correctly required the exact enrolled origin (`RETURN_ORIGIN_NOT_ENROLLED`). Fixed the unprefixed chat return path and its narrow allowlist, and select an already enrolled loopback alias only on the same port. Retry retains registration ID/state, using the current approved destination. Added 23 passing focused tests; server typecheck and token gates passed. No App was created before the rejection.
+Cloud enrollment was approved for `http://localhost:3110`. The old consent expired and was renewed with the same
+recipient/scope. Two actual setup defects surfaced: the enrollment return allowlist rejected the company-prefixed chat
+wizard path and fell back to the connector list; GitHub registration used the numeric loopback alias while Cloud
+correctly required the exact enrolled origin (`RETURN_ORIGIN_NOT_ENROLLED`). Fixed the unprefixed chat return path and
+its narrow allowlist, and select an already enrolled loopback alias only on the same port. Retry retains registration
+ID/state, using the current approved destination. Added 23 passing focused tests; server typecheck and token gates
+passed. No App was created before the rejection.
 
-A restart briefly failed because macOS exhausted its SysV shared-memory IDs. Released exactly one orphan with zero attachments and a verified exited creator; did not stop sibling services or change kernel limits. Retrying the owned instance with the same database.
+A restart briefly failed because macOS exhausted its SysV shared-memory IDs. Released exactly one orphan with zero
+attachments and a verified exited creator; did not stop sibling services or change kernel limits. Retrying the owned
+instance with the same database.
 
 ### Login-return recovery diagnosis 2026-10-07
 
-The user completed GitHub login. Reopening the old manifest URL by GET lost the POST manifest, and GitHub displayed a blank personal-App form. No App was created: the organization App list contains no Animal Bot E2E 20261007, and the exact local draft still has no App ID. Its 30-minute registration had expired; the wizard incorrectly implied an App already existed and offered only credential recovery.
+The user completed GitHub login. Reopening the old manifest URL by GET lost the POST manifest, and GitHub displayed a
+blank personal-App form. No App was created: the organization App list contains no Animal Bot E2E 20261007, and the
+exact local draft still has no App ID. Its 30-minute registration had expired; the wizard incorrectly implied an App
+already existed and offered only credential recovery.
 
-Added manager-only renewal of an expired, unconsumed Cloud registration after an explicit no-App-created attestation. It rotates bound routing state, retires the old registration, preserves owner/name/agent/connection, and refuses live, claimed, consumed, failed, exchanging, other-manager, and stale submissions. Eight focused integration cases and 16 wizard UI tests passed. Cloud consent remains approved for the same localhost origin. No provider creation, installation, or external bot publication is yet qualified.
+Added manager-only renewal of an expired, unconsumed Cloud registration after an explicit no-App-created attestation. It
+rotates bound routing state, retires the old registration, preserves owner/name/agent/connection, and refuses live,
+claimed, consumed, failed, exchanging, other-manager, and stale submissions. Eight focused integration cases and 16
+wizard UI tests passed. Cloud consent remains approved for the same localhost origin. No provider creation,
+installation, or external bot publication is yet qualified.
 
 ### Browser POST diagnosis and current consent handoff
 
-The initial scripted manifest form repeatedly reached GitHub's 500 page before creation. A loopback-only diagnostic using an ordinary HTML form reached the creation confirmation with the identical manifest, under both numeric loopback and localhost origins. No permission or manifest-field workaround was needed. Changed the real wizard to a mounted native POST form; verified that Continue to GitHub now reaches **Create GitHub App for paperclipai**. Fresh API preparation submits the mounted form with requestSubmit, guarded against duplicate effect execution. Wizard regression suite: 17 passing tests.
+The initial scripted manifest form repeatedly reached GitHub's 500 page before creation. A loopback-only diagnostic
+using an ordinary HTML form reached the creation confirmation with the identical manifest, under both numeric loopback
+and localhost origins. No permission or manifest-field workaround was needed. Changed the real wizard to a mounted
+native POST form; verified that Continue to GitHub now reaches **Create GitHub App for paperclipai**. Fresh API
+preparation submits the mounted form with requestSubmit, guarded against duplicate effect execution. Wizard regression
+suite: 17 passing tests.
 
-An action-time browser confirmation is pending for the exact private App, designated smoke repository, read contents/metadata and write issues/pull requests/checks, with webhook events routed through the staging Cloud gateway. Earlier blanket approval does not meet the browser tool's action-time access requirement. No App creation, repository installation, or real GitHub bot publication has occurred. The exact draft and approved enrollment are retained; the native model/task smoke remains qualified separately.
-
+An action-time browser confirmation is pending for the exact private App, designated smoke repository, read
+contents/metadata and write issues/pull requests/checks, with webhook events routed through the staging Cloud gateway.
+Earlier blanket approval does not meet the browser tool's action-time access requirement. No App creation, repository
+installation, or real GitHub bot publication has occurred. The exact draft and approved enrollment are retained; the
+native model/task smoke remains qualified separately.
 
 ### Created-App scope failure and recovery — 2026-10-07 17:33 UTC
 
-The user confirmed the exact App/repository access and completed creation. GitHub returned App ID `5226756`, name `Animal Bot E2E 20261007`, slug `animal-bot-e2e-20261007`. The stack rejected its valid `issues` subscription because credential verification still used a PR-only optional-event allowlist. Added `issues` to the optional allowlist, retaining older Apps and rejecting broader events/permissions. Six focused credential/lifecycle cases passed; server and UI typechecks passed.
+The user confirmed the exact App/repository access and completed creation. GitHub returned App ID `5226756`, name
+`Animal Bot E2E 20261007`, slug `animal-bot-e2e-20261007`. The stack rejected its valid `issues` subscription because
+credential verification still used a PR-only optional-event allowlist. Added `issues` to the optional allowlist,
+retaining older Apps and rejecting broader events/permissions. Six focused credential/lifecycle cases passed; server and
+UI typechecks passed.
 
-Validation failed before credentials entered the vault. Recovered this same App through the normal manager existing-App API with a newly generated key and paired OAuth client credentials. Extended that API's optional recovery fields to accept both OAuth values together; secrets stayed in the vault, and transient plaintext files were deleted after successful storage. No duplicate App was created. The one-time manifest credential-loss edge remains a recovery concern: this fix does not implement a durable sealed receipt before validation.
+Validation failed before credentials entered the vault. Recovered this same App through the normal manager existing-App
+API with a newly generated key and paired OAuth client credentials. Extended that API's optional recovery fields to
+accept both OAuth values together; secrets stayed in the vault, and transient plaintext files were deleted after
+successful storage. No duplicate App was created. The one-time manifest credential-loss edge remains a recovery concern:
+this fix does not implement a durable sealed receipt before validation.
 
-Installation `168949146` is scoped to repository ID `1389500980` only. Native GitHub selection and identity confirmation completed; the original draft, connection and bot remain bound. Signed installation delivery independently passed. The no-mention control was delivered and filtered without task creation. The allowed mention admitted GIT-3 (`cef78507-a1e5-4f34-9379-384bc8f5cfbd`) and native run `2aa46373-3165-4714-b42b-1aa407a22f39`. Ordinary-comment orphan ordering delayed mention admission by approximately one minute; this is bounded behavior, not a lost delivery.
+Installation `168949146` is scoped to repository ID `1389500980` only. Native GitHub selection and identity confirmation
+completed; the original draft, connection and bot remain bound. Signed installation delivery independently passed. The
+no-mention control was delivered and filtered without task creation. The allowed mention admitted GIT-3
+(`cef78507-a1e5-4f34-9379-384bc8f5cfbd`) and native run `2aa46373-3165-4714-b42b-1aa407a22f39`. Ordinary-comment orphan
+ordering delayed mention admission by approximately one minute; this is bounded behavior, not a lost delivery.
 
-Live fixtures now open: issue 2 (new-issue automation) and PR 3 (initial head `c1525d7a904142590babb421971e7590d0a03b26`). Do not claim completed publication based on queued/admitted work. Connection screenshot: `github-connected.png`; scope proof: `github-selected-repository-consent.png` in the evidence folder.
-
+Live fixtures now open: issue 2 (new-issue automation) and PR 3 (initial head
+`c1525d7a904142590babb421971e7590d0a03b26`). Do not claim completed publication based on queued/admitted work.
+Connection screenshot: `github-connected.png`; scope proof: `github-selected-repository-consent.png` in the evidence
+folder.
 
 ### Duplicate response fix and final live results
 
-The first successful tool publications exposed another product defect: the native runner's final summary replaced the generic progress comment with another animal, duplicating the tool's authoritative reply. Final presentations now remain internal after a confirmed task-bound GitHub comment, formal review, or assessment-summary receipt. The receipt must match the company, issue, run, endpoint, conversation and assigned agent. Pending/failed operations, another run's receipt, and check-only assessments do not suppress a final response. A generic completed progress marker remains.
+The first successful tool publications exposed another product defect: the native runner's final summary replaced the
+generic progress comment with another animal, duplicating the tool's authoritative reply. Final presentations now remain
+internal after a confirmed task-bound GitHub comment, formal review, or assessment-summary receipt. The receipt must
+match the company, issue, run, endpoint, conversation and assigned agent. Pending/failed operations, another run's
+receipt, and check-only assessments do not suppress a final response. A generic completed progress marker remains.
 
-A focused integration case verifies those receipt boundaries. The complete GitHub review workflow group passes **38 tests**, and chat-run publication units pass **20 tests**. After restarting the same instance, three real provider events each produced one animal response plus the generic completed marker, with no duplicate runner animal.
+A focused integration case verifies those receipt boundaries. The complete GitHub review workflow group passes **38
+tests**, and chat-run publication units pass **20 tests**. After restarting the same instance, three real provider
+events each produced one animal response plus the generic completed marker, with no duplicate runner animal.
 
-| Case | Result and independently observed evidence |
-| --- | --- |
-| Dedicated App setup | App `5226756`, slug `animal-bot-e2e-20261007`, installation `168949146`, repository `1389500980` only. Wizard completed automatically after installation and identity confirmation. Signed delivery and connection verification passed. |
-| PR opened | Run `8b318bd5-3464-4a8d-a979-b918a322ea15` succeeded. Assessment `4074d5fc-87e9-4ccb-a1a6-ee6d8e6e75e4` completed at 5/5. Check `112924406209` passed on initial head `c1525d7...`. The App authored the animal review. |
-| PR updated | Same task `344e157e-ba0f-416e-8c4b-d5819a7e95bb`; run `87545503-e6be-410a-85bf-316db115aa8c` succeeded. New assessment `fdff7e83-a777-4817-af0c-79f2eb8c08dd` completed at 5/5. Check `112928995770` passed on exact new head `b046e7e18bdda6208515088540aee438091ab120`. |
-| New issue | Issue 2 run `28fcb039-2663-4773-93ef-4262e490bfa0` and post-fix issue 4 run `04308fc0-11c7-4f3a-b42b-478ba7b56118` succeeded. Issue 4 has one bot animal reply, comment `6043522941`. |
-| Allowed mention | Initial run `2aa46373-3165-4714-b42b-1aa407a22f39` and post-fix run `97fc1ec0-4499-43c1-a6bb-f2ed972893d1` succeeded on the same task. Post-fix animal comment `6043507486` is authored by the dedicated App. |
-| Denied mention | Temporarily removed cryppadotta from the allowlist, posted mention `6043347709`, and observed `filtered` with `Linked Paperclip account is not currently permitted`. No new run or reply. Restored exactly the prior policy as revision 4. This did not use a second human actor. |
-| No mention | Ordinary comment `6043243532` was delivered and filtered because it did not address the agent or an active task. No task/run admitted. |
-| Duplicate delivery | Redelivered original PR delivery `0efb52f0-c275-11f1-9c40-56d38adaec3f` through GitHub's controls. GitHub recorded HTTP 202 at 17:42:29 UTC. One original local delivery remained, with no extra task, model run or publication before the later fresh-head event. This qualifies duplicate prevention across the gateway; it does not claim a second stack admission. |
-| Persistence | Restart at 17:41 UTC retained the original App, draft, connection, vault, identity, selected repository and revision 4. The three subsequent live events passed. |
+| Case                | Result and independently observed evidence                                                                                                                                                                                                                                                                                                                             |
+|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Dedicated App setup | App `5226756`, slug `animal-bot-e2e-20261007`, installation `168949146`, repository `1389500980` only. Wizard completed automatically after installation and identity confirmation. Signed delivery and connection verification passed.                                                                                                                                |
+| PR opened           | Run `8b318bd5-3464-4a8d-a979-b918a322ea15` succeeded. Assessment `4074d5fc-87e9-4ccb-a1a6-ee6d8e6e75e4` completed at 5/5. Check `112924406209` passed on initial head `c1525d7...`. The App authored the animal review.                                                                                                                                                |
+| PR updated          | Same task `344e157e-ba0f-416e-8c4b-d5819a7e95bb`; run `87545503-e6be-410a-85bf-316db115aa8c` succeeded. New assessment `fdff7e83-a777-4817-af0c-79f2eb8c08dd` completed at 5/5. Check `112928995770` passed on exact new head `b046e7e18bdda6208515088540aee438091ab120`.                                                                                              |
+| New issue           | Issue 2 run `28fcb039-2663-4773-93ef-4262e490bfa0` and post-fix issue 4 run `04308fc0-11c7-4f3a-b42b-478ba7b56118` succeeded. Issue 4 has one bot animal reply, comment `6043522941`.                                                                                                                                                                                  |
+| Allowed mention     | Initial run `2aa46373-3165-4714-b42b-1aa407a22f39` and post-fix run `97fc1ec0-4499-43c1-a6bb-f2ed972893d1` succeeded on the same task. Post-fix animal comment `6043507486` is authored by the dedicated App.                                                                                                                                                          |
+| Denied mention      | Temporarily removed cryppadotta from the allowlist, posted mention `6043347709`, and observed `filtered` with `Linked Paperclip account is not currently permitted`. No new run or reply. Restored exactly the prior policy as revision 4. This did not use a second human actor.                                                                                      |
+| No mention          | Ordinary comment `6043243532` was delivered and filtered because it did not address the agent or an active task. No task/run admitted.                                                                                                                                                                                                                                 |
+| Duplicate delivery  | Redelivered original PR delivery `0efb52f0-c275-11f1-9c40-56d38adaec3f` through GitHub's controls. GitHub recorded HTTP 202 at 17:42:29 UTC. One original local delivery remained, with no extra task, model run or publication before the later fresh-head event. This qualifies duplicate prevention across the gateway; it does not claim a second stack admission. |
+| Persistence         | Restart at 17:41 UTC retained the original App, draft, connection, vault, identity, selected repository and revision 4. The three subsequent live events passed.                                                                                                                                                                                                       |
 
 Inspectable provider results:
 
@@ -244,16 +303,28 @@ Inspectable provider results:
 - [New-issue animal reply](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/4#issuecomment-6043522941).
 - [Allowed-mention animal reply](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/1#issuecomment-6043507486).
 
-All corresponding Paperclip tasks finished. All ten recorded sandbox leases have successful cleanup (eight expired, two released); no active lease remains. Costs were not independently priced for this qualification and no monetary estimate is claimed.
+All corresponding Paperclip tasks finished. All ten recorded sandbox leases have successful cleanup (eight expired, two
+released); no active lease remains. Costs were not independently priced for this qualification and no monetary estimate
+is claimed.
 
-Final source checks after the response fix: repository typecheck, build, token gates and diff whitespace check pass. The earlier full-suite run remains a failed result, not a green claim: 29 failed files / six failed tests, with PostgreSQL bootstrap failures and adapter/timeouts. It was not rerun after the final response fix; the changed workflow's 38 integration and 20 publication tests were rerun and passed. The PR remains draft pending current-head CI/review and full-suite failure resolution.
+Final source checks after the response fix: repository typecheck, build, token gates and diff whitespace check pass. The
+earlier full-suite run remains a failed result, not a green claim: 29 failed files / six failed tests, with PostgreSQL
+bootstrap failures and adapter/timeouts. It was not rerun after the final response fix; the changed workflow's 38
+integration and 20 publication tests were rerun and passed. The PR remains draft pending current-head CI/review and
+full-suite failure resolution.
 
-Qualification limits: personal-account setup, delayed organization approval and production Cloud deployment were not tested live. Creation required recovery of the same App after the obsolete validator discarded its one-time manifest credentials; durable sealed credential receipt before validation remains an unresolved recovery improvement. The wizard's connected summary still lacks a repository list, and local task/run labels in GitHub comments lack public links. These do not change the verified event, access, check or publication outcomes.
+Qualification limits: personal-account setup, delayed organization approval and production Cloud deployment were not
+tested live. Creation required recovery of the same App after the obsolete validator discarded its one-time manifest
+credentials; durable sealed credential receipt before validation remains an unresolved recovery improvement. The
+wizard's connected summary still lacks a repository list, and local task/run labels in GitHub comments lack public
+links. These do not change the verified event, access, check or publication outcomes.
 
 ### Cleanup completed
 
-Closed disposable issues 1, 2 and 4 and PR 3 without merging. Deleted only the test branch. Retained the App, original connection, bot, vault and test-drive data. The public relay/tunnel was stopped. The private test drive remains available on port 3110 for inspection. Fixes and qualification record were pushed to draft PR #15416; current-head CI/review remain outstanding.
-
+Closed disposable issues 1, 2 and 4 and PR 3 without merging. Deleted only the test branch. Retained the App, original
+connection, bot, vault and test-drive data. The public relay/tunnel was stopped. The private test drive remains
+available on port 3110 for inspection. Fixes and qualification record were pushed to draft PR #15416; current-head
+CI/review remain outstanding.
 
 ### Management page hierarchy qualification
 
@@ -444,13 +515,13 @@ Live qualification used the existing Banana Bot Man App, company, agent,
 installation, vault and single smoke repository, with revision 1 unchanged:
 mentions-only, automatic events empty, and automatic issue runs off.
 
-| Real GitHub source | Paperclip outcome | Provider outcome |
-| --- | --- | --- |
-| Issue #6 description | GIT-7 completed | One animal response from `banana-bot-man[bot]` |
-| PR #7 description | GIT-8 completed; current head `7f456f37881bf4bfe39692f897d60e1625521298` | 5/5 review with animal; completed successful Paperclip Review check |
-| Issue #8 without mention | No task | Activity explains mentions-only skip |
-| Issue #8 comment edited to add mention | GIT-9 completed | Animal response from the same App |
-| PR #7 inline comment | GIT-10 completed in the exact inline thread | Animal reply under that comment |
+| Real GitHub source                     | Paperclip outcome                                                        | Provider outcome                                                    |
+|----------------------------------------|--------------------------------------------------------------------------|---------------------------------------------------------------------|
+| Issue #6 description                   | GIT-7 completed                                                          | One animal response from `banana-bot-man[bot]`                      |
+| PR #7 description                      | GIT-8 completed; current head `7f456f37881bf4bfe39692f897d60e1625521298` | 5/5 review with animal; completed successful Paperclip Review check |
+| Issue #8 without mention               | No task                                                                  | Activity explains mentions-only skip                                |
+| Issue #8 comment edited to add mention | GIT-9 completed                                                          | Animal response from the same App                                   |
+| PR #7 inline comment                   | GIT-10 completed in the exact inline thread                              | Animal reply under that comment                                     |
 
 The original issue #5 was left intact. Review-summary delivery is covered by
 signed integration tests; the existing App's subscription was not changed for
@@ -469,7 +540,6 @@ Logs: `/private/tmp/github-mentions-repo-tests.log` and
 `/private/tmp/github-mentions-workspace-runtime-failure.log`.
 
 Live review evidence: `/private/tmp/paperclip-github-e2e-evidence/github-description-mention-review.png`.
-
 
 ## Tool-owned GitHub replies — 2026-10-08
 
@@ -567,7 +637,8 @@ exact source binding and App-owned reaction checks. A late reaction add is
 cancelled if the reply wins the race. Terminal cleanup still handles turns that
 publish no reply; uncertain writes do not count as confirmed delivery.
 
-Live test: the [Gonzo mention](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6083303153)
+Live test:
+the [Gonzo mention](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6083303153)
 was submitted at 14:49:44 UTC. Eyes were observed while Gonzo was queued. Its
 [joke and ASCII animal reply](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6083330049)
 was posted at 14:51:20. Its eyes were gone at 14:51:24 while the same run was
@@ -607,7 +678,8 @@ Duplicate and recovered deliveries use the same decision. Mentioning both bots
 still admits both; plain follow-ups, human mentions and unknown handles retain
 subscription behavior. Automatic event policies remain unchanged.
 
-Live test: the [Gonzo-only request](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6083880345)
+Live test:
+the [Gonzo-only request](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6083880345)
 was posted at 15:22:51 UTC. Banana recorded "GitHub message explicitly mentions a
 different connected bot" at 15:23:08 and created no run. Gonzo's
 [single joke and ASCII animal reply](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6083891075)
@@ -652,25 +724,29 @@ The native tool contract now rotates incompatible checkpoints while retaining
 the same Paperclip task and saved history. Native GitHub guidance explicitly
 permits provider progress edits and keeps semantic completion internal.
 
-After that fix, the [issue request](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6084847530)
-was posted at 16:20:52 UTC. The [single Gonzo response](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6084851008)
+After that fix,
+the [issue request](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6084847530)
+was posted at 16:20:52 UTC.
+The [single Gonzo response](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6084851008)
 kept comment ID `6084851008` through these observed revisions:
 
-| Time (UTC) | Response |
-|---|---|
-| 16:21:04 | Working on this… |
-| 16:21:30 | Choosing a joke… |
-| 16:21:33 | Joke selected; drawing the animal… |
-| 16:21:38 | Final joke and ASCII animal |
+| Time (UTC) | Response                           |
+|------------|------------------------------------|
+| 16:21:04   | Working on this…                   |
+| 16:21:30   | Choosing a joke…                   |
+| 16:21:33   | Joke selected; drawing the animal… |
+| 16:21:38   | Final joke and ASCII animal        |
 
 Run `600d26e6-5065-414f-87eb-6b097192180a` succeeded. Both
 `update_comment` actions and the final `comment` action were processed.
 
 The [PR request](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/pull/7#issuecomment-6084888007)
-was posted at 16:23:23. Its [single Gonzo response](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/pull/7#issuecomment-6084890857)
+was posted at 16:23:23.
+Its [single Gonzo response](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/pull/7#issuecomment-6084890857)
 kept comment ID `6084890857`: working at 16:23:33, first progress at
 16:24:00, assessment-ready progress at 16:24:15, final 5/5 summary and
-ASCII animal at 16:24:20. [Check `113916193245`](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/runs/113916193245)
+ASCII animal at 16:24:20. [Check
+`113916193245`](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/runs/113916193245)
 completed successfully at 16:24:23 on current head
 `7f456f37881bf4bfe39692f897d60e1625521298`. Run
 `701f9606-21fc-4c04-a37d-858b510e929f` succeeded. Its two progress edits
@@ -721,9 +797,11 @@ selection is available during bootstrap.
 For the live test, the shared editor inserted and saved `/github-instruction-smoke`
 in Gonzo's common instructions. Its skill file contained an expected response
 absent from the GitHub request. The initial request produced an honest unavailable
-skill response. After the native fix, the [second request](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6085445382)
+skill response. After the native fix,
+the [second request](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6085445382)
 ran as `5ca93e83-d8d8-4f13-b531-678437350497`. The native turn selected the skill,
-read its materialized `SKILL.md` successfully, and posted the [expected response](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6085451384):
+read its materialized `SKILL.md` successfully, and posted
+the [expected response](https://github.com/paperclipai/paperclip-permissions-smoke-20260926-pap57-fee7428e/issues/5#issuecomment-6085451384):
 “The otter has read its playbook.” plus the skill's ASCII animal. The run
 succeeded and publication used the same working comment. Banana filtered the
 request without retaining its content or starting another run. Temporary test
@@ -731,8 +809,8 @@ instructions were restored through the versioned manager API at revision 3;
 the resulting configuration exactly matches the original configuration.
 
 Verification: 88 database-backed GitHub workflow cases, 61 related policy/skill
-units, 66 management/editor UI tests, and 67 native input/checkpoint tests passed
-(three native transport cases were skipped). Server and UI typechecks/builds,
+units, 66 management/editor UI tests, and 67 native input/checkpoint tests passed (three native transport cases were
+skipped). Server and UI typechecks/builds,
 Storybook build, token gates and diff whitespace checks passed. Logs are
 `/private/tmp/github-instruction-skill-{integration,units,ui-tests,native-tests}.log`
 (the unit log is named `github-instruction-skill-units.log`), with live evidence
@@ -740,7 +818,6 @@ in `/private/tmp/github-instruction-skill-live-v2-evidence.json` and the screens
 `/private/tmp/github-instruction-skills-live-result-20261009.jpg`. The broader
 repository suite was not repeated; the earlier full-suite and current-head CI
 limitations still apply. The retained test drive runs on port 3110.
-
 
 ## Settings and Access usability — 2026-10-09
 
@@ -773,7 +850,6 @@ Logs: `/private/tmp/github-ux-{tests,typecheck,build,storybook-build,tokens}.log
 Screenshots: `/private/tmp/github-bot-settings-ux-20261009.png` and
 `/private/tmp/github-bot-access-ux-20261009.png`. The existing test drive remains
 available on port 3110.
-
 
 ## Typed score and author filters — 2026-10-09
 

@@ -15,7 +15,9 @@ tags:
 
 # Release Announcement
 
-Write the channel-appropriate announcement for a release without churn. Different surfaces need different shapes: a changelog entry is not a blog post is not a social card. The bar is: a reader of the chosen surface can decide in under 30 seconds whether this release affects them, and if so what to do.
+Write the channel-appropriate announcement for a release without churn. Different surfaces need different shapes: a
+changelog entry is not a blog post is not a social card. The bar is: a reader of the chosen surface can decide in under
+30 seconds whether this release affects them, and if so what to do.
 
 ## When to use
 
@@ -120,13 +122,13 @@ and pass `baseRevisionId` when updating an existing body document.
 
 ## Determine the audience and channel first
 
-| Audience | Best channel | Tone |
-|---|---|---|
-| Existing power users | Changelog, in-app note | Terse, factual, links |
-| Engineering teams adopting your API | Release notes, dev blog | Examples, migration steps, version pins |
-| Prospective customers | Landing page, marketing blog | Story arc, problem → solution, social proof |
-| Broad audience | Social post, email newsletter | One-sentence pitch, link to depth |
-| Internal team | Slack/Discord post | What changed, who to ping if it breaks |
+| Audience                            | Best channel                  | Tone                                        |
+|-------------------------------------|-------------------------------|---------------------------------------------|
+| Existing power users                | Changelog, in-app note        | Terse, factual, links                       |
+| Engineering teams adopting your API | Release notes, dev blog       | Examples, migration steps, version pins     |
+| Prospective customers               | Landing page, marketing blog  | Story arc, problem → solution, social proof |
+| Broad audience                      | Social post, email newsletter | One-sentence pitch, link to depth           |
+| Internal team                       | Slack/Discord post            | What changed, who to ping if it breaks      |
 
 Pick the audience for *this* writeup. One release often needs several writeups; do not blend them.
 

@@ -15,7 +15,8 @@ tags:
 
 # QA Acceptance
 
-Write acceptance criteria that a reviewer can run against the running app and decide pass or fail without asking the author. The criteria are the contract — automated tests cover correctness, QA covers feature-level behavior.
+Write acceptance criteria that a reviewer can run against the running app and decide pass or fail without asking the
+author. The criteria are the contract — automated tests cover correctness, QA covers feature-level behavior.
 
 ## When to use
 
@@ -87,7 +88,8 @@ The author owns turning failures into either fixes or accepted deferrals.
 
 ## Anti-patterns
 
-- Acceptance phrased as test plan ("write a Cypress test for X"). Acceptance is what is true after the change ships; tests are how you check.
+- Acceptance phrased as test plan ("write a Cypress test for X"). Acceptance is what is true after the change ships;
+  tests are how you check.
 - Criteria that depend on inspecting implementation details (selectors, query plans). Stay observable.
 - Long checklists with no priority. Mark must-pass criteria distinctly from nice-to-have.
 - Validation reports that say "passed" with no evidence. Reviewers cannot audit those.

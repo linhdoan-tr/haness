@@ -1,11 +1,11 @@
-import type { DemoState } from "./store.js";
+import type {DemoState} from "./store.js";
 
 function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function time(ms: number): string {
-  return new Date(ms).toISOString().slice(11, 19);
+    return new Date(ms).toISOString().slice(11, 19);
 }
 
 /**
@@ -13,15 +13,15 @@ function time(ms: number): string {
  * the latest protocol events. It reloads itself every two seconds.
  */
 export function renderTasksPage(state: DemoState | null, now: number): string {
-  const body = state === null
-    ? `<p>This server requires a token, so its state is not shown here. Read <code>/api/state</code> with the token instead.</p>`
-    : `
+    const body = state === null
+        ? `<p>This server requires a token, so its state is not shown here. Read <code>/api/state</code> with the token instead.</p>`
+        : `
 <h2>Tasks</h2>
 <table>
   <thead><tr><th>Tool</th><th>Status</th><th>Created</th><th>Checks</th><th>TTL left</th><th>Task ID</th></tr></thead>
   <tbody>${state.tasks.length === 0
-    ? `<tr><td colspan="6">No tasks yet. Ask an agent to call <code>slow_report</code>.</td></tr>`
-    : [...state.tasks].reverse().map((task) => `<tr>
+            ? `<tr><td colspan="6">No tasks yet. Ask an agent to call <code>slow_report</code>.</td></tr>`
+            : [...state.tasks].reverse().map((task) => `<tr>
     <td>${escapeHtml(task.tool)}</td>
     <td class="status ${escapeHtml(task.status)}">${escapeHtml(task.status)}</td>
     <td>${time(task.createdAt)}</td>
@@ -39,7 +39,7 @@ export function renderTasksPage(state: DemoState | null, now: number): string {
     <td>${time(event.at)}</td><td><code>${escapeHtml(event.method)}</code></td><td>${escapeHtml(event.tool ?? "")}</td><td>${escapeHtml(event.detail)}</td>
   </tr>`).join("")}</tbody>
 </table>`;
-  return `<!doctype html>
+    return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">

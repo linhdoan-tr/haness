@@ -66,8 +66,8 @@ budget, and the UI labels that retry as **Pool exhausted**.
 
 Operators choose **Connectors → AI connection pool → Add connection pool**,
 select existing accounts, arrange their order, and create a paused connection.
-The normal account page supports rename, member changes, enabling, and removal.
-**Used by** lists the company’s non-terminated agents configured to use the pool,
+The normal account page supports rename, member changes, enabling, and removal. **Used by** lists the company’s
+non-terminated agents configured to use the pool,
 with their avatars and links to their profiles. Paused agents remain listed.
 Optional usage and runtime defaults live under **Advanced**. Creating another
 account opens the normal catalog in a new tab so the pool draft stays intact.
@@ -78,7 +78,8 @@ Deletion uses
 `expectedRevision`. Core disables and archives the virtual connection, retaining
 its task pins, cursor and run records. It rejects stale edits and new allocations;
 already admitted runs keep their concrete recovery evidence. Cleanup remains
-available when experimental routing or the plugin is disabled. The catalog captures the reviewed pool revision before showing its removal
+available when experimental routing or the plugin is disabled. The catalog captures the reviewed pool revision before
+showing its removal
 confirmation and uses the pool endpoint. Ordinary connection update and removal
 endpoints reject pools so they cannot bypass configuration revisions. Non-managers
 see the permission requirement without making a denied management request.
@@ -92,8 +93,8 @@ plus the existing AI connection, retry accounting, run-dispatch and UI suites.
 
 ## UI review in Storybook
 
-Run `pnpm --filter @paperclipai/ui storybook` from Core, then open
-**AI Connections / Connection pools**. The 16 stories use production components
+Run `pnpm --filter @paperclipai/ui storybook` from Core, then open **AI Connections / Connection pools**. The 16 stories
+use production components
 for pool selection, legacy-session adoption, unavailable/read-only selections,
 mixed-provider composer models and effort, mobile composer settings, usage waits,
 run selections and override notes, and scheduled retries.
@@ -106,8 +107,8 @@ in `extensions/plugin-connection-pool/storybook/`. Both previews use fictional
 accounts; they do not call live providers or mutate a Paperclip instance.
 Core also owns **Connectors / Pool host** stories for the generic native
 extension. The overview links to Cloud's **In Connectors** preview on port 6010;
-its stories mount these same production routes, header, sidebar and tokens.
-**Full Setup And Management** exercises the complete catalog-to-pool journey.
+its stories mount these same production routes, header, sidebar and tokens. **Full Setup And Management** exercises the
+complete catalog-to-pool journey.
 Both previews include **Operator Setup Required** for a manually disabled host.
 
 ## Full-app browser acceptance

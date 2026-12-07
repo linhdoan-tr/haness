@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import {useEffect, useState} from "react";
 
 /**
  * A single, process-wide 1-second ticker shared by every subscriber.
@@ -14,17 +14,17 @@ const subscribers = new Set<() => void>();
 let intervalId: ReturnType<typeof setInterval> | null = null;
 
 function ensureRunning(): void {
-  if (intervalId !== null) return;
-  intervalId = setInterval(() => {
-    for (const notify of subscribers) notify();
-  }, 1000);
+    if (intervalId !== null) return;
+    intervalId = setInterval(() => {
+        for (const notify of subscribers) notify();
+    }, 1000);
 }
 
 function stopIfIdle(): void {
-  if (intervalId !== null && subscribers.size === 0) {
-    clearInterval(intervalId);
-    intervalId = null;
-  }
+    if (intervalId !== null && subscribers.size === 0) {
+        clearInterval(intervalId);
+        intervalId = null;
+    }
 }
 
 /**
@@ -33,16 +33,16 @@ function stopIfIdle(): void {
  * caller wants it as a dependency.
  */
 export function useSecondTick(active: boolean): number {
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!active) return;
-    const notify = () => setTick((n) => n + 1);
-    subscribers.add(notify);
-    ensureRunning();
-    return () => {
-      subscribers.delete(notify);
-      stopIfIdle();
-    };
-  }, [active]);
-  return tick;
+    const [tick, setTick] = useState(0);
+    useEffect(() => {
+        if (!active) return;
+        const notify = () => setTick((n) => n + 1);
+        subscribers.add(notify);
+        ensureRunning();
+        return () => {
+            subscribers.delete(notify);
+            stopIfIdle();
+        };
+    }, [active]);
+    return tick;
 }

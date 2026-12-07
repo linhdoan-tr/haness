@@ -10,31 +10,31 @@
  */
 
 import type {
-  AdapterRuntimeCommandSpec,
-  AdapterSessionManagement,
-  ServerAdapterModule,
+    AdapterRuntimeCommandSpec,
+    AdapterSessionManagement,
+    ServerAdapterModule,
 } from "@paperclipai/adapter-utils";
 
-import { ADAPTER_TYPE, ADAPTER_LABEL } from "./shared/constants.js";
+import {ADAPTER_LABEL, ADAPTER_TYPE} from "./shared/constants.js";
 import {
-  execute,
-  testEnvironment,
-  sessionCodec,
-  listSkills,
-  syncSkills,
-  detectModel,
-  getConfigSchema,
+    detectModel,
+    execute,
+    getConfigSchema,
+    listSkills,
+    sessionCodec,
+    syncSkills,
+    testEnvironment,
 } from "./server/index.js";
-import { resolveHermesCommand } from "./server/execute.js";
+import {resolveHermesCommand} from "./server/execute.js";
 
 export const type = ADAPTER_TYPE;
 export const label = ADAPTER_LABEL;
 export {
-  createServerAdapter as createHermesGatewayServerAdapter,
-  agentConfigurationDoc as hermesGatewayAgentConfigurationDoc,
-  label as hermesGatewayLabel,
-  models as hermesGatewayModels,
-  type as hermesGatewayType,
+    createServerAdapter as createHermesGatewayServerAdapter,
+    agentConfigurationDoc as hermesGatewayAgentConfigurationDoc,
+    label as hermesGatewayLabel,
+    models as hermesGatewayModels,
+    type as hermesGatewayType,
 } from "./gateway/index.js";
 
 /**
@@ -47,23 +47,23 @@ export {
 export const models: { id: string; label: string }[] = [];
 
 const sessionManagement: AdapterSessionManagement = {
-  supportsSessionResume: true,
-  nativeContextManagement: "confirmed",
-  defaultSessionCompaction: {
-    enabled: true,
-    maxSessionRuns: 0,
-    maxRawInputTokens: 0,
-    maxSessionAgeHours: 0,
-  },
+    supportsSessionResume: true,
+    nativeContextManagement: "confirmed",
+    defaultSessionCompaction: {
+        enabled: true,
+        maxSessionRuns: 0,
+        maxRawInputTokens: 0,
+        maxSessionAgeHours: 0,
+    },
 };
 
 function getRuntimeCommandSpec(config: Record<string, unknown>): AdapterRuntimeCommandSpec {
-  const command = resolveHermesCommand(config);
-  return {
-    command,
-    detectCommand: command,
-    installCommand: null,
-  };
+    const command = resolveHermesCommand(config);
+    return {
+        command,
+        detectCommand: command,
+        installCommand: null,
+    };
 }
 
 /**
@@ -162,24 +162,24 @@ task-bridge surfaces.
  * External adapter plugin entrypoint expected by Paperclip's adapter manager.
  */
 export function createServerAdapter(): ServerAdapterModule {
-  return {
-    type,
-    execute,
-    testEnvironment,
-    sessionCodec,
-    sessionManagement,
-    listSkills,
-    syncSkills,
-    models,
-    supportsLocalAgentJwt: true,
-    supportsInstructionsBundle: true,
-    instructionsPathKey: "instructionsFilePath",
-    requiresMaterializedRuntimeSkills: false,
-    getRuntimeCommandSpec,
-    agentConfigurationDoc,
-    detectModel,
-    getConfigSchema,
-  };
+    return {
+        type,
+        execute,
+        testEnvironment,
+        sessionCodec,
+        sessionManagement,
+        listSkills,
+        syncSkills,
+        models,
+        supportsLocalAgentJwt: true,
+        supportsInstructionsBundle: true,
+        instructionsPathKey: "instructionsFilePath",
+        requiresMaterializedRuntimeSkills: false,
+        getRuntimeCommandSpec,
+        agentConfigurationDoc,
+        detectModel,
+        getConfigSchema,
+    };
 }
 
-export { createServerAdapter as createHermesLocalServerAdapter };
+export {createServerAdapter as createHermesLocalServerAdapter};

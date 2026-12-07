@@ -1,13 +1,13 @@
-import { notifyStatusCardIssueChange } from "./status-card-notifications.js";
-import { notifyAttentionRetentionWork } from "./retention-work-notifications.js";
-import { DELIVERY_QUEUES, notifyDeliveryWork } from "./delivery-work-notifications.js";
-import { notifyExternalConversationSettlement } from "./external-conversation-settlement-notifications.js";
-import { chatConversations, issues, type Db } from "@paperclipai/db";
-import { and, eq, sql } from "drizzle-orm";
+import {notifyStatusCardIssueChange} from "./status-card-notifications.js";
+import {notifyAttentionRetentionWork} from "./retention-work-notifications.js";
+import {DELIVERY_QUEUES, notifyDeliveryWork} from "./delivery-work-notifications.js";
+import {notifyExternalConversationSettlement} from "./external-conversation-settlement-notifications.js";
+import {chatConversations, type Db, issues} from "@paperclipai/db";
+import {and, eq, sql} from "drizzle-orm";
 
 /** Read-only projection; External chat threads do not acquire Agent Chat identities. */
 export function externalConversationStateSql() {
-  return sql<"active" | "waiting" | null>`(
+    return sql<"active" | "waiting" | null>`(
     select case when c.state = 'waiting' and "issues"."status" = 'in_review'
       and "issues"."execution_run_id" is null
       and "issues"."monitor_next_check_at" is null
@@ -42,23 +42,23 @@ export function externalConversationStateSql() {
 }
 
 export function nonIdleSlackIssueCondition() {
-  return sql`${externalConversationStateSql()} is distinct from 'waiting'`;
+    return sql`${externalConversationStateSql()} is distinct from 'waiting'`;
 }
 
 /** Called inside message admission while its transaction owns the issue lock. */
 export async function resumeExternalConversation(tx: Db, companyId: string, issueId: string) {
-  await notifyAttentionRetentionWork(tx, { companyId });
-  await notifyDeliveryWork(tx, DELIVERY_QUEUES.agentTimers);
-  await notifyExternalConversationSettlement(tx, { companyId, issueId });
-  // Only the verified idle convention may leave In Review automatically.
-  // A real decision or delivery problem keeps the existing review semantics.
-  await notifyStatusCardIssueChange(tx, companyId);
-  await tx.update(issues).set({ status: "todo", updatedAt: new Date() })
-    .where(and(eq(issues.companyId, companyId), eq(issues.id, issueId),
-      sql`${externalConversationStateSql()} = 'waiting'`));
-  await tx.update(chatConversations).set({ state: "active", updatedAt: new Date() })
-    .where(and(eq(chatConversations.companyId, companyId), eq(chatConversations.issueId, issueId),
-      eq(chatConversations.state, "waiting"), sql`exists (select 1 from chat_endpoints e
+    await notifyAttentionRetentionWork(tx, {companyId});
+    await notifyDeliveryWork(tx, DELIVERY_QUEUES.agentTimers);
+    await notifyExternalConversationSettlement(tx, {companyId, issueId});
+    // Only the verified idle convention may leave In Review automatically.
+    // A real decision or delivery problem keeps the existing review semantics.
+    await notifyStatusCardIssueChange(tx, companyId);
+    await tx.update(issues).set({status: "todo", updatedAt: new Date()})
+        .where(and(eq(issues.companyId, companyId), eq(issues.id, issueId),
+            sql`${externalConversationStateSql()} = 'waiting'`));
+    await tx.update(chatConversations).set({state: "active", updatedAt: new Date()})
+        .where(and(eq(chatConversations.companyId, companyId), eq(chatConversations.issueId, issueId),
+            eq(chatConversations.state, "waiting"), sql`exists (select 1 from chat_endpoints e
         where e.id = ${chatConversations.endpointId} and e.company_id = ${chatConversations.companyId} and e.provider in ('slack', 'speko'))`));
 }
 

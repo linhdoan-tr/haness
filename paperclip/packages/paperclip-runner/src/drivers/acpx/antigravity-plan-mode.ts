@@ -1,4 +1,4 @@
-import { canonicalRunnerToolName } from "../runner-tool-bridge.js";
+import {canonicalRunnerToolName} from "../runner-tool-bridge.js";
 
 /** Antigravity 1.5.2 has no plan session mode (only default, auto_edit and
  * yolo), and its native `/plan` command does not reach the harness intact: the
@@ -19,33 +19,33 @@ import { canonicalRunnerToolName } from "../runner-tool-bridge.js";
 export const ANTIGRAVITY_PAPERCLIP_MCP_SERVER = "paperclip";
 
 const RESEARCH_TOOL_KINDS: ReadonlyMap<string, string> = new Map([
-  ["view_file", "read"], ["read_file", "read"], ["client_view_file", "read"],
-  ["grep_search", "search"], ["find_by_name", "search"], ["list_dir", "search"],
-  ["search_directory", "search"], ["list_directory", "search"], ["find_file", "search"],
-  ["search_web", "search"], ["read_url_content", "fetch"],
+    ["view_file", "read"], ["read_file", "read"], ["client_view_file", "read"],
+    ["grep_search", "search"], ["find_by_name", "search"], ["list_dir", "search"],
+    ["search_directory", "search"], ["list_directory", "search"], ["find_file", "search"],
+    ["search_web", "search"], ["read_url_content", "fetch"],
 ]);
 
 export interface AntigravityPlanModePolicy {
-  /** The run's `paperclip` MCP server is the runner-owned Paperclip bridge. */
-  paperclipServerOwned: boolean;
-  /** Canonical names of the tools that bridge registered for this run. */
-  paperclipTools: ReadonlySet<string>;
+    /** The run's `paperclip` MCP server is the runner-owned Paperclip bridge. */
+    paperclipServerOwned: boolean;
+    /** Canonical names of the tools that bridge registered for this run. */
+    paperclipTools: ReadonlySet<string>;
 }
 
 export function antigravityPlanModeAllows(request: { raw?: unknown }, policy: AntigravityPlanModePolicy): boolean {
-  const toolCall = record(record(request.raw).toolCall);
-  const meta = record(toolCall._meta);
-  // Any metadata bag sends the call down the strict MCP path.
-  if (toolCall._meta !== undefined && toolCall._meta !== null) {
-    const mcp = record(meta.mcp);
-    return meta.is_mcp_tool_call === true && policy.paperclipServerOwned
-      && mcp.server === ANTIGRAVITY_PAPERCLIP_MCP_SERVER && typeof mcp.tool === "string"
-      && policy.paperclipTools.has(canonicalRunnerToolName(mcp.tool));
-  }
-  const name = typeof toolCall.title === "string" ? /^Run ([a-z_]+)\?$/.exec(toolCall.title)?.[1] : undefined;
-  return name !== undefined && RESEARCH_TOOL_KINDS.get(name) === toolCall.kind;
+    const toolCall = record(record(request.raw).toolCall);
+    const meta = record(toolCall._meta);
+    // Any metadata bag sends the call down the strict MCP path.
+    if (toolCall._meta !== undefined && toolCall._meta !== null) {
+        const mcp = record(meta.mcp);
+        return meta.is_mcp_tool_call === true && policy.paperclipServerOwned
+            && mcp.server === ANTIGRAVITY_PAPERCLIP_MCP_SERVER && typeof mcp.tool === "string"
+            && policy.paperclipTools.has(canonicalRunnerToolName(mcp.tool));
+    }
+    const name = typeof toolCall.title === "string" ? /^Run ([a-z_]+)\?$/.exec(toolCall.title)?.[1] : undefined;
+    return name !== undefined && RESEARCH_TOOL_KINDS.get(name) === toolCall.kind;
 }
 
 function record(value: unknown): Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+    return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }

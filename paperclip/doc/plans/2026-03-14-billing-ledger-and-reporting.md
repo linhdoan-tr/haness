@@ -7,9 +7,11 @@ That split is fine, but the current reporting code tries to infer billing semant
 
 - `cost_events` knows provider, model, tokens, and dollars
 - `heartbeat_runs.usage_json` knows some per-run billing metadata
-- `heartbeat_runs.usage_json` does **not** currently carry enough normalized billing dimensions to support honest provider-level reporting
+- `heartbeat_runs.usage_json` does **not** currently carry enough normalized billing dimensions to support honest
+  provider-level reporting
 
-This becomes incorrect as soon as a company uses more than one provider, more than one billing channel, or more than one billing mode.
+This becomes incorrect as soon as a company uses more than one provider, more than one billing channel, or more than one
+billing mode.
 
 Examples:
 
@@ -31,7 +33,8 @@ The system needs to support:
 
 `cost_events` becomes the canonical billing and usage ledger for reporting.
 
-`heartbeat_runs` remains an operational execution log. It may keep mirrored billing metadata for debugging and transcripts, but reporting must not reconstruct billing semantics from `heartbeat_runs.usage_json`.
+`heartbeat_runs` remains an operational execution log. It may keep mirrored billing metadata for debugging and
+transcripts, but reporting must not reconstruct billing semantics from `heartbeat_runs.usage_json`.
 
 ## Decision: One Ledger Or Two
 
@@ -47,7 +50,8 @@ For request-level inference reporting, `cost_events` is enough if it carries the
 
 That is why the first implementation pass extends `cost_events` instead of introducing a second table immediately.
 
-However, if Paperclip needs to account for the full billing surface of aggregators and managed AI platforms, then `cost_events` alone is not enough.
+However, if Paperclip needs to account for the full billing surface of aggregators and managed AI platforms, then
+`cost_events` alone is not enough.
 Some charges are not cleanly representable as a single model inference event:
 
 - account top-ups and credit purchases
@@ -68,7 +72,8 @@ This is a deliberate split between:
 - usage and inference accounting
 - account-level and platform-level financial accounting
 
-That separation keeps request reporting honest without forcing us to fake invoice semantics onto rows that were never request-scoped.
+That separation keeps request reporting honest without forcing us to fake invoice semantics onto rows that were never
+request-scoped.
 
 ## External Motivation And Sources
 
@@ -88,7 +93,8 @@ Relevant billing behavior as of March 14, 2026:
 - OpenRouter charges a 5.5% fee with a $0.80 minimum when purchasing credits.
 - Crypto payments are charged a 5% fee.
 - BYOK has its own fee model after a free request threshold.
-- OpenRouter billing is aggregated at the OpenRouter account level even when the upstream provider is Anthropic, OpenAI, Google, or another provider.
+- OpenRouter billing is aggregated at the OpenRouter account level even when the upstream provider is Anthropic, OpenAI,
+  Google, or another provider.
 
 Implication for Paperclip:
 
@@ -114,7 +120,8 @@ Implication for Paperclip:
 
 - request usage needs `biller=cloudflare`
 - upstream provider still needs to be preserved separately
-- Cloudflare credit loads and related account-level events are not inference rows and should not be forced into `cost_events`
+- Cloudflare credit loads and related account-level events are not inference rows and should not be forced into
+  `cost_events`
 - quota and limits reporting must support biller-level controls, not just upstream provider limits
 
 ### Amazon Bedrock
@@ -150,7 +157,8 @@ Use `cost_events` for request-scoped usage and inference charges:
 - one row per billable or usage-bearing run event
 - provider/model/biller/billingType/tokens/cost
 - optionally tied to `heartbeat_run_id`
-- supports direct APIs, subscriptions, overage, OpenRouter-routed inference, Cloudflare-routed inference, and Bedrock on-demand inference
+- supports direct APIs, subscriptions, overage, OpenRouter-routed inference, Cloudflare-routed inference, and Bedrock
+  on-demand inference
 
 ### `finance_events`
 
@@ -168,7 +176,8 @@ Use `finance_events` for account-scoped or platform-scoped financial events:
 - invoice adjustment
 
 These rows may or may not have a related model, provider, or run id.
-Trying to force them into `cost_events` would either create fake request rows or create null-heavy rows that mean something fundamentally different from inference usage.
+Trying to force them into `cost_events` would either create fake request rows or create null-heavy rows that mean
+something fundamentally different from inference usage.
 
 ## Canonical Billing Dimensions
 
@@ -185,19 +194,19 @@ Every persisted billing event should model four separate axes:
 3. Billing type
    The pricing mode applied to the event.
    Initial canonical values:
-   - `metered_api`
-   - `subscription_included`
-   - `subscription_overage`
-   - `credits`
-   - `fixed`
-   - `unknown`
+    - `metered_api`
+    - `subscription_included`
+    - `subscription_overage`
+    - `credits`
+    - `fixed`
+    - `unknown`
 
 4. Measures
    Usage and billing must both be storable:
-   - `input_tokens`
-   - `output_tokens`
-   - `cached_input_tokens`
-   - `cost_cents`
+    - `input_tokens`
+    - `output_tokens`
+    - `cached_input_tokens`
+    - `cost_cents`
 
 These dimensions are independent.
 For example, an event may be:
@@ -267,7 +276,8 @@ Add a shared billing type union and enrich cost types with:
 - `billingType`
 - `cachedInputTokens`
 
-Update reporting response types so the provider breakdown reflects the ledger directly rather than inferred run metadata.
+Update reporting response types so the provider breakdown reflects the ledger directly rather than inferred run
+metadata.
 
 ### Validators
 
@@ -376,7 +386,8 @@ Refactor reporting queries to use `cost_events` only.
 
 #### project attribution
 
-Keep current project attribution logic for now, but prefer `cost_events.heartbeat_run_id` as the join anchor whenever possible.
+Keep current project attribution logic for now, but prefer `cost_events.heartbeat_run_id` as the join anchor whenever
+possible.
 
 ## UI Changes
 
@@ -411,10 +422,10 @@ Migration behavior:
 
 - add new non-destructive columns with defaults
 - backfill existing rows:
-  - `biller = provider`
-  - `billing_type = 'unknown'`
-  - `cached_input_tokens = 0`
-  - `heartbeat_run_id = null`
+    - `biller = provider`
+    - `billing_type = 'unknown'`
+    - `cached_input_tokens = 0`
+    - `heartbeat_run_id = null`
 
 Do **not** attempt to backfill historical provider-level subscription attribution from `heartbeat_runs`.
 That data was never stored with the required dimensions.

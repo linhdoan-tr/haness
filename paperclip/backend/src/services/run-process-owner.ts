@@ -1,11 +1,11 @@
-import type { heartbeatRuns } from "@paperclipai/db";
-import { proveOwnerGone, type LocalOwnerStamp, type OwnerProof, type ProcessProbe } from "./owner-proof.js";
-import { runProcessOwnerStamp } from "./native-runtime/native-owner-stamps.js";
+import type {heartbeatRuns} from "@paperclipai/db";
+import {type LocalOwnerStamp, type OwnerProof, type ProcessProbe, proveOwnerGone} from "./owner-proof.js";
+import {runProcessOwnerStamp} from "./native-runtime/native-owner-stamps.js";
 
 /** The process identity a heartbeat run records for its adapter child
  * (`persistHeartbeatRunProcessMetadata`). */
 export type RunProcessIdentity = Pick<typeof heartbeatRuns.$inferSelect,
-  "processPid" | "processGroupId" | "processStartedAt" | "processHostHash">;
+    "processPid" | "processGroupId" | "processStartedAt" | "processHostHash">;
 
 /**
  * The owner stamp the lost-process reapers judge a run's adapter child by.
@@ -20,15 +20,15 @@ export type RunProcessIdentity = Pick<typeof heartbeatRuns.$inferSelect,
  * Returns null when the run recorded no process.
  */
 export function lostProcessOwnerStamp(run: RunProcessIdentity, scope: string): LocalOwnerStamp | null {
-  const pid = run.processPid ?? run.processGroupId ?? null;
-  if (pid === null) return null;
-  return runProcessOwnerStamp({ ...run, processPid: pid }, scope, { legacyFallback: true });
+    const pid = run.processPid ?? run.processGroupId ?? null;
+    if (pid === null) return null;
+    return runProcessOwnerStamp({...run, processPid: pid}, scope, {legacyFallback: true});
 }
 
 /** Proves whether a run's adapter child is gone. Null when no process was
  * recorded. `unprovable` never releases the run: its operator action is Stop. */
 export async function proveRunProcessGone(run: RunProcessIdentity, scope: string,
-  probe?: ProcessProbe): Promise<OwnerProof | null> {
-  const stamp = lostProcessOwnerStamp(run, scope);
-  return stamp ? proveOwnerGone(stamp, probe) : null;
+                                          probe?: ProcessProbe): Promise<OwnerProof | null> {
+    const stamp = lostProcessOwnerStamp(run, scope);
+    return stamp ? proveOwnerGone(stamp, probe) : null;
 }

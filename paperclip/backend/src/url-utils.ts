@@ -5,9 +5,9 @@
  */
 
 export function isLoopbackHost(host: string): boolean {
-  // Strip surrounding brackets so a URL hostname form ("[::1]") matches too.
-  const normalized = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
-  return normalized === "127.0.0.1" || normalized === "localhost" || normalized === "::1";
+    // Strip surrounding brackets so a URL hostname form ("[::1]") matches too.
+    const normalized = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
+    return normalized === "127.0.0.1" || normalized === "localhost" || normalized === "::1";
 }
 
 /**
@@ -19,16 +19,16 @@ export function isLoopbackHost(host: string): boolean {
  * host (worktrees are reachable at the same host on their own port).
  */
 export function rewriteUrlPort(rawUrl: string | undefined, port: number): string | undefined {
-  if (!rawUrl) return undefined;
-  try {
-    const parsed = new URL(rawUrl);
-    // The URL API normalizes default ports like :80/:443 to "", so treat them as stable URLs.
-    if (!parsed.port) return rawUrl;
-    parsed.port = String(port);
-    return parsed.toString();
-  } catch {
-    return rawUrl;
-  }
+    if (!rawUrl) return undefined;
+    try {
+        const parsed = new URL(rawUrl);
+        // The URL API normalizes default ports like :80/:443 to "", so treat them as stable URLs.
+        if (!parsed.port) return rawUrl;
+        parsed.port = String(port);
+        return parsed.toString();
+    } catch {
+        return rawUrl;
+    }
 }
 
 /**
@@ -41,17 +41,17 @@ export function rewriteUrlPort(rawUrl: string | undefined, port: number): string
  * agents as a dead PAPERCLIP_API_URL. (BRO-1558)
  */
 export function rewriteLoopbackUrlPort(
-  rawUrl: string | undefined,
-  port: number,
+    rawUrl: string | undefined,
+    port: number,
 ): string | undefined {
-  if (!rawUrl) return undefined;
-  try {
-    const parsed = new URL(rawUrl);
-    if (!parsed.port) return rawUrl;
-    if (!isLoopbackHost(parsed.hostname)) return rawUrl;
-    parsed.port = String(port);
-    return parsed.toString();
-  } catch {
-    return rawUrl;
-  }
+    if (!rawUrl) return undefined;
+    try {
+        const parsed = new URL(rawUrl);
+        if (!parsed.port) return rawUrl;
+        if (!isLoopbackHost(parsed.hostname)) return rawUrl;
+        parsed.port = String(port);
+        return parsed.toString();
+    } catch {
+        return rawUrl;
+    }
 }

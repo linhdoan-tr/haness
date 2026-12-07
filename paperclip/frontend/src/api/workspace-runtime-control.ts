@@ -1,11 +1,11 @@
-import type { WorkspaceRuntimeControlTarget } from "@paperclipai/shared";
+import type {WorkspaceRuntimeControlTarget} from "@paperclipai/shared";
 
 export function sanitizeWorkspaceRuntimeControlTarget(
-  target: WorkspaceRuntimeControlTarget = {},
+    target: WorkspaceRuntimeControlTarget = {},
 ): WorkspaceRuntimeControlTarget {
-  return {
-    workspaceCommandId: target.workspaceCommandId ?? null,
-    runtimeServiceId: target.runtimeServiceId ?? null,
-    serviceIndex: target.serviceIndex ?? null,
-  };
+    return {
+        workspaceCommandId: target.workspaceCommandId ?? null,
+        runtimeServiceId: target.runtimeServiceId ?? null,
+        serviceIndex: target.serviceIndex ?? null,
+    };
 }

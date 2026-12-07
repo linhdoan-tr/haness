@@ -1,0 +1,56 @@
+# dsh headless overlay: route model calls through the kiro-gateway
+# (OpenAI-compatible) instead of the DeepSeek-official default. Read the
+# gateway coordinates from the env Paperclip's deepseek_harness adapter sets:
+#   PAPERCLIP_DSH_GATEWAY_URL  -> e.g. http://192.168.0.105:8000/v1
+#   KIRO_GATEWAY_API_KEY       -> the gateway PROXY_API_KEY / per-user token
+# This file is machine-independent (no hard-coded paths); keep it next to the
+# dsh.cmd / dsh.sh launcher, which passes it via `--patch`.
+- id: llm-pi-ai
+  config:
+    providers:
+      kiro:
+        displayName: Kiro Gateway
+        api: openai-completions
+        baseURL: !!js process.env.PAPERCLIP_DSH_GATEWAY_URL
+        apiKeyEnv: KIRO_GATEWAY_API_KEY
+        models:
+          - id: claude-sonnet-4.6
+            name: Claude Sonnet 4.6 (Kiro)
+            contextWindow: 200000
+            maxTokens: 8192
+          - id: claude-opus-4.6
+            name: Claude Opus 4.6 (Kiro)
+            contextWindow: 200000
+            maxTokens: 8192
+          - id: deepseek-3.2
+            name: DeepSeek 3.2 (Kiro)
+            contextWindow: 131072
+            maxTokens: 8192
+
+- id: agent-default-model
+  config:
+    provider: kiro
+    model: claude-sonnet-4.6
+
+# Headless Paperclip agent: autonomous but confined. Add a named preset that
+# pairs the shipped "workspace-write" sandbox (writes limited to the run cwd =
+# Paperclip's isolated workspace) with approval "never" (no human approver in
+# headless), and make it the default. Using a real preset keeps the permission
+# service valid (no "matches no preset" warning), unlike overriding approval
+# directly. The shipped presets are kept so the mode can still be changed.
+- id: permission
+  config:
+    defaultPreset: autonomous-workspace
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: never
+      autonomous-workspace:
+        sandbox: workspace-write
+        approval: never

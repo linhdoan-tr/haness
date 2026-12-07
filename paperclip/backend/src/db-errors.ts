@@ -13,24 +13,24 @@ const MAX_CAUSE_DEPTH = 4;
  * back to the driver message.
  */
 export function isUniqueViolation(error: unknown, constraintName?: string): boolean {
-  let current: unknown = error;
-  for (let depth = 0; depth < MAX_CAUSE_DEPTH && current && typeof current === "object"; depth += 1) {
-    const candidate = current as {
-      code?: unknown;
-      constraint?: unknown;
-      constraint_name?: unknown;
-      message?: unknown;
-      cause?: unknown;
-    };
-    if (candidate.code === UNIQUE_VIOLATION) {
-      if (!constraintName) return true;
-      const constraint = candidate.constraint ?? candidate.constraint_name;
-      if (constraint === constraintName) return true;
-      if (typeof candidate.message === "string" && candidate.message.includes(constraintName)) return true;
+    let current: unknown = error;
+    for (let depth = 0; depth < MAX_CAUSE_DEPTH && current && typeof current === "object"; depth += 1) {
+        const candidate = current as {
+            code?: unknown;
+            constraint?: unknown;
+            constraint_name?: unknown;
+            message?: unknown;
+            cause?: unknown;
+        };
+        if (candidate.code === UNIQUE_VIOLATION) {
+            if (!constraintName) return true;
+            const constraint = candidate.constraint ?? candidate.constraint_name;
+            if (constraint === constraintName) return true;
+            if (typeof candidate.message === "string" && candidate.message.includes(constraintName)) return true;
+        }
+        current = candidate.cause;
     }
-    current = candidate.cause;
-  }
-  return false;
+    return false;
 }
 
 /**
@@ -42,11 +42,11 @@ export function isUniqueViolation(error: unknown, constraintName?: string): bool
  * the `cause` chain, the same way `isUniqueViolation` does.
  */
 export function isForeignKeyViolation(error: unknown): boolean {
-  let current: unknown = error;
-  for (let depth = 0; depth < MAX_CAUSE_DEPTH && current && typeof current === "object"; depth += 1) {
-    const candidate = current as { code?: unknown; cause?: unknown };
-    if (candidate.code === FOREIGN_KEY_VIOLATION) return true;
-    current = candidate.cause;
-  }
-  return false;
+    let current: unknown = error;
+    for (let depth = 0; depth < MAX_CAUSE_DEPTH && current && typeof current === "object"; depth += 1) {
+        const candidate = current as { code?: unknown; cause?: unknown };
+        if (candidate.code === FOREIGN_KEY_VIOLATION) return true;
+        current = candidate.cause;
+    }
+    return false;
 }

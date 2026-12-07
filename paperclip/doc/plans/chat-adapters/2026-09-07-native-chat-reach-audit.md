@@ -22,7 +22,7 @@ and inspected Paperclip Activity and the provider. Returning to Settings proved
 the disabled state persisted; the original setting was then restored.
 
 | Provider | Disabled setting                         | Send time (UTC) | Observed result                                                                                                                           |
-| -------- | ---------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+|----------|------------------------------------------|-----------------|-------------------------------------------------------------------------------------------------------------------------------------------|
 | Slack    | `#pc-chat-live-0905b`                    | 17:56:10.018    | Activity: filtered, “Destination is not enabled in Paperclip”; no reaction/reply                                                          |
 | GitHub   | `cryppadotta/paperclip-chat-e2e-enabled` | 18:01:08.615    | Saved comment persisted after reload; signed webhook acknowledged at 18:01:10; content rejected before durable ingress; no reaction/reply |
 | Discord  | Clawd `#general`                         | 18:02:53.827    | Activity: filtered, same destination explanation; no reaction/reply                                                                       |
@@ -37,7 +37,7 @@ precise send-time claim. GitHub's comment is
 ## Durable cross-checks
 
 | Provider | Delivery ID                            | Received → processed (UTC)  | Normalized event retains marker? |
-| -------- | -------------------------------------- | --------------------------- | -------------------------------- |
+|----------|----------------------------------------|-----------------------------|----------------------------------|
 | Slack    | `e80087f8-7a49-44bf-8ad0-cd45aa670fc1` | 17:56:10.579 → 17:56:11.340 | No                               |
 | Discord  | `3d520054-5e5b-4d40-b094-db0c51eba189` | 18:02:54.057 → 18:02:54.815 | No                               |
 | Telegram | `9bb5dc04-9c17-4a8b-a458-306bbdd04d00` | 18:03:57.048 → 18:03:57.049 | No                               |
@@ -108,8 +108,8 @@ the repository is re-enabled.
 Restarted the isolated server at commit
 `639bf1a20af9ca9afaecae126c12b7add714f19c`, with startup recovery ready before
 the test. From Connectors → Browse → Manage GitHub → Settings, disabled only
-`paperclip-chat-e2e-enabled`, then sent `GITHUB-REACH-RECEIPT-0907-1325` at
-**18:24:59.455 UTC** in the same live test issue. The comment persisted after
+`paperclip-chat-e2e-enabled`, then sent `GITHUB-REACH-RECEIPT-0907-1325` at **18:24:59.455 UTC** in the same live test
+issue. The comment persisted after
 navigating out to the repository's issue list and reopening the issue:
 [issuecomment-5574403287](https://github.com/cryppadotta/paperclip-chat-e2e-enabled/issues/2#issuecomment-5574403287).
 
@@ -120,8 +120,8 @@ Activity visit preceded the new receipt appearing; revisiting the tab showed
 it. This does not establish instantaneous live refresh or all transition
 timings.
 
-Delivery `fdec8621-2423-45b1-8349-83666a30f48e` was received at
-**18:25:02.157 UTC** and processed at **18:25:02.158 UTC**. It had filtered
+Delivery `fdec8621-2423-45b1-8349-83666a30f48e` was received at **18:25:02.157 UTC** and processed at **18:25:02.158
+UTC**. It had filtered
 state, null conversation/principal, and only the hashed provider event ID,
 event kind, disabled-resource ID, and content-retention-false reason. There
 was no retained message text and no new GitHub ingress action.

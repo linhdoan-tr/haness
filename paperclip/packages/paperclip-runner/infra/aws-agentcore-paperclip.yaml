@@ -9,7 +9,7 @@ Parameters:
   DeploymentMode:
     Type: String
     Default: development
-    AllowedValues: [development, private]
+    AllowedValues: [ development, private ]
   TrustedRunnerPrincipalArn:
     Type: String
     Description: Stable IAM user or role ARN allowed to assume the Paperclip invocation role.
@@ -65,8 +65,8 @@ Parameters:
     AllowedPattern: "^[a-z0-9][a-z0-9/_-]{1,127}$"
 
 Conditions:
-  IsPrivate: !Equals [!Ref DeploymentMode, private]
-  HasGitHubOidcTrust: !Not [!Equals [!Ref GitHubOidcProviderArn, ""]]
+  IsPrivate: !Equals [ !Ref DeploymentMode, private ]
+  HasGitHubOidcTrust: !Not [ !Equals [ !Ref GitHubOidcProviderArn, "" ] ]
 
 Resources:
   ContextEncryptionKey:
@@ -284,20 +284,20 @@ Resources:
       TimeoutSeconds: 300
       AllowedTools:
         - "@*/pc_*"
-      Tools: []
-      Skills: []
-      EnvironmentVariables: {}
+      Tools: [ ]
+      Skills: [ ]
+      EnvironmentVariables: { }
       Environment:
         AgentCoreRuntimeEnvironment:
           LifecycleConfiguration:
             IdleRuntimeSessionTimeout: 300
             MaxLifetime: 28800
           NetworkConfiguration:
-            NetworkMode: !If [IsPrivate, VPC, PUBLIC]
+            NetworkMode: !If [ IsPrivate, VPC, PUBLIC ]
             NetworkModeConfig: !If
               - IsPrivate
-              - SecurityGroups: [!Ref HarnessSecurityGroup]
-                Subnets: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+              - SecurityGroups: [ !Ref HarnessSecurityGroup ]
+                Subnets: [ !Ref PrivateSubnetA, !Ref PrivateSubnetB ]
               - !Ref AWS::NoValue
       Tags:
         - Key: paperclip:owned
@@ -422,7 +422,7 @@ Resources:
     Properties:
       VpcId: !Ref PrivateVpc
       CidrBlock: 10.87.1.0/24
-      AvailabilityZone: !Select [0, !GetAZs ""]
+      AvailabilityZone: !Select [ 0, !GetAZs "" ]
       MapPublicIpOnLaunch: false
 
   PrivateSubnetB:
@@ -431,7 +431,7 @@ Resources:
     Properties:
       VpcId: !Ref PrivateVpc
       CidrBlock: 10.87.2.0/24
-      AvailabilityZone: !Select [1, !GetAZs ""]
+      AvailabilityZone: !Select [ 1, !GetAZs "" ]
       MapPublicIpOnLaunch: false
 
   PrivateRouteTable:
@@ -460,7 +460,7 @@ Resources:
     Properties:
       GroupDescription: AgentCore Harness egress only to VPC endpoints
       VpcId: !Ref PrivateVpc
-      SecurityGroupEgress: []
+      SecurityGroupEgress: [ ]
 
   EndpointSecurityGroup:
     Type: AWS::EC2::SecurityGroup
@@ -468,7 +468,7 @@ Resources:
     Properties:
       GroupDescription: HTTPS from the AgentCore Harness security group
       VpcId: !Ref PrivateVpc
-      SecurityGroupIngress: []
+      SecurityGroupIngress: [ ]
 
   HarnessToEndpointsEgress:
     Type: AWS::EC2::SecurityGroupEgress
@@ -498,8 +498,8 @@ Resources:
       ServiceName: !Sub com.amazonaws.${AWS::Region}.ecr.api
       VpcEndpointType: Interface
       PrivateDnsEnabled: true
-      SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
-      SecurityGroupIds: [!Ref EndpointSecurityGroup]
+      SubnetIds: [ !Ref PrivateSubnetA, !Ref PrivateSubnetB ]
+      SecurityGroupIds: [ !Ref EndpointSecurityGroup ]
 
   EcrDkrEndpoint:
     Type: AWS::EC2::VPCEndpoint
@@ -509,8 +509,8 @@ Resources:
       ServiceName: !Sub com.amazonaws.${AWS::Region}.ecr.dkr
       VpcEndpointType: Interface
       PrivateDnsEnabled: true
-      SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
-      SecurityGroupIds: [!Ref EndpointSecurityGroup]
+      SubnetIds: [ !Ref PrivateSubnetA, !Ref PrivateSubnetB ]
+      SecurityGroupIds: [ !Ref EndpointSecurityGroup ]
 
   BedrockRuntimeEndpoint:
     Type: AWS::EC2::VPCEndpoint
@@ -520,8 +520,8 @@ Resources:
       ServiceName: !Sub com.amazonaws.${AWS::Region}.bedrock-runtime
       VpcEndpointType: Interface
       PrivateDnsEnabled: true
-      SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
-      SecurityGroupIds: [!Ref EndpointSecurityGroup]
+      SubnetIds: [ !Ref PrivateSubnetA, !Ref PrivateSubnetB ]
+      SecurityGroupIds: [ !Ref EndpointSecurityGroup ]
 
   S3Endpoint:
     Type: AWS::EC2::VPCEndpoint
@@ -530,7 +530,7 @@ Resources:
       VpcId: !Ref PrivateVpc
       ServiceName: !Sub com.amazonaws.${AWS::Region}.s3
       VpcEndpointType: Gateway
-      RouteTableIds: [!Ref PrivateRouteTable]
+      RouteTableIds: [ !Ref PrivateRouteTable ]
 
 Outputs:
   AccountId:

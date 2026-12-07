@@ -1,5 +1,6 @@
 import {PrimaryAgentIndicator} from "@/components/primary-agent/PrimaryAgentPresentation";
 import {AgentBulkRoster} from "@/components/agents/AgentBulkRoster";
+import {AgentRosterOverview} from "@/components/agents/AgentRosterOverview";
 import {AgentRosterFilters, useAgentRosterFilters} from "@/components/agents/AgentRosterFilters";
 import {AgentAvatar} from "@/components/AgentAvatar";
 import {AgentChatPin, useAgentChatPins} from "@/components/AgentChatPin";
@@ -448,14 +449,21 @@ export function Agents({initialView = "list"}: { initialView?: AgentsView } = {}
 
     return (
         <div className={cn(
-            "agents-surface flex flex-col gap-4 @container",
+            "agents-surface flex flex-col gap-5 @container",
+            effectiveView === "list" && "agents-directory p-2 md:p-4",
             effectiveView === "org" && "agents-org-surface h-full min-h-0",
         )}>
-            <div className={effectiveView === "org" ? "agents-org-toolbar" : undefined}>
-                <AgentsToolbar orgActions={visibleOrg.length ? chartActions : undefined}
+            {effectiveView === "list" && <AgentRosterOverview agents={eligibleAgents} onNewAgent={openNewAgent}/>}
+            <div className={effectiveView === "list" ? "min-w-0 overflow-hidden rounded-xl border bg-card" : "contents"}>
+            {effectiveView === "list" && <div className="space-y-1 border-b p-4">
+                <h2 className="text-sm font-semibold">Agent directory</h2>
+                <p className="text-xs text-muted-foreground">Review runtime settings and select agents to update their connection and model together.</p>
+            </div>}
+            <div className={effectiveView === "org" ? "agents-org-toolbar" : "border-b p-4"}>
+                <AgentsToolbar orgActions={effectiveView === "org" && visibleOrg.length ? chartActions : undefined}
                                orgControlsRef={setOrgControlsContainer} query={query} onQueryChange={setQuery}
                                view={effectiveView} onViewChange={setView}
-                               hideViewToggle={forceListView} onNewAgent={openNewAgent}
+                               hideViewToggle={forceListView} hideNewAgent={effectiveView === "list"} onNewAgent={openNewAgent}
                                filters={<AgentRosterFilters {...rosterFilters} count={filtered.length} compact/>}/>
             </div>
 
@@ -523,6 +531,10 @@ export function Agents({initialView = "list"}: { initialView?: AgentsView } = {}
                         />
                     </Suspense>
                 )}
+            </div>
+            {effectiveView === "list" && <footer className="border-t p-3 font-mono text-xs text-muted-foreground">
+                {filtered.length} of {eligibleAgents.length} agents
+            </footer>}
             </div>
         </div>
     );

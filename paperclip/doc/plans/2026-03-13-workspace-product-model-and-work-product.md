@@ -28,18 +28,19 @@ The main product risk is overloading one concept to do too much:
 1. Keep `project` lightweight enough to remain a planning container.
 2. Make workspace behavior understandable for both git and non-git projects.
 3. Support three real workflows without forcing one:
-   - shared workspace / direct-edit workflows
-   - isolated issue workspace workflows
-   - long-lived branch or operator integration workflows
+    - shared workspace / direct-edit workflows
+    - isolated issue workspace workflows
+    - long-lived branch or operator integration workflows
 4. Provide a first-class place to see the outputs of work:
-   - previews
-   - PRs
-   - branches
-   - commits
-   - documents and artifacts
+    - previews
+    - PRs
+    - branches
+    - commits
+    - documents and artifacts
 5. Keep the main navigation and task board simple.
 6. Seamlessly upgrade existing Paperclip users to the new model without forcing disruptive reconfiguration.
-7. Support cloud-hosted Paperclip deployments where execution happens in remote or adapter-managed environments rather than local workers.
+7. Support cloud-hosted Paperclip deployments where execution happens in remote or adapter-managed environments rather
+   than local workers.
 
 ## Non-Goals
 
@@ -216,7 +217,8 @@ from:
 - "what temporary execution environment did this issue run in?"
 
 That keeps the model simple for solo users while still supporting advanced automation.
-It also lets cloud-hosted Paperclip deployments point at codebases and remotes without pretending the Paperclip host has direct filesystem access.
+It also lets cloud-hosted Paperclip deployments point at codebases and remotes without pretending the Paperclip host has
+direct filesystem access.
 
 ### Proposed fields
 
@@ -225,17 +227,17 @@ It also lets cloud-hosted Paperclip deployments point at codebases and remotes w
 - `projectId`
 - `name`
 - `sourceType`
-  - `local_path`
-  - `git_repo`
-  - `remote_managed`
-  - `non_git_path`
+    - `local_path`
+    - `git_repo`
+    - `remote_managed`
+    - `non_git_path`
 - `cwd`
 - `repoUrl`
 - `defaultRef`
 - `isPrimary`
 - `visibility`
-  - `default`
-  - `advanced`
+    - `default`
+    - `advanced`
 - `setupCommand`
 - `cleanupCommand`
 - `metadata`
@@ -245,9 +247,11 @@ It also lets cloud-hosted Paperclip deployments point at codebases and remotes w
 ### Notes
 
 - `sourceType=non_git_path` is important so non-git projects are first-class.
-- `setupCommand` and `cleanupCommand` should be allowed here for workspace-root bootstrap, even when isolated execution is not used.
+- `setupCommand` and `cleanupCommand` should be allowed here for workspace-root bootstrap, even when isolated execution
+  is not used.
 - For a monorepo, multiple project workspaces may point at different roots or packages under one repo.
-- `sourceType=remote_managed` is important for cloud deployments where the durable codebase is defined by provider/repo metadata rather than a local checkout path.
+- `sourceType=remote_managed` is important for cloud deployments where the durable codebase is defined by provider/repo
+  metadata rather than a local checkout path.
 
 ## 3. Project Execution Workspace Policy
 
@@ -270,49 +274,49 @@ without forcing every issue or agent to expose low-level runtime configuration.
 
 - `enabled: boolean`
 - `defaultMode`
-  - `shared_workspace`
-  - `isolated_workspace`
-  - `operator_branch`
-  - `adapter_default`
+    - `shared_workspace`
+    - `isolated_workspace`
+    - `operator_branch`
+    - `adapter_default`
 - `allowIssueOverride: boolean`
 - `defaultProjectWorkspaceId: uuid | null`
 - `workspaceStrategy`
-  - `type`
-    - `project_primary`
-    - `git_worktree`
-    - `adapter_managed`
-  - `baseRef`
-  - `branchTemplate`
-  - `worktreeParentDir`
-  - `provisionCommand`
-  - `teardownCommand`
+    - `type`
+        - `project_primary`
+        - `git_worktree`
+        - `adapter_managed`
+    - `baseRef`
+    - `branchTemplate`
+    - `worktreeParentDir`
+    - `provisionCommand`
+    - `teardownCommand`
 - `branchPolicy`
-  - `namingTemplate`
-  - `allowReuseExisting`
-  - `preferredOperatorBranch`
+    - `namingTemplate`
+    - `allowReuseExisting`
+    - `preferredOperatorBranch`
 - `pullRequestPolicy`
-  - `mode`
-    - `disabled`
-    - `manual`
-    - `agent_may_open_draft`
-    - `approval_required_to_open`
-    - `approval_required_to_mark_ready`
-  - `baseBranch`
-  - `titleTemplate`
-  - `bodyTemplate`
+    - `mode`
+        - `disabled`
+        - `manual`
+        - `agent_may_open_draft`
+        - `approval_required_to_open`
+        - `approval_required_to_mark_ready`
+    - `baseBranch`
+    - `titleTemplate`
+    - `bodyTemplate`
 - `runtimePolicy`
-  - `allowWorkspaceServices`
-  - `defaultServicesProfile`
-  - `autoHarvestOwnedUrls`
+    - `allowWorkspaceServices`
+    - `defaultServicesProfile`
+    - `autoHarvestOwnedUrls`
 - `cleanupPolicy`
-  - `mode`
-    - `manual`
-    - `when_issue_terminal`
-    - `when_pr_closed`
-    - `retention_window`
-  - `retentionHours`
-  - `keepWhilePreviewHealthy`
-  - `keepWhileOpenPrExists`
+    - `mode`
+        - `manual`
+        - `when_issue_terminal`
+        - `when_pr_closed`
+        - `retention_window`
+    - `retentionHours`
+    - `keepWhilePreviewHealthy`
+    - `keepWhileOpenPrExists`
 
 ## 4. Issue Workspace Binding
 
@@ -334,14 +338,14 @@ Examples:
 
 - `projectWorkspaceId: uuid | null`
 - `executionWorkspacePreference`
-  - `inherit`
-  - `shared_workspace`
-  - `isolated_workspace`
-  - `operator_branch`
-  - `reuse_existing`
+    - `inherit`
+    - `shared_workspace`
+    - `isolated_workspace`
+    - `operator_branch`
+    - `reuse_existing`
 - `preferredExecutionWorkspaceId: uuid | null`
 - `executionWorkspaceSettings`
-  - keep advanced per-issue override fields here
+    - keep advanced per-issue override fields here
 
 ### Rules
 
@@ -379,31 +383,31 @@ Without an explicit `execution workspace` record, Paperclip has nowhere stable t
 - `projectWorkspaceId`
 - `sourceIssueId`
 - `mode`
-  - `shared_workspace`
-  - `isolated_workspace`
-  - `operator_branch`
-  - `adapter_managed`
+    - `shared_workspace`
+    - `isolated_workspace`
+    - `operator_branch`
+    - `adapter_managed`
 - `strategyType`
-  - `project_primary`
-  - `git_worktree`
-  - `adapter_managed`
+    - `project_primary`
+    - `git_worktree`
+    - `adapter_managed`
 - `name`
 - `status`
-  - `active`
-  - `idle`
-  - `in_review`
-  - `archived`
-  - `cleanup_failed`
+    - `active`
+    - `idle`
+    - `in_review`
+    - `archived`
+    - `cleanup_failed`
 - `cwd`
 - `repoUrl`
 - `baseRef`
 - `branchName`
 - `providerRef`
 - `providerType`
-  - `local_fs`
-  - `git_worktree`
-  - `adapter_managed`
-  - `cloud_sandbox`
+    - `local_fs`
+    - `git_worktree`
+    - `adapter_managed`
+    - `cloud_sandbox`
 - `derivedFromExecutionWorkspaceId`
 - `lastUsedAt`
 - `openedAt`
@@ -416,9 +420,11 @@ Without an explicit `execution workspace` record, Paperclip has nowhere stable t
 
 ### Notes
 
-- `sourceIssueId` is the issue that originally caused the workspace to be created, not necessarily the only issue linked to it later.
+- `sourceIssueId` is the issue that originally caused the workspace to be created, not necessarily the only issue linked
+  to it later.
 - multiple issues may link to the same execution workspace in a long-lived branch workflow.
-- `cwd` may be null for remote execution workspaces; provider identity and work product links still make the object useful.
+- `cwd` may be null for remote execution workspaces; provider identity and work product links still make the object
+  useful.
 
 ## 6. Issue-to-Execution Workspace Link
 
@@ -439,9 +445,9 @@ Examples:
 - `issueId`
 - `executionWorkspaceId`
 - `relationType`
-  - `current`
-  - `historical`
-  - `preferred`
+    - `current`
+    - `historical`
+    - `preferred`
 - `createdAt`
 - `updatedAt`
 
@@ -478,40 +484,40 @@ without turning issues into a raw dump of adapter details.
 - `executionWorkspaceId`
 - `runtimeServiceId`
 - `type`
-  - `preview_url`
-  - `runtime_service`
-  - `pull_request`
-  - `branch`
-  - `commit`
-  - `artifact`
-  - `document`
+    - `preview_url`
+    - `runtime_service`
+    - `pull_request`
+    - `branch`
+    - `commit`
+    - `artifact`
+    - `document`
 - `provider`
-  - `paperclip`
-  - `github`
-  - `gitlab`
-  - `vercel`
-  - `netlify`
-  - `custom`
+    - `paperclip`
+    - `github`
+    - `gitlab`
+    - `vercel`
+    - `netlify`
+    - `custom`
 - `externalId`
 - `title`
 - `url`
 - `status`
-  - `active`
-  - `ready_for_review`
-  - `merged`
-  - `closed`
-  - `failed`
-  - `archived`
+    - `active`
+    - `ready_for_review`
+    - `merged`
+    - `closed`
+    - `failed`
+    - `archived`
 - `reviewState`
-  - `none`
-  - `needs_board_review`
-  - `approved`
-  - `changes_requested`
+    - `none`
+    - `needs_board_review`
+    - `approved`
+    - `changes_requested`
 - `isPrimary`
 - `healthStatus`
-  - `unknown`
-  - `healthy`
-  - `unhealthy`
+    - `unknown`
+    - `healthy`
+    - `unhealthy`
 - `summary`
 - `metadata`
 - `createdByRunId`
@@ -579,9 +585,9 @@ Planning-first summary:
 
 - default to top-level issues only
 - show parent issue rollups:
-  - child count
-  - `x/y` done
-  - active preview/PR badges
+    - child count
+    - `x/y` done
+    - active preview/PR badges
 - optional toggle: `Show subissues`
 
 ### `Code` tab
@@ -617,10 +623,10 @@ Fields:
 
 - `Enable workspace automation`
 - `Default issue execution mode`
-  - `Shared workspace`
-  - `Isolated workspace`
-  - `Operator branch`
-  - `Adapter default`
+    - `Shared workspace`
+    - `Isolated workspace`
+    - `Operator branch`
+    - `Adapter default`
 - `Default codebase`
 - `Allow issue override`
 
@@ -631,9 +637,9 @@ Fields:
 - `Setup command`
 - `Cleanup command`
 - `Implementation`
-  - `Shared workspace`
-  - `Git worktree`
-  - `Adapter-managed`
+    - `Shared workspace`
+    - `Git worktree`
+    - `Adapter-managed`
 - `Base ref`
 - `Branch naming template`
 - `Derived workspace parent directory`
@@ -646,11 +652,11 @@ Hide local-path-specific fields when the selected workspace is remote-managed.
 Fields:
 
 - `PR workflow`
-  - `Disabled`
-  - `Manual`
-  - `Agent may open draft PR`
-  - `Approval required to open PR`
-  - `Approval required to mark ready`
+    - `Disabled`
+    - `Manual`
+    - `Agent may open draft PR`
+    - `Approval required to open PR`
+    - `Approval required to mark ready`
 - `Default base branch`
 - `PR title template`
 - `PR body template`
@@ -669,10 +675,10 @@ Fields:
 Fields:
 
 - `Cleanup mode`
-  - `Manual`
-  - `When issue is terminal`
-  - `When PR closes`
-  - `After retention window`
+    - `Manual`
+    - `When issue is terminal`
+    - `When PR closes`
+    - `After retention window`
 - `Retention window`
 - `Keep while preview is active`
 - `Keep while PR is open`
@@ -685,10 +691,10 @@ Entry point: `Project > Code > Add workspace`
 
 - `Name`
 - `Source type`
-  - `Local folder`
-  - `Git repo`
-  - `Non-git folder`
-  - `Remote managed`
+    - `Local folder`
+    - `Git repo`
+    - `Non-git folder`
+    - `Remote managed`
 - `Local path`
 - `Repository URL`
 - `Remote provider`
@@ -721,12 +727,12 @@ If the selected project:
 #### Basic fields
 
 - `Codebase`
-  - default selected project workspace
+    - default selected project workspace
 - `Execution mode`
-  - `Project default`
-  - `Shared workspace`
-  - `Isolated workspace`
-  - `Operator branch`
+    - `Project default`
+    - `Shared workspace`
+    - `Isolated workspace`
+    - `Operator branch`
 
 #### Advanced-only field
 
@@ -754,7 +760,8 @@ not:
 
 ### Migration rule
 
-For existing users, issue creation should continue to look the same until a project explicitly enables richer workspace behavior.
+For existing users, issue creation should continue to look the same until a project explicitly enables richer workspace
+behavior.
 
 ## 5. Issue Detail
 
@@ -1006,10 +1013,10 @@ Instead:
 - local projects show path/git implementation details
 - cloud projects show provider/reference details
 - both surface the same high-level objects:
-  - project workspace
-  - execution workspace
-  - work product
-  - runtime service or preview
+    - project workspace
+    - execution workspace
+    - work product
+    - runtime service or preview
 
 ## Behavior Rules
 

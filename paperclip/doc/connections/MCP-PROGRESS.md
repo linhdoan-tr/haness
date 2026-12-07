@@ -24,12 +24,11 @@ Spec: [MCP 2026-07-28, Progress](https://modelcontextprotocol.io/specification/2
    checked (finite, non-negative, increasing; `total` kept only when positive and
    at least `progress`) and its message reduced to plain single-line text of at
    most 200 characters. The reporter then:
-   - publishes a `heartbeat.run.tool_progress` live event at most every 250 ms
-     (the latest update wins);
-   - saves the latest update on the `tool_invocations.progress` column at most
-     every second, and never onto a finished call;
-   - publishes a final event with `done: true` when the call ends.
-   Nothing the reporter does is awaited by the call.
+    - publishes a `heartbeat.run.tool_progress` live event at most every 250 ms (the latest update wins);
+    - saves the latest update on the `tool_invocations.progress` column at most
+      every second, and never onto a finished call;
+    - publishes a final event with `done: true` when the call ends.
+      Nothing the reporter does is awaited by the call.
 4. **Delivery.** The event goes to the run's company only. The live socket
    treats it like transcript output: a client receives it only for runs it
    asked to follow, after the same run read check.
@@ -53,8 +52,8 @@ the code runs only while a tool call is in flight.
 
 ## Trying it
 
-`packages/kv-demo-mcp-server` has a `slow_with_progress` tool
-(`steps`, `stepMs`, `withTotal`). Connect the demo server, then ask an agent to
+`packages/kv-demo-mcp-server` has a `slow_with_progress` tool (`steps`, `stepMs`, `withTotal`). Connect the demo server,
+then ask an agent to
 call it with, say, `{ "steps": 20, "stepMs": 1000 }`; the tool row fills over
 20 seconds. `withTotal: false` shows the indeterminate state.
 

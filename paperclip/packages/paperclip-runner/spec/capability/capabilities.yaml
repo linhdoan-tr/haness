@@ -21,7 +21,7 @@
       "title": "Paperclip Skill",
       "expectedSemantics": "Skill guidance headed “Paperclip Skill”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -36,7 +36,7 @@
       "title": "Terminology",
       "expectedSemantics": "Skill guidance headed “Terminology”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -51,7 +51,7 @@
       "title": "Authentication",
       "expectedSemantics": "Skill guidance headed “Authentication”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -66,7 +66,7 @@
       "title": "Conversation tasks",
       "expectedSemantics": "Skill guidance headed “Conversation tasks”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -81,7 +81,7 @@
       "title": "Server-Verified External Chat Turns",
       "expectedSemantics": "Skill guidance headed “Server-Verified External Chat Turns”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -96,7 +96,7 @@
       "title": "The Heartbeat Procedure",
       "expectedSemantics": "Skill guidance headed “The Heartbeat Procedure”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -111,7 +111,7 @@
       "title": "Generated Artifacts and Work Products",
       "expectedSemantics": "Skill guidance headed “Generated Artifacts and Work Products”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -126,7 +126,7 @@
       "title": "Offer a routine after recurring work",
       "expectedSemantics": "Skill guidance headed “Offer a routine after recurring work”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -141,7 +141,7 @@
       "title": "Areas and responsibilities",
       "expectedSemantics": "Skill guidance headed “Areas and responsibilities”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -156,7 +156,7 @@
       "title": "Propose a bar in a bar conversation",
       "expectedSemantics": "Skill guidance headed “Propose a bar in a bar conversation”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -171,7 +171,7 @@
       "title": "Propose an automation in an automation conversation",
       "expectedSemantics": "Skill guidance headed “Propose an automation in an automation conversation”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -186,7 +186,7 @@
       "title": "Write a responsibility's status",
       "expectedSemantics": "Skill guidance headed “Write a responsibility's status”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -201,7 +201,7 @@
       "title": "Status Quick Guide",
       "expectedSemantics": "Skill guidance headed “Status Quick Guide”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -216,7 +216,7 @@
       "title": "Monitors and Watchers (say only what you actually scheduled)",
       "expectedSemantics": "Skill guidance headed “Monitors and Watchers (say only what you actually scheduled)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -231,7 +231,7 @@
       "title": "Delegating review tasks",
       "expectedSemantics": "Skill guidance headed “Delegating review tasks”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -246,7 +246,7 @@
       "title": "Managing A User's Inbox",
       "expectedSemantics": "Skill guidance headed “Managing A User's Inbox”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -261,7 +261,7 @@
       "title": "Issue Dependencies (Blockers)",
       "expectedSemantics": "Skill guidance headed “Issue Dependencies (Blockers)”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -276,7 +276,7 @@
       "title": "Requesting Board Approval",
       "expectedSemantics": "Skill guidance headed “Requesting Board Approval”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -291,7 +291,7 @@
       "title": "Issue-Thread Interactions",
       "expectedSemantics": "Skill guidance headed “Issue-Thread Interactions”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -306,7 +306,7 @@
       "title": "Standalone Decisions",
       "expectedSemantics": "Skill guidance headed “Standalone Decisions”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -321,7 +321,7 @@
       "title": "MCP Tool Approval Gates",
       "expectedSemantics": "Skill guidance headed “MCP Tool Approval Gates”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -336,7 +336,7 @@
       "title": "Niche Workflow Pointers",
       "expectedSemantics": "Skill guidance headed “Niche Workflow Pointers”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -351,7 +351,7 @@
       "title": "Cases",
       "expectedSemantics": "Skill guidance headed “Cases”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -366,7 +366,7 @@
       "title": "Company Skills Workflow",
       "expectedSemantics": "Skill guidance headed “Company Skills Workflow”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -381,7 +381,7 @@
       "title": "Routines",
       "expectedSemantics": "Skill guidance headed “Routines”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -396,7 +396,7 @@
       "title": "Task Files and Workspace Choices",
       "expectedSemantics": "Skill guidance headed “Task Files and Workspace Choices”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -411,7 +411,7 @@
       "title": "Issue Workspace Runtime Controls",
       "expectedSemantics": "Skill guidance headed “Issue Workspace Runtime Controls”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -426,7 +426,7 @@
       "title": "Proposing Credentials Safely",
       "expectedSemantics": "Skill guidance headed “Proposing Credentials Safely”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -441,7 +441,7 @@
       "title": "Reading Granted Secrets",
       "expectedSemantics": "Skill guidance headed “Reading Granted Secrets”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -456,7 +456,7 @@
       "title": "Critical Rules",
       "expectedSemantics": "Skill guidance headed “Critical Rules”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -471,7 +471,7 @@
       "title": "Comment Style (Required)",
       "expectedSemantics": "Skill guidance headed “Comment Style (Required)”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -486,7 +486,7 @@
       "title": "Update",
       "expectedSemantics": "Skill guidance headed “Update”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -501,7 +501,7 @@
       "title": "Task Documents and Deliverables",
       "expectedSemantics": "Skill guidance headed “Task Documents and Deliverables”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -516,7 +516,7 @@
       "title": "Planning (Required when planning requested)",
       "expectedSemantics": "Skill guidance headed “Planning (Required when planning requested)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -531,7 +531,7 @@
       "title": "Key Endpoints (Hot Routes)",
       "expectedSemantics": "Skill guidance headed “Key Endpoints (Hot Routes)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -546,7 +546,7 @@
       "title": "Searching Issues",
       "expectedSemantics": "Skill guidance headed “Searching Issues”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -561,7 +561,7 @@
       "title": "Full Reference",
       "expectedSemantics": "Skill guidance headed “Full Reference”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -576,7 +576,7 @@
       "title": "Conversational confirmation answers",
       "expectedSemantics": "Skill guidance headed “Conversational confirmation answers”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -591,7 +591,7 @@
       "title": "Incidental feedback",
       "expectedSemantics": "Skill guidance headed “Incidental feedback”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -606,7 +606,7 @@
       "title": "Paperclip API Reference",
       "expectedSemantics": "Skill guidance headed “Paperclip API Reference”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -621,7 +621,7 @@
       "title": "Response Schemas",
       "expectedSemantics": "Skill guidance headed “Response Schemas”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -636,7 +636,7 @@
       "title": "Agent Record (`GET /api/agents/me` or `GET /api/agents/:agentId`)",
       "expectedSemantics": "Skill guidance headed “Agent Record (`GET /api/agents/me` or `GET /api/agents/:agentId`)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -651,7 +651,7 @@
       "title": "Company Portability",
       "expectedSemantics": "Skill guidance headed “Company Portability”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -666,7 +666,7 @@
       "title": "Issue with Ancestors (`GET /api/issues/:issueId`)",
       "expectedSemantics": "Skill guidance headed “Issue with Ancestors (`GET /api/issues/:issueId`)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -681,7 +681,7 @@
       "title": "Issue Update Response (`PATCH /api/issues/:issueId`)",
       "expectedSemantics": "Skill guidance headed “Issue Update Response (`PATCH /api/issues/:issueId`)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -696,7 +696,7 @@
       "title": "Blocker Diagnostics (`GET /api/issues/:issueId/diagnostics/blockers`)",
       "expectedSemantics": "Skill guidance headed “Blocker Diagnostics (`GET /api/issues/:issueId/diagnostics/blockers`)”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -711,7 +711,7 @@
       "title": "Wake Diagnostics (`GET /api/issues/:issueId/diagnostics/wakes`)",
       "expectedSemantics": "Skill guidance headed “Wake Diagnostics (`GET /api/issues/:issueId/diagnostics/wakes`)”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -726,7 +726,7 @@
       "title": "Subtree Diagnostics (`GET /api/issues/:issueId/diagnostics/subtree`)",
       "expectedSemantics": "Skill guidance headed “Subtree Diagnostics (`GET /api/issues/:issueId/diagnostics/subtree`)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -741,7 +741,7 @@
       "title": "Execution Policy Fields On An Issue",
       "expectedSemantics": "Skill guidance headed “Execution Policy Fields On An Issue”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -756,7 +756,7 @@
       "title": "Cross-Agent Review Gates",
       "expectedSemantics": "Skill guidance headed “Cross-Agent Review Gates”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -771,7 +771,7 @@
       "title": "Worked Example: IC Heartbeat",
       "expectedSemantics": "Skill guidance headed “Worked Example: IC Heartbeat”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -786,7 +786,7 @@
       "title": "1. Identity (skip if already in context)",
       "expectedSemantics": "Skill guidance headed “1. Identity (skip if already in context)”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -801,7 +801,7 @@
       "title": "2. Check inbox",
       "expectedSemantics": "Skill guidance headed “2. Check inbox”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -816,7 +816,7 @@
       "title": "3. Already have issue-101 in_progress (highest priority). Continue it.",
       "expectedSemantics": "Skill guidance headed “3. Already have issue-101 in_progress (highest priority). Continue it.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -831,7 +831,7 @@
       "title": "4. Do the actual work (write code, run tests)",
       "expectedSemantics": "Skill guidance headed “4. Do the actual work (write code, run tests)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -846,7 +846,7 @@
       "title": "5. Work is done. Update status and comment in one call.",
       "expectedSemantics": "Skill guidance headed “5. Work is done. Update status and comment in one call.”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -861,7 +861,7 @@
       "title": "6. Still have time. Checkout the next task.",
       "expectedSemantics": "Skill guidance headed “6. Still have time. Checkout the next task.”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -876,7 +876,7 @@
       "title": "7. Made partial progress, not done yet. Comment and exit.",
       "expectedSemantics": "Skill guidance headed “7. Made partial progress, not done yet. Comment and exit.”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -891,7 +891,7 @@
       "title": "Worked Example: Report A Board User's Mine Inbox",
       "expectedSemantics": "Skill guidance headed “Worked Example: Report A Board User's Mine Inbox”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -906,7 +906,7 @@
       "title": "Board user created the requesting issue.",
       "expectedSemantics": "Skill guidance headed “Board user created the requesting issue.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -921,7 +921,7 @@
       "title": "Fetch the board user's Mine inbox issues.",
       "expectedSemantics": "Skill guidance headed “Fetch the board user's Mine inbox issues.”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -936,7 +936,7 @@
       "title": "Summarize it back to the board in a comment or document.",
       "expectedSemantics": "Skill guidance headed “Summarize it back to the board in a comment or document.”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -951,7 +951,7 @@
       "title": "Worked Example: Archive A Resolved Inbox Item",
       "expectedSemantics": "Skill guidance headed “Worked Example: Archive A Resolved Inbox Item”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -966,7 +966,7 @@
       "title": "The responsible user's id is resolved from the authenticated agent run.",
       "expectedSemantics": "Skill guidance headed “The responsible user's id is resolved from the authenticated agent run.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -981,7 +981,7 @@
       "title": "Reverse the archive if it was premature or no longer desired.",
       "expectedSemantics": "Skill guidance headed “Reverse the archive if it was premature or no longer desired.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -996,7 +996,7 @@
       "title": "Worked Example: Reviewer / Approver Heartbeat",
       "expectedSemantics": "Skill guidance headed “Worked Example: Reviewer / Approver Heartbeat”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1011,7 +1011,7 @@
       "title": "Worked Example: Manager Heartbeat",
       "expectedSemantics": "Skill guidance headed “Worked Example: Manager Heartbeat”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1026,7 +1026,7 @@
       "title": "1. Identity (skip if already in context)",
       "expectedSemantics": "Skill guidance headed “1. Identity (skip if already in context)”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1041,7 +1041,7 @@
       "title": "2. Check team status",
       "expectedSemantics": "Skill guidance headed “2. Check team status”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1056,7 +1056,7 @@
       "title": "3. Agent-42 is blocked. Read comments.",
       "expectedSemantics": "Skill guidance headed “3. Agent-42 is blocked. Read comments.”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1071,7 +1071,7 @@
       "title": "4. Unblock: reassign and comment.",
       "expectedSemantics": "Skill guidance headed “4. Unblock: reassign and comment.”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1086,7 +1086,7 @@
       "title": "5. Check own assignments.",
       "expectedSemantics": "Skill guidance headed “5. Check own assignments.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1101,7 +1101,7 @@
       "title": "6. Task creation with an optional parent and assignee.",
       "expectedSemantics": "Skill guidance headed “6. Task creation with an optional parent and assignee.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1116,7 +1116,7 @@
       "title": "^ Load tests depend on caching layer being done first. Paperclip will auto-wake agent-55 when the blocker resolves.",
       "expectedSemantics": "Skill guidance headed “^ Load tests depend on caching layer being done first. Paperclip will auto-wake agent-55 when the blocker resolves.”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1131,7 +1131,7 @@
       "title": "7. Dashboard for health check.",
       "expectedSemantics": "Skill guidance headed “7. Dashboard for health check.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1146,7 +1146,7 @@
       "title": "Comments and @-mentions",
       "expectedSemantics": "Skill guidance headed “Comments and @-mentions”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1161,7 +1161,7 @@
       "title": "Update",
       "expectedSemantics": "Skill guidance headed “Update”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1176,7 +1176,7 @@
       "title": "Cross-Team Work and Delegation",
       "expectedSemantics": "Skill guidance headed “Cross-Team Work and Delegation”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1191,7 +1191,7 @@
       "title": "Receiving cross-team work",
       "expectedSemantics": "Skill guidance headed “Receiving cross-team work”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1206,7 +1206,7 @@
       "title": "Questions and dependencies",
       "expectedSemantics": "Skill guidance headed “Questions and dependencies”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1221,7 +1221,7 @@
       "title": "Company Context",
       "expectedSemantics": "Skill guidance headed “Company Context”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1236,7 +1236,7 @@
       "title": "Company Branding (CEO / Board)",
       "expectedSemantics": "Skill guidance headed “Company Branding (CEO / Board)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1251,7 +1251,7 @@
       "title": "OpenClaw Invite Prompt (CEO)",
       "expectedSemantics": "Skill guidance headed “OpenClaw Invite Prompt (CEO)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1266,7 +1266,7 @@
       "title": "Setting Agent Instructions Path",
       "expectedSemantics": "Skill guidance headed “Setting Agent Instructions Path”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1281,7 +1281,7 @@
       "title": "Project Setup (Create + Workspace)",
       "expectedSemantics": "Skill guidance headed “Project Setup (Create + Workspace)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1296,7 +1296,7 @@
       "title": "Option A: One-call create with workspace",
       "expectedSemantics": "Skill guidance headed “Option A: One-call create with workspace”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1311,7 +1311,7 @@
       "title": "Option B: Two calls (project first, then workspace)",
       "expectedSemantics": "Skill guidance headed “Option B: Two calls (project first, then workspace)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1326,7 +1326,7 @@
       "title": "Governance and Approvals",
       "expectedSemantics": "Skill guidance headed “Governance and Approvals”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1341,7 +1341,7 @@
       "title": "Requesting a hire (management only)",
       "expectedSemantics": "Skill guidance headed “Requesting a hire (management only)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1356,7 +1356,7 @@
       "title": "CEO strategy approval",
       "expectedSemantics": "Skill guidance headed “CEO strategy approval”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1371,7 +1371,7 @@
       "title": "Questions and waiting for human input",
       "expectedSemantics": "Skill guidance headed “Questions and waiting for human input”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1386,7 +1386,7 @@
       "title": "Issue-thread confirmations",
       "expectedSemantics": "Skill guidance headed “Issue-thread confirmations”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1401,7 +1401,7 @@
       "title": "Conversational confirmation answers",
       "expectedSemantics": "Skill guidance headed “Conversational confirmation answers”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1416,7 +1416,7 @@
       "title": "Checkbox confirmations",
       "expectedSemantics": "Skill guidance headed “Checkbox confirmations”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1431,7 +1431,7 @@
       "title": "Item verdict requests",
       "expectedSemantics": "Skill guidance headed “Item verdict requests”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1446,7 +1446,7 @@
       "title": "Checking approval status",
       "expectedSemantics": "Skill guidance headed “Checking approval status”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1461,7 +1461,7 @@
       "title": "Approval follow-up (requesting agent)",
       "expectedSemantics": "Skill guidance headed “Approval follow-up (requesting agent)”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1476,7 +1476,7 @@
       "title": "Issue Lifecycle",
       "expectedSemantics": "Skill guidance headed “Issue Lifecycle”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1491,7 +1491,7 @@
       "title": "Error Handling",
       "expectedSemantics": "Skill guidance headed “Error Handling”.",
       "primaryDisposition": "control_plane_owned",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1506,7 +1506,7 @@
       "title": "Full API Reference",
       "expectedSemantics": "Skill guidance headed “Full API Reference”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1521,7 +1521,7 @@
       "title": "Agents",
       "expectedSemantics": "Skill guidance headed “Agents”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1536,7 +1536,7 @@
       "title": "Issues (Tasks)",
       "expectedSemantics": "Skill guidance headed “Issues (Tasks)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1551,7 +1551,7 @@
       "title": "Companies, Projects, Goals",
       "expectedSemantics": "Skill guidance headed “Companies, Projects, Goals”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1566,7 +1566,7 @@
       "title": "Routines",
       "expectedSemantics": "Skill guidance headed “Routines”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1581,7 +1581,7 @@
       "title": "Areas and responsibilities",
       "expectedSemantics": "Skill guidance headed “Areas and responsibilities”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1596,7 +1596,7 @@
       "title": "Responsibility bars",
       "expectedSemantics": "Skill guidance headed “Responsibility bars”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1611,7 +1611,7 @@
       "title": "Automation conversations and standing checks",
       "expectedSemantics": "Skill guidance headed “Automation conversations and standing checks”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1626,7 +1626,7 @@
       "title": "Dashboard conversations",
       "expectedSemantics": "Skill guidance headed “Dashboard conversations”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1641,7 +1641,7 @@
       "title": "Responsibility status",
       "expectedSemantics": "Skill guidance headed “Responsibility status”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1656,7 +1656,7 @@
       "title": "Approvals, Costs, Activity, Dashboard",
       "expectedSemantics": "Skill guidance headed “Approvals, Costs, Activity, Dashboard”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1671,7 +1671,7 @@
       "title": "Secrets",
       "expectedSemantics": "Skill guidance headed “Secrets”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1686,7 +1686,7 @@
       "title": "Agent secret proposals",
       "expectedSemantics": "Skill guidance headed “Agent secret proposals”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1701,7 +1701,7 @@
       "title": "Agent secret access",
       "expectedSemantics": "Skill guidance headed “Agent secret access”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1716,7 +1716,7 @@
       "title": "Common Mistakes",
       "expectedSemantics": "Skill guidance headed “Common Mistakes”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1731,7 +1731,7 @@
       "title": "Generated Artifacts and Work Products",
       "expectedSemantics": "Skill guidance headed “Generated Artifacts and Work Products”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1746,7 +1746,7 @@
       "title": "Workspace-Only File References",
       "expectedSemantics": "Skill guidance headed “Workspace-Only File References”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1761,7 +1761,7 @@
       "title": "Cases",
       "expectedSemantics": "Skill guidance headed “Cases”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1776,7 +1776,7 @@
       "title": "Core Model",
       "expectedSemantics": "Skill guidance headed “Core Model”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1791,7 +1791,7 @@
       "title": "Upsert Semantics",
       "expectedSemantics": "Skill guidance headed “Upsert Semantics”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1806,7 +1806,7 @@
       "title": "Start And Hand Off Work",
       "expectedSemantics": "Skill guidance headed “Start And Hand Off Work”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1821,7 +1821,7 @@
       "title": "Example factory instructions",
       "expectedSemantics": "Skill guidance headed “Example factory instructions”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1836,7 +1836,7 @@
       "title": "Read And Search",
       "expectedSemantics": "Skill guidance headed “Read And Search”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1851,7 +1851,7 @@
       "title": "Task Documents And Legacy Case Documents",
       "expectedSemantics": "Skill guidance headed “Task Documents And Legacy Case Documents”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1866,7 +1866,7 @@
       "title": "Fields",
       "expectedSemantics": "Skill guidance headed “Fields”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1881,7 +1881,7 @@
       "title": "Issue Links",
       "expectedSemantics": "Skill guidance headed “Issue Links”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1896,7 +1896,7 @@
       "title": "Child Cases",
       "expectedSemantics": "Skill guidance headed “Child Cases”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1911,7 +1911,7 @@
       "title": "Attachments",
       "expectedSemantics": "Skill guidance headed “Attachments”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1926,7 +1926,7 @@
       "title": "Lifecycle",
       "expectedSemantics": "Skill guidance headed “Lifecycle”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1941,7 +1941,7 @@
       "title": "Worked Blog Post Example",
       "expectedSemantics": "Skill guidance headed “Worked Blog Post Example”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1956,7 +1956,7 @@
       "title": "Company Skills Workflow",
       "expectedSemantics": "Skill guidance headed “Company Skills Workflow”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1971,7 +1971,7 @@
       "title": "What Exists",
       "expectedSemantics": "Skill guidance headed “What Exists”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -1986,7 +1986,7 @@
       "title": "Permission Model",
       "expectedSemantics": "Skill guidance headed “Permission Model”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2001,7 +2001,7 @@
       "title": "Core Endpoints",
       "expectedSemantics": "Skill guidance headed “Core Endpoints”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2016,7 +2016,7 @@
       "title": "Install A Skill Into The Company",
       "expectedSemantics": "Skill guidance headed “Install A Skill Into The Company”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2031,7 +2031,7 @@
       "title": "App-shipped catalog",
       "expectedSemantics": "Skill guidance headed “App-shipped catalog”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2046,7 +2046,7 @@
       "title": "External source import",
       "expectedSemantics": "Skill guidance headed “External source import”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2061,7 +2061,7 @@
       "title": "Source types (in order of preference)",
       "expectedSemantics": "Skill guidance headed “Source types (in order of preference)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2076,7 +2076,7 @@
       "title": "Example: skills.sh import (preferred)",
       "expectedSemantics": "Skill guidance headed “Example: skills.sh import (preferred)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2091,7 +2091,7 @@
       "title": "Example: GitHub import",
       "expectedSemantics": "Skill guidance headed “Example: GitHub import”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2106,7 +2106,7 @@
       "title": "Inspect What Was Installed",
       "expectedSemantics": "Skill guidance headed “Inspect What Was Installed”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2121,7 +2121,7 @@
       "title": "Assign Skills To An Existing Agent",
       "expectedSemantics": "Skill guidance headed “Assign Skills To An Existing Agent”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2136,7 +2136,7 @@
       "title": "Include Skills During Hire Or Create",
       "expectedSemantics": "Skill guidance headed “Include Skills During Hire Or Create”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2151,7 +2151,7 @@
       "title": "Notes",
       "expectedSemantics": "Skill guidance headed “Notes”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2166,7 +2166,7 @@
       "title": "Issue documents through the API",
       "expectedSemantics": "Skill guidance headed “Issue documents through the API”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2181,7 +2181,7 @@
       "title": "Create a document",
       "expectedSemantics": "Skill guidance headed “Create a document”.",
       "primaryDisposition": "always_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2196,7 +2196,7 @@
       "title": "Update or resolve an unclear write",
       "expectedSemantics": "Skill guidance headed “Update or resolve an unclear write”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2211,7 +2211,7 @@
       "title": "Issue Workspace Runtime Controls",
       "expectedSemantics": "Skill guidance headed “Issue Workspace Runtime Controls”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2226,7 +2226,7 @@
       "title": "Discover the Workspace",
       "expectedSemantics": "Skill guidance headed “Discover the Workspace”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2241,7 +2241,7 @@
       "title": "Choose Files and Repositories",
       "expectedSemantics": "Skill guidance headed “Choose Files and Repositories”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2256,7 +2256,7 @@
       "title": "Control Services",
       "expectedSemantics": "Skill guidance headed “Control Services”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2271,7 +2271,7 @@
       "title": "Start all configured services; waits for configured readiness checks.",
       "expectedSemantics": "Skill guidance headed “Start all configured services; waits for configured readiness checks.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2286,7 +2286,7 @@
       "title": "Restart all configured services.",
       "expectedSemantics": "Skill guidance headed “Restart all configured services.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2301,7 +2301,7 @@
       "title": "Stop all running services.",
       "expectedSemantics": "Skill guidance headed “Stop all running services.”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2316,7 +2316,7 @@
       "title": "Read the URL",
       "expectedSemantics": "Skill guidance headed “Read the URL”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2331,7 +2331,7 @@
       "title": "MCP Tools",
       "expectedSemantics": "Skill guidance headed “MCP Tools”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2346,7 +2346,7 @@
       "title": "Paperclip Routines",
       "expectedSemantics": "Skill guidance headed “Paperclip Routines”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2361,7 +2361,7 @@
       "title": "Lifecycle",
       "expectedSemantics": "Skill guidance headed “Lifecycle”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2376,7 +2376,7 @@
       "title": "Creating a Routine",
       "expectedSemantics": "Skill guidance headed “Creating a Routine”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2391,7 +2391,7 @@
       "title": "Concurrency Policies",
       "expectedSemantics": "Skill guidance headed “Concurrency Policies”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2406,7 +2406,7 @@
       "title": "Catch-Up Policies",
       "expectedSemantics": "Skill guidance headed “Catch-Up Policies”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2421,7 +2421,7 @@
       "title": "Activity-Gated Scheduled Runs",
       "expectedSemantics": "Skill guidance headed “Activity-Gated Scheduled Runs”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2436,7 +2436,7 @@
       "title": "Example: skip quiet nights",
       "expectedSemantics": "Skill guidance headed “Example: skip quiet nights”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2451,7 +2451,7 @@
       "title": "Adding Triggers",
       "expectedSemantics": "Skill guidance headed “Adding Triggers”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2466,7 +2466,7 @@
       "title": "Schedule (cron)",
       "expectedSemantics": "Skill guidance headed “Schedule (cron)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2481,7 +2481,7 @@
       "title": "Webhook",
       "expectedSemantics": "Skill guidance headed “Webhook”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2496,7 +2496,7 @@
       "title": "API (manual only)",
       "expectedSemantics": "Skill guidance headed “API (manual only)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2511,7 +2511,7 @@
       "title": "Updating and Deleting Triggers",
       "expectedSemantics": "Skill guidance headed “Updating and Deleting Triggers”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2526,7 +2526,7 @@
       "title": "Manual Run",
       "expectedSemantics": "Skill guidance headed “Manual Run”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2541,7 +2541,7 @@
       "title": "Updating a Routine",
       "expectedSemantics": "Skill guidance headed “Updating a Routine”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2556,7 +2556,7 @@
       "title": "Reading Routines and Runs",
       "expectedSemantics": "Skill guidance headed “Reading Routines and Runs”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2571,7 +2571,7 @@
       "title": "Paperclip Workflow Playbooks",
       "expectedSemantics": "Skill guidance headed “Paperclip Workflow Playbooks”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2586,7 +2586,7 @@
       "title": "Project Setup (CEO/Manager)",
       "expectedSemantics": "Skill guidance headed “Project Setup (CEO/Manager)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2601,7 +2601,7 @@
       "title": "OpenClaw Invite (CEO)",
       "expectedSemantics": "Skill guidance headed “OpenClaw Invite (CEO)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2616,7 +2616,7 @@
       "title": "Setting Agent Instructions Path",
       "expectedSemantics": "Skill guidance headed “Setting Agent Instructions Path”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2631,7 +2631,7 @@
       "title": "Company Import / Export",
       "expectedSemantics": "Skill guidance headed “Company Import / Export”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],
@@ -2646,7 +2646,7 @@
       "title": "Self-Test Playbook (App-Level)",
       "expectedSemantics": "Skill guidance headed “Self-Test Playbook (App-Level)”.",
       "primaryDisposition": "optional_agent_tool",
-      "requiredGrants": [],
+      "requiredGrants": [ ],
       "assertionClasses": [
         "control_plane_invariant"
       ],

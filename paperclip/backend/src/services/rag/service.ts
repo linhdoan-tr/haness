@@ -183,6 +183,92 @@ export function knowledgeService(db: Db) {
       return true;
     },
 
+    /**
+     * Rename a knowledge space (tag) across every document that carries it.
+     * Renaming onto an existing space name merges the two (tags are de-duped).
+     * Affected documents are re-ingested (force) so the rag-service's tag
+     * metadata stays in sync for filtered retrieval. Returns the document count.
+     */
+    renameSpace: async (companyId: string, from: string, to: string): Promise<{ updated: number }> => {
+      const f = from.trim();
+      const t = to.trim();
+      if (!f || !t || f === t) return { updated: 0 };
+      const rows = await db
+        .select()
+        .from(knowledgeDocuments)
+        .where(eq(knowledgeDocuments.companyId, companyId));
+      let updated = 0;
+      for (const doc of rows) {
+        const tags = doc.tags ?? [];
+        if (!tags.includes(f)) continue;
+        const next = [...new Set(tags.map((x) => (x === f ? t : x)))];
+        await db
+          .update(knowledgeDocuments)
+          .set({ tags: next, updatedAt: new Date() })
+          .where(and(eq(knowledgeDocuments.companyId, companyId), eq(knowledgeDocuments.id, doc.id)));
+        updated += 1;
+        void runIngest(companyId, { id: doc.id, title: doc.title, body: doc.body, source: doc.source, folderId: doc.folderId, tags: next, contentHash: doc.contentHash }, true);
+      }
+      return { updated };
+    },
+
+    /**
+     * Create a knowledge space (tag) by adding it to the given documents. A space
+     * only exists through the documents that carry it, so at least one document is
+     * required. Affected documents are re-ingested so retrieval can filter on the
+     * new space. Returns the number of documents newly tagged.
+     */
+    addSpace: async (companyId: string, name: string, documentIds: string[]): Promise<{ updated: number }> => {
+      const n = name.trim();
+      const ids = [...new Set((documentIds ?? []).filter((x) => typeof x === "string" && x.length > 0))];
+      if (!n || ids.length === 0) return { updated: 0 };
+      let updated = 0;
+      for (const id of ids) {
+        const [doc] = await db
+          .select()
+          .from(knowledgeDocuments)
+          .where(and(eq(knowledgeDocuments.companyId, companyId), eq(knowledgeDocuments.id, id)));
+        if (!doc) continue;
+        const tags = doc.tags ?? [];
+        if (tags.includes(n)) continue;
+        const next = [...tags, n];
+        await db
+          .update(knowledgeDocuments)
+          .set({ tags: next, updatedAt: new Date() })
+          .where(and(eq(knowledgeDocuments.companyId, companyId), eq(knowledgeDocuments.id, doc.id)));
+        updated += 1;
+        void runIngest(companyId, { id: doc.id, title: doc.title, body: doc.body, source: doc.source, folderId: doc.folderId, tags: next, contentHash: doc.contentHash }, true);
+      }
+      return { updated };
+    },
+
+    /**
+     * Remove a knowledge space (tag) from every document that carries it, then
+     * re-ingest those documents so retrieval filters drop the tag. The documents
+     * themselves are kept. Returns the document count affected.
+     */
+    deleteSpace: async (companyId: string, name: string): Promise<{ updated: number }> => {
+      const n = name.trim();
+      if (!n) return { updated: 0 };
+      const rows = await db
+        .select()
+        .from(knowledgeDocuments)
+        .where(eq(knowledgeDocuments.companyId, companyId));
+      let updated = 0;
+      for (const doc of rows) {
+        const tags = doc.tags ?? [];
+        if (!tags.includes(n)) continue;
+        const next = tags.filter((x) => x !== n);
+        await db
+          .update(knowledgeDocuments)
+          .set({ tags: next, updatedAt: new Date() })
+          .where(and(eq(knowledgeDocuments.companyId, companyId), eq(knowledgeDocuments.id, doc.id)));
+        updated += 1;
+        void runIngest(companyId, { id: doc.id, title: doc.title, body: doc.body, source: doc.source, folderId: doc.folderId, tags: next, contentHash: doc.contentHash }, true);
+      }
+      return { updated };
+    },
+
     search: async (companyId: string, query: string, topK?: number, filter?: Record<string, unknown>): Promise<SearchHit[]> => {
       const r = await ragClient.search(companyId, { query, topK, filter });
       return r.results;

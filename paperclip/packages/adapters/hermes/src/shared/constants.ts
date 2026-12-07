@@ -32,19 +32,19 @@ export const DEFAULT_MODEL = "auto";
  * Must stay in sync with `hermes chat --help`.
  */
 export const VALID_PROVIDERS = [
-  "auto",
-  "openrouter",
-  "nous",
-  "openai-codex",
-  "copilot",
-  "copilot-acp",
-  "anthropic",
-  "huggingface",
-  "zai",
-  "kimi-coding",
-  "minimax",
-  "minimax-cn",
-  "kilocode",
+    "auto",
+    "openrouter",
+    "nous",
+    "openai-codex",
+    "copilot",
+    "copilot-acp",
+    "anthropic",
+    "huggingface",
+    "zai",
+    "kimi-coding",
+    "minimax",
+    "minimax-cn",
+    "kilocode",
 ] as const;
 
 /**
@@ -56,35 +56,35 @@ export const VALID_PROVIDERS = [
  * Longer prefixes are matched first (order matters).
  */
 export const MODEL_PREFIX_PROVIDER_HINTS: [string, string][] = [
-  // OpenAI-native models
-  ["gpt-4", "openai-codex"],
-  ["gpt-5", "copilot"],
-  ["o1-", "openai-codex"],
-  ["o3-", "openai-codex"],
-  ["o4-", "openai-codex"],
-  // Anthropic models
-  ["claude", "anthropic"],
-  // Google models (via openrouter or direct)
-  ["gemini", "auto"],
-  // Nous models
-  ["hermes-", "nous"],
-  // Z.AI / GLM models
-  ["glm-", "zai"],
-  // Kimi / Moonshot
-  ["moonshot", "kimi-coding"],
-  ["kimi", "kimi-coding"],
-  // MiniMax
-  ["minimax", "minimax"],
-  // DeepSeek
-  ["deepseek", "auto"],
-  // Meta Llama
-  ["llama", "auto"],
-  // Qwen
-  ["qwen", "auto"],
-  // Mistral
-  ["mistral", "auto"],
-  // HuggingFace models (org/model format)
-  ["huggingface/", "huggingface"],
+    // OpenAI-native models
+    ["gpt-4", "openai-codex"],
+    ["gpt-5", "copilot"],
+    ["o1-", "openai-codex"],
+    ["o3-", "openai-codex"],
+    ["o4-", "openai-codex"],
+    // Anthropic models
+    ["claude", "anthropic"],
+    // Google models (via openrouter or direct)
+    ["gemini", "auto"],
+    // Nous models
+    ["hermes-", "nous"],
+    // Z.AI / GLM models
+    ["glm-", "zai"],
+    // Kimi / Moonshot
+    ["moonshot", "kimi-coding"],
+    ["kimi", "kimi-coding"],
+    // MiniMax
+    ["minimax", "minimax"],
+    // DeepSeek
+    ["deepseek", "auto"],
+    // Meta Llama
+    ["llama", "auto"],
+    // Qwen
+    ["qwen", "auto"],
+    // Mistral
+    ["mistral", "auto"],
+    // HuggingFace models (org/model format)
+    ["huggingface/", "huggingface"],
 ];
 
 /** Regex to extract session ID from Hermes CLI output. */
@@ -92,7 +92,7 @@ export const SESSION_ID_REGEX = /session[_ ](?:id|saved)[:\s]+([a-zA-Z0-9_-]+)/i
 
 /** Regex to extract token usage from Hermes output. */
 export const TOKEN_USAGE_REGEX =
-  /tokens?[:\s]+(\d+)\s*(?:input|in)\b.*?(\d+)\s*(?:output|out)\b/i;
+    /tokens?[:\s]+(\d+)\s*(?:input|in)\b.*?(\d+)\s*(?:output|out)\b/i;
 
 /** Regex to extract cost from Hermes output. */
 export const COST_REGEX = /(?:cost|spent)[:\s]*\$?([\d.]+)/i;

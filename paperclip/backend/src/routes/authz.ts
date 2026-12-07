@@ -1,48 +1,48 @@
-import type { Request, Response } from "express";
-import type { SecretBindingTargetType } from "@paperclipai/shared";
-import { forbidden, HttpError, unauthorized } from "../errors.js";
-import { logger } from "../middleware/logger.js";
-import { responsibleUserAuthzShadowMode } from "../services/authorization.js";
-import { dashboardConversationReadable, type DashboardConversationFields } from "../services/responsibility-privacy.js";
-import { getHiddenSettings } from "../services/settings-visibility.js";
+import type {Request, Response} from "express";
+import type {SecretBindingTargetType} from "@paperclipai/shared";
+import {forbidden, HttpError, unauthorized} from "../errors.js";
+import {logger} from "../middleware/logger.js";
+import {responsibleUserAuthzShadowMode} from "../services/authorization.js";
+import {type DashboardConversationFields, dashboardConversationReadable} from "../services/responsibility-privacy.js";
+import {getHiddenSettings} from "../services/settings-visibility.js";
 
 function throwOrShadowResponsibleUserCompanyAccessDeny(
-  req: Request,
-  companyId: string,
-  code: "RESPONSIBLE_USER_UNAUTHORIZED" | "RESPONSIBLE_USER_UNAVAILABLE",
-  message: string,
+    req: Request,
+    companyId: string,
+    code: "RESPONSIBLE_USER_UNAUTHORIZED" | "RESPONSIBLE_USER_UNAVAILABLE",
+    message: string,
 ) {
-  logger.warn({
-    authzMode: responsibleUserAuthzShadowMode() ? "shadow" : "enforce",
-    code,
-    action: "company_access",
-    companyId,
-    actorAgentId: req.actor.agentId ?? null,
-    responsibleUserId: req.actor.onBehalfOfUserId ?? null,
-    method: req.method,
-  }, "responsible-user company access intersection denied");
-  if (responsibleUserAuthzShadowMode()) return;
-  throw new HttpError(403, message, { code });
+    logger.warn({
+        authzMode: responsibleUserAuthzShadowMode() ? "shadow" : "enforce",
+        code,
+        action: "company_access",
+        companyId,
+        actorAgentId: req.actor.agentId ?? null,
+        responsibleUserId: req.actor.onBehalfOfUserId ?? null,
+        method: req.method,
+    }, "responsible-user company access intersection denied");
+    if (responsibleUserAuthzShadowMode()) return;
+    throw new HttpError(403, message, {code});
 }
 
 export function assertAuthenticated(req: Request) {
-  if (req.actor.type === "none") {
-    throw unauthorized();
-  }
+    if (req.actor.type === "none") {
+        throw unauthorized();
+    }
 }
 
 export const BOARD_ACCESS_REQUIRED_CODE = "board_access_required";
 
 // Agent API subresources whose controls live on their own profile tab.
 const AGENT_PROFILE_TABS: Record<string, [string, string]> = {
-  keys: ["API keys", "api-keys"],
-  permissions: ["permissions", "permissions"],
-  budgets: ["budget", "budgets"],
-  identity: ["identity and instructions", "identity"],
-  "instructions-bundle": ["identity and instructions", "identity"],
-  "instructions-path": ["identity and instructions", "identity"],
-  configuration: ["harness settings", "runtime"],
-  "runtime-state": ["harness settings", "runtime"],
+    keys: ["API keys", "api-keys"],
+    permissions: ["permissions", "permissions"],
+    budgets: ["budget", "budgets"],
+    identity: ["identity and instructions", "identity"],
+    "instructions-bundle": ["identity and instructions", "identity"],
+    "instructions-path": ["identity and instructions", "identity"],
+    configuration: ["harness settings", "runtime"],
+    "runtime-state": ["harness settings", "runtime"],
 };
 
 /** A board page as [label, path], where the path keeps <prefix> for the agent to fill. */
@@ -52,8 +52,9 @@ export type BoardControlPage = [label: string, path: string];
 export const COMPANY_BUDGETS_PAGE: BoardControlPage = ["budgets", "/<prefix>/activity/budgets"];
 /** Cost recording controls (such as retrying a run's saved-usage cost) are on the Costs page, not Budgets. */
 export const COMPANY_COSTS_PAGE: BoardControlPage = ["costs", "/<prefix>/activity/costs"];
+
 export function agentBudgetPage(agentId: string): BoardControlPage {
-  return [`the agent's ${AGENT_PROFILE_TABS.budgets![0]}`, `/<prefix>/agents/${agentId}/${AGENT_PROFILE_TABS.budgets![1]}`];
+    return [`the agent's ${AGENT_PROFILE_TABS.budgets![0]}`, `/<prefix>/agents/${agentId}/${AGENT_PROFILE_TABS.budgets![1]}`];
 }
 
 // The board page that holds the control behind a board-only API route, when one
@@ -61,25 +62,25 @@ export function agentBudgetPage(agentId: string): BoardControlPage {
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const BOARD_CONTROL_PAGES: Array<[RegExp, (match: RegExpExecArray, req: Request) => [string, string] | null]> = [
-  [/^\/(?:companies\/[^/]+\/)?secrets?(?:[-/]|$)/, () => ["company secrets", "/<prefix>/company/settings/secrets"]],
-  [/^\/companies\/[^/]+\/(?:budgets|budget-incidents)(?:\/|$)/, () => COMPANY_BUDGETS_PAGE],
-  [/^\/companies\/[^/]+\/costs(?:\/|$)/, () => COMPANY_COSTS_PAGE],
-  [/^\/companies\/[^/]+\/(?:prompt-injection-prevention|decision-model)(?:\/|$)/, () => ["connection settings", "/<prefix>/company/settings/connections"]],
-  [/^\/companies\/[^/]+\/(?:members|invites|join-requests)(?:\/|$)/, () => ["company members", "/<prefix>/company/settings/members"]],
-  [/^\/companies\/[^/]+\/(?:tools\/)?gateways(?:\/|$)|^\/tool-gateway\//, () => ["tool gateways", "/<prefix>/apps/gateways"]],
-  [/^\/approvals\/([^/]+)/, match => ["the approval", `/<prefix>/approvals/${match[1]}`]],
-  [/^\/projects\/([^/]+)\/access-members(?:\/|$)/, (match, req) => {
-    const projectId = [req.params?.id, match[1]].find((id): id is string => typeof id === "string" && UUID_PATTERN.test(id));
-    return projectId ? ["the project's access settings", `/<prefix>/projects/${projectId}/configuration`] : null;
-  }],
-  [/^\/agents\/([0-9a-f-]{36})(?:\/([^/]+))?(?:\/|$)/i, match => {
-    const tab = match[2] && Object.hasOwn(AGENT_PROFILE_TABS, match[2]) ? AGENT_PROFILE_TABS[match[2]] : undefined;
-    return tab ? [`the agent's ${tab[0]}`, `/<prefix>/agents/${match[1]}/${tab[1]}`] : ["the agent's profile", `/<prefix>/agents/${match[1]}`];
-  }],
-  [/^\/companies\/[^/]+(?:\/(?:archive|branding|settings))?\/?$/, () => ["company settings", "/<prefix>/company/settings"]],
-  // An operator can hide the Experimental page, so link it only while it is visible.
-  [/^\/instance\/settings\/experimental\/?$/, () => getHiddenSettings().has("instance.experimental")
-    ? null : ["Experimental settings", "/<prefix>/company/settings/instance/experimental"]],
+    [/^\/(?:companies\/[^/]+\/)?secrets?(?:[-/]|$)/, () => ["company secrets", "/<prefix>/company/settings/secrets"]],
+    [/^\/companies\/[^/]+\/(?:budgets|budget-incidents)(?:\/|$)/, () => COMPANY_BUDGETS_PAGE],
+    [/^\/companies\/[^/]+\/costs(?:\/|$)/, () => COMPANY_COSTS_PAGE],
+    [/^\/companies\/[^/]+\/(?:prompt-injection-prevention|decision-model)(?:\/|$)/, () => ["connection settings", "/<prefix>/company/settings/connections"]],
+    [/^\/companies\/[^/]+\/(?:members|invites|join-requests)(?:\/|$)/, () => ["company members", "/<prefix>/company/settings/members"]],
+    [/^\/companies\/[^/]+\/(?:tools\/)?gateways(?:\/|$)|^\/tool-gateway\//, () => ["tool gateways", "/<prefix>/apps/gateways"]],
+    [/^\/approvals\/([^/]+)/, match => ["the approval", `/<prefix>/approvals/${match[1]}`]],
+    [/^\/projects\/([^/]+)\/access-members(?:\/|$)/, (match, req) => {
+        const projectId = [req.params?.id, match[1]].find((id): id is string => typeof id === "string" && UUID_PATTERN.test(id));
+        return projectId ? ["the project's access settings", `/<prefix>/projects/${projectId}/configuration`] : null;
+    }],
+    [/^\/agents\/([0-9a-f-]{36})(?:\/([^/]+))?(?:\/|$)/i, match => {
+        const tab = match[2] && Object.hasOwn(AGENT_PROFILE_TABS, match[2]) ? AGENT_PROFILE_TABS[match[2]] : undefined;
+        return tab ? [`the agent's ${tab[0]}`, `/<prefix>/agents/${match[1]}/${tab[1]}`] : ["the agent's profile", `/<prefix>/agents/${match[1]}`];
+    }],
+    [/^\/companies\/[^/]+(?:\/(?:archive|branding|settings))?\/?$/, () => ["company settings", "/<prefix>/company/settings"]],
+    // An operator can hide the Experimental page, so link it only while it is visible.
+    [/^\/instance\/settings\/experimental\/?$/, () => getHiddenSettings().has("instance.experimental")
+        ? null : ["Experimental settings", "/<prefix>/company/settings/instance/experimental"]],
 ];
 
 // Plugin management pages. A plugin id or key segment opens that plugin's settings
@@ -87,14 +88,15 @@ const BOARD_CONTROL_PAGES: Array<[RegExp, (match: RegExpExecArray, req: Request)
 // An operator can hide plugin management, so link it only while it is visible.
 const PLUGIN_REFERENCE = /^[a-z0-9][a-z0-9._-]*$/i;
 const PLUGIN_MANAGER_SEGMENTS = new Set(["examples", "install", "tools", "ui-contributions"]);
+
 function pluginControlPage(path: string): [string, string] | null {
-  const match = /^\/plugins(?:\/([^/]+))?(?:\/|$)/.exec(path);
-  if (!match || getHiddenSettings().has("instance.plugins")) return null;
-  const segment = match[1];
-  const plugin = segment && PLUGIN_REFERENCE.test(segment) && !PLUGIN_MANAGER_SEGMENTS.has(segment) ? segment : null;
-  return plugin
-    ? ["the plugin's settings", `/<prefix>/company/settings/instance/plugins/${plugin}`]
-    : ["plugin settings", "/<prefix>/company/settings/instance/plugins"];
+    const match = /^\/plugins(?:\/([^/]+))?(?:\/|$)/.exec(path);
+    if (!match || getHiddenSettings().has("instance.plugins")) return null;
+    const segment = match[1];
+    const plugin = segment && PLUGIN_REFERENCE.test(segment) && !PLUGIN_MANAGER_SEGMENTS.has(segment) ? segment : null;
+    return plugin
+        ? ["the plugin's settings", `/<prefix>/company/settings/instance/plugins/${plugin}`]
+        : ["plugin settings", "/<prefix>/company/settings/instance/plugins"];
 }
 
 // Every plugin management route is board-only, so a denial on any one of them
@@ -104,26 +106,27 @@ const PLUGIN_ADMINISTRATION_SCOPE = "Plugin management is board-only throughout:
 
 const ENVIRONMENT_ROUTE = /^\/(?:companies\/[^/]+\/)?environments(?:\/|$)|^\/environment-(?:leases|custom-image-setup-sessions)(?:\/|$)/;
 const ENVIRONMENT_ADMINISTRATION_SCOPE = "Execution environments are board-only throughout: listing computers, reading which coding harnesses they support, testing (probing) them and changing them have no agent route either.";
+
 function environmentControlPage(path: string): [string, string] | null {
-  if (!ENVIRONMENT_ROUTE.test(path) || getHiddenSettings().has("instance.environments")) return null;
-  return ["environment settings", "/<prefix>/company/settings/instance/environments"];
+    if (!ENVIRONMENT_ROUTE.test(path) || getHiddenSettings().has("instance.environments")) return null;
+    return ["environment settings", "/<prefix>/company/settings/instance/environments"];
 }
 
 function deniedApiPath(req: Request) {
-  return (req.originalUrl ?? "").split("?")[0]!.replace(/^\/api(?=\/)/, "");
+    return (req.originalUrl ?? "").split("?")[0]!.replace(/^\/api(?=\/)/, "");
 }
 
 function boardControlPage(req: Request) {
-  const path = deniedApiPath(req);
-  const pluginPage = pluginControlPage(path);
-  if (pluginPage) return pluginPage;
-  const environmentPage = environmentControlPage(path);
-  if (environmentPage) return environmentPage;
-  for (const [pattern, page] of BOARD_CONTROL_PAGES) {
-    const match = pattern.exec(path);
-    if (match) return page(match, req);
-  }
-  return null;
+    const path = deniedApiPath(req);
+    const pluginPage = pluginControlPage(path);
+    if (pluginPage) return pluginPage;
+    const environmentPage = environmentControlPage(path);
+    if (environmentPage) return environmentPage;
+    for (const [pattern, page] of BOARD_CONTROL_PAGES) {
+        const match = pattern.exec(path);
+        if (match) return page(match, req);
+    }
+    return null;
 }
 
 /**
@@ -131,18 +134,18 @@ function boardControlPage(req: Request) {
  * action to the person instead of searching other routes for one that does not exist.
  */
 export function boardAccessRequired(req: Request, controlPage?: BoardControlPage) {
-  if (req.actor.type !== "agent") return forbidden("Board access required");
-  const page = controlPage ?? boardControlPage(req);
-  const deniedPath = deniedApiPath(req);
-  const scope = PLUGIN_ROUTE.test(deniedPath) ? `${PLUGIN_ADMINISTRATION_SCOPE} `
-    : ENVIRONMENT_ROUTE.test(deniedPath) ? `${ENVIRONMENT_ADMINISTRATION_SCOPE} ` : "";
-  const where = page
-    ? `They can do it in the Paperclip web app: link [Open ${page[0]}](${page[1]}), with this conversation's company prefix as <prefix>.`
-    : "They can do it in the Paperclip web app or with their own board credentials. Link a page only if you already know its route; do not search for one.";
-  return forbidden("Board access required", {
-    code: BOARD_ACCESS_REQUIRED_CODE,
-    remediation: `This action is board-only by design and this denial is final: no agent credential, tool or other API route can do it, so do not search for one. Stop working on this step and reply now: tell the person that a board user must do it. ${scope}${where}`,
-  });
+    if (req.actor.type !== "agent") return forbidden("Board access required");
+    const page = controlPage ?? boardControlPage(req);
+    const deniedPath = deniedApiPath(req);
+    const scope = PLUGIN_ROUTE.test(deniedPath) ? `${PLUGIN_ADMINISTRATION_SCOPE} `
+        : ENVIRONMENT_ROUTE.test(deniedPath) ? `${ENVIRONMENT_ADMINISTRATION_SCOPE} ` : "";
+    const where = page
+        ? `They can do it in the Paperclip web app: link [Open ${page[0]}](${page[1]}), with this conversation's company prefix as <prefix>.`
+        : "They can do it in the Paperclip web app or with their own board credentials. Link a page only if you already know its route; do not search for one.";
+    return forbidden("Board access required", {
+        code: BOARD_ACCESS_REQUIRED_CODE,
+        remediation: `This action is board-only by design and this denial is final: no agent credential, tool or other API route can do it, so do not search for one. Stop working on this step and reply now: tell the person that a board user must do it. ${scope}${where}`,
+    });
 }
 
 export const ISSUE_NOT_VISIBLE_CODE = "issue_not_visible";
@@ -154,12 +157,12 @@ export const ISSUE_NOT_VISIBLE_CODE = "issue_not_visible";
  * searching other routes for the task.
  */
 export function issueNotFoundBody(req: Request): Record<string, unknown> {
-  if (req.actor.type !== "agent") return { error: "Issue not found" };
-  return {
-    error: "Issue not found",
-    code: ISSUE_NOT_VISIBLE_CODE,
-    remediation: "No task with this ID or identifier is visible to you. A deleted task, a private task you were not given and a task in another company all get this same answer, so this lookup is final: do not search for the task through other routes, lists, activity, files or hosts, and do not open a similarly named task in its place. Reply now: tell the person you cannot open it here, and that if it still exists they can share it with you from its sharing controls or paste the parts they need.",
-  };
+    if (req.actor.type !== "agent") return {error: "Issue not found"};
+    return {
+        error: "Issue not found",
+        code: ISSUE_NOT_VISIBLE_CODE,
+        remediation: "No task with this ID or identifier is visible to you. A deleted task, a private task you were not given and a task in another company all get this same answer, so this lookup is final: do not search for the task through other routes, lists, activity, files or hosts, and do not open a similarly named task in its place. Reply now: tell the person you cannot open it here, and that if it still exists they can share it with you from its sharing controls or paste the parts they need.",
+    };
 }
 
 /**
@@ -167,113 +170,113 @@ export function issueNotFoundBody(req: Request): Record<string, unknown> {
  * page from the one the route path implies, e.g. a budget field on a general route.
  */
 export function assertBoard(req: Request, controlPage?: BoardControlPage) {
-  if (req.actor.type !== "board") {
-    throw boardAccessRequired(req, controlPage);
-  }
+    if (req.actor.type !== "board") {
+        throw boardAccessRequired(req, controlPage);
+    }
 }
 
 export function hasBoardOrgAccess(req: Request) {
-  if (req.actor.type !== "board") {
-    return false;
-  }
-  if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) {
-    return true;
-  }
-  return Array.isArray(req.actor.companyIds) && req.actor.companyIds.length > 0;
+    if (req.actor.type !== "board") {
+        return false;
+    }
+    if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) {
+        return true;
+    }
+    return Array.isArray(req.actor.companyIds) && req.actor.companyIds.length > 0;
 }
 
 export function assertBoardOrgAccess(req: Request) {
-  assertBoard(req);
-  if (hasBoardOrgAccess(req)) {
-    return;
-  }
-  throw forbidden("Company membership or instance admin access required");
+    assertBoard(req);
+    if (hasBoardOrgAccess(req)) {
+        return;
+    }
+    throw forbidden("Company membership or instance admin access required");
 }
 
 export function assertBoardOrAgent(req: Request) {
-  if (req.actor.type === "agent") {
-    return;
-  }
-  if (req.actor.type === "board") {
-    assertBoardOrgAccess(req);
-    return;
-  }
-  throw forbidden("Board or agent access required");
+    if (req.actor.type === "agent") {
+        return;
+    }
+    if (req.actor.type === "board") {
+        assertBoardOrgAccess(req);
+        return;
+    }
+    throw forbidden("Board or agent access required");
 }
 
 export function assertInstanceAdmin(req: Request) {
-  assertBoard(req);
-  if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) {
-    return;
-  }
-  throw forbidden("Instance admin access required");
+    assertBoard(req);
+    if (req.actor.source === "local_implicit" || req.actor.isInstanceAdmin) {
+        return;
+    }
+    throw forbidden("Instance admin access required");
 }
 
 export function assertCompanyAccess(req: Request, companyId: string) {
-  assertAuthenticated(req);
-  if (req.actor.type === "agent" && req.actor.companyId !== companyId) {
-    throw forbidden("Agent key cannot access another company");
-  }
-  if (req.actor.type === "agent" && req.actor.onBehalfOfUserId?.trim()) {
-    const membership = req.actor.onBehalfOfMemberships?.find(
-      (item) => item.companyId === companyId && item.status === "active",
-    );
-    if (!membership) {
-      throwOrShadowResponsibleUserCompanyAccessDeny(
-        req,
-        companyId,
-        "RESPONSIBLE_USER_UNAVAILABLE",
-        "Responsible user is unavailable for this company",
-      );
-      return;
+    assertAuthenticated(req);
+    if (req.actor.type === "agent" && req.actor.companyId !== companyId) {
+        throw forbidden("Agent key cannot access another company");
     }
-    const method = typeof req.method === "string" ? req.method.toUpperCase() : "GET";
-    const isSafeMethod = ["GET", "HEAD", "OPTIONS"].includes(method);
-    if (!isSafeMethod && membership.membershipRole === "viewer") {
-      throwOrShadowResponsibleUserCompanyAccessDeny(
-        req,
-        companyId,
-        "RESPONSIBLE_USER_UNAUTHORIZED",
-        "Responsible user is not authorized for write access",
-      );
-    }
-  }
-  if (req.actor.type === "board" && req.actor.source !== "local_implicit") {
-    if (req.actor.source === "board_key") {
-      if (req.actor.keyCompanyId && req.actor.keyCompanyId !== companyId) {
-        throw forbidden("Board API key is scoped to another company", {
-          code: "company_scope_denied",
-        });
-      }
-      if (req.actor.keyScopes) {
-        const hasChannelRestriction = Array.isArray(req.actor.keyScopes.channels);
-        const actionsList = req.actor.keyScopes.actions;
-        const allowsWildcardAction =
-          Array.isArray(actionsList) &&
-          actionsList.some((action) => action.trim() === "*");
-        if (hasChannelRestriction || (Array.isArray(actionsList) && !allowsWildcardAction)) {
-          throw forbidden("Scoped board API key cannot access unrestricted company routes", {
-            code: "scope_denied",
-          });
+    if (req.actor.type === "agent" && req.actor.onBehalfOfUserId?.trim()) {
+        const membership = req.actor.onBehalfOfMemberships?.find(
+            (item) => item.companyId === companyId && item.status === "active",
+        );
+        if (!membership) {
+            throwOrShadowResponsibleUserCompanyAccessDeny(
+                req,
+                companyId,
+                "RESPONSIBLE_USER_UNAVAILABLE",
+                "Responsible user is unavailable for this company",
+            );
+            return;
         }
-      }
+        const method = typeof req.method === "string" ? req.method.toUpperCase() : "GET";
+        const isSafeMethod = ["GET", "HEAD", "OPTIONS"].includes(method);
+        if (!isSafeMethod && membership.membershipRole === "viewer") {
+            throwOrShadowResponsibleUserCompanyAccessDeny(
+                req,
+                companyId,
+                "RESPONSIBLE_USER_UNAUTHORIZED",
+                "Responsible user is not authorized for write access",
+            );
+        }
     }
-    const allowedCompanies = req.actor.companyIds ?? [];
-    if (!allowedCompanies.includes(companyId)) {
-      throw forbidden("User does not have access to this company");
+    if (req.actor.type === "board" && req.actor.source !== "local_implicit") {
+        if (req.actor.source === "board_key") {
+            if (req.actor.keyCompanyId && req.actor.keyCompanyId !== companyId) {
+                throw forbidden("Board API key is scoped to another company", {
+                    code: "company_scope_denied",
+                });
+            }
+            if (req.actor.keyScopes) {
+                const hasChannelRestriction = Array.isArray(req.actor.keyScopes.channels);
+                const actionsList = req.actor.keyScopes.actions;
+                const allowsWildcardAction =
+                    Array.isArray(actionsList) &&
+                    actionsList.some((action) => action.trim() === "*");
+                if (hasChannelRestriction || (Array.isArray(actionsList) && !allowsWildcardAction)) {
+                    throw forbidden("Scoped board API key cannot access unrestricted company routes", {
+                        code: "scope_denied",
+                    });
+                }
+            }
+        }
+        const allowedCompanies = req.actor.companyIds ?? [];
+        if (!allowedCompanies.includes(companyId)) {
+            throw forbidden("User does not have access to this company");
+        }
+        const method = typeof req.method === "string" ? req.method.toUpperCase() : "GET";
+        const isSafeMethod = ["GET", "HEAD", "OPTIONS"].includes(method);
+        if (!isSafeMethod && !req.actor.isInstanceAdmin && Array.isArray(req.actor.memberships)) {
+            const membership = req.actor.memberships.find((item) => item.companyId === companyId);
+            if (!membership || membership.status !== "active") {
+                throw forbidden("User does not have active company access");
+            }
+            if (membership.membershipRole === "viewer") {
+                throw forbidden("Viewer access is read-only");
+            }
+        }
     }
-    const method = typeof req.method === "string" ? req.method.toUpperCase() : "GET";
-    const isSafeMethod = ["GET", "HEAD", "OPTIONS"].includes(method);
-    if (!isSafeMethod && !req.actor.isInstanceAdmin && Array.isArray(req.actor.memberships)) {
-      const membership = req.actor.memberships.find((item) => item.companyId === companyId);
-      if (!membership || membership.status !== "active") {
-        throw forbidden("User does not have active company access");
-      }
-      if (membership.membershipRole === "viewer") {
-        throw forbidden("Viewer access is read-only");
-      }
-    }
-  }
 }
 
 /**
@@ -311,10 +314,10 @@ export function assertCompanyAccess(req: Request, companyId: string) {
  * get blanket access to companies they are not a member of.
  */
 export function hasCompanyAccess(req: Request, companyId: string): boolean {
-  if (req.actor.type === "none") return false;
-  if (req.actor.type === "agent") return req.actor.companyId === companyId;
-  if (req.actor.source === "local_implicit") return true;
-  return (req.actor.companyIds ?? []).includes(companyId);
+    if (req.actor.type === "none") return false;
+    if (req.actor.type === "agent") return req.actor.companyId === companyId;
+    if (req.actor.source === "local_implicit") return true;
+    return (req.actor.companyIds ?? []).includes(companyId);
 }
 
 /**
@@ -336,31 +339,31 @@ export function hasCompanyAccess(req: Request, companyId: string): boolean {
  * audit-logged denials) should still compose `hasCompanyAccess` directly.
  */
 export async function getAccessibleResource<T extends { companyId: string } & DashboardConversationFields>(
-  req: Request,
-  res: Response,
-  resource: T | null | undefined | Promise<T | null | undefined>,
-  notFoundMessage: string,
-  notFoundBody: Record<string, unknown> = { error: notFoundMessage },
+    req: Request,
+    res: Response,
+    resource: T | null | undefined | Promise<T | null | undefined>,
+    notFoundMessage: string,
+    notFoundBody: Record<string, unknown> = {error: notFoundMessage},
 ): Promise<T | null> {
-  const resolved = await resource;
-  if (!resolved || !hasCompanyAccess(req, resolved.companyId) || !dashboardConversationReadable(req.actor, resolved)) {
-    res.status(404).json(notFoundBody);
-    return null;
-  }
-  assertCompanyAccess(req, resolved.companyId);
-  return resolved;
+    const resolved = await resource;
+    if (!resolved || !hasCompanyAccess(req, resolved.companyId) || !dashboardConversationReadable(req.actor, resolved)) {
+        res.status(404).json(notFoundBody);
+        return null;
+    }
+    assertCompanyAccess(req, resolved.companyId);
+    return resolved;
 }
 
 export function getActorInfo(req: Request): (
-  {
-    actorType: "agent";
-    actorId: string;
-    agentId: string | null;
-    runId: string | null;
-    agentApiKeyId: string | null;
-    actorSource: "agent_key" | "agent_jwt";
-  }
-  | {
+    {
+        actorType: "agent";
+        actorId: string;
+        agentId: string | null;
+        runId: string | null;
+        agentApiKeyId: string | null;
+        actorSource: "agent_key" | "agent_jwt";
+    }
+    | {
     actorType: "user";
     actorId: string;
     sessionId: string | null;
@@ -368,38 +371,38 @@ export function getActorInfo(req: Request): (
     runId: string | null;
     agentApiKeyId: null;
     actorSource: "local_implicit" | "session" | "board_key" | "mcp_oauth" | "cloud_tenant";
-  }
-) {
-  assertAuthenticated(req);
-  if (req.actor.type === "agent") {
-    const actorSource = req.actor.source === "agent_jwt" ? "agent_jwt" : "agent_key";
+}
+    ) {
+    assertAuthenticated(req);
+    if (req.actor.type === "agent") {
+        const actorSource = req.actor.source === "agent_jwt" ? "agent_jwt" : "agent_key";
+        return {
+            actorType: "agent" as const,
+            actorId: req.actor.agentId ?? "unknown-agent",
+            agentId: req.actor.agentId ?? null,
+            runId: req.actor.runId ?? null,
+            agentApiKeyId: req.actor.keyId ?? null,
+            actorSource,
+        };
+    }
+
+    const actorSource =
+        req.actor.source === "local_implicit" ||
+        req.actor.source === "board_key" ||
+        req.actor.source === "cloud_tenant" ||
+        req.actor.source === "mcp_oauth"
+            ? req.actor.source
+            : "session";
+
     return {
-      actorType: "agent" as const,
-      actorId: req.actor.agentId ?? "unknown-agent",
-      agentId: req.actor.agentId ?? null,
-      runId: req.actor.runId ?? null,
-      agentApiKeyId: req.actor.keyId ?? null,
-      actorSource,
+        actorType: "user" as const,
+        actorId: req.actor.userId ?? "board",
+        sessionId: req.actor.sessionId ?? null,
+        agentId: null,
+        runId: req.actor.runId ?? null,
+        agentApiKeyId: null,
+        actorSource,
     };
-  }
-
-  const actorSource =
-    req.actor.source === "local_implicit" ||
-      req.actor.source === "board_key" ||
-      req.actor.source === "cloud_tenant" ||
-      req.actor.source === "mcp_oauth"
-      ? req.actor.source
-      : "session";
-
-  return {
-    actorType: "user" as const,
-    actorId: req.actor.userId ?? "board",
-    sessionId: req.actor.sessionId ?? null,
-    agentId: null,
-    runId: req.actor.runId ?? null,
-    agentApiKeyId: null,
-    actorSource,
-  };
 }
 
 /**
@@ -410,12 +413,12 @@ export function getActorInfo(req: Request): (
  * (`Omit<SecretBindingContext, "configPath">`) unchanged.
  */
 export type ActorSecretContext = {
-  consumerType: SecretBindingTargetType;
-  consumerId: string;
-  actorType: "agent" | "user";
-  actorId: string | null;
-  actorSource: "local_implicit" | "session" | "board_key" | "agent_key" | "agent_jwt" | "mcp_oauth" | "cloud_tenant";
-  responsibleUserId: string | null;
+    consumerType: SecretBindingTargetType;
+    consumerId: string;
+    actorType: "agent" | "user";
+    actorId: string | null;
+    actorSource: "local_implicit" | "session" | "board_key" | "agent_key" | "agent_jwt" | "mcp_oauth" | "cloud_tenant";
+    responsibleUserId: string | null;
 };
 
 /**
@@ -432,16 +435,16 @@ export type ActorSecretContext = {
  * Never sets `configPath` (the resolver injects it) or `allowedBindingIds`.
  */
 export function buildActorSecretContext(
-  req: Request,
-  params: { consumerType: SecretBindingTargetType; consumerId: string },
+    req: Request,
+    params: { consumerType: SecretBindingTargetType; consumerId: string },
 ): ActorSecretContext {
-  const info = getActorInfo(req);
-  return {
-    consumerType: params.consumerType,
-    consumerId: params.consumerId,
-    actorType: info.actorType,
-    actorId: info.actorId,
-    actorSource: info.actorSource,
-    responsibleUserId: req.actor.userId ?? req.actor.onBehalfOfUserId ?? null,
-  };
+    const info = getActorInfo(req);
+    return {
+        consumerType: params.consumerType,
+        consumerId: params.consumerId,
+        actorType: info.actorType,
+        actorId: info.actorId,
+        actorSource: info.actorSource,
+        responsibleUserId: req.actor.userId ?? req.actor.onBehalfOfUserId ?? null,
+    };
 }

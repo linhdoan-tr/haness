@@ -3,8 +3,15 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "lib": ["ES2023"],
-    "types": ["node", "vitest"]
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "node",
+      "vitest"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }

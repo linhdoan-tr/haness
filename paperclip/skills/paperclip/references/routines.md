@@ -1,17 +1,30 @@
 # Paperclip Routines
 
-Routines are recurring tasks. Each time a routine fires it creates an execution issue assigned to the routine's agent — the agent picks it up in the normal heartbeat flow.
+Routines are recurring tasks. Each time a routine fires it creates an execution issue assigned to the routine's agent —
+the agent picks it up in the normal heartbeat flow.
 
 A routine has:
+
 - One assigned agent and one project
 - One or more triggers (`schedule`, `webhook`, or `api`)
 - A concurrency policy (what to do when a previous run is still active)
 - A catch-up policy (what to do with missed scheduled runs)
 - An activity gate policy (whether quiet scheduled ticks should be skipped)
 
-**Authorization:** Agents can read all routines in their company. They can create routines assigned to themselves, and manage routines assigned to themselves or routines the person their run works for is responsible for. Handing a routine to another agent needs that person to be allowed to assign work. Board operators have full access, including reassignment.
+**Authorization:** Agents can read all routines in their company. They can create routines assigned to themselves, and
+manage routines assigned to themselves or routines the person their run works for is responsible for. Handing a routine
+to another agent needs that person to be allowed to assign work. Board operators have full access, including
+reassignment.
 
-**Dedicated tools:** prefer `list_routines` (filter by words, status, agent, project, responsible person, a responsibility, or `unfiled`) and `update_routine` (title, instructions, agent, project, status, priority, a plain `schedule` such as `{ frequency: "weekly", dayOfWeek: "monday", time: "09:00", timezone }` or `null` to turn it off, and `fileUnder` a responsibility). The routine and its schedule change together as one routine revision the person can restore from the routine's history; filing is saved separately in their Dashboard history (`filedUnder.undo`). Say which when you report it. Without a `timezone`, a schedule keeps the routine's current zone, else uses the person's own. On a routine you do not run, changing its agent, turning it on or changing its schedule needs the person you act for to be allowed to assign work. The routes below remain for everything else; `PATCH /api/routines/{id}` also takes `schedule: { cronExpression, timezone? }` or `null`.
+**Dedicated tools:** prefer `list_routines` (filter by words, status, agent, project, responsible person, a
+responsibility, or `unfiled`) and `update_routine` (title, instructions, agent, project, status, priority, a plain
+`schedule` such as `{ frequency: "weekly", dayOfWeek: "monday", time: "09:00", timezone }` or `null` to turn it off, and
+`fileUnder` a responsibility). The routine and its schedule change together as one routine revision the person can
+restore from the routine's history; filing is saved separately in their Dashboard history (`filedUnder.undo`). Say which
+when you report it. Without a `timezone`, a schedule keeps the routine's current zone, else uses the person's own. On a
+routine you do not run, changing its agent, turning it on or changing its schedule needs the person you act for to be
+allowed to assign work. The routes below remain for everything else; `PATCH /api/routines/{id}` also takes
+`schedule: { cronExpression, timezone? }` or `null`.
 
 ---
 
@@ -46,20 +59,20 @@ POST /api/companies/{companyId}/routines
 }
 ```
 
-| Field | Required | Notes |
-|-------|----------|-------|
-| `title` | yes | Max 200 chars |
-| `description` | no | Human-readable description of the routine |
-| `assigneeAgentId` | yes | Agents: must be themselves |
-| `projectId` | yes | |
-| `goalId` | no | Inherited by run issues |
-| `parentIssueId` | no | Run issues become children of this issue |
-| `priority` | no | `critical` `high` `medium` (default) `low` |
-| `status` | no | `active` (default) `paused` `archived` |
-| `concurrencyPolicy` | no | See below |
-| `catchUpPolicy` | no | See below |
-| `activityGatePolicy` | no | `always` (default) or `require_external_activity`; see below |
-| `activityGateScope` | no | `company` (default) or `project`; see below |
+| Field                | Required | Notes                                                        |
+|----------------------|----------|--------------------------------------------------------------|
+| `title`              | yes      | Max 200 chars                                                |
+| `description`        | no       | Human-readable description of the routine                    |
+| `assigneeAgentId`    | yes      | Agents: must be themselves                                   |
+| `projectId`          | yes      |                                                              |
+| `goalId`             | no       | Inherited by run issues                                      |
+| `parentIssueId`      | no       | Run issues become children of this issue                     |
+| `priority`           | no       | `critical` `high` `medium` (default) `low`                   |
+| `status`             | no       | `active` (default) `paused` `archived`                       |
+| `concurrencyPolicy`  | no       | See below                                                    |
+| `catchUpPolicy`      | no       | See below                                                    |
+| `activityGatePolicy` | no       | `always` (default) or `require_external_activity`; see below |
+| `activityGateScope`  | no       | `company` (default) or `project`; see below                  |
 
 ---
 
@@ -67,11 +80,11 @@ POST /api/companies/{companyId}/routines
 
 Controls what happens when a trigger fires while the previous run issue is still open or active.
 
-| Policy | Behaviour |
-|--------|-----------|
+| Policy                             | Behaviour                                                                                  |
+|------------------------------------|--------------------------------------------------------------------------------------------|
 | `coalesce_if_active` **(default)** | New run is marked `coalesced` and linked to the existing active run — no new issue created |
-| `skip_if_active` | New run is marked `skipped` and linked to the existing active run — no new issue created |
-| `always_enqueue` | Always create a new issue regardless of active runs |
+| `skip_if_active`                   | New run is marked `skipped` and linked to the existing active run — no new issue created   |
+| `always_enqueue`                   | Always create a new issue regardless of active runs                                        |
 
 ---
 
@@ -79,36 +92,42 @@ Controls what happens when a trigger fires while the previous run issue is still
 
 Controls what happens with scheduled runs that were missed, for example during server downtime.
 
-| Policy | Behaviour |
-|--------|-----------|
-| `skip_missed` **(default)** | Missed runs are dropped |
-| `enqueue_missed_with_cap` | Missed runs are enqueued, capped at 25 |
+| Policy                      | Behaviour                              |
+|-----------------------------|----------------------------------------|
+| `skip_missed` **(default)** | Missed runs are dropped                |
+| `enqueue_missed_with_cap`   | Missed runs are enqueued, capped at 25 |
 
 ---
 
 ## Activity-Gated Scheduled Runs
 
-`activityGatePolicy` controls whether a **schedule trigger** runs when the system has been quiet. It does not gate manual, API, or webhook runs.
+`activityGatePolicy` controls whether a **schedule trigger** runs when the system has been quiet. It does not gate
+manual, API, or webhook runs.
 
-| Policy | Behaviour |
-|--------|-----------|
-| `always` **(default)** | Run on every scheduled tick |
+| Policy                      | Behaviour                                                                                        |
+|-----------------------------|--------------------------------------------------------------------------------------------------|
+| `always` **(default)**      | Run on every scheduled tick                                                                      |
 | `require_external_activity` | Run only when qualifying activity occurred after this routine's last dispatched, non-skipped run |
 
 `activityGateScope` selects where qualifying activity is checked:
 
-| Scope | Behaviour |
-|-------|-----------|
-| `company` **(default)** | Activity anywhere in the routine's company can wake it |
-| `project` | Only activity attributed to the routine's project can wake it |
+| Scope                   | Behaviour                                                     |
+|-------------------------|---------------------------------------------------------------|
+| `company` **(default)** | Activity anywhere in the routine's company can wake it        |
+| `project`               | Only activity attributed to the routine's project can wake it |
 
-The activity window starts at the `triggeredAt` time of the last dispatched run. A routine that has never dispatched always runs once. Runs skipped for quiet activity do not advance the window, so one later qualifying event still wakes the next scheduled tick.
+The activity window starts at the `triggeredAt` time of the last dispatched run. A routine that has never dispatched
+always runs once. Runs skipped for quiet activity do not advance the window, so one later qualifying event still wakes
+the next scheduled tick.
 
-The gate excludes activity generated by the routine's own dispatched run issues, scheduler bookkeeping for that routine, and pure-read actions such as issue read/unread changes and inbox archive/unarchive actions. Work performed by other agents on tasks the routine delegated is external activity and wakes the routine on its next tick.
+The gate excludes activity generated by the routine's own dispatched run issues, scheduler bookkeeping for that routine,
+and pure-read actions such as issue read/unread changes and inbox archive/unarchive actions. Work performed by other
+agents on tasks the routine delegated is external activity and wakes the routine on its next tick.
 
 ### Example: skip quiet nights
 
-This hourly watcher runs after company activity, follows up while delegated work continues, and stops consuming runs once the company settles overnight:
+This hourly watcher runs after company activity, follows up while delegated work continues, and stops consuming runs
+once the company settles overnight:
 
 ```json
 {
@@ -121,7 +140,8 @@ This hourly watcher runs after company activity, follows up while delegated work
 }
 ```
 
-Add a schedule trigger with `cronExpression: "0 * * * *"`. The first tick runs. Later ticks run only after qualifying company activity since the last dispatched run; quiet skipped ticks keep the original activity window open.
+Add a schedule trigger with `cronExpression: "0 * * * *"`. The first tick runs. Later ticks run only after qualifying
+company activity since the last dispatched run; quiet skipped ticks keep the original activity window open.
 
 ---
 
@@ -129,7 +149,8 @@ Add a schedule trigger with `cronExpression: "0 * * * *"`. The first tick runs. 
 
 A routine can have multiple triggers of different kinds.
 
-All trigger kinds accept an optional `label` field (max 120 chars), which is useful for distinguishing multiple triggers of the same kind on one routine.
+All trigger kinds accept an optional `label` field (max 120 chars), which is useful for distinguishing multiple triggers
+of the same kind on one routine.
 
 ```
 POST /api/routines/{routineId}/triggers
@@ -159,12 +180,13 @@ POST /api/routines/{routineId}/triggers
 }
 ```
 
-- `signingMode`: `bearer` (default) or `hmac_sha256`. Agents can only create authenticated webhook triggers; if a sender cannot authenticate, ask a person to set that trigger up on the board.
+- `signingMode`: `bearer` (default) or `hmac_sha256`. Agents can only create authenticated webhook triggers; if a sender
+  cannot authenticate, ask a person to set that trigger up on the board.
 - `replayWindowSec`: 30-86400 (default 300)
 - Response includes the webhook URL (`publicId`-based) and the signing secret
 - Fire externally: `POST /api/routine-triggers/public/{publicId}/fire`
-  - Bearer: `Authorization: Bearer <secret>`
-  - HMAC: `X-Paperclip-Signature` + `X-Paperclip-Timestamp` headers
+    - Bearer: `Authorization: Bearer <secret>`
+    - HMAC: `X-Paperclip-Signature` + `X-Paperclip-Timestamp` headers
 
 ### API (manual only)
 
@@ -230,7 +252,8 @@ GET /api/routines/{routineId}
 GET /api/routines/{routineId}/runs?limit=50
 ```
 
-Use the generic API endpoint tables in `skills/paperclip/references/api-reference.md` when you need a full cross-domain reference. Use this file when you need routine-specific behaviour, payload shape, or policy details.
+Use the generic API endpoint tables in `skills/paperclip/references/api-reference.md` when you need a full cross-domain
+reference. Use this file when you need routine-specific behaviour, payload shape, or policy details.
 
 **Delivering results to the human's chat**
 

@@ -13,148 +13,152 @@
 import * as fs from "fs";
 import * as path from "path";
 import {
-  renderOrgChartSvg,
-  renderOrgChartPng,
-  type OrgNode,
-  type OrgChartStyle,
-  ORG_CHART_STYLES,
+    ORG_CHART_STYLES,
+    type OrgChartStyle,
+    type OrgNode,
+    renderOrgChartPng,
+    renderOrgChartSvg,
 } from "../backend/src/routes/org-chart-svg.js";
 
 // ── Sample org data ──────────────────────────────────────────────
 
 const ORGS: Record<string, OrgNode> = {
-  sm: {
-    id: "ceo",
-    name: "CEO",
-    role: "Chief Executive",
-    status: "active",
-    reports: [
-      { id: "eng1", name: "Engineer", role: "Engineering", status: "active", reports: [] },
-      { id: "des1", name: "Designer", role: "Design", status: "active", reports: [] },
-    ],
-  },
-  med: {
-    id: "ceo",
-    name: "CEO",
-    role: "Chief Executive",
-    status: "active",
-    reports: [
-      {
-        id: "cto",
-        name: "CTO",
-        role: "Technology",
+    sm: {
+        id: "ceo",
+        name: "CEO",
+        role: "Chief Executive",
         status: "active",
         reports: [
-          { id: "eng1", name: "ClaudeCoder", role: "Engineering", status: "active", reports: [] },
-          { id: "eng2", name: "CodexCoder", role: "Engineering", status: "active", reports: [] },
-          { id: "eng3", name: "SparkCoder", role: "Engineering", status: "active", reports: [] },
-          { id: "eng4", name: "CursorCoder", role: "Engineering", status: "active", reports: [] },
-          { id: "qa1", name: "QA", role: "Quality", status: "active", reports: [] },
+            {id: "eng1", name: "Engineer", role: "Engineering", status: "active", reports: []},
+            {id: "des1", name: "Designer", role: "Design", status: "active", reports: []},
         ],
-      },
-      {
-        id: "cmo",
-        name: "CMO",
-        role: "Marketing",
+    },
+    med: {
+        id: "ceo",
+        name: "CEO",
+        role: "Chief Executive",
         status: "active",
         reports: [
-          { id: "des1", name: "Designer", role: "Design", status: "active", reports: [] },
+            {
+                id: "cto",
+                name: "CTO",
+                role: "Technology",
+                status: "active",
+                reports: [
+                    {id: "eng1", name: "ClaudeCoder", role: "Engineering", status: "active", reports: []},
+                    {id: "eng2", name: "CodexCoder", role: "Engineering", status: "active", reports: []},
+                    {id: "eng3", name: "SparkCoder", role: "Engineering", status: "active", reports: []},
+                    {id: "eng4", name: "CursorCoder", role: "Engineering", status: "active", reports: []},
+                    {id: "qa1", name: "QA", role: "Quality", status: "active", reports: []},
+                ],
+            },
+            {
+                id: "cmo",
+                name: "CMO",
+                role: "Marketing",
+                status: "active",
+                reports: [
+                    {id: "des1", name: "Designer", role: "Design", status: "active", reports: []},
+                ],
+            },
         ],
-      },
-    ],
-  },
-  lg: {
-    id: "ceo",
-    name: "CEO",
-    role: "Chief Executive",
-    status: "active",
-    reports: [
-      {
-        id: "cto",
-        name: "CTO",
-        role: "Technology",
+    },
+    lg: {
+        id: "ceo",
+        name: "CEO",
+        role: "Chief Executive",
         status: "active",
         reports: [
-          { id: "eng1", name: "Eng 1", role: "Engineering", status: "active", reports: [] },
-          { id: "eng2", name: "Eng 2", role: "Engineering", status: "active", reports: [] },
-          { id: "eng3", name: "Eng 3", role: "Engineering", status: "active", reports: [] },
-          { id: "qa1", name: "QA", role: "Quality", status: "active", reports: [] },
+            {
+                id: "cto",
+                name: "CTO",
+                role: "Technology",
+                status: "active",
+                reports: [
+                    {id: "eng1", name: "Eng 1", role: "Engineering", status: "active", reports: []},
+                    {id: "eng2", name: "Eng 2", role: "Engineering", status: "active", reports: []},
+                    {id: "eng3", name: "Eng 3", role: "Engineering", status: "active", reports: []},
+                    {id: "qa1", name: "QA", role: "Quality", status: "active", reports: []},
+                ],
+            },
+            {
+                id: "cmo",
+                name: "CMO",
+                role: "Marketing",
+                status: "active",
+                reports: [
+                    {id: "des1", name: "Designer", role: "Design", status: "active", reports: []},
+                    {id: "wrt1", name: "Content", role: "Engineering", status: "active", reports: []},
+                ],
+            },
+            {
+                id: "cfo",
+                name: "CFO",
+                role: "Finance",
+                status: "active",
+                reports: [
+                    {id: "fin1", name: "Analyst", role: "Finance", status: "active", reports: []},
+                ],
+            },
+            {
+                id: "coo",
+                name: "COO",
+                role: "Operations",
+                status: "active",
+                reports: [
+                    {id: "ops1", name: "Ops 1", role: "Operations", status: "active", reports: []},
+                    {id: "ops2", name: "Ops 2", role: "Operations", status: "active", reports: []},
+                    {id: "devops1", name: "DevOps", role: "Operations", status: "active", reports: []},
+                ],
+            },
         ],
-      },
-      {
-        id: "cmo",
-        name: "CMO",
-        role: "Marketing",
-        status: "active",
-        reports: [
-          { id: "des1", name: "Designer", role: "Design", status: "active", reports: [] },
-          { id: "wrt1", name: "Content", role: "Engineering", status: "active", reports: [] },
-        ],
-      },
-      {
-        id: "cfo",
-        name: "CFO",
-        role: "Finance",
-        status: "active",
-        reports: [
-          { id: "fin1", name: "Analyst", role: "Finance", status: "active", reports: [] },
-        ],
-      },
-      {
-        id: "coo",
-        name: "COO",
-        role: "Operations",
-        status: "active",
-        reports: [
-          { id: "ops1", name: "Ops 1", role: "Operations", status: "active", reports: [] },
-          { id: "ops2", name: "Ops 2", role: "Operations", status: "active", reports: [] },
-          { id: "devops1", name: "DevOps", role: "Operations", status: "active", reports: [] },
-        ],
-      },
-    ],
-  },
+    },
 };
 
 const STYLE_META: Record<OrgChartStyle, { name: string; vibe: string; bestFor: string }> = {
-  monochrome: { name: "Monochrome", vibe: "Vercel — zero color noise, dark", bestFor: "GitHub READMEs, developer docs" },
-  nebula: { name: "Nebula", vibe: "Glassmorphism — cosmic gradient", bestFor: "Hero sections, marketing" },
-  circuit: { name: "Circuit", vibe: "Linear/Raycast — indigo traces", bestFor: "Product pages, dev tools" },
-  warmth: { name: "Warmth", vibe: "Airbnb — light, colored avatars", bestFor: "Light-mode READMEs, presentations" },
-  schematic: { name: "Schematic", vibe: "Blueprint — grid bg, monospace", bestFor: "Technical docs, infra diagrams" },
+    monochrome: {
+        name: "Monochrome",
+        vibe: "Vercel — zero color noise, dark",
+        bestFor: "GitHub READMEs, developer docs"
+    },
+    nebula: {name: "Nebula", vibe: "Glassmorphism — cosmic gradient", bestFor: "Hero sections, marketing"},
+    circuit: {name: "Circuit", vibe: "Linear/Raycast — indigo traces", bestFor: "Product pages, dev tools"},
+    warmth: {name: "Warmth", vibe: "Airbnb — light, colored avatars", bestFor: "Light-mode READMEs, presentations"},
+    schematic: {name: "Schematic", vibe: "Blueprint — grid bg, monospace", bestFor: "Technical docs, infra diagrams"},
 };
 
 // ── Main ─────────────────────────────────────────────────────────
 
 async function main() {
-  const outDir = path.resolve("tmp/org-chart-svg-comparison");
-  fs.mkdirSync(outDir, { recursive: true });
+    const outDir = path.resolve("tmp/org-chart-svg-comparison");
+    fs.mkdirSync(outDir, {recursive: true});
 
-  const sizes = ["sm", "med", "lg"] as const;
-  const results: string[] = [];
+    const sizes = ["sm", "med", "lg"] as const;
+    const results: string[] = [];
 
-  for (const style of ORG_CHART_STYLES) {
-    for (const size of sizes) {
-      const svg = renderOrgChartSvg([ORGS[size]], style);
-      const svgFile = `${style}-${size}.svg`;
-      fs.writeFileSync(path.join(outDir, svgFile), svg);
-      results.push(svgFile);
-      console.log(`  ✓ ${svgFile}`);
+    for (const style of ORG_CHART_STYLES) {
+        for (const size of sizes) {
+            const svg = renderOrgChartSvg([ORGS[size]], style);
+            const svgFile = `${style}-${size}.svg`;
+            fs.writeFileSync(path.join(outDir, svgFile), svg);
+            results.push(svgFile);
+            console.log(`  ✓ ${svgFile}`);
 
-      // Also generate PNG
-      try {
-        const png = await renderOrgChartPng([ORGS[size]], style);
-        const pngFile = `${style}-${size}.png`;
-        fs.writeFileSync(path.join(outDir, pngFile), png);
-        results.push(pngFile);
-        console.log(`  ✓ ${pngFile}`);
-      } catch (e) {
-        console.log(`  ⚠ PNG failed for ${style}-${size}: ${(e as Error).message}`);
-      }
+            // Also generate PNG
+            try {
+                const png = await renderOrgChartPng([ORGS[size]], style);
+                const pngFile = `${style}-${size}.png`;
+                fs.writeFileSync(path.join(outDir, pngFile), png);
+                results.push(pngFile);
+                console.log(`  ✓ ${pngFile}`);
+            } catch (e) {
+                console.log(`  ⚠ PNG failed for ${style}-${size}: ${(e as Error).message}`);
+            }
+        }
     }
-  }
 
-  // Build comparison HTML
-  let html = `<!DOCTYPE html>
+    // Build comparison HTML
+    let html = `<!DOCTYPE html>
 <html><head>
 <meta charset="UTF-8">
 <title>Org Chart Style Comparison — Pure SVG (No Playwright)</title>
@@ -181,9 +185,9 @@ async function main() {
 <div class="badge">Server-side compatible — works on any route</div>
 `;
 
-  for (const style of ORG_CHART_STYLES) {
-    const meta = STYLE_META[style];
-    html += `<div class="style-section">
+    for (const style of ORG_CHART_STYLES) {
+        const meta = STYLE_META[style];
+        html += `<div class="style-section">
   <h2>${meta.name}</h2>
   <div class="style-meta"><em>${meta.vibe}</em> — Best for: ${meta.bestFor}</div>
   <div class="label">Small / Medium / Large</div>
@@ -193,9 +197,9 @@ async function main() {
     <div><img src="${style}-lg.png" onerror="this.outerHTML='<object data=\\'${style}-lg.svg\\' type=\\'image/svg+xml\\' style=\\'width:100%;border-radius:8px;border:1px solid #222\\'></object>'" /><div class="size-label">14 agents</div></div>
   </div>
 </div>`;
-  }
+    }
 
-  html += `
+    html += `
 <div class="note">
   <h3>Why Pure SVG instead of Satori?</h3>
   <p>
@@ -214,12 +218,12 @@ async function main() {
 </div>
 </body></html>`;
 
-  fs.writeFileSync(path.join(outDir, "comparison.html"), html);
-  console.log(`\n✓ All done! ${results.length} files generated.`);
-  console.log(`  Open: tmp/org-chart-svg-comparison/comparison.html`);
+    fs.writeFileSync(path.join(outDir, "comparison.html"), html);
+    console.log(`\n✓ All done! ${results.length} files generated.`);
+    console.log(`  Open: tmp/org-chart-svg-comparison/comparison.html`);
 }
 
 main().catch((e) => {
-  console.error(e);
-  process.exit(1);
+    console.error(e);
+    process.exit(1);
 });

@@ -25,9 +25,11 @@ VS Code tasks should be treated as:
 
 The current implementation is already service-oriented:
 
-- project workspaces and execution workspaces can store `workspaceRuntime` config plus `desiredState` and per-service `serviceStates`
+- project workspaces and execution workspaces can store `workspaceRuntime` config plus `desiredState` and per-service
+  `serviceStates`
 - the UI renders one control row per configured service and persists start/stop intent
-- the backend supervises long-running local processes, reuses eligible services, and restores desired services on startup
+- the backend supervises long-running local processes, reuses eligible services, and restores desired services on
+  startup
 
 Relevant files:
 
@@ -38,7 +40,8 @@ Relevant files:
 - `ui/src/pages/ProjectWorkspaceDetail.tsx`
 - `ui/src/pages/ExecutionWorkspaceDetail.tsx`
 
-This is directionally correct for Paperclip because it gives the control plane an explicit model for service lifecycle, health, reuse, and restart behavior.
+This is directionally correct for Paperclip because it gives the control plane an explicit model for service lifecycle,
+health, reuse, and restart behavior.
 
 ## Problem To Solve
 
@@ -50,7 +53,8 @@ The current UX is still too raw:
 - there is no interoperability with repos that already define useful local workflows in `.vscode/tasks.json`
 
 The issue is not that services are the wrong abstraction.
-The issue is that the configuration surface is too low-level and Paperclip does not yet leverage existing workspace metadata.
+The issue is that the configuration surface is too low-level and Paperclip does not yet leverage existing workspace
+metadata.
 
 ## Recommendation
 
@@ -77,14 +81,16 @@ Only commands that map cleanly to Paperclip service or job semantics should beco
 ## Why Not Fully Adopt VS Code Tasks
 
 VS Code tasks are broader than Paperclip runtime services.
-They include shell/process tasks, compound tasks, background/watch tasks, presentation settings, extension/task-provider types, variable substitution, and problem-matcher-driven lifecycle.
+They include shell/process tasks, compound tasks, background/watch tasks, presentation settings, extension/task-provider
+types, variable substitution, and problem-matcher-driven lifecycle.
 
 That creates a bad fit if Paperclip tries to use `tasks.json` as its only runtime model:
 
 - many tasks are one-shot jobs, not long-running services
 - some tasks depend on VS Code task providers or editor-only variable resolution
 - compound task graphs are useful, but they are not the same thing as a supervised service
-- problem matcher readiness is useful metadata, but it is not enough to replace Paperclip's persisted service lifecycle model
+- problem matcher readiness is useful metadata, but it is not enough to replace Paperclip's persisted service lifecycle
+  model
 
 The right boundary is interoperability, not replacement.
 
@@ -220,7 +226,8 @@ type WorkspaceCommandDefinition = {
 };
 ```
 
-`workspaceRuntime` can then become a derived or advanced representation for service-type commands until the rest of the system is migrated.
+`workspaceRuntime` can then become a derived or advanced representation for service-type commands until the rest of the
+system is migrated.
 
 ## VS Code Mapping Rules
 
@@ -230,8 +237,8 @@ Recommended rules:
 
 1. A task becomes a `job` by default.
 2. A task becomes a `service` only when:
-   - Paperclip metadata marks it as a service, or
-   - the task clearly represents a background/watch process and the operator confirms the classification.
+    - Paperclip metadata marks it as a service, or
+    - the task clearly represents a background/watch process and the operator confirms the classification.
 3. Unsupported tasks stay visible but disabled.
 4. Task labels become default command names.
 5. `dependsOn` is preserved as metadata, not silently flattened into hidden behavior.

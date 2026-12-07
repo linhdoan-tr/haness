@@ -195,8 +195,8 @@ four. Direct job log: `/tmp/sleep32-ci-server4-direct.log`, run 40228214324,
 job 121274198575. A controlled test clock at 19:59:55 reproduced an extra run
 (`/tmp/sleep32-plugin-hour-boundary-before.log`). Added diagnostic timestamps
 showed the same job's original owed timestamp at 19:59:54 and another legitimate
-cron occurrence at 20:00:00, rather than replay of one occurrence
-(`/tmp/sleep32-plugin-hour-boundary-diagnostic.log`). The CI log did not retain
+cron occurrence at 20:00:00, rather than replay of one occurrence (`/tmp/sleep32-plugin-hour-boundary-diagnostic.log`).
+The CI log did not retain
 those per-run scheduled timestamps; the controlled reproduction establishes the
 failure mechanism, not every timing detail of that CI execution.
 
@@ -215,7 +215,6 @@ The initial implementation received Greptile 5/5 with no inline findings. The
 corrected head still requires a fresh full chat/startup run, final typecheck,
 and new remote checks/review. No unchanged-job retry was used. The PR is
 [#17651](https://github.com/paperclipai/paperclip/pull/17651), still draft.
-
 
 ## Parked confirmations: complete the interaction producer contract
 
@@ -274,7 +273,6 @@ the single-connection concurrency case; no OS semaphore cleanup is required.
 This establishes worker quiet and supported in-process reactivation. It does not
 prove deployed host/database sleep or cross-replica notification coverage.
 
-
 ## Current prepared integration — October 28
 
 The existing 14-path slice is normally merged onto the current prepared
@@ -299,7 +297,6 @@ remote review or CI, full local repository suite, live provider tenant or deploy
 sleep claim follows from this local acceptance. Normal landed-parent integration
 and fresh exact-head gates remain required before merge.
 
-
 ### Prepared on the published failed-retry parent
 
 The local normal merge `2ffeb04db0c4ec21865fc1f6d178e70b7b894a12` adopts published
@@ -309,8 +306,8 @@ identical across that integration; the parent carries current monitor/drain and
 durable comment-write changes. Proof:
 `/tmp/sleep32-published-parent-composition-proof.json`.
 
-**29 current cases pass:** all 16 selected confirmation producer/lifecycle cases
-(1,671 skipped) and all 13 app/startup cases. Types, build and module boundaries
+**29 current cases pass:** all 16 selected confirmation producer/lifecycle cases (1,671 skipped) and all 13 app/startup
+cases. Types, build and module boundaries
 pass. Commands, actual fixture and revision are in
 `/tmp/sleep32-published-parent-acceptance-command.json`; logs/exit receipts are
 `/tmp/sleep32-published-parent-{types,build,boundaries,confirmations,startup}.*`.
@@ -318,7 +315,6 @@ The earlier 80-case matrix retains its original revision scope. This slice is
 still local and unpublished: its failed-retry parent must merge before final
 landed-parent integration and fresh remote checks/review. The following
 acceptance-only edit leaves all owned server sources/tests unchanged.
-
 
 ### Acceptance on the actual landed retry parent
 
@@ -342,7 +338,6 @@ recorded in `/tmp/sleep32-landed-tested-source-sha256.json`; the integration pro
 is `/tmp/sleep32-landed-parent-publication-proof.json`. Publication requires fresh
 exact-head remote CI and Greptile 5/5. No physical sleep or full local repository
 result is inferred from these checks.
-
 
 ### Bound retained-history reads — October 28 review repair
 
@@ -376,9 +371,8 @@ separate retained live history from dead index entries left by prior tests.
 The existing 101 pending/101 malformed prefix case also passes with composite
 paging and a terminal action in another company.
 
-**110 distinct cases pass:** 17 final confirmation lifecycle/query-cost cases
-(1,671 skipped), seven real Runner environment-prepared descriptor cases
-(295 skipped), and all 86 cases across app/startup, bundled plugins and plugin
+**110 distinct cases pass:** 17 final confirmation lifecycle/query-cost cases (1,671 skipped), seven real Runner
+environment-prepared descriptor cases (295 skipped), and all 86 cases across app/startup, bundled plugins and plugin
 database suites. The last two groups run on the same product source tree;
 subsequent fixture hardening changes only the cost test's vacuum precondition,
 and all 17 confirmation cases and server typechecking pass again afterward.

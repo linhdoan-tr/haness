@@ -5,7 +5,8 @@ Date: 2026-04-07
 
 ## Why this exists
 
-We were asked to find the hook surfaces exposed by `pi` and `pi-mono`, then decide which ideas transfer cleanly into Paperclip.
+We were asked to find the hook surfaces exposed by `pi` and `pi-mono`, then decide which ideas transfer cleanly into
+Paperclip.
 
 This note is based on direct source inspection of:
 
@@ -15,21 +16,24 @@ This note is based on direct source inspection of:
 
 ## Short answer
 
-- Current `pi` does not expose a comparable extension hook API. What it exposes today is a JSON event stream from `pi-agent`.
-- `pi-mono` does expose a real extension hook system. It is broad, typed, and intentionally allows mutation of agent/runtime behavior.
+- Current `pi` does not expose a comparable extension hook API. What it exposes today is a JSON event stream from
+  `pi-agent`.
+- `pi-mono` does expose a real extension hook system. It is broad, typed, and intentionally allows mutation of
+  agent/runtime behavior.
 - Paperclip should copy only the safe subset:
-  - typed event subscriptions
-  - read-only run lifecycle events
-  - explicit worker lifecycle hooks
-  - plugin-to-plugin events
+    - typed event subscriptions
+    - read-only run lifecycle events
+    - explicit worker lifecycle hooks
+    - plugin-to-plugin events
 - Paperclip should not copy the dangerous subset:
-  - arbitrary mutation hooks on core control-plane decisions
-  - project-local plugin loading
-  - built-in tool shadowing by name collision
+    - arbitrary mutation hooks on core control-plane decisions
+    - project-local plugin loading
+    - built-in tool shadowing by name collision
 
 ## What `pi` has today
 
-Current `badlogic/pi` is primarily a GPU pod manager plus a lightweight agent runner. It does not expose a `pi.on(...)`-style extension API like `pi-mono`.
+Current `badlogic/pi` is primarily a GPU pod manager plus a lightweight agent runner. It does not expose a `pi.on(...)`
+-style extension API like `pi-mono`.
 
 The closest thing to hooks is the `pi-agent --json` event stream:
 
@@ -187,7 +191,8 @@ Paperclip should keep plugin tools namespaced and non-shadowing.
 
 ### 3. Project-local plugin loading
 
-Paperclip is an operator-controlled control plane. Repo-local plugin auto-loading would make behavior too implicit and too hard to govern.
+Paperclip is an operator-controlled control plane. Repo-local plugin auto-loading would make behavior too implicit and
+too hard to govern.
 
 ### 4. UI-session-specific hooks as first-class product surface
 

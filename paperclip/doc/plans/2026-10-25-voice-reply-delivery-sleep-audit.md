@@ -85,7 +85,6 @@ its second Paperclip reviewer stopped before completion, so do not invent a fres
 completed review result. No stack PR was merged. The complete original inventory,
 older #17490 failure and final master reconciliation remain outstanding.
 
-
 ## Initial implementation checkpoint
 
 The existing multipart selection now lives in voice-reply-policy.ts. The dispatcher
@@ -204,7 +203,6 @@ The final added failure case changed tests only after the typecheck; the workspa
 build compiled the current tree. No production changes followed the full run.
 Remote CI/review remains pending until this branch is published.
 
-
 ## Review follow-up: shared scheduling and real authority restoration
 
 Paperclip review at `439d0a86eb` requested one scheduling implementation and a
@@ -245,7 +243,6 @@ Workspace `pnpm -r typecheck` and `pnpm build` pass after the review repairs.
 The 191 selected tests above are overlapping consumer verification, not an
 additional 191 unique cases on top of the earlier 786. Remote acceptance remains
 required on the published follow-up head.
-
 
 ## Current-parent paging contract acceptance, October 27
 
@@ -290,7 +287,6 @@ The whole-merge whitespace check flagged literal context whitespace inside an
 inherited `tests/runner-e2e/report-lock.patch` fixture. That fixture matches the
 parent and is outside this PR delta. The 31-file delta against the pinned parent
 passes the whitespace check; the inherited fixture is not edited to hide it.
-
 
 ## Publication inventory and paging acceptance, October 28
 

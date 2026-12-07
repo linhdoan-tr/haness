@@ -49,9 +49,12 @@ During setup, replace the generic Browse/Review sidebar with the setup steps:
 
 - Use compact, evenly spaced numbered stops with readable labels.
 - Center a vertical connector line on the numbered circles; leave a small gap at each end so it does not touch them.
-- Keep completed/available steps clickable for going back. Distinguish current, complete, and unavailable states visually and accessibly.
-- Preserve entered values and draft progress across back navigation, external-provider visits, refresh, and Save & exit. Resume at the relevant step.
-- Earlier steps remain reviewable; revisiting them must not silently change an installed app, registered command, or established connection identity.
+- Keep completed/available steps clickable for going back. Distinguish current, complete, and unavailable states
+  visually and accessibly.
+- Preserve entered values and draft progress across back navigation, external-provider visits, refresh, and Save & exit.
+  Resume at the relevant step.
+- Earlier steps remain reviewable; revisiting them must not silently change an installed app, registered command, or
+  established connection identity.
 
 ## 2. One footer row, owned by the step
 
@@ -86,8 +89,10 @@ maintained setup documentation instead of embedding a long server tutorial.
 Generated manifests, webhook URLs, and diagnostic settings should not dominate
 the normal path:
 
-- Offer a small, descriptive text link such as “View Slack App Manifest” below the relevant fields, aligned toward their trailing edge.
-- Open generated configuration in an accessible modal with a read-only preview and copy action. Do not expose a long raw document by default.
+- Offer a small, descriptive text link such as “View Slack App Manifest” below the relevant fields, aligned toward their
+  trailing edge.
+- Open generated configuration in an accessible modal with a read-only preview and copy action. Do not expose a long raw
+  document by default.
 - Put webhook URLs and repair instructions in troubleshooting when app creation already supplied them.
 - Do not ask users to paste or edit the same configuration again unless verification shows a real need.
 
@@ -167,11 +172,15 @@ For new connections, default unlinked-person access to off; retain existing
 explicit choices. Integrate the configuring user's identity link into onboarding
 and show how other people can join later from the Access tab:
 
-- Provide the actual connect command or equivalent provider-supported action, with copy support. It should discover identity without starting agent work.
-- Update the UI live when the external identity is observed. Show the candidate identity, target Paperclip account, and an explicit ownership confirmation.
-- Use an amber container while linking is required/pending, then green after successful linking. Include text/icons so color is not the only signal.
+- Provide the actual connect command or equivalent provider-supported action, with copy support. It should discover
+  identity without starting agent work.
+- Update the UI live when the external identity is observed. Show the candidate identity, target Paperclip account, and
+  an explicit ownership confirmation.
+- Use an amber container while linking is required/pending, then green after successful linking. Include text/icons so
+  color is not the only signal.
 - Explain that future messages use that person's current Paperclip permissions.
-- Let other people follow a private, expiring confirmation link and sign in. Nonmembers can request access; approval precedes confirmation. They should not need another bot or shared credentials.
+- Let other people follow a private, expiring confirmation link and sign in. Nonmembers can request access; approval
+  precedes confirmation. They should not need another bot or shared credentials.
 
 Preserve authentication, bootstrap, feature-rollout, token, and company-access
 checks when making invitations reachable to nonmembers. A narrow ability to
@@ -206,10 +215,17 @@ Conversations, and Activity navigation. Use real links and the shell's own
 navigation components so labels and selection survive production layouts and
 mobile drawers. Avoid duplicate tab navigation in the content area.
 
-- **Settings:** Repeat the simple first-message instruction with a copy icon. Use domain labels such as “Allowed Channels” instead of vague “Destinations” when accurate. Keep permissions, reconnect, and installation concepts distinct.
-- **Access:** Put instructions for other people to connect here, alongside the unlinked-person policy and identity links. Explain the practical permission effect without repeating abstract identity-model copy.
-- **Conversations:** Follow task-list visual conventions in a compact row: provider icon, channel/destination, task title, provider link near the destination, task link near the title. Preserve separate meaning from a task list; adapt cleanly on mobile.
-- **Activity:** Use scannable event rows, precise timestamps, clear outcomes, and actionable errors. Paginate older activity. First-page updates must not reset someone reading an older page. Keep connection health and lifecycle controls secondary, such as in an expandable section.
+- **Settings:** Repeat the simple first-message instruction with a copy icon. Use domain labels such as “Allowed
+  Channels” instead of vague “Destinations” when accurate. Keep permissions, reconnect, and installation concepts
+  distinct.
+- **Access:** Put instructions for other people to connect here, alongside the unlinked-person policy and identity
+  links. Explain the practical permission effect without repeating abstract identity-model copy.
+- **Conversations:** Follow task-list visual conventions in a compact row: provider icon, channel/destination, task
+  title, provider link near the destination, task link near the title. Preserve separate meaning from a task list; adapt
+  cleanly on mobile.
+- **Activity:** Use scannable event rows, precise timestamps, clear outcomes, and actionable errors. Paginate older
+  activity. First-page updates must not reset someone reading an older page. Keep connection health and lifecycle
+  controls secondary, such as in an expandable section.
 
 Remove routine “Active” badges from shared headers and conversation rows.
 Highlight meaningful exceptions such as paused, revoked, or failing states where
@@ -308,15 +324,15 @@ Use these as design prompts, not a current provider API specification. Verify th
 selected adapter and official provider documentation before implementing steps,
 links, credential validation, or test-message instructions.
 
-| Decision | Slack lesson | Transfer to other providers |
-| --- | --- | --- |
-| Step boundaries | App creation, credentials, verification, linking, and testing became separate steps. | Separate distinct actions, not every field. An OAuth-only provider may need fewer steps; bot creation elsewhere may need a dedicated handoff. |
-| Editable identity | App name, bot display name, command drive the same manifest. | Expose only editable properties supported by that provider. Keep creation artifacts and later instructions consistent with saved values. |
-| Credential acquisition | Bot token and Signing Secret live on different screens. | Use the provider's exact credential labels and locations. An API key, bot token, application secret, and signing secret are not interchangeable. |
-| Reachability | HTTP callbacks need provider-reachable HTTPS. | Derive the prerequisite from the actual delivery mechanism. Outbound sockets or polling do not automatically require an inbound public URL. |
-| First message | Prefer a real @mention for normal conversation. | Prefer the provider's simplest supported trigger. Never offer a mention if privacy rules or the adapter prevent receiving it. |
-| Identity link | A private connect action links a person to their Paperclip account. | Use a provider-supported private interaction or equivalent verified confirmation. Do not assume slash commands, ephemeral replies, or DMs exist everywhere. |
-| Ongoing scope | “Allowed Channels” makes the policy concrete. | Use the relevant destination noun: channels, groups, repositories, chats, or mailboxes. Show only scope controls the integration enforces. |
+| Decision               | Slack lesson                                                                         | Transfer to other providers                                                                                                                                 |
+|------------------------|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Step boundaries        | App creation, credentials, verification, linking, and testing became separate steps. | Separate distinct actions, not every field. An OAuth-only provider may need fewer steps; bot creation elsewhere may need a dedicated handoff.               |
+| Editable identity      | App name, bot display name, command drive the same manifest.                         | Expose only editable properties supported by that provider. Keep creation artifacts and later instructions consistent with saved values.                    |
+| Credential acquisition | Bot token and Signing Secret live on different screens.                              | Use the provider's exact credential labels and locations. An API key, bot token, application secret, and signing secret are not interchangeable.            |
+| Reachability           | HTTP callbacks need provider-reachable HTTPS.                                        | Derive the prerequisite from the actual delivery mechanism. Outbound sockets or polling do not automatically require an inbound public URL.                 |
+| First message          | Prefer a real @mention for normal conversation.                                      | Prefer the provider's simplest supported trigger. Never offer a mention if privacy rules or the adapter prevent receiving it.                               |
+| Identity link          | A private connect action links a person to their Paperclip account.                  | Use a provider-supported private interaction or equivalent verified confirmation. Do not assume slash commands, ephemeral replies, or DMs exist everywhere. |
+| Ongoing scope          | “Allowed Channels” makes the policy concrete.                                        | Use the relevant destination noun: channels, groups, repositories, chats, or mailboxes. Show only scope controls the integration enforces.                  |
 
 ### Discord example
 
@@ -350,10 +366,14 @@ email integration's actual mechanisms.
 ### Review examples
 
 - **One-token setup:** A short agent → credentials → identity → test flow can be better than six mostly empty screens.
-- **Already installed:** Resume at credentials or verification as appropriate; do not require another installation. Keep prior app details reviewable without silently changing registration.
-- **Working behind HTTPS proxy:** Show successful verified traffic truthfully. Hide raw URL repair instructions unless there is a real mismatch; do not discard host/path checks to silence a warning.
-- **Signed-in newcomer:** Let a valid private invitation request membership without exposing normal organization UI or granting agent authority. After approval, explicitly confirm the identity.
-- **No test event yet:** Keep waiting feedback and manual completion available when prerequisites are satisfied. Do not mark another person's message as the configuring user's success.
+- **Already installed:** Resume at credentials or verification as appropriate; do not require another installation. Keep
+  prior app details reviewable without silently changing registration.
+- **Working behind HTTPS proxy:** Show successful verified traffic truthfully. Hide raw URL repair instructions unless
+  there is a real mismatch; do not discard host/path checks to silence a warning.
+- **Signed-in newcomer:** Let a valid private invitation request membership without exposing normal organization UI or
+  granting agent authority. After approval, explicitly confirm the identity.
+- **No test event yet:** Keep waiting feedback and manual completion available when prerequisites are satisfied. Do not
+  mark another person's message as the configuring user's success.
 
 The intended result is consistent interaction and permission semantics across
 providers, with instructions and step count tailored to each real workflow.
@@ -373,8 +393,8 @@ confirm the crop, then save in Slack. Confirmation/skipping is browser-local,
 scoped to the company and endpoint; it is not proof of a Slack configuration
 change. No new Slack scope or API mutation is needed.
 
-Chat connections in the catalog keep **Finish setup** visible for drafts. Put
-**Manage** and **Remove connection** in a three-dot menu on every connection row,
+Chat connections in the catalog keep **Finish setup** visible for drafts. Put **Manage** and **Remove connection** in a
+three-dot menu on every connection row,
 including drafts. Confirm removal, explain that existing tasks remain, and keep
 the dialog available for retry if removal fails. Use the existing provider lifecycle
 action; removing a Paperclip connection does not delete the provider app or bot.

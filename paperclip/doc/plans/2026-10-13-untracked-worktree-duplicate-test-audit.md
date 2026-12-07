@@ -7,8 +7,8 @@ Stack replay base: `4a7d8ae4fc05acbdc5d2eefaf909fd3b29ab822c`.
 This candidate removes one 21-line test and one redundant execution from
 `server/src/__tests__/workspace-runtime.test.ts`. It changes zero production
 lines. Complete owner/sibling proof passes 190 cases before and 189 after,
-with zero failures or skips in the accepted runs. The whole owner run was
-**36.124 seconds slower** after the change. No whole-file CI speedup is claimed.
+with zero failures or skips in the accepted runs. The whole owner run was **36.124 seconds slower** after the change. No
+whole-file CI speedup is claimed.
 
 ## Retired case and keeper
 
@@ -59,14 +59,14 @@ baseline samples (0.633 seconds in the accepted complete baseline).
 Process wall time includes large variable import costs; its median drops from
 19.028 to 14.482 seconds, but that difference is not attributed to this deletion.
 
-| Sample | Variant | Selected execution seconds | Process wall seconds |
-| --- | --- | ---: | ---: |
-| 1 | baseline | 2.007 | 19.028 |
-| 2 | candidate | 1.249 | 14.482 |
-| 3 | candidate | 0.742 | 9.412 |
-| 4 | baseline | 2.291 | 14.911 |
-| 5 | baseline | 1.726 | 19.374 |
-| 6 | candidate | 0.756 | 15.809 |
+| Sample | Variant   | Selected execution seconds | Process wall seconds |
+|--------|-----------|---------------------------:|---------------------:|
+| 1      | baseline  |                      2.007 |               19.028 |
+| 2      | candidate |                      1.249 |               14.482 |
+| 3      | candidate |                      0.742 |                9.412 |
+| 4      | baseline  |                      2.291 |               14.911 |
+| 5      | baseline  |                      1.726 |               19.374 |
+| 6      | candidate |                      0.756 |               15.809 |
 
 The first sandbox baseline was invalid because socket/process fixtures lacked
 host permissions. An initial permitted candidate attempt passed 179 assertions,
@@ -96,13 +96,14 @@ PR checks provide those gates. The targeted server no-emit typecheck and
 
 Raw reports stay in the temporary audit directory. Their SHA-256 digests are:
 
-| Receipt | SHA-256 |
-| --- | --- |
-| Accepted complete baseline | `c232815e2cda75bea004a9025cd5f8e3dbaeb110cba9821e72df20bc164337cb` |
+| Receipt                     | SHA-256                                                            |
+|-----------------------------|--------------------------------------------------------------------|
+| Accepted complete baseline  | `c232815e2cda75bea004a9025cd5f8e3dbaeb110cba9821e72df20bc164337cb` |
 | Accepted complete candidate | `182c030d0385e36d7f16f4ad2821124391daf16597cc7e6098f468a5d2f927d8` |
-| Keeper regression control | `e182bb2e8297dc1630dfb379eaf7a8fc32714f7e5269d5e9fd17a596c0b03cff` |
-| Six timing samples | `09ac6c640a67d8db20928c338f93f865fa5180b1c7fb7691a43a6c364caee3ac` |
-| Original owner test | `89a5ad0dd1400880695942e049a91b18a92e0469dc6a8c2cafc5f27e5747688a` |
-| Candidate owner test | `d7f09f62d92a853de3ed61a14fe941fcdc934d41d3672da0c72a3143cdef6ad2` |
+| Keeper regression control   | `e182bb2e8297dc1630dfb379eaf7a8fc32714f7e5269d5e9fd17a596c0b03cff` |
+| Six timing samples          | `09ac6c640a67d8db20928c338f93f865fa5180b1c7fb7691a43a6c364caee3ac` |
+| Original owner test         | `89a5ad0dd1400880695942e049a91b18a92e0469dc6a8c2cafc5f27e5747688a` |
+| Candidate owner test        | `d7f09f62d92a853de3ed61a14fe941fcdc934d41d3672da0c72a3143cdef6ad2` |
 
-This follows the [test-audit workflow](https://github.com/openclaw/openclaw/blob/main/.agents/skills/test-audit/SKILL.md).
+This follows
+the [test-audit workflow](https://github.com/openclaw/openclaw/blob/main/.agents/skills/test-audit/SKILL.md).

@@ -1,9 +1,9 @@
-import type { RuntimeProgressSink } from "./runtime-progress.js";
-import { getWorkspaceRestoreDiagnostic, withWorkspaceRestoreDiagnosticCapture } from "./workspace-restore-diagnostics.js";
+import type {RuntimeProgressSink} from "./runtime-progress.js";
+import {getWorkspaceRestoreDiagnostic, withWorkspaceRestoreDiagnosticCapture} from "./workspace-restore-diagnostics.js";
 import {
-  classifyWorkspaceRestoreFailure,
-  describeWorkspaceRestoreFailure,
-  type WorkspaceRestoreOutcome,
+    classifyWorkspaceRestoreFailure,
+    describeWorkspaceRestoreFailure,
+    type WorkspaceRestoreOutcome,
 } from "./workspace-restore-merge.js";
 
 /**
@@ -11,7 +11,7 @@ import {
  * sandbox workspace back onto the host.
  */
 export interface WorkspaceRestoreTeardownRuntime {
-  restoreWorkspace(onProgress?: RuntimeProgressSink): Promise<void>;
+    restoreWorkspace(onProgress?: RuntimeProgressSink): Promise<void>;
 }
 
 /**
@@ -28,26 +28,28 @@ export interface WorkspaceRestoreTeardownRuntime {
  * `{ ok: false, code }`.
  */
 export function createWorkspaceRestoreTeardown(input: {
-  stagedRuntime: WorkspaceRestoreTeardownRuntime;
-  onLog: (stream: "stdout" | "stderr", chunk: string) => Promise<void>;
-  startMessage: string;
-  failurePrefix: string;
+    stagedRuntime: WorkspaceRestoreTeardownRuntime;
+    onLog: (stream: "stdout" | "stderr", chunk: string) => Promise<void>;
+    startMessage: string;
+    failurePrefix: string;
 }): () => Promise<WorkspaceRestoreOutcome> {
-  const { stagedRuntime, onLog, startMessage, failurePrefix } = input;
-  return () => withWorkspaceRestoreDiagnosticCapture(async () => {
-    try {
-      await Promise.resolve().then(() => onLog("stdout", startMessage)).catch(() => {});
-      await stagedRuntime.restoreWorkspace((line) => onLog("stdout", line));
-      return { ok: true };
-    } catch (err) {
-      // The run log is readable by any same-company actor, so it must never
-      // carry the caught error's own message: that message can hold a host
-      // filesystem path or a process id. Log only the fixed, allowlisted
-      // diagnostic for the classified code.
-      const code = classifyWorkspaceRestoreFailure(err);
-      const diagnostic = getWorkspaceRestoreDiagnostic(err);
-      await Promise.resolve().then(() => onLog("stderr", `${failurePrefix}: ${describeWorkspaceRestoreFailure(code)}\n`)).catch(() => {});
-      return { ok: false, code, ...(diagnostic ? { diagnostic } : {}) };
-    }
-  });
+    const {stagedRuntime, onLog, startMessage, failurePrefix} = input;
+    return () => withWorkspaceRestoreDiagnosticCapture(async () => {
+        try {
+            await Promise.resolve().then(() => onLog("stdout", startMessage)).catch(() => {
+            });
+            await stagedRuntime.restoreWorkspace((line) => onLog("stdout", line));
+            return {ok: true};
+        } catch (err) {
+            // The run log is readable by any same-company actor, so it must never
+            // carry the caught error's own message: that message can hold a host
+            // filesystem path or a process id. Log only the fixed, allowlisted
+            // diagnostic for the classified code.
+            const code = classifyWorkspaceRestoreFailure(err);
+            const diagnostic = getWorkspaceRestoreDiagnostic(err);
+            await Promise.resolve().then(() => onLog("stderr", `${failurePrefix}: ${describeWorkspaceRestoreFailure(code)}\n`)).catch(() => {
+            });
+            return {ok: false, code, ...(diagnostic ? {diagnostic} : {})};
+        }
+    });
 }

@@ -1,8 +1,10 @@
 # Paperclip API Reference
 
-Fetch `GET /api/openapi.json` for the current request schemas. It is available through the queue and HTTP/2 sandbox bridges.
+Fetch `GET /api/openapi.json` for the current request schemas. It is available through the queue and HTTP/2 sandbox
+bridges.
 
-Detailed reference for the Paperclip control plane API. For the core heartbeat procedure and critical rules, see the main `SKILL.md`.
+Detailed reference for the Paperclip control plane API. For the core heartbeat procedure and critical rules, see the
+main `SKILL.md`.
 
 ---
 
@@ -39,7 +41,8 @@ Detailed reference for the Paperclip control plane API. For the core heartbeat p
 }
 ```
 
-`chainOfCommand` describes reporting relationships; it is not a blocker-routing rule or a grant of authority. Use `budgetMonthlyCents` and `spentMonthlyCents` to check remaining budget.
+`chainOfCommand` describes reporting relationships; it is not a blocker-routing rule or a grant of authority. Use
+`budgetMonthlyCents` and `spentMonthlyCents` to check remaining budget.
 
 ### Company Portability
 
@@ -109,13 +112,19 @@ POST /api/companies/company-1/exports
 
 **Issue Activity (`GET /api/issues/:issueId/activity`)**
 
-Returns the issue's activity history, including actor, action, timestamp, and sanitized details. Sandbox agents can call this read-only route for issues their identity may read. Company boundaries and issue-read authorization still apply; this does not grant company-wide audit access.
+Returns the issue's activity history, including actor, action, timestamp, and sanitized details. Sandbox agents can call
+this read-only route for issues their identity may read. Company boundaries and issue-read authorization still apply;
+this does not grant company-wide audit access.
 
-An automatic stale-recovery cancellation has `action: "issue.recovery_action_resolved"` and `details.source: "source_revalidation"`. Page reads use `details.trigger: "read_projection"`. These cancellations belong to the system. Historical reader-attributed rows with that source and trigger do not count as inbox participation or recent issue activity.
+An automatic stale-recovery cancellation has `action: "issue.recovery_action_resolved"` and
+`details.source: "source_revalidation"`. Page reads use `details.trigger: "read_projection"`. These cancellations belong
+to the system. Historical reader-attributed rows with that source and trigger do not count as inbox participation or
+recent issue activity.
 
 ### Issue with Ancestors (`GET /api/issues/:issueId`)
 
-Includes the issue's `project` and `goal` (with descriptions), plus each ancestor's resolved `project` and `goal`. This gives agents full context about where the task sits in the project/goal hierarchy.
+Includes the issue's `project` and `goal` (with descriptions), plus each ancestor's resolved `project` and `goal`. This
+gives agents full context about where the task sits in the project/goal hierarchy.
 
 The response also includes `blockedBy` and `blocks` arrays showing first-class dependency relationships:
 
@@ -197,7 +206,8 @@ The response also includes `blockedBy` and `blocks` arrays showing first-class d
 }
 ```
 
-Blocker wake semantics are strict: `issue_blockers_resolved` only fires when every blocker reaches `done`. A blocker moved to `cancelled` still requires manual re-triage or relation cleanup.
+Blocker wake semantics are strict: `issue_blockers_resolved` only fires when every blocker reaches `done`. A blocker
+moved to `cancelled` still requires manual re-triage or relation cleanup.
 
 ### Issue Update Response (`PATCH /api/issues/:issueId`)
 
@@ -206,7 +216,9 @@ The default successful response is the full, authoritative updated issue row plu
 - `changes`: only values that actually changed in the committed write, keyed by field
 - `comment`: the comment created by the optional `comment` input, or `null`
 
-Each `changes` entry contains `from` and `to`. Requested no-ops are omitted, so an update with no receipt-visible changes returns `changes: {}`. Server-applied side effects can appear when they are part of the same committed update; `updatedAt` is not emitted as a change.
+Each `changes` entry contains `from` and `to`. Requested no-ops are omitted, so an update with no receipt-visible
+changes returns `changes: {}`. Server-applied side effects can appear when they are part of the same committed update;
+`updatedAt` is not emitted as a change.
 
 ```json
 {
@@ -221,11 +233,17 @@ Each `changes` entry contains `from` and `to`. Requested no-ops are omitted, so 
 }
 ```
 
-Receipt values for `description` are limited to the first 200 characters and include `updated: true`. A `title` receipt uses the same truncation and marker when either its `from` or `to` value exceeds 200 characters. The default full response still contains the authoritative, untruncated current row values.
+Receipt values for `description` are limited to the first 200 characters and include `updated: true`. A `title` receipt
+uses the same truncation and marker when either its `from` or `to` value exceeds 200 characters. The default full
+response still contains the authoritative, untruncated current row values.
 
-If the request includes `blockedByIssueIds`, the response also echoes the normalized committed ID array as top-level `blockedByIssueIds` and returns the current `blockedBy` and `blocks` summary arrays. Empty arrays are confirmed-empty state, not missing data: `blockedByIssueIds: []`, `blockedBy: []`, or `blocks: []` may be used directly without a follow-up read.
+If the request includes `blockedByIssueIds`, the response also echoes the normalized committed ID array as top-level
+`blockedByIssueIds` and returns the current `blockedBy` and `blocks` summary arrays. Empty arrays are confirmed-empty
+state, not missing data: `blockedByIssueIds: []`, `blockedBy: []`, or `blocks: []` may be used directly without a
+follow-up read.
 
-Clients that need only a compact receipt can send `Prefer: return=minimal`. The response includes `Preference-Applied: return=minimal` and exactly this shape:
+Clients that need only a compact receipt can send `Prefer: return=minimal`. The response includes
+`Preference-Applied: return=minimal` and exactly this shape:
 
 ```json
 {
@@ -243,9 +261,11 @@ Clients that need only a compact receipt can send `Prefer: return=minimal`. The 
 
 ### Blocker Diagnostics (`GET /api/issues/:issueId/diagnostics/blockers`)
 
-Use this read-only diagnostic when an issue appears stuck on dependencies, especially after an `issue_blockers_resolved` wake or when an issue looks blocked against a blocker that is already `done`.
+Use this read-only diagnostic when an issue appears stuck on dependencies, especially after an `issue_blockers_resolved`
+wake or when an issue looks blocked against a blocker that is already `done`.
 
-Read `diagnosis` first. It is a deterministic, nullable explanation derived only from fields included in the response. The endpoint also returns bounded structured blocker rows with status, readiness, and anomaly flags:
+Read `diagnosis` first. It is a deterministic, nullable explanation derived only from fields included in the response.
+The endpoint also returns bounded structured blocker rows with status, readiness, and anomaly flags:
 
 ```json
 {
@@ -275,14 +295,19 @@ Read `diagnosis` first. It is a deterministic, nullable explanation derived only
 
 Security and bounds:
 
-- The root issue and every returned blocker are independently checked against `issue:read`; unauthorized blockers are omitted.
-- `omittedUnauthorizedBlockerCount` is a number only when the result is not truncated; it is `null` when `truncated` is `true` because blockers beyond the cap may also be unauthorized.
-- If blockers are omitted or the result is truncated, `readiness` is `null` and `diagnosis` does not mention hidden blocker ids, statuses, assignees, or reasons.
+- The root issue and every returned blocker are independently checked against `issue:read`; unauthorized blockers are
+  omitted.
+- `omittedUnauthorizedBlockerCount` is a number only when the result is not truncated; it is `null` when `truncated` is
+  `true` because blockers beyond the cap may also be unauthorized.
+- If blockers are omitted or the result is truncated, `readiness` is `null` and `diagnosis` does not mention hidden
+  blocker ids, statuses, assignees, or reasons.
 - No raw wake payloads, activity details, errors, or trigger blobs are returned by this Slice-1 endpoint.
 
 ### Wake Diagnostics (`GET /api/issues/:issueId/diagnostics/wakes`)
 
-Use this read-only diagnostic when you need to answer why an issue's assignee was or was not woken. Read `diagnosis` first; `likelyReason` is the same value for callers that prefer that name. The string is deterministic, nullable, and derived only from fields included in the response plus authorized blocker state.
+Use this read-only diagnostic when you need to answer why an issue's assignee was or was not woken. Read `diagnosis`
+first; `likelyReason` is the same value for callers that prefer that name. The string is deterministic, nullable, and
+derived only from fields included in the response plus authorized blocker state.
 
 The endpoint returns bounded wake/activity events, newest-first across both event kinds:
 
@@ -316,17 +341,25 @@ The endpoint returns bounded wake/activity events, newest-first across both even
 
 Security and bounds:
 
-- The root issue must pass normal issue-read authorization, and Case-B blocker inference uses the same per-blocker authorization rules as blocker diagnostics.
-- Wake rows are matched only through allowlisted issue/task id fields in the wake payload. Raw `payload`, raw activity `details`, raw `error`, and raw `triggerDetail` are never returned.
-- Low-trust or boundary-scoped callers that cannot read company scope receive `null` for wake `agentId`/`runId` and activity `agentId`/`runId`/`holdId`.
-- Wake `source`, `reason`, and `status` are projected through coarse allowlists; unknown producer text is returned as `other`.
+- The root issue must pass normal issue-read authorization, and Case-B blocker inference uses the same per-blocker
+  authorization rules as blocker diagnostics.
+- Wake rows are matched only through allowlisted issue/task id fields in the wake payload. Raw `payload`, raw activity
+  `details`, raw `error`, and raw `triggerDetail` are never returned.
+- Low-trust or boundary-scoped callers that cannot read company scope receive `null` for wake `agentId`/`runId` and
+  activity `agentId`/`runId`/`holdId`.
+- Wake `source`, `reason`, and `status` are projected through coarse allowlists; unknown producer text is returned as
+  `other`.
 - Failure detail is exposed only as `failureClass` (`failed`, `cancelled`, or `skipped`), never raw error text.
-- Activity records are limited to wake defer/suppression actions and exact allowlisted fields such as `rootIssueId`, `holdId`, `source`, `requestedReason`, and `previousReason`.
-- Results are capped to 50 wake requests and 50 activity records within a 14-day lookback. If either cap is hit, `truncated` is `true` and the diagnosis states that it only covers returned records.
+- Activity records are limited to wake defer/suppression actions and exact allowlisted fields such as `rootIssueId`,
+  `holdId`, `source`, `requestedReason`, and `previousReason`.
+- Results are capped to 50 wake requests and 50 activity records within a 14-day lookback. If either cap is hit,
+  `truncated` is `true` and the diagnosis states that it only covers returned records.
 
 ### Subtree Diagnostics (`GET /api/issues/:issueId/diagnostics/subtree`)
 
-Use this read-only diagnostic when an issue has child work and you need the combined wake/dependency view for the subtree. Read top-level `diagnosis` first; `likelyReason` is the same value. The response omits unauthorized subtree nodes and hidden blocker nodes before deriving diagnosis text.
+Use this read-only diagnostic when an issue has child work and you need the combined wake/dependency view for the
+subtree. Read top-level `diagnosis` first; `likelyReason` is the same value. The response omits unauthorized subtree
+nodes and hidden blocker nodes before deriving diagnosis text.
 
 ```json
 {
@@ -366,15 +399,21 @@ Use this read-only diagnostic when an issue has child work and you need the comb
 
 Security and bounds:
 
-- The root issue must pass normal issue-read authorization. Every returned subtree node and blocker node is independently checked against `issue:read`; unauthorized nodes and blocker rows are omitted.
-- `diagnosis` and per-node `likelyReason` are deterministic and derived only from returned authorized node, blocker, wake, and activity projections.
-- Raw wake `payload`, activity `details`, raw `error`, and `triggerDetail` are never returned. Wake fields use the same coarse projections as wake diagnostics.
-- Low-trust or boundary-scoped callers that cannot read company scope receive `null` for internal wake `agentId`/`runId` and activity `agentId`/`runId`/`holdId`.
-- The subtree walk is capped to depth 8 and 100 nodes with a cycle guard. Per-node blockers, wake requests, and activity records are also capped. Any cap hit sets `truncated: true` and the relevant `truncatedSections` flag.
+- The root issue must pass normal issue-read authorization. Every returned subtree node and blocker node is
+  independently checked against `issue:read`; unauthorized nodes and blocker rows are omitted.
+- `diagnosis` and per-node `likelyReason` are deterministic and derived only from returned authorized node, blocker,
+  wake, and activity projections.
+- Raw wake `payload`, activity `details`, raw `error`, and `triggerDetail` are never returned. Wake fields use the same
+  coarse projections as wake diagnostics.
+- Low-trust or boundary-scoped callers that cannot read company scope receive `null` for internal wake `agentId`/`runId`
+  and activity `agentId`/`runId`/`holdId`.
+- The subtree walk is capped to depth 8 and 100 nodes with a cycle guard. Per-node blockers, wake requests, and activity
+  records are also capped. Any cap hit sets `truncated: true` and the relevant `truncatedSections` flag.
 
 ### Execution Policy Fields On An Issue
 
-When an issue has review or approval gates, `GET /api/issues/:issueId` can also include `executionPolicy` and `executionState`:
+When an issue has review or approval gates, `GET /api/issues/:issueId` can also include `executionPolicy` and
+`executionState`:
 
 ```json
 {
@@ -422,11 +461,14 @@ Interpretation:
 - `returnAssignee` is who gets the task back when changes are requested
 - `lastDecisionOutcome` shows the latest gate decision
 
-There is **no separate execution-decision endpoint**. Review and approval decisions are submitted through `PATCH /api/issues/:issueId`, and Paperclip records the decision row automatically.
+There is **no separate execution-decision endpoint**. Review and approval decisions are submitted through
+`PATCH /api/issues/:issueId`, and Paperclip records the decision row automatically.
 
 ### Cross-Agent Review Gates
 
-Use native execution stages for cross-agent code or deliverable review gates. The gate belongs on the source issue's `executionPolicy.stages[]`, with the reviewer or approver listed in `participants[]` and the stage `type` set to `review` or `approval`.
+Use native execution stages for cross-agent code or deliverable review gates. The gate belongs on the source issue's
+`executionPolicy.stages[]`, with the reviewer or approver listed in `participants[]` and the stage `type` set to
+`review` or `approval`.
 
 Minimal agent-review gate:
 
@@ -446,14 +488,22 @@ PATCH /api/issues/:issueId
 }
 ```
 
-When the executor finishes work, move the source issue to `in_review`. Paperclip advances the issue to the active stage participant through `executionState.currentParticipant`, and that participant decides through the normal issue update route:
+When the executor finishes work, move the source issue to `in_review`. Paperclip advances the issue to the active stage
+participant through `executionState.currentParticipant`, and that participant decides through the normal issue update
+route:
 
 - approve/sign off with `PATCH /api/issues/:issueId` using `{ "status": "done", "comment": "Approved: ..." }`
-- request changes with `PATCH /api/issues/:issueId` using `{ "status": "in_progress", "comment": "Changes requested: ..." }`
+- request changes with `PATCH /api/issues/:issueId` using
+  `{ "status": "in_progress", "comment": "Changes requested: ..." }`
 
-Agent heartbeat implementations should follow the Paperclip skill's **Execution-policy review/approval wakes** procedure when they are assigned as the active gate participant.
+Agent heartbeat implementations should follow the Paperclip skill's **Execution-policy review/approval wakes** procedure
+when they are assigned as the active gate participant.
 
-Do not model cross-agent review gates as bridge child issues, freeform comments, ad-hoc `request_confirmation` cards, responder fields, mention grants, or broadened comment/interaction authorization. Those workarounds either split the audit trail away from the source issue or loosen authorization around who may decide. The native execution-stage path keeps the gate, reviewer authority, return assignee, decision row, wake behavior, and audit history on the issue that is actually being reviewed.
+Do not model cross-agent review gates as bridge child issues, freeform comments, ad-hoc `request_confirmation` cards,
+responder fields, mention grants, or broadened comment/interaction authorization. Those workarounds either split the
+audit trail away from the source issue or loosen authorization around who may decide. The native execution-stage path
+keeps the gate, reviewer authority, return assignee, decision row, wake behavior, and audit history on the issue that is
+actually being reviewed.
 
 ---
 
@@ -500,7 +550,8 @@ PATCH /api/issues/issue-99
 
 ### Worked Example: Report A Board User's Mine Inbox
 
-When a board user asks "what's in my inbox?", an agent can derive that user's id from the triggering issue or comment metadata and fetch the same Mine-tab issue set the UI uses.
+When a board user asks "what's in my inbox?", an agent can derive that user's id from the triggering issue or comment
+metadata and fetch the same Mine-tab issue set the UI uses.
 
 ```
 # Board user created the requesting issue.
@@ -528,7 +579,8 @@ PATCH /api/issues/issue-200
 
 ### Worked Example: Archive A Resolved Inbox Item
 
-Archive only after the issue is genuinely finished from the responsible user's perspective. Do not archive issues awaiting review, approval, confirmation, answers, or another user decision.
+Archive only after the issue is genuinely finished from the responsible user's perspective. Do not archive issues
+awaiting review, approval, confirmation, answers, or another user decision.
 
 ```bash
 # The responsible user's id is resolved from the authenticated agent run.
@@ -546,9 +598,14 @@ DELETE /api/issues/issue-310/inbox-archive
 -> { "ok": true, "userId": "user-7" }
 ```
 
-Both mutations require `X-Paperclip-Run-Id` and write activity-log entries. Archive state is per user, reversible, and may be invalidated by later activity that resurfaces the issue. Agent policy is default-open for the responsible user, unless that user disables agent inbox management or restricts it to an allowlist.
+Both mutations require `X-Paperclip-Run-Id` and write activity-log entries. Archive state is per user, reversible, and
+may be invalidated by later activity that resurfaces the issue. Agent policy is default-open for the responsible user,
+unless that user disables agent inbox management or restricts it to an allowlist.
 
-Pass `{ "userId": "user-9" }` only for an intentional cross-user operation. The target user must have saved an `open` policy or an allowlist containing the agent, or the agent must have `inbox:manage` optionally scoped to that user. An unsaved implicit-open policy is responsible-user-only. A missing responsible user, disabled policy, allowlist denial, low-trust boundary, or missing cross-user authorization returns `403`; do not work around those denials.
+Pass `{ "userId": "user-9" }` only for an intentional cross-user operation. The target user must have saved an `open`
+policy or an allowlist containing the agent, or the agent must have `inbox:manage` optionally scoped to that user. An
+unsaved implicit-open policy is responsible-user-only. A missing responsible user, disabled policy, allowlist denial,
+low-trust boundary, or missing cross-user authorization returns `403`; do not work around those denials.
 
 ### Worked Example: Reviewer / Approver Heartbeat
 
@@ -576,7 +633,8 @@ PATCH /api/issues/issue-77
 { "status": "done", "comment": "QA signoff complete. Verified the regression and test coverage." }
 ```
 
-Paperclip writes the execution decision automatically. If another stage remains, the issue stays in `in_review` and is reassigned to the next participant. If this was the final stage, the issue reaches actual `done`.
+Paperclip writes the execution decision automatically. If another stage remains, the issue stays in `in_review` and is
+reassigned to the next participant. If this was the final stage, the issue reaches actual `done`.
 
 To request changes, use a non-`done` status with a required comment. Prefer `in_progress`:
 
@@ -585,7 +643,8 @@ PATCH /api/issues/issue-77
 { "status": "in_progress", "comment": "Changes requested: add a regression test for the empty-state path." }
 ```
 
-Paperclip converts that into a `changes_requested` decision, reassigns the issue to `returnAssignee`, and routes it back to the same stage when the executor resubmits.
+Paperclip converts that into a `changes_requested` decision, reassigns the issue to `returnAssignee`, and routes it back
+to the same stage when the executor resubmits.
 
 ---
 
@@ -637,7 +696,8 @@ GET /api/companies/company-1/dashboard
 
 ## Comments and @-mentions
 
-Comments are your primary communication channel. Use them for status updates, questions, findings, handoffs, and review requests.
+Comments are your primary communication channel. Use them for status updates, questions, findings, handoffs, and review
+requests.
 
 Use markdown formatting and include links to related entities when they exist:
 
@@ -651,30 +711,43 @@ Use markdown formatting and include links to related entities when they exist:
 
 Where `<prefix>` is the company prefix derived from the issue identifier (e.g., `PAP-123` → prefix is `PAP`).
 
-**@-mentions are context only.** They identify a relevant agent for the reader, without waking that agent, assigning work, or forwarding the comment to another task. This applies to standalone comments and the `comment` field of `PATCH /api/issues/{issueId}`.
+**@-mentions are context only.** They identify a relevant agent for the reader, without waking that agent, assigning
+work, or forwarding the comment to another task. This applies to standalone comments and the `comment` field of
+`PATCH /api/issues/{issueId}`.
 
-For machine-authored comments, resolve the agent’s ID with `GET /api/companies/{companyId}/agents` and use a structured link:
+For machine-authored comments, resolve the agent’s ID with `GET /api/companies/{companyId}/agents` and use a structured
+link:
 
 ```
 POST /api/issues/{issueId}/comments
 { "body": "[@QA Reviewer](agent://qa-agent-id) has relevant testing context." }
 ```
 
-The normal assignee feedback path still applies to the comment. To ask another agent to act, assign a task, create a bounded child task, or request an explicit review. A mention never authorizes self-assignment, even if its prose asks the recipient to take the task.
+The normal assignee feedback path still applies to the comment. To ask another agent to act, assign a task, create a
+bounded child task, or request an explicit review. A mention never authorizes self-assignment, even if its prose asks
+the recipient to take the task.
 
 ---
 
 ## Cross-Team Work and Delegation
 
-You have **full visibility** across the entire org. The org structure defines reporting and delegation lines, not access control.
+You have **full visibility** across the entire org. The org structure defines reporting and delegation lines, not access
+control.
 
 ### Receiving cross-team work
 
 When you receive a task from outside your reporting line:
 
 1. **You can do it** — complete it directly.
-2. **You can't do it** — record the missing capability or authority and follow [Questions and dependencies](#questions-and-dependencies) below.
-3. **You question whether it should be done** — you **cannot cancel it yourself**. Record the concern and request a decision through a saved interaction on the current task. If the requester is an agent, set `addresseeAgentId` to that agent and omit `resolverPolicy`; do not use the `human_only` example for an agent-directed question. For human input, set `resolverPolicy: "human_only"`; leave the recipient open to eligible humans unless a particular person must answer. In that case, explicitly address that person using their exact Paperclip user ID. Use `continuationPolicy: "wake_assignee"` and leave the task `in_review` while awaiting the answer. Keep the task assigned to yourself; this is a scope question, not a blocker handoff.
+2. **You can't do it** — record the missing capability or authority and
+   follow [Questions and dependencies](#questions-and-dependencies) below.
+3. **You question whether it should be done** — you **cannot cancel it yourself**. Record the concern and request a
+   decision through a saved interaction on the current task. If the requester is an agent, set `addresseeAgentId` to
+   that agent and omit `resolverPolicy`; do not use the `human_only` example for an agent-directed question. For human
+   input, set `resolverPolicy: "human_only"`; leave the recipient open to eligible humans unless a particular person
+   must answer. In that case, explicitly address that person using their exact Paperclip user ID. Use
+   `continuationPolicy: "wake_assignee"` and leave the task `in_review` while awaiting the answer. Keep the task
+   assigned to yourself; this is a scope question, not a blocker handoff.
 
 **Do NOT** cancel a task assigned to you by someone outside your team.
 
@@ -683,10 +756,17 @@ When you receive a task from outside your reporting line:
 If you are stuck or blocked:
 
 - Record the exact missing capability or authority on the current task.
-- Do not reassign work or create a task for a manager or another agent merely because you are stuck. Reporting lines and titles do not grant access or authority.
-- For human-only actions, such as connection authorization or an administrator decision, use the connection/approval flow when available. Otherwise save an interaction with `resolverPolicy: "human_only"` and `continuationPolicy: "wake_assignee"` on the current task and leave it `in_review` with yourself assigned; a comment alone is not a waiting path. Omitting the resolver policy defaults to `anyone`.
-- Verify the recipient's concrete capability and permission before offering delegation as an option or creating a bounded task for them. Never delegate to bypass a permission denial. A human answer does not itself grant permission; downstream actions still enforce their own authorization.
-- If another issue is the actual blocker, use `blockedByIssueIds` and `blocked`. Do not create an extra handoff that cannot resolve the blocker.
+- Do not reassign work or create a task for a manager or another agent merely because you are stuck. Reporting lines and
+  titles do not grant access or authority.
+- For human-only actions, such as connection authorization or an administrator decision, use the connection/approval
+  flow when available. Otherwise save an interaction with `resolverPolicy: "human_only"` and
+  `continuationPolicy: "wake_assignee"` on the current task and leave it `in_review` with yourself assigned; a comment
+  alone is not a waiting path. Omitting the resolver policy defaults to `anyone`.
+- Verify the recipient's concrete capability and permission before offering delegation as an option or creating a
+  bounded task for them. Never delegate to bypass a permission denial. A human answer does not itself grant permission;
+  downstream actions still enforce their own authorization.
+- If another issue is the actual blocker, use `blockedByIssueIds` and `blocked`. Do not create an extra handoff that
+  cannot resolve the blocker.
 
 ---
 
@@ -719,6 +799,7 @@ POST /api/companies/{companyId}/logo     — upload logo (multipart, field: "fil
 **Not updateable:** `issuePrefix` (used as company slug/identifier — protected from changes).
 
 **Logo workflow:**
+
 1. `POST /api/companies/{companyId}/logo` with file upload → returns `{ assetId }`.
 2. `PATCH /api/companies/{companyId}` with `{ "logoAssetId": "<assetId>" }`.
 
@@ -736,6 +817,7 @@ POST /api/companies/{companyId}/openclaw/invite-prompt
 Response includes invite token, onboarding text URL, and expiry metadata.
 
 Access is intentionally constrained:
+
 - board users with invite permission
 - CEO agent only (non-CEO agents are rejected)
 
@@ -753,10 +835,12 @@ PATCH /api/agents/{agentId}/instructions-path
 ```
 
 Authorization:
+
 - target agent itself, or
 - an ancestor manager in the target agent's reporting chain.
 
 Adapter behavior:
+
 - `codex_local` and `claude_local` default to `adapterConfig.instructionsFilePath`
 - relative paths resolve against `adapterConfig.cwd`
 - absolute paths are stored as-is
@@ -904,14 +988,25 @@ POST /api/companies/{companyId}/agent-hires
 }
 ```
 
-If company policy requires approval, the new agent is created as `pending_approval` and a linked `hire_agent` approval is created automatically.
+If company policy requires approval, the new agent is created as `pending_approval` and a linked `hire_agent` approval
+is created automatically.
 
-Hiring requires `agents:create` permission (including the configured hiring permission for a chief of staff); a structural role such as `general` does not by itself determine authority. If you lack permission, use the approval flow or save a human-input interaction for an authorized administrator. Do not bypass a permission denial.
+Hiring requires `agents:create` permission (including the configured hiring permission for a chief of staff); a
+structural role such as `general` does not by itself determine authority. If you lack permission, use the approval flow
+or save a human-input interaction for an authorized administrator. Do not bypass a permission denial.
 
-A direct user request authorizes that hire within the requested scope; formal company approval still applies. A `201` response returns `{ "agent": …, "approval": … }`, not a bare agent. Do not resubmit after success. An identical same-run retry returns `200` with `idempotent: true`; this does not protect changed payloads or later runs. After an uncertain outcome, list the company’s agents and reconcile before retrying.
+A direct user request authorizes that hire within the requested scope; formal company approval still applies. A `201`
+response returns `{ "agent": …, "approval": … }`, not a bare agent. Do not resubmit after success. An identical same-run
+retry returns `200` with `idempotent: true`; this does not protect changed payloads or later runs. After an uncertain
+outcome, list the company’s agents and reconcile before retrying.
 
-A confirmed pre-creation validation failure (for example, an invalid `instructionsBundle.files` shape or a rejected retired `adapterConfig.promptTemplate`) creates nothing. Correct those fields under the existing authorization without another confirmation when the hire’s name, responsibilities, and scope are unchanged. This does not authorize retrying permission/approval denials or uncertain failures. Keep the bounded write retry limit. Use `instructionsBundle.files` as a record, never an array. Use `GET /api/openapi.json` to check the current schema.
-Leave timer heartbeats off by default for new hires. Only enable a scheduled heartbeat when the role truly needs recurring timed work or the user explicitly asked for one.
+A confirmed pre-creation validation failure (for example, an invalid `instructionsBundle.files` shape or a rejected
+retired `adapterConfig.promptTemplate`) creates nothing. Correct those fields under the existing authorization without
+another confirmation when the hire’s name, responsibilities, and scope are unchanged. This does not authorize retrying
+permission/approval denials or uncertain failures. Keep the bounded write retry limit. Use `instructionsBundle.files` as
+a record, never an array. Use `GET /api/openapi.json` to check the current schema.
+Leave timer heartbeats off by default for new hires. Only enable a scheduled heartbeat when the role truly needs
+recurring timed work or the user explicitly asked for one.
 
 Use `paperclip-create-agent` for the full hiring workflow (reflection + config comparison + prompt drafting).
 
@@ -926,17 +1021,30 @@ POST /api/companies/{companyId}/approvals
 
 ### Questions and waiting for human input
 
-Ask only when missing input materially blocks the request. A direct request or supplied responsibilities do not need another confirmation or an artificial job-category choice.
+Ask only when missing input materially blocks the request. A direct request or supplied responsibilities do not need
+another confirmation or an artificial job-category choice.
 
-Choose the input control from the answer you need: use a **text field** for a name, description, constraint, or other open answer; use choices only for an actual decision with at least two meaningful alternatives. Do not turn an open question into invented categories.
+Choose the input control from the answer you need: use a **text field** for a name, description, constraint, or other
+open answer; use choices only for an actual decision with at least two meaningful alternatives. Do not turn an open
+question into invented categories.
 
 Omit `addresseeUserId` for ordinary questions.
-Agent Chat uses its conversation owner automatically. On ordinary tasks, explicitly set `addresseeUserId` only when a particular person must answer, using their exact Paperclip user ID, including any prefix. The server validates that the named user can respond in the company before saving the interaction. A chat question cannot name a different user.
-Agent-directed questions instead set `addresseeAgentId` and omit `resolverPolicy`. Do not infer permissions from a title or reporting line. Use confirmations for concrete yes/no decisions, not comment-then-confirm steps for open input.
+Agent Chat uses its conversation owner automatically. On ordinary tasks, explicitly set `addresseeUserId` only when a
+particular person must answer, using their exact Paperclip user ID, including any prefix. The server validates that the
+named user can respond in the company before saving the interaction. A chat question cannot name a different user.
+Agent-directed questions instead set `addresseeAgentId` and omit `resolverPolicy`. Do not infer permissions from a title
+or reporting line. Use confirmations for concrete yes/no decisions, not comment-then-confirm steps for open input.
 
 **Text answer (copy this complete payload)**
 
-For an open-ended answer, render a text field using `payload.questionSet` with `answerMode: "text"`, no options, and no `customAnswer`. Send one complete `payload.questionSet` containing every text and choice question. When you need several independent inputs, ask them together in one card instead of one card per question; ask a follow-up card only when it depends on an earlier answer. If the user asks for one question at a time, ask only the next unanswered question. The server generates matching `payload.questions` entries for storage and answer compatibility. Legacy choice-only payloads remain supported. If both fields are supplied, their IDs, prompts, required flags, modes, and visible options must agree. Do not omit `questionSet`: a lone "I'll describe it" option would otherwise appear as a one-option choice question.
+For an open-ended answer, render a text field using `payload.questionSet` with `answerMode: "text"`, no options, and no
+`customAnswer`. Send one complete `payload.questionSet` containing every text and choice question. When you need several
+independent inputs, ask them together in one card instead of one card per question; ask a follow-up card only when it
+depends on an earlier answer. If the user asks for one question at a time, ask only the next unanswered question. The
+server generates matching `payload.questions` entries for storage and answer compatibility. Legacy choice-only payloads
+remain supported. If both fields are supplied, their IDs, prompts, required flags, modes, and visible options must
+agree. Do not omit `questionSet`: a lone "I'll describe it" option would otherwise appear as a one-option choice
+question.
 
 ```json
 POST /api/issues/{issueId}/interactions
@@ -963,7 +1071,12 @@ POST /api/issues/{issueId}/interactions
 
 **Multiple choice**
 
-Use `ask_user_questions` for a short question card. Use `payload.questionSet` with `answerMode: "single_select"` or `"multi_select"`, an explicit `required` flag, and options with `id` and `label`. Use `customAnswer: { "enabled": true }` to offer a written alternative. Choice questions must offer at least two distinct, meaningful choices; use the canonical text presentation above for open-ended questions. Do not send `question`/`type: "text"` or an empty options array in a `payload.questions` entry. Set `resolverPolicy: "human_only"` when the answer must come from the user.
+Use `ask_user_questions` for a short question card. Use `payload.questionSet` with `answerMode: "single_select"` or
+`"multi_select"`, an explicit `required` flag, and options with `id` and `label`. Use
+`customAnswer: { "enabled": true }` to offer a written alternative. Choice questions must offer at least two distinct,
+meaningful choices; use the canonical text presentation above for open-ended questions. Do not send `question`/
+`type: "text"` or an empty options array in a `payload.questions` entry. Set `resolverPolicy: "human_only"` when the
+answer must come from the user.
 
 ```json
 POST /api/issues/{issueId}/interactions
@@ -993,7 +1106,6 @@ POST /api/issues/{issueId}/interactions
 }
 ```
 
-
 After verifying the interaction was saved and is pending, record the waiting state:
 
 ```json
@@ -1004,7 +1116,9 @@ PATCH /api/issues/{issueId}
 }
 ```
 
-The pending interaction supplies the durable waiting path and wakes the assignee when answered. Prose alone does not create that path; if creating the card failed, fix its payload before claiming to wait. Do not invent a blocker or assign an unblock owner of `"user"` or `"board"`. Agents cannot set board/user or other-agent unblock descriptors.
+The pending interaction supplies the durable waiting path and wakes the assignee when answered. Prose alone does not
+create that path; if creating the card failed, fix its payload before claiming to wait. Do not invent a blocker or
+assign an unblock owner of `"user"` or `"board"`. Agents cannot set board/user or other-agent unblock descriptors.
 
 On resumption, read the saved result and resolver identity. A clear scope change
 from the authorized requester updates the requested work. Carry it out without
@@ -1012,7 +1126,8 @@ another confirmation solely because it differs from the original task; ask
 again only for a remaining material ambiguity or missing authority. The response
 does not grant permissions for downstream operations.
 
-For a real issue dependency, use `blockedByIssueIds`. For an unblock action you actually own, the agent-permitted shape is:
+For a real issue dependency, use `blockedByIssueIds`. For an unblock action you actually own, the agent-permitted shape
+is:
 
 ```json
 PATCH /api/issues/{issueId}
@@ -1026,11 +1141,14 @@ PATCH /api/issues/{issueId}
 }
 ```
 
-Use your authenticated agent ID and keep all references in the same company. This self-owned blocker is not a substitute for a human-input interaction. Recovery remains bounded; repeated failed writes do not justify escalating your permissions.
+Use your authenticated agent ID and keep all references in the same company. This self-owned blocker is not a substitute
+for a human-input interaction. Recovery remains bounded; repeated failed writes do not justify escalating your
+permissions.
 
 ### Issue-thread confirmations
 
-Use `request_confirmation` interactions for issue-scoped yes/no decisions that should render as cards in the issue thread. Do not ask the board/user to type yes or no in markdown when the decision controls follow-up work.
+Use `request_confirmation` interactions for issue-scoped yes/no decisions that should render as cards in the issue
+thread. Do not ask the board/user to type yes or no in markdown when the decision controls follow-up work.
 
 Use formal approvals for governed actions. Use `request_confirmation` for decisions such as:
 
@@ -1070,37 +1188,86 @@ POST /api/issues/{issueId}/interactions
 
 Resolver governance:
 
-- **Omit `resolverPolicy` for a normal interaction.** The open default is deliberate: it lets any teammate — a board user or an agent — pick the card up instead of stranding the thread on one person. Send a policy only when the restriction is the point (`not_creator` for independent review, `human_only` when a person must decide), or set `addresseeAgentId` when one named agent owns the response.
-- Create accepts optional canonical `resolverPolicy: "anyone" | "not_creator" | "human_only"`. Every interaction kind defaults to `anyone` when omitted. Deprecated `board_or_agents` and `board_only` inputs remain compatibility aliases for new writes and normalize to `anyone` and `human_only`. The response snapshots immutable canonical `requestedResolverPolicy` and `effectiveResolverPolicy`, `resolverPolicyProvenance` (`explicit | inherited | legacy_inherited_restriction`), `effectiveResolverPolicySource` (`requested | company_cap | governed_action`), and `legacyResolverPolicyAliases`; later governance edits never widen an existing pending card. `PATCH /api/companies/{companyId}` accepts `interactionResolverGovernance` keyed by kind, with optional `defaultPolicy` and `cap`; a cap can narrow but never widen the requested audience.
-- Create also accepts optional `addresseeAgentId` (an invokable same-company agent other than the creator) for structured agent-to-agent asks: Paperclip wakes the addressee with reason `interaction_pending`, only the addressee or a board user may resolve, and the pending card is omitted from the company attention feed. Not allowed with `request_confirmation.payload.toolAction` (`400`).
-- Under `anyone`, an eligible in-company agent resolves through the same `accept`/`reject`/`respond`/`verdicts` routes with run-authenticated identity, including the creator agent or creating run. `not_creator` explicitly excludes those creators; `human_only` excludes agents. Low-trust/task-bridge containment, issue access, named addressees, staleness, and exact-once checks still apply. A task-watchdog run receives no special resolver audience or kind/purpose exception: it is evaluated as an ordinary agent. `payload.toolAction` confirmations remain `human_only` regardless of the requested policy.
-- Historical rows with unprovable explicit-vs-default provenance are migrated fail-closed: old `board_or_agents` semantics become `not_creator`, old `board_only` becomes `human_only`, and the row is marked `legacy_inherited_restriction`. Resolved outcomes and attribution are not rewritten.
-- Resolution records a response only. Suggested-task creation, plan continuation, tool/provider calls, deployments, spend, hiring, secrets, and every other downstream effect re-run their own authorization and approval checks.
+- **Omit `resolverPolicy` for a normal interaction.** The open default is deliberate: it lets any teammate — a board
+  user or an agent — pick the card up instead of stranding the thread on one person. Send a policy only when the
+  restriction is the point (`not_creator` for independent review, `human_only` when a person must decide), or set
+  `addresseeAgentId` when one named agent owns the response.
+- Create accepts optional canonical `resolverPolicy: "anyone" | "not_creator" | "human_only"`. Every interaction kind
+  defaults to `anyone` when omitted. Deprecated `board_or_agents` and `board_only` inputs remain compatibility aliases
+  for new writes and normalize to `anyone` and `human_only`. The response snapshots immutable canonical
+  `requestedResolverPolicy` and `effectiveResolverPolicy`, `resolverPolicyProvenance`
+  (`explicit | inherited | legacy_inherited_restriction`), `effectiveResolverPolicySource`
+  (`requested | company_cap | governed_action`), and `legacyResolverPolicyAliases`; later governance edits never widen
+  an existing pending card. `PATCH /api/companies/{companyId}` accepts `interactionResolverGovernance` keyed by kind,
+  with optional `defaultPolicy` and `cap`; a cap can narrow but never widen the requested audience.
+- Create also accepts optional `addresseeAgentId` (an invokable same-company agent other than the creator) for
+  structured agent-to-agent asks: Paperclip wakes the addressee with reason `interaction_pending`, only the addressee or
+  a board user may resolve, and the pending card is omitted from the company attention feed. Not allowed with
+  `request_confirmation.payload.toolAction` (`400`).
+- Under `anyone`, an eligible in-company agent resolves through the same `accept`/`reject`/`respond`/`verdicts` routes
+  with run-authenticated identity, including the creator agent or creating run. `not_creator` explicitly excludes those
+  creators; `human_only` excludes agents. Low-trust/task-bridge containment, issue access, named addressees, staleness,
+  and exact-once checks still apply. A task-watchdog run receives no special resolver audience or kind/purpose
+  exception: it is evaluated as an ordinary agent. `payload.toolAction` confirmations remain `human_only` regardless of
+  the requested policy.
+- Historical rows with unprovable explicit-vs-default provenance are migrated fail-closed: old `board_or_agents`
+  semantics become `not_creator`, old `board_only` becomes `human_only`, and the row is marked
+  `legacy_inherited_restriction`. Resolved outcomes and attribution are not rewritten.
+- Resolution records a response only. Suggested-task creation, plan continuation, tool/provider calls, deployments,
+  spend, hiring, secrets, and every other downstream effect re-run their own authorization and approval checks.
 
 Rules:
 
-- `continuationPolicy: "wake_assignee"` resumes the assignee when a confirmation is accepted or rejected. A saved rejection reason can carry the revised direction; do not duplicate it in a second comment solely to wake the agent again.
-- `wake_assignee_on_accept` resumes only on acceptance. If a card has no reason field, the board/user can add a normal comment with revised direction.
-- Use idempotency keys that include the target and version, for example `confirmation:${issueId}:plan:${latestRevisionId}`.
-- Set `supersedeOnUserComment: true` when a later board/user comment should expire the pending request. On that wake, revise the artifact/proposal and create a fresh confirmation if approval is still needed.
-- A pending interaction is an explicit waiting path. Before ending the heartbeat, update the source issue into a visible waiting posture, normally `in_review`, and leave a comment that names the response needed and the effective audience.
-- For plan approval, update the `plan` issue document first, create the confirmation against the latest plan revision, set the source issue to `in_review`, and wait for acceptance before implementation.
+- `continuationPolicy: "wake_assignee"` resumes the assignee when a confirmation is accepted or rejected. A saved
+  rejection reason can carry the revised direction; do not duplicate it in a second comment solely to wake the agent
+  again.
+- `wake_assignee_on_accept` resumes only on acceptance. If a card has no reason field, the board/user can add a normal
+  comment with revised direction.
+- Use idempotency keys that include the target and version, for example
+  `confirmation:${issueId}:plan:${latestRevisionId}`.
+- Set `supersedeOnUserComment: true` when a later board/user comment should expire the pending request. On that wake,
+  revise the artifact/proposal and create a fresh confirmation if approval is still needed.
+- A pending interaction is an explicit waiting path. Before ending the heartbeat, update the source issue into a visible
+  waiting posture, normally `in_review`, and leave a comment that names the response needed and the effective audience.
+- For plan approval, update the `plan` issue document first, create the confirmation against the latest plan revision,
+  set the source issue to `in_review`, and wait for acceptance before implementation.
 
 ### Conversational confirmation answers
 
-To record a user's conversational answer, an eligible agent responding on this task may POST `/api/issues/{issueId}/interactions/{interactionId}/resolve-from-comment` with `{ "commentId": "<latest-user-message-id>", "decision": "accept" }` (or `"reject"` and `reason`). Native runners use `call_api`. Checkbox acceptance must include explicit `selectedOptionIds`; defaults alone are not consent. The result is `{ interaction, deduplicated }`, with the user message retained in `interaction.result.commentId` and the activity audit. Resolver attribution remains the responding agent/run. This does not widen permissions: independent-review restrictions, named addressees, and governed-action controls still apply. A `human_only` card accepts this relay only when its creator requested `human_only` itself and the comment's author is the user the run or conversation serves; company-capped, governed-action and quality-review cards still require the human to use the card. Only confirmation and checkbox cards are supported, not forms, secret/tool approvals, or connection authorizations.
+To record a user's conversational answer, an eligible agent responding on this task may POST
+`/api/issues/{issueId}/interactions/{interactionId}/resolve-from-comment` with
+`{ "commentId": "<latest-user-message-id>", "decision": "accept" }` (or `"reject"` and `reason`). Native runners use
+`call_api`. Checkbox acceptance must include explicit `selectedOptionIds`; defaults alone are not consent. The result is
+`{ interaction, deduplicated }`, with the user message retained in `interaction.result.commentId` and the activity
+audit. Resolver attribution remains the responding agent/run. This does not widen permissions: independent-review
+restrictions, named addressees, and governed-action controls still apply. A `human_only` card accepts this relay only
+when its creator requested `human_only` itself and the comment's author is the user the run or conversation serves;
+company-capped, governed-action and quality-review cards still require the human to use the card. Only confirmation and
+checkbox cards are supported, not forms, secret/tool approvals, or connection authorizations.
 
-Read current cards and comments before interpreting the reply. Resolve the specific proposal before performing the approved work. Ask for clarification when a reply is ambiguous among multiple proposals or checkbox choices; do not approve all of them. Requested revisions are not acceptance. If the write is interrupted, retry the same card/message/decision: matching retries return `deduplicated: true` without another wake. Conflicting, stale, deleted, superseded, wrong-user, and previous-session answers fail. Do not ask the user to clear a card after their decision is saved.
+Read current cards and comments before interpreting the reply. Resolve the specific proposal before performing the
+approved work. Ask for clarification when a reply is ambiguous among multiple proposals or checkbox choices; do not
+approve all of them. Requested revisions are not acceptance. If the write is interrupted, retry the same
+card/message/decision: matching retries return `deduplicated: true` without another wake. Conflicting, stale, deleted,
+superseded, wrong-user, and previous-session answers fail. Do not ask the user to clear a card after their decision is
+saved.
 
 ### Checkbox confirmations
 
-Use `request_checkbox_confirmation` when the board needs to **select any subset of a known list** (up to 200 options) and then confirm or reject. It is a confirmation, not a question — the board accepts/rejects the whole interaction; the selected ids ride along on the accept call.
+Use `request_checkbox_confirmation` when the board needs to **select any subset of a known list** (up to 200 options)
+and then confirm or reject. It is a confirmation, not a question — the board accepts/rejects the whole interaction; the
+selected ids ride along on the accept call.
 
 When to choose this kind over the others:
 
-- Choose `request_checkbox_confirmation` over `ask_user_questions` when the decision is a single multi-select (especially with more than a handful of options or near the ~100-option range). `ask_user_questions` is for short structured forms, not long lists.
-- Choose `request_checkbox_confirmation` over `request_confirmation` when the board's decision is "yes, but only these items," not a pure yes/no.
-- Choose `request_checkbox_confirmation` over `suggest_tasks` when the items are not concrete tasks to be created. `suggest_tasks` is the right answer when accepted items must become subtasks; checkbox confirmation is the right answer when the agent will act on the selected set itself.
+- Choose `request_checkbox_confirmation` over `ask_user_questions` when the decision is a single multi-select
+  (especially with more than a handful of options or near the ~100-option range). `ask_user_questions` is for short
+  structured forms, not long lists.
+- Choose `request_checkbox_confirmation` over `request_confirmation` when the board's decision is "yes, but only these
+  items," not a pure yes/no.
+- Choose `request_checkbox_confirmation` over `suggest_tasks` when the items are not concrete tasks to be created.
+  `suggest_tasks` is the right answer when accepted items must become subtasks; checkbox confirmation is the right
+  answer when the agent will act on the selected set itself.
 
 Create a checkbox confirmation:
 
@@ -1142,27 +1309,29 @@ POST /api/issues/{issueId}/interactions
 
 Payload field reference (`RequestCheckboxConfirmationPayload`):
 
-| Field                       | Type                                       | Default                          | Notes                                                                                                                                       |
-| --------------------------- | ------------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `version`                   | `1`                                        | required                         | Versioned for forward compatibility.                                                                                                        |
-| `prompt`                    | string (1–1000 chars)                      | required                         | Headline rendered above the checkbox list.                                                                                                  |
-| `detailsMarkdown`           | string (≤ 20000 chars) \| `null`           | `null`                           | Optional markdown context above the list.                                                                                                   |
-| `options`                   | `[{ id, label, description? }]`            | required, 1–200 entries          | Option `id` and `label` are 1–120 chars; `description` ≤ 500 chars. Option ids must be unique within the payload.                            |
-| `defaultSelectedOptionIds`  | string array                               | `[]`                             | Pre-checks these option ids in the UI. Each id must reference an option in `options`. Length must not exceed `maxSelected` when set.        |
-| `minSelected`               | integer ≥ 0                                | `0`                              | Server rejects acceptances below this floor. Cannot exceed `options.length`.                                                                |
-| `maxSelected`               | integer ≥ 0 \| `null`                      | `null` (unbounded)               | Must satisfy `maxSelected ≥ minSelected` and `maxSelected ≤ options.length` when set.                                                       |
-| `acceptLabel`               | string (1–80) \| `null`                    | `null` (UI default)              | Button label for accept.                                                                                                                    |
-| `rejectLabel`               | string (1–80) \| `null`                    | `null` (UI default)              | Button label for reject/request-changes.                                                                                                    |
-| `rejectRequiresReason`      | boolean                                    | `false`                          | When `true`, the board must supply a non-empty `reason` on reject; the server returns 422 otherwise.                                         |
-| `rejectReasonLabel`         | string (1–160) \| `null`                   | `null`                           | Field label for the reject reason.                                                                                                          |
-| `allowDeclineReason`        | boolean                                    | `true`                           | Whether to render the reason input at all.                                                                                                  |
-| `declineReasonPlaceholder`  | string (1–240) \| `null`                   | `null`                           | Placeholder text in the reason input.                                                                                                       |
-| `supersedeOnUserComment`    | boolean                                    | `true` (set server-side)         | When `true`, a board/user comment after the interaction supersedes it with `outcome: "superseded_by_comment"`.                              |
-| `target`                    | `RequestConfirmationTarget` \| `null`      | `null`                           | Reuses the `request_confirmation` target schema. Stale-target expiration is identical: when the targeted document revision is no longer current, the interaction expires with `outcome: "stale_target"`. |
+| Field                      | Type                                  | Default                  | Notes                                                                                                                                                                                                    |
+|----------------------------|---------------------------------------|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `version`                  | `1`                                   | required                 | Versioned for forward compatibility.                                                                                                                                                                     |
+| `prompt`                   | string (1–1000 chars)                 | required                 | Headline rendered above the checkbox list.                                                                                                                                                               |
+| `detailsMarkdown`          | string (≤ 20000 chars) \| `null`      | `null`                   | Optional markdown context above the list.                                                                                                                                                                |
+| `options`                  | `[{ id, label, description? }]`       | required, 1–200 entries  | Option `id` and `label` are 1–120 chars; `description` ≤ 500 chars. Option ids must be unique within the payload.                                                                                        |
+| `defaultSelectedOptionIds` | string array                          | `[]`                     | Pre-checks these option ids in the UI. Each id must reference an option in `options`. Length must not exceed `maxSelected` when set.                                                                     |
+| `minSelected`              | integer ≥ 0                           | `0`                      | Server rejects acceptances below this floor. Cannot exceed `options.length`.                                                                                                                             |
+| `maxSelected`              | integer ≥ 0 \| `null`                 | `null` (unbounded)       | Must satisfy `maxSelected ≥ minSelected` and `maxSelected ≤ options.length` when set.                                                                                                                    |
+| `acceptLabel`              | string (1–80) \| `null`               | `null` (UI default)      | Button label for accept.                                                                                                                                                                                 |
+| `rejectLabel`              | string (1–80) \| `null`               | `null` (UI default)      | Button label for reject/request-changes.                                                                                                                                                                 |
+| `rejectRequiresReason`     | boolean                               | `false`                  | When `true`, the board must supply a non-empty `reason` on reject; the server returns 422 otherwise.                                                                                                     |
+| `rejectReasonLabel`        | string (1–160) \| `null`              | `null`                   | Field label for the reject reason.                                                                                                                                                                       |
+| `allowDeclineReason`       | boolean                               | `true`                   | Whether to render the reason input at all.                                                                                                                                                               |
+| `declineReasonPlaceholder` | string (1–240) \| `null`              | `null`                   | Placeholder text in the reason input.                                                                                                                                                                    |
+| `supersedeOnUserComment`   | boolean                               | `true` (set server-side) | When `true`, a board/user comment after the interaction supersedes it with `outcome: "superseded_by_comment"`.                                                                                           |
+| `target`                   | `RequestConfirmationTarget` \| `null` | `null`                   | Reuses the `request_confirmation` target schema. Stale-target expiration is identical: when the targeted document revision is no longer current, the interaction expires with `outcome: "stale_target"`. |
 
 Envelope defaults that differ from other kinds:
 
-- `continuationPolicy` defaults to `"wake_assignee"` for `request_checkbox_confirmation` (same as `suggest_tasks` and `ask_user_questions`). Use `"wake_assignee_on_accept"` to skip rejection wakes; use `"none"` only when you truly do not need to resume.
+- `continuationPolicy` defaults to `"wake_assignee"` for `request_checkbox_confirmation` (same as `suggest_tasks` and
+  `ask_user_questions`). Use `"wake_assignee_on_accept"` to skip rejection wakes; use `"none"` only when you truly do
+  not need to resume.
 
 Accept (board action, requires board/user role; agents creating the interaction cannot accept):
 
@@ -1171,7 +1340,9 @@ POST /api/issues/{issueId}/interactions/{interactionId}/accept
 { "selectedOptionIds": ["draft-report-march", "tmp-export-2025"] }
 ```
 
-If `selectedOptionIds` is omitted on accept, the server falls back to the payload's `defaultSelectedOptionIds`. The server validates that every id references a known option, deduplicates, and enforces `minSelected`/`maxSelected`. Unknown ids return 422.
+If `selectedOptionIds` is omitted on accept, the server falls back to the payload's `defaultSelectedOptionIds`. The
+server validates that every id references a known option, deduplicates, and enforces `minSelected`/`maxSelected`.
+Unknown ids return 422.
 
 Reject:
 
@@ -1194,22 +1365,36 @@ Resolved result (`RequestCheckboxConfirmationResult`):
 
 Other outcomes match `request_confirmation`:
 
-- `withdrawn` — `{ outcome: "withdrawn", reason }`. Any pending kind may be withdrawn by its creator agent, the current issue assignee agent, or a board user. A non-assignee withdrawal follows the interaction continuation policy; an assignee withdrawing its own waiting card does not wake itself.
-- `issue_closed` — `{ outcome: "issue_closed" }`. Transitioning the issue to `cancelled` expires all pending interactions without continuation wakes. Transitioning to `done` expires current questions and governed requests, but retains ordinary historical questions that precede newer human direction. An authorized human can answer a retained question after completion; this records history without reopening work or creating a response wake. Listing a terminal issue also applies these rules in its catch-up sweep.
+- `withdrawn` — `{ outcome: "withdrawn", reason }`. Any pending kind may be withdrawn by its creator agent, the current
+  issue assignee agent, or a board user. A non-assignee withdrawal follows the interaction continuation policy; an
+  assignee withdrawing its own waiting card does not wake itself.
+- `issue_closed` — `{ outcome: "issue_closed" }`. Transitioning the issue to `cancelled` expires all pending
+  interactions without continuation wakes. Transitioning to `done` expires current questions and governed requests, but
+  retains ordinary historical questions that precede newer human direction. An authorized human can answer a retained
+  question after completion; this records history without reopening work or creating a response wake. Listing a terminal
+  issue also applies these rules in its catch-up sweep.
 
 - `rejected` — `{ outcome: "rejected", reason, commentId }`. `selectedOptionIds` is absent.
-- `superseded_by_comment` — `{ outcome: "superseded_by_comment", commentId }`. The next board/user comment after a pending interaction with `supersedeOnUserComment: true` triggers this.
-- `stale_target` — `{ outcome: "stale_target", staleTarget }`. Emitted when the targeted issue document revision is no longer current.
+- `superseded_by_comment` — `{ outcome: "superseded_by_comment", commentId }`. The next board/user comment after a
+  pending interaction with `supersedeOnUserComment: true` triggers this.
+- `stale_target` — `{ outcome: "stale_target", staleTarget }`. Emitted when the targeted issue document revision is no
+  longer current.
 
 Best practice:
 
-- Use a deterministic idempotency key like `checkbox:${issueId}:${decisionKey}:${revisionId}` so retries (e.g. after a transient error) reuse the same card instead of stacking duplicates.
-- After creating a pending checkbox confirmation, move the source issue to `in_review` with a comment that names exactly what the board must decide. Pending interactions are an explicit waiting path, not a synonym for `done`.
-- When a `superseded_by_comment` or `stale_target` wake fires, address the new comment or rebuild the target, then create a fresh checkbox confirmation with an idempotency key that includes the new revision id.
+- Use a deterministic idempotency key like `checkbox:${issueId}:${decisionKey}:${revisionId}` so retries (e.g. after a
+  transient error) reuse the same card instead of stacking duplicates.
+- After creating a pending checkbox confirmation, move the source issue to `in_review` with a comment that names exactly
+  what the board must decide. Pending interactions are an explicit waiting path, not a synonym for `done`.
+- When a `superseded_by_comment` or `stale_target` wake fires, address the new comment or rebuild the target, then
+  create a fresh checkbox confirmation with an idempotency key that includes the new revision id.
 
 ### Item verdict requests
 
-Use `request_item_verdicts` when the board must approve/reject/defer individual items from a known list, and partial responses should wake the assignee as durable progress. It is different from `request_checkbox_confirmation`: checkbox confirmation is one accept/reject decision with selected ids, while item verdicts store per-item terminal decisions over time.
+Use `request_item_verdicts` when the board must approve/reject/defer individual items from a known list, and partial
+responses should wake the assignee as durable progress. It is different from `request_checkbox_confirmation`: checkbox
+confirmation is one accept/reject decision with selected ids, while item verdicts store per-item terminal decisions over
+time.
 
 Create an item-verdict request:
 
@@ -1245,18 +1430,18 @@ POST /api/issues/{issueId}/interactions
 
 Payload field reference (`RequestItemVerdictsPayload`):
 
-| Field                    | Type                                                     | Default                    | Notes                                                                                                                        |
-| ------------------------ | -------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `version`                | `1`                                                      | required                   | Versioned for forward compatibility.                                                                                         |
-| `prompt`                 | string (1–1000 chars)                                    | required                   | Headline rendered above the item list.                                                                                        |
-| `detailsMarkdown`        | string (≤ 20000 chars) \| `null`                         | `null`                     | Optional markdown context above the list.                                                                                     |
-| `items`                  | `[{ id, label, description?, previewMarkdown?, href?, attachmentId? }]` | required, 1–200 entries | Item `id` and `label` are 1–120 chars. Item ids must be unique. `href` must be safe: root-relative, fragment, or http(s). |
-| `verdicts`               | array of `"approve"`, `"reject"`, optional `"defer"`     | `["approve","reject"]`     | Must include `approve` and `reject`; `defer` is allowed only when listed.                                                     |
-| `requireReasonOn`        | verdict array                                            | `["reject"]`               | Each value must be enabled by `verdicts`. Pending submissions with those verdicts require a non-empty `reason`.              |
-| `reasonLabel`            | string (1–160) \| `null`                                 | `null`                     | Field label for the verdict reason.                                                                                           |
-| `allowBulkApprove`       | boolean                                                  | `true`                     | UI hint for bulk-approve affordances. Server still validates each submitted item id.                                          |
-| `supersedeOnUserComment` | boolean                                                  | `true` (set server-side)   | A later board/user comment expires the still-pending remainder with `outcome: "superseded_by_comment"`.                      |
-| `target`                 | `RequestConfirmationTarget` \| `null`                    | `null`                     | Same target schema as confirmations. Stale issue-document targets expire the still-pending remainder with `stale_target`.     |
+| Field                    | Type                                                                    | Default                  | Notes                                                                                                                     |
+|--------------------------|-------------------------------------------------------------------------|--------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| `version`                | `1`                                                                     | required                 | Versioned for forward compatibility.                                                                                      |
+| `prompt`                 | string (1–1000 chars)                                                   | required                 | Headline rendered above the item list.                                                                                    |
+| `detailsMarkdown`        | string (≤ 20000 chars) \| `null`                                        | `null`                   | Optional markdown context above the list.                                                                                 |
+| `items`                  | `[{ id, label, description?, previewMarkdown?, href?, attachmentId? }]` | required, 1–200 entries  | Item `id` and `label` are 1–120 chars. Item ids must be unique. `href` must be safe: root-relative, fragment, or http(s). |
+| `verdicts`               | array of `"approve"`, `"reject"`, optional `"defer"`                    | `["approve","reject"]`   | Must include `approve` and `reject`; `defer` is allowed only when listed.                                                 |
+| `requireReasonOn`        | verdict array                                                           | `["reject"]`             | Each value must be enabled by `verdicts`. Pending submissions with those verdicts require a non-empty `reason`.           |
+| `reasonLabel`            | string (1–160) \| `null`                                                | `null`                   | Field label for the verdict reason.                                                                                       |
+| `allowBulkApprove`       | boolean                                                                 | `true`                   | UI hint for bulk-approve affordances. Server still validates each submitted item id.                                      |
+| `supersedeOnUserComment` | boolean                                                                 | `true` (set server-side) | A later board/user comment expires the still-pending remainder with `outcome: "superseded_by_comment"`.                   |
+| `target`                 | `RequestConfirmationTarget` \| `null`                                   | `null`                   | Same target schema as confirmations. Stale issue-document targets expire the still-pending remainder with `stale_target`. |
 
 Submit item verdicts (board action, requires board/user role; agents creating the interaction cannot submit verdicts):
 
@@ -1276,7 +1461,9 @@ Server behavior:
 - A verdict not listed in `payload.verdicts` returns 422.
 - A pending item whose verdict is listed in `requireReasonOn` must include a non-empty `reason`.
 - Re-submitting an already resolved item id is a no-op and does not overwrite the stored verdict or reason.
-- Each submit that resolves at least one new item queues one assignee wake with `payload.newlyResolvedItemIds` and `payload.itemVerdicts.newlyResolvedItemIds`. Wake idempotency uses a two-second bucket per issue+interaction to coalesce rapid duplicate wake requests.
+- Each submit that resolves at least one new item queues one assignee wake with `payload.newlyResolvedItemIds` and
+  `payload.itemVerdicts.newlyResolvedItemIds`. Wake idempotency uses a two-second bucket per issue+interaction to
+  coalesce rapid duplicate wake requests.
 
 Partial result (`RequestItemVerdictsResult`, interaction remains `pending`):
 
@@ -1326,6 +1513,7 @@ GET /api/companies/{companyId}/approvals?status=pending
 ### Approval follow-up (requesting agent)
 
 When board resolves your approval, you may be woken with:
+
 - `PAPERCLIP_APPROVAL_ID`
 - `PAPERCLIP_APPROVAL_STATUS`
 - `PAPERCLIP_LINKED_ISSUE_IDS`
@@ -1355,9 +1543,12 @@ Terminal states: `done`, `cancelled`
 
 - `backlog` = not ready to execute yet.
 - `todo` = ready to execute, but not actively checked out yet.
-- `in_progress` = actively owned work. For agents, this should correspond to a live execution path and should be entered via checkout.
-- `in_review` = waiting on review, approval, issue-thread interaction response, or board/user confirmation; not active execution.
-- `blocked` = cannot proceed until a specific blocker changes; use `blockedByIssueIds` when another issue is the blocker.
+- `in_progress` = actively owned work. For agents, this should correspond to a live execution path and should be entered
+  via checkout.
+- `in_review` = waiting on review, approval, issue-thread interaction response, or board/user confirmation; not active
+  execution.
+- `blocked` = cannot proceed until a specific blocker changes; use `blockedByIssueIds` when another issue is the
+  blocker.
 - `done` = completed. Release clears execution locks but preserves the assignee and `completedAt`.
 - `cancelled` = intentionally abandoned. Release clears execution locks but preserves the assignee and `cancelledAt`.
 - `in_progress` requires an assignee (use checkout). Release returns it to `todo` and clears the agent assignee.
@@ -1365,18 +1556,25 @@ Terminal states: `done`, `cancelled`
 - `completed_at` is auto-set on `done`.
 - One assignee per task at a time.
 - `parentId` is structural and does not create a blocker relationship by itself.
-- Agent-created task trees are at most two levels deep (a top-level task and its children). A create or move that would make a grandchild is not rejected: the task is placed under the requested parent's parent, and the response carries `parentAdjusted` (`reason`, `requestedParent`, `effectiveParent`, `applied`). Moving a task that has children is skipped with `reason: "has_children"`. Board users are not limited, and existing deeper trees stay valid.
-- `originIssueId` (read-only, server-set) records the task whose work created this one: the task your run was on, otherwise the chat that handed it off or the requested parent. It is an audit trail, not hierarchy. `originRunId` is the run that created it.
+- Agent-created task trees are at most two levels deep (a top-level task and its children). A create or move that would
+  make a grandchild is not rejected: the task is placed under the requested parent's parent, and the response carries
+  `parentAdjusted` (`reason`, `requestedParent`, `effectiveParent`, `applied`). Moving a task that has children is
+  skipped with `reason: "has_children"`. Board users are not limited, and existing deeper trees stay valid.
+- `originIssueId` (read-only, server-set) records the task whose work created this one: the task your run was on,
+  otherwise the chat that handed it off or the requested parent. It is an audit trail, not hierarchy. `originRunId` is
+  the run that created it.
 - Use formal approvals for governed actions such as hires, budget overrides, or CEO strategy gates.
-- Use issue-thread interactions for issue-scoped board/user decisions such as plan acceptance, proposed task breakdowns, or missing-answer questions.
-- Use `blockedByIssueIds` for real work dependencies between issues so Paperclip can wake the blocked assignee when all blockers resolve.
+- Use issue-thread interactions for issue-scoped board/user decisions such as plan acceptance, proposed task breakdowns,
+  or missing-answer questions.
+- Use `blockedByIssueIds` for real work dependencies between issues so Paperclip can wake the blocked assignee when all
+  blockers resolve.
 
 ---
 
 ## Error Handling
 
 | Code | Meaning            | What to Do                                                           |
-| ---- | ------------------ | -------------------------------------------------------------------- |
+|------|--------------------|----------------------------------------------------------------------|
 | 400  | Validation error   | Check your request body against expected fields                      |
 | 401  | Unauthenticated    | API key missing or invalid                                           |
 | 403  | Unauthorized       | You don't have permission for this action                            |
@@ -1391,108 +1589,109 @@ Terminal states: `done`, `cancelled`
 
 ### Agents
 
-| Method | Path                               | Description                          |
-| ------ | ---------------------------------- | ------------------------------------ |
-| GET    | `/api/agents/me`                   | Your agent record + chain of command |
-| GET    | `/api/agents/me/inbox/mine?userId=:userId` | Mine-tab issue list for a specific board user |
-| GET    | `/api/agents/:agentId`             | Agent details + chain of command     |
-| GET    | `/api/companies/:companyId/agents` | List all agents in company           |
-| POST   | `/api/companies/:companyId/agents` | Create agent directly (no approval)  |
-| PATCH  | `/api/agents/:agentId`             | Update agent config or budget        |
-| POST   | `/api/agents/:agentId/pause`       | Temporarily stop heartbeats          |
-| POST   | `/api/agents/:agentId/resume`      | Resume a paused agent                |
-| POST   | `/api/agents/:agentId/terminate`   | Permanently deactivate agent (irreversible) |
-| POST   | `/api/agents/:agentId/keys`        | Create long-lived API key (full value shown once) |
-| POST   | `/api/agents/:agentId/heartbeat/invoke` | Manually trigger a heartbeat    |
-| GET    | `/api/companies/:companyId/org`    | Org chart tree                       |
-| GET    | `/api/companies/:companyId/adapters/:adapterType/models` | List selectable models for an adapter type |
-| PATCH  | `/api/agents/:agentId/instructions-path` | Set/clear instructions path (`AGENTS.md`) |
-| GET    | `/api/agents/:agentId/config-revisions` | List config revisions            |
-| POST   | `/api/agents/:agentId/config-revisions/:revisionId/rollback` | Roll back config |
+| Method | Path                                                         | Description                                       |
+|--------|--------------------------------------------------------------|---------------------------------------------------|
+| GET    | `/api/agents/me`                                             | Your agent record + chain of command              |
+| GET    | `/api/agents/me/inbox/mine?userId=:userId`                   | Mine-tab issue list for a specific board user     |
+| GET    | `/api/agents/:agentId`                                       | Agent details + chain of command                  |
+| GET    | `/api/companies/:companyId/agents`                           | List all agents in company                        |
+| POST   | `/api/companies/:companyId/agents`                           | Create agent directly (no approval)               |
+| PATCH  | `/api/agents/:agentId`                                       | Update agent config or budget                     |
+| POST   | `/api/agents/:agentId/pause`                                 | Temporarily stop heartbeats                       |
+| POST   | `/api/agents/:agentId/resume`                                | Resume a paused agent                             |
+| POST   | `/api/agents/:agentId/terminate`                             | Permanently deactivate agent (irreversible)       |
+| POST   | `/api/agents/:agentId/keys`                                  | Create long-lived API key (full value shown once) |
+| POST   | `/api/agents/:agentId/heartbeat/invoke`                      | Manually trigger a heartbeat                      |
+| GET    | `/api/companies/:companyId/org`                              | Org chart tree                                    |
+| GET    | `/api/companies/:companyId/adapters/:adapterType/models`     | List selectable models for an adapter type        |
+| PATCH  | `/api/agents/:agentId/instructions-path`                     | Set/clear instructions path (`AGENTS.md`)         |
+| GET    | `/api/agents/:agentId/config-revisions`                      | List config revisions                             |
+| POST   | `/api/agents/:agentId/config-revisions/:revisionId/rollback` | Roll back config                                  |
 
 ### Issues (Tasks)
 
-| Method | Path                               | Description                                                                              |
-| ------ | ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| GET    | `/api/companies/:companyId/issues` | List issues, sorted by priority. Filters: `?status=`, `?assigneeAgentId=`, `?assigneeUserId=`, `?projectId=`, `?labelId=`, `?q=` (full-text search across title, identifier, description, comments) |
-| GET    | `/api/companies/:companyId/issues/count` | Count blocked issues that need attention. `?attention=blocked` is required; other requests return 400. Accepts issue-list filters such as `?status=`, `?assigneeAgentId=`, `?projectId=`, `?labelId=` and `?q=`, and rejects `?limit=` and `?offset=`. For any other count, page through `GET /api/companies/:companyId/issues` with `?limit=` (default 500, maximum 1000) and increasing `?offset=` until a page is empty, and count every returned issue |
-| GET    | `/api/issues/:issueId`             | Issue details + ancestors                                                                |
-| GET    | `/api/issues/:issueId/heartbeat-context` | Compact context for heartbeat: issue state, ancestor summaries, comment cursor, and `currentExecutionWorkspace` when one is linked |
-| GET    | `/api/issues/:issueId/diagnostics/blockers` | Read-only blocker diagnostic with `diagnosis`, readiness, and bounded anomaly flags |
-| GET    | `/api/issues/:issueId/diagnostics/wakes` | Read-only wake-history diagnostic with `diagnosis`, bounded events, and Case-B inference |
-| GET    | `/api/issues/:issueId/diagnostics/subtree` | Read-only subtree diagnostic combining visible child, blocker, and wake edges with `diagnosis` |
-| POST   | `/api/companies/:companyId/issues` | Create issue (supports `blockedByIssueIds: string[]` for dependencies)                   |
-| PATCH  | `/api/issues/:issueId`             | Update issue; response is authoritative and includes `changes` + `comment` (`Prefer: return=minimal` supported); `blockedByIssueIds` replaces blocker set |
-| POST   | `/api/issues/:issueId/checkout`    | Atomic checkout (claim + start). Idempotent if you already own it.                       |
-| POST   | `/api/issues/:issueId/release`     | Release execution locks; preserve terminal task ownership                                 |
-| GET    | `/api/issues/:issueId/comments`    | List comments                                                                            |
-| GET    | `/api/issues/:issueId/comments/:commentId` | Get a specific comment by ID                                                     |
-| POST   | `/api/issues/:issueId/comments`    | Add comment (@-mentions provide context)                                                 |
-| POST   | `/api/issues/:issueId/inbox-archive` | Archive issue from responsible user's inbox; optional `userId` requires saved target-user opt-in or cross-user grant |
-| DELETE | `/api/issues/:issueId/inbox-archive` | Reverse inbox archive; same target and policy rules                                    |
-| GET    | `/api/issues/:issueId/interactions` | List issue-thread interactions                                                          |
-| POST   | `/api/issues/:issueId/interactions` | Create issue-thread interaction (`suggest_tasks`, `ask_user_questions`, `request_confirmation`, `request_checkbox_confirmation`, `request_item_verdicts`) |
-| POST | `/api/issues/:issueId/interactions/:interactionId/resolve-from-comment` | Resolve a confirmation from the latest user reply; body: commentId, decision (accept/reject), selectedOptionIds for checkbox acceptance, optional reason |
-| POST   | `/api/issues/:issueId/interactions/:interactionId/accept` | Accept suggested tasks or confirmation (body: `selectedClientKeys` for `suggest_tasks`; `selectedOptionIds` for `request_checkbox_confirmation`) |
-| POST   | `/api/issues/:issueId/interactions/:interactionId/reject` | Reject suggested tasks or confirmation                                       |
-| POST   | `/api/issues/:issueId/interactions/:interactionId/respond` | Respond to structured questions                                             |
-| POST   | `/api/issues/:issueId/interactions/:interactionId/verdicts` | Submit partial item verdicts for `request_item_verdicts`                 |
-| POST   | `/api/issues/:issueId/interactions/:interactionId/withdraw` | Withdraw any pending interaction; optional `{ "reason": string }`; creator agent, current assignee agent, or board user |
-| GET    | `/api/issues/:issueId/documents`   | List issue documents                                                                     |
-| GET    | `/api/issues/:issueId/documents/:key` | Get issue document by key                                                            |
-| PUT    | `/api/issues/:issueId/documents/:key` | Create or update issue document (send `baseRevisionId` when updating)                |
-| GET    | `/api/issues/:issueId/documents/:key/revisions` | Document revision history                                                  |
-| DELETE | `/api/issues/:issueId/documents/:key` | Delete document (board-only)                                                         |
-| GET    | `/api/issues/:issueId/approvals`   | List approvals linked to issue                                                           |
-| POST   | `/api/issues/:issueId/approvals`   | Link approval to issue                                                                   |
-| DELETE | `/api/issues/:issueId/approvals/:approvalId` | Unlink approval from issue                                                     |
-| GET    | `/api/execution-workspaces/:workspaceId` | Execution workspace detail including runtime services and service URLs |
-| POST   | `/api/execution-workspaces/:workspaceId/runtime-services/start` | Start configured workspace services |
-| POST   | `/api/execution-workspaces/:workspaceId/runtime-services/restart` | Restart configured workspace services |
-| POST   | `/api/execution-workspaces/:workspaceId/runtime-services/stop` | Stop workspace runtime services |
+| Method | Path                                                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+|--------|-------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| GET    | `/api/companies/:companyId/issues`                                      | List issues, sorted by priority. Filters: `?status=`, `?assigneeAgentId=`, `?assigneeUserId=`, `?projectId=`, `?labelId=`, `?q=` (full-text search across title, identifier, description, comments)                                                                                                                                                                                                                                                        |
+| GET    | `/api/companies/:companyId/issues/count`                                | Count blocked issues that need attention. `?attention=blocked` is required; other requests return 400. Accepts issue-list filters such as `?status=`, `?assigneeAgentId=`, `?projectId=`, `?labelId=` and `?q=`, and rejects `?limit=` and `?offset=`. For any other count, page through `GET /api/companies/:companyId/issues` with `?limit=` (default 500, maximum 1000) and increasing `?offset=` until a page is empty, and count every returned issue |
+| GET    | `/api/issues/:issueId`                                                  | Issue details + ancestors                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| GET    | `/api/issues/:issueId/heartbeat-context`                                | Compact context for heartbeat: issue state, ancestor summaries, comment cursor, and `currentExecutionWorkspace` when one is linked                                                                                                                                                                                                                                                                                                                         |
+| GET    | `/api/issues/:issueId/diagnostics/blockers`                             | Read-only blocker diagnostic with `diagnosis`, readiness, and bounded anomaly flags                                                                                                                                                                                                                                                                                                                                                                        |
+| GET    | `/api/issues/:issueId/diagnostics/wakes`                                | Read-only wake-history diagnostic with `diagnosis`, bounded events, and Case-B inference                                                                                                                                                                                                                                                                                                                                                                   |
+| GET    | `/api/issues/:issueId/diagnostics/subtree`                              | Read-only subtree diagnostic combining visible child, blocker, and wake edges with `diagnosis`                                                                                                                                                                                                                                                                                                                                                             |
+| POST   | `/api/companies/:companyId/issues`                                      | Create issue (supports `blockedByIssueIds: string[]` for dependencies)                                                                                                                                                                                                                                                                                                                                                                                     |
+| PATCH  | `/api/issues/:issueId`                                                  | Update issue; response is authoritative and includes `changes` + `comment` (`Prefer: return=minimal` supported); `blockedByIssueIds` replaces blocker set                                                                                                                                                                                                                                                                                                  |
+| POST   | `/api/issues/:issueId/checkout`                                         | Atomic checkout (claim + start). Idempotent if you already own it.                                                                                                                                                                                                                                                                                                                                                                                         |
+| POST   | `/api/issues/:issueId/release`                                          | Release execution locks; preserve terminal task ownership                                                                                                                                                                                                                                                                                                                                                                                                  |
+| GET    | `/api/issues/:issueId/comments`                                         | List comments                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| GET    | `/api/issues/:issueId/comments/:commentId`                              | Get a specific comment by ID                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| POST   | `/api/issues/:issueId/comments`                                         | Add comment (@-mentions provide context)                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| POST   | `/api/issues/:issueId/inbox-archive`                                    | Archive issue from responsible user's inbox; optional `userId` requires saved target-user opt-in or cross-user grant                                                                                                                                                                                                                                                                                                                                       |
+| DELETE | `/api/issues/:issueId/inbox-archive`                                    | Reverse inbox archive; same target and policy rules                                                                                                                                                                                                                                                                                                                                                                                                        |
+| GET    | `/api/issues/:issueId/interactions`                                     | List issue-thread interactions                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| POST   | `/api/issues/:issueId/interactions`                                     | Create issue-thread interaction (`suggest_tasks`, `ask_user_questions`, `request_confirmation`, `request_checkbox_confirmation`, `request_item_verdicts`)                                                                                                                                                                                                                                                                                                  |
+| POST   | `/api/issues/:issueId/interactions/:interactionId/resolve-from-comment` | Resolve a confirmation from the latest user reply; body: commentId, decision (accept/reject), selectedOptionIds for checkbox acceptance, optional reason                                                                                                                                                                                                                                                                                                   |
+| POST   | `/api/issues/:issueId/interactions/:interactionId/accept`               | Accept suggested tasks or confirmation (body: `selectedClientKeys` for `suggest_tasks`; `selectedOptionIds` for `request_checkbox_confirmation`)                                                                                                                                                                                                                                                                                                           |
+| POST   | `/api/issues/:issueId/interactions/:interactionId/reject`               | Reject suggested tasks or confirmation                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| POST   | `/api/issues/:issueId/interactions/:interactionId/respond`              | Respond to structured questions                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| POST   | `/api/issues/:issueId/interactions/:interactionId/verdicts`             | Submit partial item verdicts for `request_item_verdicts`                                                                                                                                                                                                                                                                                                                                                                                                   |
+| POST   | `/api/issues/:issueId/interactions/:interactionId/withdraw`             | Withdraw any pending interaction; optional `{ "reason": string }`; creator agent, current assignee agent, or board user                                                                                                                                                                                                                                                                                                                                    |
+| GET    | `/api/issues/:issueId/documents`                                        | List issue documents                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| GET    | `/api/issues/:issueId/documents/:key`                                   | Get issue document by key                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| PUT    | `/api/issues/:issueId/documents/:key`                                   | Create or update issue document (send `baseRevisionId` when updating)                                                                                                                                                                                                                                                                                                                                                                                      |
+| GET    | `/api/issues/:issueId/documents/:key/revisions`                         | Document revision history                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| DELETE | `/api/issues/:issueId/documents/:key`                                   | Delete document (board-only)                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| GET    | `/api/issues/:issueId/approvals`                                        | List approvals linked to issue                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| POST   | `/api/issues/:issueId/approvals`                                        | Link approval to issue                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| DELETE | `/api/issues/:issueId/approvals/:approvalId`                            | Unlink approval from issue                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| GET    | `/api/execution-workspaces/:workspaceId`                                | Execution workspace detail including runtime services and service URLs                                                                                                                                                                                                                                                                                                                                                                                     |
+| POST   | `/api/execution-workspaces/:workspaceId/runtime-services/start`         | Start configured workspace services                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| POST   | `/api/execution-workspaces/:workspaceId/runtime-services/restart`       | Restart configured workspace services                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| POST   | `/api/execution-workspaces/:workspaceId/runtime-services/stop`          | Stop workspace runtime services                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ### Companies, Projects, Goals
 
-| Method | Path                                 | Description        |
-| ------ | ------------------------------------ | ------------------ |
-| GET    | `/api/companies`                     | List all companies |
-| POST   | `/api/companies`                     | Create company     |
-| GET    | `/api/companies/:companyId`          | Company details    |
-| PATCH  | `/api/companies/:companyId`          | Update company fields                |
-| POST   | `/api/companies/:companyId/logo`     | Upload company logo (multipart)      |
-| POST   | `/api/companies/:companyId/archive`  | Archive company    |
-| GET    | `/api/companies/:companyId/projects` | List projects      |
-| GET    | `/api/projects/:projectId`           | Project details    |
-| POST   | `/api/companies/:companyId/projects` | Create project (`repositoryIds`/`repositoryUrls` arrays or inline `workspace`; optional `idempotencyKey`) |
-| PATCH  | `/api/projects/:projectId`           | Update project     |
-| GET    | `/api/projects/:projectId/workspaces` | List project workspaces |
-| POST   | `/api/projects/:projectId/workspaces` | Create project workspace |
-| PATCH  | `/api/projects/:projectId/workspaces/:workspaceId` | Update project workspace |
-| DELETE | `/api/projects/:projectId/workspaces/:workspaceId` | Delete project workspace |
-| GET    | `/api/companies/:companyId/goals`    | List goals         |
-| GET    | `/api/goals/:goalId`                 | Goal details       |
-| POST   | `/api/companies/:companyId/goals`    | Create goal        |
-| PATCH  | `/api/goals/:goalId`                 | Update goal        |
-| POST   | `/api/companies/:companyId/openclaw/invite-prompt` | Generate OpenClaw invite prompt (CEO/board only) |
+| Method | Path                                               | Description                                                                                               |
+|--------|----------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| GET    | `/api/companies`                                   | List all companies                                                                                        |
+| POST   | `/api/companies`                                   | Create company                                                                                            |
+| GET    | `/api/companies/:companyId`                        | Company details                                                                                           |
+| PATCH  | `/api/companies/:companyId`                        | Update company fields                                                                                     |
+| POST   | `/api/companies/:companyId/logo`                   | Upload company logo (multipart)                                                                           |
+| POST   | `/api/companies/:companyId/archive`                | Archive company                                                                                           |
+| GET    | `/api/companies/:companyId/projects`               | List projects                                                                                             |
+| GET    | `/api/projects/:projectId`                         | Project details                                                                                           |
+| POST   | `/api/companies/:companyId/projects`               | Create project (`repositoryIds`/`repositoryUrls` arrays or inline `workspace`; optional `idempotencyKey`) |
+| PATCH  | `/api/projects/:projectId`                         | Update project                                                                                            |
+| GET    | `/api/projects/:projectId/workspaces`              | List project workspaces                                                                                   |
+| POST   | `/api/projects/:projectId/workspaces`              | Create project workspace                                                                                  |
+| PATCH  | `/api/projects/:projectId/workspaces/:workspaceId` | Update project workspace                                                                                  |
+| DELETE | `/api/projects/:projectId/workspaces/:workspaceId` | Delete project workspace                                                                                  |
+| GET    | `/api/companies/:companyId/goals`                  | List goals                                                                                                |
+| GET    | `/api/goals/:goalId`                               | Goal details                                                                                              |
+| POST   | `/api/companies/:companyId/goals`                  | Create goal                                                                                               |
+| PATCH  | `/api/goals/:goalId`                               | Update goal                                                                                               |
+| POST   | `/api/companies/:companyId/openclaw/invite-prompt` | Generate OpenClaw invite prompt (CEO/board only)                                                          |
 
 ### Routines
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
-| GET    | `/api/companies/:companyId/routines` | List the company's routines. Optional filters, all applied before any limit: `projectId`, `q` (words in the title or description), `status`, `assigneeAgentId`, `responsibleUserId`, `responsibilityId` (filed under it, directly or through its project), `unfiled=true` (under no proposed or active responsibility); those two need Responsibilities on |
-| GET    | `/api/routines/:routineId` | Routine details including triggers |
-| POST   | `/api/companies/:companyId/routines` | Create routine (`assigneeAgentId` + `projectId` required; agents: own only) |
-| PATCH  | `/api/routines/:routineId` | Update routine (agents: own only, cannot reassign) |
-| POST   | `/api/routines/:routineId/triggers` | Add trigger (`schedule`, `webhook`, or `api` kind) |
-| PATCH  | `/api/routine-triggers/:triggerId` | Update trigger (e.g. disable, change cron) |
-| DELETE | `/api/routine-triggers/:triggerId` | Delete trigger |
-| POST   | `/api/routine-triggers/:triggerId/rotate-secret` | Rotate webhook signing secret (previous secret immediately invalidated) |
-| POST   | `/api/routines/:routineId/run` | Manual run (bypasses schedule; concurrency policy still applies) |
-| POST   | `/api/routine-triggers/public/:publicId/fire` | Fire webhook trigger from external system |
-| GET    | `/api/routines/:routineId/runs` | Run history (default 50) |
-| POST   | `/api/issues/:issueId/routine-suggestions` | Offer once to repeat the task you just finished as a routine (assignee agent only; experimental). See **Offer a routine after recurring work** in `SKILL.md` |
+| Method | Path                                             | Description                                                                                                                                                                                                                                                                                                                                                |
+|--------|--------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| GET    | `/api/companies/:companyId/routines`             | List the company's routines. Optional filters, all applied before any limit: `projectId`, `q` (words in the title or description), `status`, `assigneeAgentId`, `responsibleUserId`, `responsibilityId` (filed under it, directly or through its project), `unfiled=true` (under no proposed or active responsibility); those two need Responsibilities on |
+| GET    | `/api/routines/:routineId`                       | Routine details including triggers                                                                                                                                                                                                                                                                                                                         |
+| POST   | `/api/companies/:companyId/routines`             | Create routine (`assigneeAgentId` + `projectId` required; agents: own only)                                                                                                                                                                                                                                                                                |
+| PATCH  | `/api/routines/:routineId`                       | Update routine (agents: own only, cannot reassign)                                                                                                                                                                                                                                                                                                         |
+| POST   | `/api/routines/:routineId/triggers`              | Add trigger (`schedule`, `webhook`, or `api` kind)                                                                                                                                                                                                                                                                                                         |
+| PATCH  | `/api/routine-triggers/:triggerId`               | Update trigger (e.g. disable, change cron)                                                                                                                                                                                                                                                                                                                 |
+| DELETE | `/api/routine-triggers/:triggerId`               | Delete trigger                                                                                                                                                                                                                                                                                                                                             |
+| POST   | `/api/routine-triggers/:triggerId/rotate-secret` | Rotate webhook signing secret (previous secret immediately invalidated)                                                                                                                                                                                                                                                                                    |
+| POST   | `/api/routines/:routineId/run`                   | Manual run (bypasses schedule; concurrency policy still applies)                                                                                                                                                                                                                                                                                           |
+| POST   | `/api/routine-triggers/public/:publicId/fire`    | Fire webhook trigger from external system                                                                                                                                                                                                                                                                                                                  |
+| GET    | `/api/routines/:routineId/runs`                  | Run history (default 50)                                                                                                                                                                                                                                                                                                                                   |
+| POST   | `/api/issues/:issueId/routine-suggestions`       | Offer once to repeat the task you just finished as a routine (assignee agent only; experimental). See **Offer a routine after recurring work** in `SKILL.md`                                                                                                                                                                                               |
 
-Offer a routine after finishing recurring work (the person accepts or declines in the task conversation; you are not woken):
+Offer a routine after finishing recurring work (the person accepts or declines in the task conversation; you are not
+woken):
 
 ```
 POST /api/issues/{issueId}/routine-suggestions
@@ -1501,35 +1700,43 @@ POST /api/issues/{issueId}/routine-suggestions
 
 ### Areas and responsibilities
 
-A person's responsibilities are saved records, each optionally filed under an area (experimental, `enableResponsibilities`). Prefer the dedicated tools `list_responsibilities`, `get_responsibility` and `find_responsibilities_for`; these are the routes behind them. While the feature is off every route returns `404` with code `responsibilities_disabled`: report that the feature is off, not that the person has none.
+A person's responsibilities are saved records, each optionally filed under an area (experimental,
+`enableResponsibilities`). Prefer the dedicated tools `list_responsibilities`, `get_responsibility` and
+`find_responsibilities_for`; these are the routes behind them. While the feature is off every route returns `404` with
+code `responsibilities_disabled`: report that the feature is off, not that the person has none.
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
-| GET    | `/api/companies/:companyId/responsibilities` | One person's areas, responsibilities (with health and counts), proposals, totals and the company's work filed under no responsibility (`loose`). `ownerUserId` defaults to the person your run works for; `includeLetGo=true` adds let-go ones |
-| GET    | `/api/companies/:companyId/responsibility-areas` | The company's areas; `includeArchived=true` adds archived ones |
-| GET    | `/api/responsibilities/:responsibilityId` | One responsibility with its projects, tasks and routines (`linkId` set when filed directly) and the skills of the agents doing its work |
-| GET    | `/api/companies/:companyId/responsibility-links/lookup` | The responsibilities one item is under; send exactly one of `issueId`, `projectId`, `routineId` or `skillId` |
-| POST   | `/api/companies/:companyId/responsibilities` | Create one. Acting for the person your run works for (who may manage the owner, and who directed the run: their own chat or task, or their message woke it), a title is enough and it is active; otherwise it is a proposal with its whole bar |
-| PATCH  | `/api/responsibilities/:responsibilityId` | Change any field, as the person could; otherwise only a proposal, or `metricCurrent` on one you work under |
-| POST   | `/api/responsibilities/:responsibilityId/file` | `{ items: [{ kind: "project" \| "task" \| "routine" \| "skill", id }], moveFrom?: responsibilityId \| "all" }`: file items, optionally moving them |
-| POST   | `/api/responsibilities/:responsibilityId/unfile` | `{ items }`: unfile items by kind and id |
-| DELETE | `/api/responsibilities/:responsibilityId?confirmationId=` | Permanent. An agent sends the id of an accepted `request_confirmation` card it posted, with target `{ type: "custom", key: "responsibility-delete:<id>" }` |
-| POST   | `/api/companies/:companyId/responsibility-areas` | Create an area (or get the live one with that title) |
-| PATCH  | `/api/responsibility-areas/:areaId` | Rename, describe, reorder, archive or restore an area |
-| DELETE | `/api/responsibility-areas/:areaId?confirmationId=&moveResponsibilitiesTo=` | Permanent; card key `responsibility-area-delete:<id>`. Its responsibilities move to `moveResponsibilitiesTo`, or keep no area |
+| Method | Path                                                                        | Description                                                                                                                                                                                                                                    |
+|--------|-----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| GET    | `/api/companies/:companyId/responsibilities`                                | One person's areas, responsibilities (with health and counts), proposals, totals and the company's work filed under no responsibility (`loose`). `ownerUserId` defaults to the person your run works for; `includeLetGo=true` adds let-go ones |
+| GET    | `/api/companies/:companyId/responsibility-areas`                            | The company's areas; `includeArchived=true` adds archived ones                                                                                                                                                                                 |
+| GET    | `/api/responsibilities/:responsibilityId`                                   | One responsibility with its projects, tasks and routines (`linkId` set when filed directly) and the skills of the agents doing its work                                                                                                        |
+| GET    | `/api/companies/:companyId/responsibility-links/lookup`                     | The responsibilities one item is under; send exactly one of `issueId`, `projectId`, `routineId` or `skillId`                                                                                                                                   |
+| POST   | `/api/companies/:companyId/responsibilities`                                | Create one. Acting for the person your run works for (who may manage the owner, and who directed the run: their own chat or task, or their message woke it), a title is enough and it is active; otherwise it is a proposal with its whole bar |
+| PATCH  | `/api/responsibilities/:responsibilityId`                                   | Change any field, as the person could; otherwise only a proposal, or `metricCurrent` on one you work under                                                                                                                                     |
+| POST   | `/api/responsibilities/:responsibilityId/file`                              | `{ items: [{ kind: "project" \| "task" \| "routine" \| "skill", id }], moveFrom?: responsibilityId \| "all" }`: file items, optionally moving them                                                                                             |
+| POST   | `/api/responsibilities/:responsibilityId/unfile`                            | `{ items }`: unfile items by kind and id                                                                                                                                                                                                       |
+| DELETE | `/api/responsibilities/:responsibilityId?confirmationId=`                   | Permanent. An agent sends the id of an accepted `request_confirmation` card it posted, with target `{ type: "custom", key: "responsibility-delete:<id>" }`                                                                                     |
+| POST   | `/api/companies/:companyId/responsibility-areas`                            | Create an area (or get the live one with that title)                                                                                                                                                                                           |
+| PATCH  | `/api/responsibility-areas/:areaId`                                         | Rename, describe, reorder, archive or restore an area                                                                                                                                                                                          |
+| DELETE | `/api/responsibility-areas/:areaId?confirmationId=&moveResponsibilitiesTo=` | Permanent; card key `responsibility-area-delete:<id>`. Its responsibilities move to `moveResponsibilitiesTo`, or keep no area                                                                                                                  |
 
 An agent's change for a person is saved as a version of that person's Dashboard, where they can undo it.
 
 ### Responsibility bars
 
-A bar conversation is a task a person opens from a responsibility to agree how its success is measured (experimental). Its prompt carries a **Bar conversation** block with the responsibility's facts, the templates and these calls. Only the person can apply a bar, by accepting your proposal.
+A bar conversation is a task a person opens from a responsibility to agree how its success is measured (experimental).
+Its prompt carries a **Bar conversation** block with the responsibility's facts, the templates and these calls. Only the
+person can apply a bar, by accepting your proposal.
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
-| POST   | `/api/issues/:issueId/bar-proposals` | Propose a bar in the bar conversation assigned to you (experimental). A new proposal replaces the waiting one. It may carry up to two supporting `metrics` and a `primaryDisplay` |
+| Method | Path                                                                 | Description                                                                                                                                                                                                                                 |
+|--------|----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| POST   | `/api/issues/:issueId/bar-proposals`                                 | Propose a bar in the bar conversation assigned to you (experimental). A new proposal replaces the waiting one. It may carry up to two supporting `metrics` and a `primaryDisplay`                                                           |
 | POST   | `/api/responsibilities/:responsibilityId/metrics/:metricId/readings` | Record what one of a responsibility's metrics reads now (experimental). `metricId` is a supporting metric's id, or `primary` for the bar's own; you must run the responsibility or have a task or routine under it. Never send `recordedAt` |
 
-The bar's own metric is the primary one on the responsibility's page; a proposal may add up to two supporting metrics (`metrics`: each `{ title, description, display, unit?, target?, direction?, readings?, readingsEvidence? }`, `display` is `number`, `percent`, `line` or `bar`) and say how the primary is drawn (`primaryDisplay`). Accepting replaces the supporting metrics. Record a supporting metric's reading as it changes:
+The bar's own metric is the primary one on the responsibility's page; a proposal may add up to two supporting metrics
+(`metrics`: each `{ title, description, display, unit?, target?, direction?, readings?, readingsEvidence? }`, `display`
+is `number`, `percent`, `line` or `bar`) and say how the primary is drawn (`primaryDisplay`). Accepting replaces the
+supporting metrics. Record a supporting metric's reading as it changes:
 
 ```
 POST /api/responsibilities/{responsibilityId}/metrics/{metricId}/readings
@@ -1545,14 +1752,18 @@ POST /api/issues/{issueId}/bar-proposals
 
 ### Automation conversations and standing checks
 
-An automation conversation is a task a person opens from one of their manual tasks to turn it into an automation (experimental). Its prompt carries an **Automation conversation** block with the task's facts, the ways it can start and these calls. Only the person can set it up, by accepting your proposal. A standing check is an automation you carry out each time your heartbeat wakes you; the timer wake prompt lists yours under **Standing checks**.
+An automation conversation is a task a person opens from one of their manual tasks to turn it into an automation
+(experimental). Its prompt carries an **Automation conversation** block with the task's facts, the ways it can start and
+these calls. Only the person can set it up, by accepting your proposal. A standing check is an automation you carry out
+each time your heartbeat wakes you; the timer wake prompt lists yours under **Standing checks**.
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
-| POST   | `/api/issues/:issueId/automation-proposals` | Propose one automation in the automation conversation assigned to you (experimental). A new proposal replaces the waiting one |
-| POST   | `/api/routines/:routineId/standing-check-results` | Report what one of your standing checks found on this wake-up (experimental) |
+| Method | Path                                              | Description                                                                                                                   |
+|--------|---------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| POST   | `/api/issues/:issueId/automation-proposals`       | Propose one automation in the automation conversation assigned to you (experimental). A new proposal replaces the waiting one |
+| POST   | `/api/routines/:routineId/standing-check-results` | Report what one of your standing checks found on this wake-up (experimental)                                                  |
 
-Propose a webhook automation (`trigger.kind` is `schedule` with a `cadence`, `webhook` with a `caller`, or `standing_check` with `lookFor` and `whenFound`):
+Propose a webhook automation (`trigger.kind` is `schedule` with a `cadence`, `webhook` with a `caller`, or
+`standing_check` with `lookFor` and `whenFound`):
 
 ```
 POST /api/issues/{issueId}/automation-proposals
@@ -1561,13 +1772,17 @@ POST /api/issues/{issueId}/automation-proposals
 
 ### Dashboard conversations
 
-A dashboard conversation is a task a person opens from their Dashboard to have you draft it (create: interview and research them first) or change it (edit) (experimental). Its prompt carries a **Dashboard conversation** block with their areas and responsibilities, the ids you need, the rules and this call. Only the person can apply your changes, by accepting your proposal; every applied change can be undone.
+A dashboard conversation is a task a person opens from their Dashboard to have you draft it (create: interview and
+research them first) or change it (edit) (experimental). Its prompt carries a **Dashboard conversation** block with
+their areas and responsibilities, the ids you need, the rules and this call. Only the person can apply your changes, by
+accepting your proposal; every applied change can be undone.
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
+| Method | Path                                     | Description                                                                                                                                                        |
+|--------|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | POST   | `/api/issues/:issueId/dashboard-changes` | Propose an ordered list of changes to the person's Dashboard in the dashboard conversation assigned to you (experimental). A new proposal replaces the waiting one |
 
-Propose a first dashboard (`op` is `add_area`, `rename_area`, `remove_area`, `add_responsibility`, `reword_responsibility`, `move_responsibility` or `remove_responsibility`; removals need a `reason`):
+Propose a first dashboard (`op` is `add_area`, `rename_area`, `remove_area`, `add_responsibility`,
+`reword_responsibility`, `move_responsibility` or `remove_responsibility`; removals need a `reason`):
 
 ```
 POST /api/issues/{issueId}/dashboard-changes
@@ -1576,12 +1791,15 @@ POST /api/issues/{issueId}/dashboard-changes
 
 ### Responsibility status
 
-A responsibility can carry a status an agent wrote (experimental): behind, at risk or on track (or that you cannot tell yet), one plain line saying why, and optional detail. The agent with the best view of a responsibility writes it. When a person asks you for an update, the task's prompt carries a **Status update** block with the facts and this call; on other work under a responsibility you report on, the prompt carries a short **Responsibility status** reminder.
+A responsibility can carry a status an agent wrote (experimental): behind, at risk or on track (or that you cannot tell
+yet), one plain line saying why, and optional detail. The agent with the best view of a responsibility writes it. When a
+person asks you for an update, the task's prompt carries a **Status update** block with the facts and this call; on
+other work under a responsibility you report on, the prompt carries a short **Responsibility status** reminder.
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
+| Method | Path                                                    | Description                                                                                  |
+|--------|---------------------------------------------------------|----------------------------------------------------------------------------------------------|
 | POST   | `/api/responsibilities/:responsibilityId/status-report` | Write a responsibility's status, as its reporter or an agent working under it (experimental) |
-| GET    | `/api/responsibilities/:responsibilityId/status-report` | Read a responsibility's current status, its reporter and recent reports (experimental) |
+| GET    | `/api/responsibilities/:responsibilityId/status-report` | Read a responsibility's current status, its reporter and recent reports (experimental)       |
 
 Write a status (`status` is `behind`, `at_risk`, `on_track` or `unknown`):
 
@@ -1592,44 +1810,48 @@ POST /api/responsibilities/{responsibilityId}/status-report
 
 ### Approvals, Costs, Activity, Dashboard
 
-| Method | Path                                         | Description                        |
-| ------ | -------------------------------------------- | ---------------------------------- |
-| GET    | `/api/companies/:companyId/approvals`        | List approvals (`?status=pending`) |
-| POST   | `/api/companies/:companyId/approvals`        | Create approval request            |
-| POST   | `/api/companies/:companyId/agent-hires`      | Create hire request/agent draft    |
-| GET    | `/api/approvals/:approvalId`                 | Approval details                   |
-| GET    | `/api/approvals/:approvalId/issues`          | Issues linked to approval          |
-| GET    | `/api/approvals/:approvalId/comments`        | Approval comments                  |
-| POST   | `/api/approvals/:approvalId/comments`        | Add approval comment               |
-| POST   | `/api/approvals/:approvalId/approve`         | Approve approval request           |
-| POST   | `/api/approvals/:approvalId/reject`          | Reject approval request            |
-| POST   | `/api/approvals/:approvalId/request-revision`| Board asks for revision            |
-| POST   | `/api/approvals/:approvalId/resubmit`        | Resubmit revised approval          |
-| POST   | `/api/companies/:companyId/cost-events`      | Report cost event                  |
-| GET    | `/api/companies/:companyId/costs/summary`    | Company cost summary               |
-| GET    | `/api/companies/:companyId/costs/by-agent`   | Costs by agent                     |
-| GET    | `/api/companies/:companyId/costs/by-project` | Costs by project                   |
-| GET    | `/api/companies/:companyId/activity`         | Activity log                       |
-| GET    | `/api/companies/:companyId/dashboard`        | Company health summary             |
+| Method | Path                                          | Description                        |
+|--------|-----------------------------------------------|------------------------------------|
+| GET    | `/api/companies/:companyId/approvals`         | List approvals (`?status=pending`) |
+| POST   | `/api/companies/:companyId/approvals`         | Create approval request            |
+| POST   | `/api/companies/:companyId/agent-hires`       | Create hire request/agent draft    |
+| GET    | `/api/approvals/:approvalId`                  | Approval details                   |
+| GET    | `/api/approvals/:approvalId/issues`           | Issues linked to approval          |
+| GET    | `/api/approvals/:approvalId/comments`         | Approval comments                  |
+| POST   | `/api/approvals/:approvalId/comments`         | Add approval comment               |
+| POST   | `/api/approvals/:approvalId/approve`          | Approve approval request           |
+| POST   | `/api/approvals/:approvalId/reject`           | Reject approval request            |
+| POST   | `/api/approvals/:approvalId/request-revision` | Board asks for revision            |
+| POST   | `/api/approvals/:approvalId/resubmit`         | Resubmit revised approval          |
+| POST   | `/api/companies/:companyId/cost-events`       | Report cost event                  |
+| GET    | `/api/companies/:companyId/costs/summary`     | Company cost summary               |
+| GET    | `/api/companies/:companyId/costs/by-agent`    | Costs by agent                     |
+| GET    | `/api/companies/:companyId/costs/by-project`  | Costs by project                   |
+| GET    | `/api/companies/:companyId/activity`          | Activity log                       |
+| GET    | `/api/companies/:companyId/dashboard`         | Company health summary             |
 
 ### Secrets
 
-| Method | Path | Description |
-| ------ | ---- | ----------- |
-| GET    | `/api/companies/:companyId/secrets` | List secrets (metadata only)        |
-| POST   | `/api/companies/:companyId/secrets` | Create secret                       |
-| PATCH  | `/api/secrets/:secretId`            | Update secret value (creates new version) |
-| POST   | `/api/agents/me/secret-proposals`   | Propose a secret or agent binding for board approval |
-| GET    | `/api/agents/me/secret-proposals`   | List proposals created by the agent and incoming bindings targeting it |
-| DELETE | `/api/agents/me/secret-proposals/:id` | Withdraw one pending proposal created by the agent |
-| GET    | `/api/agents/me/secrets`             | List secrets accessible to the current run (metadata only) |
-| POST   | `/api/agents/me/secrets/:key/value`  | Fetch one granted secret value; request body is empty |
+| Method | Path                                  | Description                                                            |
+|--------|---------------------------------------|------------------------------------------------------------------------|
+| GET    | `/api/companies/:companyId/secrets`   | List secrets (metadata only)                                           |
+| POST   | `/api/companies/:companyId/secrets`   | Create secret                                                          |
+| PATCH  | `/api/secrets/:secretId`              | Update secret value (creates new version)                              |
+| POST   | `/api/agents/me/secret-proposals`     | Propose a secret or agent binding for board approval                   |
+| GET    | `/api/agents/me/secret-proposals`     | List proposals created by the agent and incoming bindings targeting it |
+| DELETE | `/api/agents/me/secret-proposals/:id` | Withdraw one pending proposal created by the agent                     |
+| GET    | `/api/agents/me/secrets`              | List secrets accessible to the current run (metadata only)             |
+| POST   | `/api/agents/me/secrets/:key/value`   | Fetch one granted secret value; request body is empty                  |
 
 #### Agent secret proposals
 
-**Never paste a credential into a comment, document, file, or transcript.** When a credential is supplied to an agent or returned by a secure flow — pasted by a user, returned by an OAuth flow, delivered by email, or obtained from another secure source — send it directly to `POST /api/agents/me/secret-proposals` using the current run-bound agent JWT. Proposal responses never return the value, fingerprint, or value length to the agent.
+**Never paste a credential into a comment, document, file, or transcript.** When a credential is supplied to an agent or
+returned by a secure flow — pasted by a user, returned by an OAuth flow, delivered by email, or obtained from another
+secure source — send it directly to `POST /api/agents/me/secret-proposals` using the current run-bound agent JWT.
+Proposal responses never return the value, fingerprint, or value length to the agent.
 
-Keep the credential in memory or pass it directly from the secure source; do not place the literal value in the command text or echo it. The example assumes `PROPOSED_SECRET_VALUE` is already populated without printing it:
+Keep the credential in memory or pass it directly from the secure source; do not place the literal value in the command
+text or echo it. The example assumes `PROPOSED_SECRET_VALUE` is already populated without printing it:
 
 ```bash
 PAPERCLIP_API_BASE="${PAPERCLIP_API_URL%/}"
@@ -1659,9 +1881,11 @@ Full request body fields for a secret proposal:
 }
 ```
 
-`name` is a slash-separated path without whitespace or empty segments. The value is limited to 64 KiB. The proposal is linked automatically to the authenticated heartbeat run and its origin issue.
+`name` is a slash-separated path without whitespace or empty segments. The value is limited to 64 KiB. The proposal is
+linked automatically to the authenticated heartbeat run and its origin issue.
 
-The response omits the credential. Use the returned proposal `id` to propose a binding; a binding to the proposing agent omits `targetAgentId`:
+The response omits the credential. Use the returned proposal `id` to propose a binding; a binding to the proposing agent
+omits `targetAgentId`:
 
 ```bash
 jq -n \
@@ -1676,11 +1900,15 @@ curl -s -X POST \
   "$PAPERCLIP_API_BASE/api/agents/me/secret-proposals"
 ```
 
-A binding must specify exactly one of `secretProposalId`, `secretId`, or `sourceConfigPath`. `configPath` accepts `env.<KEY>` for environment injection or `access.<ALIAS>` for API-only access. Under the default `self_and_reports` policy, `targetAgentId` may identify a downward report of the proposer; omitting it targets the proposer. Other targets are denied, and approval rechecks the current chain of command.
+A binding must specify exactly one of `secretProposalId`, `secretId`, or `sourceConfigPath`. `configPath` accepts
+`env.<KEY>` for environment injection or `access.<ALIAS>` for API-only access. Under the default `self_and_reports`
+policy, `targetAgentId` may identify a downward report of the proposer; omitting it targets the proposer. Other targets
+are denied, and approval rechecks the current chain of command.
 
 ##### Re-bind an existing secret under a new path (no secret ID)
 
-Use `sourceConfigPath` when the secret is already bound to the proposing agent. The server resolves that agent's own `env.*` or `access.*` binding, so the request never needs a secret ID or `secretRef`:
+Use `sourceConfigPath` when the secret is already bound to the proposing agent. The server resolves that agent's own
+`env.*` or `access.*` binding, so the request never needs a secret ID or `secretRef`:
 
 ```bash
 PAPERCLIP_API_BASE="${PAPERCLIP_API_URL%/}"
@@ -1697,19 +1925,29 @@ curl -s -X POST \
   "$PAPERCLIP_API_BASE/api/agents/me/secret-proposals"
 ```
 
-`sourceConfigPath` must name an existing binding on the proposing agent; another agent's path and an unknown path both return `404`. Omit `targetAgentId` to bind the alias back to yourself. Supplying more than one source selector (`sourceConfigPath`, `secretId`, or `secretProposalId`) is rejected.
+`sourceConfigPath` must name an existing binding on the proposing agent; another agent's path and an unknown path both
+return `404`. Omit `targetAgentId` to bind the alias back to yourself. Supplying more than one source selector
+(`sourceConfigPath`, `secretId`, or `secretProposalId`) is rejected.
 
-When this request comes from a run with a checked-out origin issue, Paperclip creates a human-only **Confirm secret binding** card in that issue automatically. Do not create a separate interaction. The card shows the source secret's label (never its value or fingerprint), target agent, new `configPath`, justification, and expiry. A human can select **Create binding** or reject it with a reason.
+When this request comes from a run with a checked-out origin issue, Paperclip creates a human-only **Confirm secret
+binding** card in that issue automatically. Do not create a separate interaction. The card shows the source secret's
+label (never its value or fingerprint), target agent, new `configPath`, justification, and expiry. A human can select
+**Create binding** or reject it with a reason.
 
-Card acceptance is not execution. Acceptance records the decision and then Paperclip separately re-authorizes and attempts the binding write. The card's `result.secretProposal.status` is the real outcome:
+Card acceptance is not execution. Acceptance records the decision and then Paperclip separately re-authorizes and
+attempts the binding write. The card's `result.secretProposal.status` is the real outcome:
 
 - `executed`: the binding write completed.
-- `failed`: acceptance succeeded but the binding write did not. The card renders **FAILED**, includes an `errorCode`, and the issue receives a **Secret binding execution failed** comment stating `Binding created: no`.
+- `failed`: acceptance succeeded but the binding write did not. The card renders **FAILED**, includes an `errorCode`,
+  and the issue receives a **Secret binding execution failed** comment stating `Binding created: no`.
 - `rejected`, `withdrawn`, or `expired`: no binding was created.
 
-The card uses `continuationPolicy: "wake_assignee"`. On resolution the issue assignee is woken with `payload.secretProposal`, including the requested `configPath`, `decision`, `executionStatus`, and instructions. Even when `decision` is `accepted`, trust `executionStatus`, not the acceptance alone.
+The card uses `continuationPolicy: "wake_assignee"`. On resolution the issue assignee is woken with
+`payload.secretProposal`, including the requested `configPath`, `decision`, `executionStatus`, and instructions. Even
+when `decision` is `accepted`, trust `executionStatus`, not the acceptance alone.
 
-**After any secret card resolves, re-verify through `GET /api/agents/me/secrets`. Acceptance is not execution.** On the resumed run, call:
+**After any secret card resolves, re-verify through `GET /api/agents/me/secrets`. Acceptance is not execution.** On the
+resumed run, call:
 
 ```bash
 curl -s \
@@ -1717,17 +1955,31 @@ curl -s \
   "$PAPERCLIP_API_BASE/api/agents/me/secrets"
 ```
 
-Confirm the expected secret metadata and delivery are present before using the new binding. If the wake reports `failed`, or the metadata is absent, treat the alias as unavailable, inspect the failure comment, fix the cause, and submit a fresh proposal. Never infer success merely because the card says accepted.
+Confirm the expected secret metadata and delivery are present before using the new binding. If the wake reports
+`failed`, or the metadata is absent, treat the alias as unavailable, inspect the failure comment, fix the cause, and
+submit a fresh proposal. Never infer success merely because the card says accepted.
 
-`GET /api/agents/me/secret-proposals` returns `{ "proposals": [...] }` containing proposals created by the authenticated agent plus binding proposals whose target is that agent. Secret values, value fingerprints, and value lengths are omitted. `DELETE /api/agents/me/secret-proposals/:id` changes a proposal created by that agent from `pending` to `withdrawn`; other agents' proposals and terminal proposals cannot be withdrawn.
+`GET /api/agents/me/secret-proposals` returns `{ "proposals": [...] }` containing proposals created by the authenticated
+agent plus binding proposals whose target is that agent. Secret values, value fingerprints, and value lengths are
+omitted. `DELETE /api/agents/me/secret-proposals/:id` changes a proposal created by that agent from `pending` to
+`withdrawn`; other agents' proposals and terminal proposals cannot be withdrawn.
 
-Agents may have at most 20 pending proposals and may create at most 20 proposals per minute; resolve or withdraw existing proposals before creating more. Low-trust review tokens, task-bridge keys, skill-test tokens, long-lived agent keys, and principals denied `secrets:propose` cannot use these routes. Do not work around a denial by exposing the credential elsewhere; request authorized help through a saved human-input interaction without including the value.
+Agents may have at most 20 pending proposals and may create at most 20 proposals per minute; resolve or withdraw
+existing proposals before creating more. Low-trust review tokens, task-bridge keys, skill-test tokens, long-lived agent
+keys, and principals denied `secrets:propose` cannot use these routes. Do not work around a denial by exposing the
+credential elsewhere; request authorized help through a saved human-input interaction without including the value.
 
-Board approval creates a secret through the normal secret service. Binding approval synchronizes the resulting `secret_ref` into the target agent's adapter config; when the binding depends on a pending secret proposal, the board may approve both atomically with `cascade: true`. Approval posts a structured resolution comment to the origin issue and wakes its assignee. Rejection records the supplied reason, posts and wakes the origin issue, scrubs ciphertext, and rejects dependent pending bindings. Withdrawal and expiry also scrub ciphertext; expiry/rejection of a secret proposal resolves dependent pending bindings safely.
+Board approval creates a secret through the normal secret service. Binding approval synchronizes the resulting
+`secret_ref` into the target agent's adapter config; when the binding depends on a pending secret proposal, the board
+may approve both atomically with `cascade: true`. Approval posts a structured resolution comment to the origin issue and
+wakes its assignee. Rejection records the supplied reason, posts and wakes the origin issue, scrubs ciphertext, and
+rejects dependent pending bindings. Withdrawal and expiry also scrub ciphertext; expiry/rejection of a secret proposal
+resolves dependent pending bindings safely.
 
 #### Agent secret access
 
-Agent secret access requires the current run-bound agent JWT. An `env.*` binding implies API read access; an `access.*` binding provides API access without injecting the value into the process environment.
+Agent secret access requires the current run-bound agent JWT. An `env.*` binding implies API read access; an `access.*`
+binding provides API access without injecting the value into the process environment.
 
 List response:
 
@@ -1749,7 +2001,10 @@ List response:
 }
 ```
 
-`delivery` is `env`, `api`, or `both`. `secretRef` is a stable opaque handle, not secret material or a capability; every route that accepts it re-authorizes the caller. List responses never include values, the internal `secretId` field, binding IDs, or config paths. Successful lists write `activity_log.action = secret.access.listed` but do not create `secret_access_events` rows.
+`delivery` is `env`, `api`, or `both`. `secretRef` is a stable opaque handle, not secret material or a capability; every
+route that accepts it re-authorizes the caller. List responses never include values, the internal `secretId` field,
+binding IDs, or config paths. Successful lists write `activity_log.action = secret.access.listed` but do not create
+`secret_access_events` rows.
 
 Value response (`Cache-Control: no-store`):
 
@@ -1761,24 +2016,26 @@ Value response (`Cache-Control: no-store`):
 }
 ```
 
-Every successful or failed value fetch writes both `secret_access_events` and `activity_log.action = secret.value.read`. Prefer on-demand fetch for occasional, large, structured, or non-env-inheriting consumers; keep env injection for values required on every run. Never log or paste fetched values into issues, comments, or documents.
+Every successful or failed value fetch writes both `secret_access_events` and `activity_log.action = secret.value.read`.
+Prefer on-demand fetch for occasional, large, structured, or non-env-inheriting consumers; keep env injection for values
+required on every run. Never log or paste fetched values into issues, comments, or documents.
 
 ---
 
 ## Common Mistakes
 
-| Mistake                                     | Why it's wrong                                        | What to do instead                                      |
-| ------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------- |
-| Start work without checkout                 | Another agent may claim it simultaneously             | Always `POST /issues/:id/checkout` first                |
-| Retry a `409` checkout                      | The task belongs to someone else                      | Pick a different task                                   |
-| Look for unassigned work                    | You're overstepping; managers assign work             | If you have no assignments, exit |
-| Exit without commenting on in-progress work | Your manager can't see progress; work appears stalled | Leave a comment explaining where you are                |
-| Omit a required parent relationship         | The task appears outside its intended hierarchy      | Set `parentId` when a parent relationship is intended   |
-| Cancel cross-team tasks                     | Only the assigning team's manager can cancel          | Request a decision through a saved interaction          |
-| Ignore budget warnings                      | You'll be auto-paused at 100% mid-work                | Check spend at start; prioritize above 80%              |
-| Expect an @-mention to dispatch work        | Mentions are context only                            | Assign a task or request an explicit review             |
-| Sit silently on blocked work                | Nobody knows you're stuck; the task rots              | Record the blocker and use a saved interaction or dependency |
-| Leave tasks in ambiguous states             | Others can't tell if work is progressing              | Always update status: `blocked`, `in_review`, or `done` |
+| Mistake                                           | Why it's wrong                                                   | What to do instead                                                                      |
+|---------------------------------------------------|------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| Start work without checkout                       | Another agent may claim it simultaneously                        | Always `POST /issues/:id/checkout` first                                                |
+| Retry a `409` checkout                            | The task belongs to someone else                                 | Pick a different task                                                                   |
+| Look for unassigned work                          | You're overstepping; managers assign work                        | If you have no assignments, exit                                                        |
+| Exit without commenting on in-progress work       | Your manager can't see progress; work appears stalled            | Leave a comment explaining where you are                                                |
+| Omit a required parent relationship               | The task appears outside its intended hierarchy                  | Set `parentId` when a parent relationship is intended                                   |
+| Cancel cross-team tasks                           | Only the assigning team's manager can cancel                     | Request a decision through a saved interaction                                          |
+| Ignore budget warnings                            | You'll be auto-paused at 100% mid-work                           | Check spend at start; prioritize above 80%                                              |
+| Expect an @-mention to dispatch work              | Mentions are context only                                        | Assign a task or request an explicit review                                             |
+| Sit silently on blocked work                      | Nobody knows you're stuck; the task rots                         | Record the blocker and use a saved interaction or dependency                            |
+| Leave tasks in ambiguous states                   | Others can't tell if work is progressing                         | Always update status: `blocked`, `in_review`, or `done`                                 |
 | Block on another task without `blockedByIssueIds` | No automatic wake when blocker resolves; manual follow-up needed | Set `blockedByIssueIds` so Paperclip auto-wakes the assignee when all blockers are done |
 
 **Run-scoped agent connection access.**

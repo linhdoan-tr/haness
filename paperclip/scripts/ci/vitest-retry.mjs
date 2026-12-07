@@ -11,23 +11,23 @@ export const prWorkflowName = "PR";
 export const prDefaultVitestRetry = 1;
 
 export function vitestRetryCount(env = process.env) {
-  const configured = env[vitestRetryEnvName]?.trim();
-  if (configured) {
-    const parsed = Number(configured);
-    if (!Number.isInteger(parsed) || parsed < 0) {
-      throw new Error(`${vitestRetryEnvName} must be a non-negative integer. Received "${configured}".`);
+    const configured = env[vitestRetryEnvName]?.trim();
+    if (configured) {
+        const parsed = Number(configured);
+        if (!Number.isInteger(parsed) || parsed < 0) {
+            throw new Error(`${vitestRetryEnvName} must be a non-negative integer. Received "${configured}".`);
+        }
+        return parsed;
     }
-    return parsed;
-  }
-  return env.GITHUB_ACTIONS === "true" && env.GITHUB_WORKFLOW === prWorkflowName ? prDefaultVitestRetry : 0;
+    return env.GITHUB_ACTIONS === "true" && env.GITHUB_WORKFLOW === prWorkflowName ? prDefaultVitestRetry : 0;
 }
 
 export function vitestRetryArgs(env = process.env) {
-  const count = vitestRetryCount(env);
-  return count > 0 ? [`--retry=${count}`] : [];
+    const count = vitestRetryCount(env);
+    return count > 0 ? [`--retry=${count}`] : [];
 }
 
 // Report retried passes in any GitHub Actions job, and wherever retry is on.
 export function retryReporterEnabled(env = process.env) {
-  return env.GITHUB_ACTIONS === "true" || vitestRetryCount(env) > 0;
+    return env.GITHUB_ACTIONS === "true" || vitestRetryCount(env) > 0;
 }

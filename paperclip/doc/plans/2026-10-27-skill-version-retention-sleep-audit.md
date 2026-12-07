@@ -47,18 +47,18 @@ recovery of that scheduling state.
 
 ## Producer audit
 
-| State change | Owning boundary to use |
-| --- | --- |
-| Materialization success or interrupted staging | `runVersionSnapshotFlight` completion, including failure |
-| Reuse of a materialized version | `touchSkillVersionCache` atomic marker replacement |
-| New version/current/newest selection | `companySkillService.createVersion` inside its caller-owned or local transaction |
-| Failed fork cleanup and skill deletion | Existing company-skill deletion transactions |
-| Agent pin edit, hire approval replay, setup completion | Existing agent-configuration and hire transaction hooks |
-| Agent/company deletion | Existing instruction-collection invalidation before cascades |
-| Legacy/native run terminalization | Existing instruction-collection producer fanout; see slice 42 audit |
-| Native finalization ownership/phase | Existing finalization notification boundary |
-| Environment cleanup/export settlement | Existing native-environment-settlement and retained-session notification boundaries; reused-task prior-owner retirement uses `writeEnvironmentCleanup` |
-| Terminal controller lease expiry | Saved lease deadline; no write is required at expiration |
+| State change                                           | Owning boundary to use                                                                                                                                 |
+|--------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Materialization success or interrupted staging         | `runVersionSnapshotFlight` completion, including failure                                                                                               |
+| Reuse of a materialized version                        | `touchSkillVersionCache` atomic marker replacement                                                                                                     |
+| New version/current/newest selection                   | `companySkillService.createVersion` inside its caller-owned or local transaction                                                                       |
+| Failed fork cleanup and skill deletion                 | Existing company-skill deletion transactions                                                                                                           |
+| Agent pin edit, hire approval replay, setup completion | Existing agent-configuration and hire transaction hooks                                                                                                |
+| Agent/company deletion                                 | Existing instruction-collection invalidation before cascades                                                                                           |
+| Legacy/native run terminalization                      | Existing instruction-collection producer fanout; see slice 42 audit                                                                                    |
+| Native finalization ownership/phase                    | Existing finalization notification boundary                                                                                                            |
+| Environment cleanup/export settlement                  | Existing native-environment-settlement and retained-session notification boundaries; reused-task prior-owner retirement uses `writeEnvironmentCleanup` |
+| Terminal controller lease expiry                       | Saved lease deadline; no write is required at expiration                                                                                               |
 
 Before retiring the interval, verify direct terminal, finalization, lease, and pin
 writers against these boundaries. In particular, a terminal run can still hold
@@ -234,7 +234,6 @@ server typechecking. See local logs `sleep64-pony-red`, `sleep64-pony-green`,
 `sleep64-pony-final`, `sleep64-pony-focused`, `sleep64-pony-acceptance`, and
 `sleep64-pony-final-types` for the failure and repair sequence.
 
-
 ## CI fixture repair: fail the orphan write after replacement allocation
 
 The current remote CI run exposed the warm-task spool fixture rejecting every
@@ -252,7 +251,6 @@ flush, and a recovered pending-cleanup lease. The complete 19-case suite passes
 after this test-only repair. A guarded dedicated external test database makes the
 real transaction path available locally without relying on embedded PostgreSQL.
 
-
 ## Security review repair: scoped wakes and bounded fresh inspection
 
 Five real-PostgreSQL regressions reproduced remaining amplification and deadline
@@ -266,8 +264,8 @@ the repair and pass afterward.
 The producer audit confirmed all thirteen `writeEnvironmentCleanup` call sites
 already supply company scope, including the native backup writer named by the
 scanner. The helper now requires that scope at compile time. The actual unscoped
-production source was custom-image setup: those writes carry no heartbeat run
-(`issueId: null, heartbeatRunId: null`) and do not release captured skill pins.
+production source was custom-image setup: those writes carry no heartbeat run (`issueId: null, heartbeatRunId: null`)
+and do not release captured skill pins.
 They keep the existing environment cleanup notifications but no longer imply a
 global skill-cache reconstruction. Scoped environment and instruction settlement
 continues to notify retention for its owning company. Instance settings uses a

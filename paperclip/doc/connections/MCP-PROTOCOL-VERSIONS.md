@@ -14,13 +14,13 @@ and `server/src/services/tool-gateway.ts` (`tools/call`, context reads, stdio).
 
 ## Two eras
 
-| | Modern (2026-07-28+) | Legacy (2025-11-25 and earlier) |
-| --- | --- | --- |
-| Setup | none | `initialize` + `notifications/initialized` |
-| Session | none, never sends `Mcp-Session-Id` | `Mcp-Session-Id` when the server issues one |
-| Version and capabilities | in every request's `params._meta` | once, in `initialize` |
-| HTTP headers | `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, `Mcp-Param-*` | `MCP-Protocol-Version` (after the handshake), `Mcp-Method`, `Mcp-Name` |
-| Server asks for input | `resultType: "input_required"` result (MRTR) | `elicitation/create` request on the SSE stream, or error `-32042` |
+|                          | Modern (2026-07-28+)                                            | Legacy (2025-11-25 and earlier)                                        |
+|--------------------------|-----------------------------------------------------------------|------------------------------------------------------------------------|
+| Setup                    | none                                                            | `initialize` + `notifications/initialized`                             |
+| Session                  | none, never sends `Mcp-Session-Id`                              | `Mcp-Session-Id` when the server issues one                            |
+| Version and capabilities | in every request's `params._meta`                               | once, in `initialize`                                                  |
+| HTTP headers             | `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, `Mcp-Param-*` | `MCP-Protocol-Version` (after the handshake), `Mcp-Method`, `Mcp-Name` |
+| Server asks for input    | `resultType: "input_required"` result (MRTR)                    | `elicitation/create` request on the SSE stream, or error `-32042`      |
 
 Every modern request carries:
 
@@ -44,14 +44,14 @@ elicitation, because only that era has a retry path for it (below).
 
 1. **Probe once per server.** `negotiateMcpProtocolVersion` sends
    `server/discover` with the preferred modern version in `_meta`.
-   - A `DiscoverResult` gives `supportedVersions`; Paperclip picks the newest
-     version it also supports (`selectMcpProtocolVersion`).
-   - A modern error (`-32020`, `-32021`, `-32022`) also identifies a modern
-     server. `-32022` lists `supported` versions to choose from.
-   - Anything else (another error, an empty `202`, a non-JSON body, a network
-     error) identifies a legacy server, which gets the `initialize` handshake.
-   - `401`/`403` is returned to the caller unchanged, so OAuth discovery still
-     sees the `WWW-Authenticate` challenge.
+    - A `DiscoverResult` gives `supportedVersions`; Paperclip picks the newest
+      version it also supports (`selectMcpProtocolVersion`).
+    - A modern error (`-32020`, `-32021`, `-32022`) also identifies a modern
+      server. `-32022` lists `supported` versions to choose from.
+    - Anything else (another error, an empty `202`, a non-JSON body, a network
+      error) identifies a legacy server, which gets the `initialize` handshake.
+    - `401`/`403` is returned to the caller unchanged, so OAuth discovery still
+      sees the `WWW-Authenticate` challenge.
 2. **Remember the answer.** The result is cached in memory per connection and
    endpoint (`mcpEraKey`) for 24 hours and saved on the connection as
    `config.mcpProtocolVersion` by catalog refresh. For a legacy server the
@@ -63,21 +63,21 @@ elicitation, because only that era has a retry path for it (below).
    unchanged.
 4. **Re-probe only on failure.** The saved era is checked again when a request
    built from it is refused:
-   - A modern rejection (`400` with `-32020`/`-32021`/`-32022`) of a request
-     Paperclip sent in legacy shape: the server is probed and the request is
-     sent once more in modern shape. The server rejected it before running
-     anything, so the retry cannot repeat a side effect.
-   - `-32022` on a modern request: retried once with a version from the
-     server's `supported` list, using the handshake when that version is older.
-   - A plain `400` to a stateless `tools/call`: the server is probed and the
-     saved version is repaired (handshake, session required), but the call is
-     not sent again, because a plain `400` does not prove the tool never ran.
-     The next explicit call uses the handshake. Context reads, which are
-     read-only, are sent again.
-   - A remembered legacy server that now refuses `initialize` (`400`/`404`/`405`):
-     probed again before the call fails.
-   - Catalog refresh that gets `400` with a saved version: probed again and
-     listed once more (listing is read-only).
+    - A modern rejection (`400` with `-32020`/`-32021`/`-32022`) of a request
+      Paperclip sent in legacy shape: the server is probed and the request is
+      sent once more in modern shape. The server rejected it before running
+      anything, so the retry cannot repeat a side effect.
+    - `-32022` on a modern request: retried once with a version from the
+      server's `supported` list, using the handshake when that version is older.
+    - A plain `400` to a stateless `tools/call`: the server is probed and the
+      saved version is repaired (handshake, session required), but the call is
+      not sent again, because a plain `400` does not prove the tool never ran.
+      The next explicit call uses the handshake. Context reads, which are
+      read-only, are sent again.
+    - A remembered legacy server that now refuses `initialize` (`400`/`404`/`405`):
+      probed again before the call fails.
+    - Catalog refresh that gets `400` with a saved version: probed again and
+      listed once more (listing is read-only).
 
 **stdio** follows the stdio backward-compatibility rule: send `server/discover`
 first; a `DiscoverResult` or modern error means modern, anything else or no
@@ -91,26 +91,26 @@ stateless MCP) is probed again once.
 
 - A result without `resultType` is `"complete"` (all legacy results).
 - `"input_required"` on `tools/call`:
-  - URL elicitation requests: shown as the provider link
-    (`provider_interaction_required`, the same flow as legacy URL elicitation,
-    up to 8 links). Paperclip never answers them on the person's behalf: no
-    person action is recorded, so sending `accept` would claim consent nobody
-    gave. The next call goes out fresh, and the server, which tracks the
-    out-of-band step itself, completes it or asks again.
-  - Only `requestState` (for example load shedding): kept in memory for 30
-    minutes and sent on the next identical call (same connection, grant,
-    agent, tool, and arguments) with a new JSON-RPC id. It survives an attempt
-    the server rejected (for example a `401` before a token refresh). The call
-    stops with `provider_retry_requested` so the agent retries.
-  - Form requests only, on a call that belongs to a task: a question card in
-    the task chat; the repeated call sends `inputResponses` and the exact
-    `requestState`. See [MCP-ELICITATION.md](./MCP-ELICITATION.md). Form
-    beside a URL request: the link goes first.
-  - Sampling or roots requests, form requests outside a task, or more than 8
-    links: the call stops with `provider_input_required` and the message
-    "This app needs information Paperclip can't collect yet." Paperclip
-    declares form only on task calls and never declares sampling or roots,
-    so compliant servers should not send them.
+    - URL elicitation requests: shown as the provider link (`provider_interaction_required`, the same flow as legacy URL
+      elicitation,
+      up to 8 links). Paperclip never answers them on the person's behalf: no
+      person action is recorded, so sending `accept` would claim consent nobody
+      gave. The next call goes out fresh, and the server, which tracks the
+      out-of-band step itself, completes it or asks again.
+    - Only `requestState` (for example load shedding): kept in memory for 30
+      minutes and sent on the next identical call (same connection, grant,
+      agent, tool, and arguments) with a new JSON-RPC id. It survives an attempt
+      the server rejected (for example a `401` before a token refresh). The call
+      stops with `provider_retry_requested` so the agent retries.
+    - Form requests only, on a call that belongs to a task: a question card in
+      the task chat; the repeated call sends `inputResponses` and the exact
+      `requestState`. See [MCP-ELICITATION.md](./MCP-ELICITATION.md). Form
+      beside a URL request: the link goes first.
+    - Sampling or roots requests, form requests outside a task, or more than 8
+      links: the call stops with `provider_input_required` and the message
+      "This app needs information Paperclip can't collect yet." Paperclip
+      declares form only on task calls and never declares sampling or roots,
+      so compliant servers should not send them.
 - `"input_required"` on a context read (`resources/read`, `prompts/get`) or a
   stdio call stops with `provider_input_required`.
 - Resource not found is `-32602` from modern servers and `-32002` from legacy

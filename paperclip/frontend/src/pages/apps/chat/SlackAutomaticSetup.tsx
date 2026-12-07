@@ -1,1 +1,1 @@
-export { OwnSlackAppSetup as SlackAutomaticSetup } from "./slack/OwnSlackAppSetup";
+export {OwnSlackAppSetup as SlackAutomaticSetup} from "./slack/OwnSlackAppSetup";

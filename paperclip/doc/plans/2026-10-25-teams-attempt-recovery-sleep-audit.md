@@ -8,7 +8,7 @@ Status: implemented; targeted local acceptance and workspace types/build pass; p
 
 This slice owns only abandoned Teams transport claims. Existing transfer phases
 consent_sending, uploading, file_info_sending and conflict with a non-null
-attemptExpiresAt carry the obligation. claim() saves attemptId and a 90-second
+attemptExpiresAt carry the obligation. claim () saves attemptId and a 90-second
 attempt expiry before provider I/O. Normal settlement clears the attempt. A
 conflicting callback can retain an in-flight attempt until it expires.
 
@@ -20,7 +20,7 @@ passive review evidence. Unused consent remains owned by #17590.
 
 ## Producers and boundary
 
-teamsFileTransferService central update() owns claims, settlement, cancellation,
+teamsFileTransferService central update () owns claims, settlement, cancellation,
 conflict and operator resolution. Add an awaited attempt signal there, within the
 existing transaction. Insert creates consent_pending, not an attempt. Caller-owned
 resolution must retain outer transaction settlement. Direct SQL/other processes
@@ -92,7 +92,6 @@ They require owning-parent review/repair and propagation before stack acceptance
 Older #17490 E2E and #17580 deletion-policy findings and final master reconciliation
 remain open. No stack PR is merged or the full objective complete.
 
-
 Publication: [#17592](https://github.com/paperclipai/paperclip/pull/17592), initial
 head 6f2f3951ca. Parent voice-report findings are repaired at 94c60683b8 and both
 review threads resolved. The partial index and precise pagination are propagated
@@ -101,7 +100,6 @@ combined Teams child; logs /tmp/sleep26-parent-review-tests.log and
 /tmp/sleep27-parent-review-tests.log. Snapshot retention remains five. Fresh
 remote gates on the propagated heads remain required; older stack findings remain.
 
-
 ## Current consent-parent preparation and acceptance — October 28
 
 This existing attempt-recovery slice is prepared on consent candidate
@@ -109,7 +107,8 @@ This existing attempt-recovery slice is prepared on consent candidate
 while inheriting the parent's bounded consent reconstruction and retention
 acceptance repair. The normal merge keeps the complete parent stack history
 and the attempt appendix. The initial explicit-base composition was recorded
-at `163a81d1`; the parent follow-up is included at `642095e2`. This preparation may be published on that exact pending parent to run CI in
+at `163a81d1`; the parent follow-up is included at `642095e2`. This preparation may be published on that exact pending
+parent to run CI in
 parallel. Merge still requires the consent PR to have landed, an ordinary clean
 Git composition onto actual master, and proof that only the complete owned
 attempt patch is added while all master changes survive. A normal ancestry

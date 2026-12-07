@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
+import {readFileSync} from "node:fs";
 import path from "node:path";
-import { shellQuote } from "@paperclipai/adapter-utils/ssh";
-import type { SandboxManagedRuntimeAssetProvision } from "@paperclipai/adapter-utils/sandbox-managed-runtime";
+import {shellQuote} from "@paperclipai/adapter-utils/ssh";
+import type {SandboxManagedRuntimeAssetProvision} from "@paperclipai/adapter-utils/sandbox-managed-runtime";
 
 // Codex-specific inbound auth-merge assets. These live alongside the Codex
 // adapter server code; the two script files (`codex-auth-merge-extract.sh` and
@@ -14,10 +14,10 @@ export const CODEX_AUTH_MERGE_EXTRACT_SCRIPT_NAME = "codex-auth-merge-extract.sh
 export const CODEX_AUTH_MERGE_DECISION_SCRIPT_NAME = "codex-auth-merge-decision.cjs";
 
 const CODEX_AUTH_MERGE_EXTRACT_SCRIPT_BYTES = readFileSync(
-  new URL(`./${CODEX_AUTH_MERGE_EXTRACT_SCRIPT_NAME}`, import.meta.url),
+    new URL(`./${CODEX_AUTH_MERGE_EXTRACT_SCRIPT_NAME}`, import.meta.url),
 );
 const CODEX_AUTH_MERGE_DECISION_SCRIPT_BYTES = readFileSync(
-  new URL(`./${CODEX_AUTH_MERGE_DECISION_SCRIPT_NAME}`, import.meta.url),
+    new URL(`./${CODEX_AUTH_MERGE_DECISION_SCRIPT_NAME}`, import.meta.url),
 );
 
 /**
@@ -37,13 +37,13 @@ const CODEX_AUTH_MERGE_DECISION_SCRIPT_BYTES = readFileSync(
  * the sandbox core previously drove through the custom-provision tar path.
  */
 export function buildCodexAuthInboundProvision(): SandboxManagedRuntimeAssetProvision {
-  return {
-    stageFiles: [
-      { name: CODEX_AUTH_MERGE_EXTRACT_SCRIPT_NAME, contents: CODEX_AUTH_MERGE_EXTRACT_SCRIPT_BYTES },
-      { name: CODEX_AUTH_MERGE_DECISION_SCRIPT_NAME, contents: CODEX_AUTH_MERGE_DECISION_SCRIPT_BYTES },
-    ],
-    postUploadCommand: ({ assetTarPath, assetDir, runtimeRootDir }) =>
-      `sh ${shellQuote(path.posix.join(runtimeRootDir, CODEX_AUTH_MERGE_EXTRACT_SCRIPT_NAME))} ` +
-      `${shellQuote(assetDir)} ${shellQuote(assetTarPath)}`,
-  };
+    return {
+        stageFiles: [
+            {name: CODEX_AUTH_MERGE_EXTRACT_SCRIPT_NAME, contents: CODEX_AUTH_MERGE_EXTRACT_SCRIPT_BYTES},
+            {name: CODEX_AUTH_MERGE_DECISION_SCRIPT_NAME, contents: CODEX_AUTH_MERGE_DECISION_SCRIPT_BYTES},
+        ],
+        postUploadCommand: ({assetTarPath, assetDir, runtimeRootDir}) =>
+            `sh ${shellQuote(path.posix.join(runtimeRootDir, CODEX_AUTH_MERGE_EXTRACT_SCRIPT_NAME))} ` +
+            `${shellQuote(assetDir)} ${shellQuote(assetTarPath)}`,
+    };
 }

@@ -1,6 +1,6 @@
-import { and, eq, sql, type SQL } from "drizzle-orm";
-import { heartbeatRuns, type Db } from "@paperclipai/db";
-import { RECOVERY_WAKE_REASONS } from "./heartbeat/queued-run-dispatch-order.js";
+import {and, eq, sql, type SQL} from "drizzle-orm";
+import {type Db, heartbeatRuns} from "@paperclipai/db";
+import {RECOVERY_WAKE_REASONS} from "./heartbeat/queued-run-dispatch-order.js";
 
 /**
  * System recovery joins an agent's queue a few runs at a time. The rest stays
@@ -20,8 +20,8 @@ export const HELD_RECOVERY_WAKE_KEYS = ["legacyWorkspaceRehome", "releasedWorksp
 
 /** Queued recovery runs of `agentId`, as SQL on a `heartbeat_runs` alias. */
 export function queuedRecoveryRunsOf(companyId: SQL | string, agentId: SQL | string) {
-  const reasons = sql.join([...RECOVERY_WAKE_REASONS].map(reason => sql`${reason}`), sql`, `);
-  return sql`select 1 from ${heartbeatRuns} queued_recovery
+    const reasons = sql.join([...RECOVERY_WAKE_REASONS].map(reason => sql`${reason}`), sql`, `);
+    return sql`select 1 from ${heartbeatRuns} queued_recovery
     where queued_recovery.company_id = ${companyId} and queued_recovery.agent_id = ${agentId}
       and queued_recovery.status = 'queued' and queued_recovery.context_snapshot->>'wakeReason' in (${reasons})`;
 }
@@ -34,9 +34,9 @@ export function queuedRecoveryRunsOf(companyId: SQL | string, agentId: SQL | str
  * run behind people's work and re-checks it before it starts.
  */
 export async function agentRecoveryQueueIsFull(db: Db, companyId: string, agentId: string) {
-  const reasons = [...RECOVERY_WAKE_REASONS];
-  const [row] = await db.select({ count: sql<number>`count(*)::int` }).from(heartbeatRuns).where(and(
-    eq(heartbeatRuns.companyId, companyId), eq(heartbeatRuns.agentId, agentId), eq(heartbeatRuns.status, "queued"),
-    sql`${heartbeatRuns.contextSnapshot}->>'wakeReason' in (${sql.join(reasons.map(reason => sql`${reason}`), sql`, `)})`));
-  return Number(row?.count ?? 0) >= QUEUED_RECOVERY_RUNS_PER_AGENT;
+    const reasons = [...RECOVERY_WAKE_REASONS];
+    const [row] = await db.select({count: sql<number>`count(*)::int`}).from(heartbeatRuns).where(and(
+        eq(heartbeatRuns.companyId, companyId), eq(heartbeatRuns.agentId, agentId), eq(heartbeatRuns.status, "queued"),
+        sql`${heartbeatRuns.contextSnapshot}->>'wakeReason' in (${sql.join(reasons.map(reason => sql`${reason}`), sql`, `)})`));
+    return Number(row?.count ?? 0) >= QUEUED_RECOVERY_RUNS_PER_AGENT;
 }

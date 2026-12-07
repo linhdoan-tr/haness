@@ -207,8 +207,8 @@ ordinary task finals are not automatically broadcast to Slack.
 
 ## Require an at-mention for inbound channel messages
 
-Slack app settings include **Require at-mention in channels** directly below
-**Allow direct messages**. It defaults to on for new Slack connections. Existing connections
+Slack app settings include **Require at-mention in channels** directly below **Allow direct messages**. It defaults to
+on for new Slack connections. Existing connections
 keep their saved setting; the setting applies only to channels.
 When enabled, each top-level channel message must explicitly @mention the connected
 bot. Replies in existing channel threads do not require an @mention. Direct messages never require

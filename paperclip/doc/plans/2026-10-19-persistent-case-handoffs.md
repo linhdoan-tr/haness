@@ -44,19 +44,19 @@ Ordinary review/approval gates cannot be satisfied by a phase name.
 
 ## Acceptance matrix
 
-| Journey | Required evidence |
-| --- | --- |
-| Passive case | No task or run created |
-| Kickoff | One primary task, handoff comment, receipt, and successor |
-| Round trip | Same task through triage, implementation, verification, correction |
-| Return to agent | Fresh instructions with its compatible existing task session |
-| Duplicate/concurrent requests | No duplicate assignment, comment, or provider execution |
-| Restart | Committed intent and accepted wake recover without repeating work |
-| Source still active | Recipient waits for provider and workspace settlement |
-| Stop/stale completion | Old intent/output cannot override the winning task decision |
-| Private record | Source permissions cover all reads and copied outputs |
-| Review gate | Existing verdict/approval still required |
-| UI | Current owner and waiting recipient are distinguishable; retry failures visible |
+| Journey                       | Required evidence                                                               |
+|-------------------------------|---------------------------------------------------------------------------------|
+| Passive case                  | No task or run created                                                          |
+| Kickoff                       | One primary task, handoff comment, receipt, and successor                       |
+| Round trip                    | Same task through triage, implementation, verification, correction              |
+| Return to agent               | Fresh instructions with its compatible existing task session                    |
+| Duplicate/concurrent requests | No duplicate assignment, comment, or provider execution                         |
+| Restart                       | Committed intent and accepted wake recover without repeating work               |
+| Source still active           | Recipient waits for provider and workspace settlement                           |
+| Stop/stale completion         | Old intent/output cannot override the winning task decision                     |
+| Private record                | Source permissions cover all reads and copied outputs                           |
+| Review gate                   | Existing verdict/approval still required                                        |
+| UI                            | Current owner and waiting recipient are distinguishable; retry failures visible |
 
 ## Implementation state
 
@@ -69,22 +69,22 @@ Presence of implementation is not a claim that live qualification passed.
 
 ## Verification evidence (2026-10-19)
 
-| Check | Observed result |
-| --- | --- |
-| Standalone case routes and shared request validation | Latest case suite 24 tests and shared validator suite three tests passed, including retained-source privacy, assets after unlink, audit filtering, pipeline fallthrough, source attribution, denied low-trust mutations and cross-company history/retry/cancel behavior |
-| Handoff service and actual legacy process workflow | Latest run 24 tests passed, including concurrent/replayed intent, worker restart/leases, accepted wake acknowledgement loss, private boundaries, disabled cleanup, HTTP source fencing, rejected recipients, cancelled instructions, skill-test scope, historical quarantine and actual-parent assignment authorization |
-| Assembled native workflow | Passed with real runnerd and scripted Codex app-server: live tool call, automatic accepted yield, actual source process retirement, same-task successor and fresh context persisted through `write_document` |
-| Native executor regression | 744 tests passed after correcting the feature-gate integration |
-| Final affected case integration | 57 tests passed across six suites after trust/scope hardening, including the actual native runner and legacy process paths |
-| Final authorization hardening | Protected/cyclic implicit parents use ordinary allowed fallback; protected retained private parents fail without partial work. Cross-company present/absent cases return indistinguishable 404 responses for history/retry/cancel. Native integration passed again after the parent fix. |
-| Runner schema compatibility | 85 strict contract/dispatch tests, 29 authority tests and four coordinator tests passed after replacing unsupported UUID format metadata with the canonical UUID pattern |
-| Startup registration | 50 affected startup tests passed; explicit durable-worker registration and signal forwarding covered |
-| Runtime queue and run controls | 26 tests passed; separate queue-module suite 25 passed, including assignment races and cancellation/feature-disable admission |
-| UI and live updates | Case detail, task cases panel and workflow section tests passed. Final live-update suite 72/72 and authenticated WebSocket suites 14/14 passed, including populated/empty task-only caches, UUID/identifier history and denied case/task access. Browser screenshot inspected from the isolated provider attempt. |
-| Repository typecheck and build | Both completed successfully twice; generated runner checks and Rust release build passed. Final affected UI typecheck/build and server build passed again after parent, route-gate and live-update fixes. |
-| Migration structure | Migration numbering/safety passed with 20 existing baseline findings; five newest snapshots retained. Direct source-to-snapshot comparison for 0357 produced zero migration statements. The separate five-second Vitest snapshot test timed out; its failure remains recorded. |
-| Token gates and capability maps | Passed; map validation covers structure, not live execution |
-| Original full `pnpm test:run` | Stopped after its general-server run recorded two 15-second timeouts (chat and file resources) and 53 native executor fixture failures. Both timed-out tests passed unchanged in isolation; all 744 native executor tests subsequently passed after the integration fix. Full-catalog verification is being repeated through the repository's supported isolated CI shards. Preserve the original invocation's failures. |
+| Check                                                | Observed result                                                                                                                                                                                                                                                                                                                                                                                                          |
+|------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Standalone case routes and shared request validation | Latest case suite 24 tests and shared validator suite three tests passed, including retained-source privacy, assets after unlink, audit filtering, pipeline fallthrough, source attribution, denied low-trust mutations and cross-company history/retry/cancel behavior                                                                                                                                                  |
+| Handoff service and actual legacy process workflow   | Latest run 24 tests passed, including concurrent/replayed intent, worker restart/leases, accepted wake acknowledgement loss, private boundaries, disabled cleanup, HTTP source fencing, rejected recipients, cancelled instructions, skill-test scope, historical quarantine and actual-parent assignment authorization                                                                                                  |
+| Assembled native workflow                            | Passed with real runnerd and scripted Codex app-server: live tool call, automatic accepted yield, actual source process retirement, same-task successor and fresh context persisted through `write_document`                                                                                                                                                                                                             |
+| Native executor regression                           | 744 tests passed after correcting the feature-gate integration                                                                                                                                                                                                                                                                                                                                                           |
+| Final affected case integration                      | 57 tests passed across six suites after trust/scope hardening, including the actual native runner and legacy process paths                                                                                                                                                                                                                                                                                               |
+| Final authorization hardening                        | Protected/cyclic implicit parents use ordinary allowed fallback; protected retained private parents fail without partial work. Cross-company present/absent cases return indistinguishable 404 responses for history/retry/cancel. Native integration passed again after the parent fix.                                                                                                                                 |
+| Runner schema compatibility                          | 85 strict contract/dispatch tests, 29 authority tests and four coordinator tests passed after replacing unsupported UUID format metadata with the canonical UUID pattern                                                                                                                                                                                                                                                 |
+| Startup registration                                 | 50 affected startup tests passed; explicit durable-worker registration and signal forwarding covered                                                                                                                                                                                                                                                                                                                     |
+| Runtime queue and run controls                       | 26 tests passed; separate queue-module suite 25 passed, including assignment races and cancellation/feature-disable admission                                                                                                                                                                                                                                                                                            |
+| UI and live updates                                  | Case detail, task cases panel and workflow section tests passed. Final live-update suite 72/72 and authenticated WebSocket suites 14/14 passed, including populated/empty task-only caches, UUID/identifier history and denied case/task access. Browser screenshot inspected from the isolated provider attempt.                                                                                                        |
+| Repository typecheck and build                       | Both completed successfully twice; generated runner checks and Rust release build passed. Final affected UI typecheck/build and server build passed again after parent, route-gate and live-update fixes.                                                                                                                                                                                                                |
+| Migration structure                                  | Migration numbering/safety passed with 20 existing baseline findings; five newest snapshots retained. Direct source-to-snapshot comparison for 0357 produced zero migration statements. The separate five-second Vitest snapshot test timed out; its failure remains recorded.                                                                                                                                           |
+| Token gates and capability maps                      | Passed; map validation covers structure, not live execution                                                                                                                                                                                                                                                                                                                                                              |
+| Original full `pnpm test:run`                        | Stopped after its general-server run recorded two 15-second timeouts (chat and file resources) and 53 native executor fixture failures. Both timed-out tests passed unchanged in isolation; all 744 native executor tests subsequently passed after the integration fix. Full-catalog verification is being repeated through the repository's supported isolated CI shards. Preserve the original invocation's failures. |
 
 The complete server catalog was subsequently exercised through all four general
 and all four serialized CI shards: 1,172 files and 25,184 tests were collected.
@@ -112,12 +112,12 @@ and before the remaining adapter/plugin projects, so those were explicitly run
 with the same isolated home/config/temp conventions, two workers and compiler
 caching. No project was silently omitted.
 
-| Workspace catalog | Observed result and remaining qualification gap |
-| --- | --- |
-| UI | Original bulk run: 754 files, 8,541 tests, five failures in three files. The live-update fixture was corrected and its stronger final suite passed 72/72. Unchanged IssuesList remains 43/50 with seven five-second timeouts; AgentToolsTab remains 5/7 with import timeouts and subsequent late React cleanup errors. One isolated tree test also exceeded five seconds. |
-| Shared, catalog, adapters and plugins | All 17 projects covered: 312 files, 4,964 tests; 4,937 passed, seven failed, 20 skipped. Remaining unchanged five-second timeouts: ACPX execute four, git workspace sync one, GitHub launcher one, Grok auth copyback one. Per-project results are in `/private/tmp/case-b-recovery-RebfIL/results.json`. |
-| CLI | Full 66-file run: 533 passed, six failed, one skipped test. One bounded serial rerun of all three failed files yielded 77 passed, three failed, one skipped. Remaining failures: two large-archive five-second timeouts and worktree reseeding blocked by PostgreSQL shared-memory allocation. Import/export's test was skipped because its beforeAll server-health deadline expired, not because the capability was intentionally disabled. |
-| Database | Original 52-file run: 117 passed, ten failed, 73 skipped tests. Failures were PostgreSQL bootstrap/resource failures or time limits, with no reported schema-diff assertion. An additional serial rerun was stopped after approximately 13 minutes of rotating startup/collection probes under confirmed host IPC exhaustion; it is not green evidence. Direct schema/snapshot equality passed separately. |
+| Workspace catalog                     | Observed result and remaining qualification gap                                                                                                                                                                                                                                                                                                                                                                                              |
+|---------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| UI                                    | Original bulk run: 754 files, 8,541 tests, five failures in three files. The live-update fixture was corrected and its stronger final suite passed 72/72. Unchanged IssuesList remains 43/50 with seven five-second timeouts; AgentToolsTab remains 5/7 with import timeouts and subsequent late React cleanup errors. One isolated tree test also exceeded five seconds.                                                                    |
+| Shared, catalog, adapters and plugins | All 17 projects covered: 312 files, 4,964 tests; 4,937 passed, seven failed, 20 skipped. Remaining unchanged five-second timeouts: ACPX execute four, git workspace sync one, GitHub launcher one, Grok auth copyback one. Per-project results are in `/private/tmp/case-b-recovery-RebfIL/results.json`.                                                                                                                                    |
+| CLI                                   | Full 66-file run: 533 passed, six failed, one skipped test. One bounded serial rerun of all three failed files yielded 77 passed, three failed, one skipped. Remaining failures: two large-archive five-second timeouts and worktree reseeding blocked by PostgreSQL shared-memory allocation. Import/export's test was skipped because its beforeAll server-health deadline expired, not because the capability was intentionally disabled. |
+| Database                              | Original 52-file run: 117 passed, ten failed, 73 skipped tests. Failures were PostgreSQL bootstrap/resource failures or time limits, with no reported schema-diff assertion. An additional serial rerun was stopped after approximately 13 minutes of rotating startup/collection probes under confirmed host IPC exhaustion; it is not green evidence. Direct schema/snapshot equality passed separately.                                   |
 
 Full-suite qualification remains **incomplete**. The CLI PostgreSQL error was
 `shmget(size=56): No space left on device`; a read-only host check found 31 of 32
@@ -253,8 +253,8 @@ and their own definition digests remain retained. The stricter redacted
 read-before-write oracle was calibrated afterward and has not been live qualified.
 Focused final support checks passed 294 tests, including 119 receipt calibrations;
 runner E2E TypeScript, exact-cell discovery and map/diff checks passed. Broader
-support verification encountered an unchanged macOS filesystem watcher test
-(`remote-native-fixtures.test.ts`, transient create/delete mutation count zero),
+support verification encountered an unchanged macOS filesystem watcher test (`remote-native-fixtures.test.ts`, transient
+create/delete mutation count zero),
 which still failed on a serial unrestricted rerun. No repo-wide build/test pass
 is claimed for this test-only iteration; earlier feature qualification limits
 remain above.
@@ -392,14 +392,14 @@ invalidate it. Disabling cases blocks new requests but permits admitted intent
 to settle during normal task completion. Ordinary completion without intent
 continues to leave cases unchanged. Passive cases retain their existing CRUD.
 
-| Required outcome | Verification owner |
-| --- | --- |
-| Strict union contract, old input compatibility, durable migration | Contract/schema worker |
+| Required outcome                                                       | Verification owner     |
+|------------------------------------------------------------------------|------------------------|
+| Strict union contract, old input compatibility, durable migration      | Contract/schema worker |
 | Authorized idempotent request, no assignment or wake, current versions | Handoff service worker |
-| Normal completion closes atomically, legitimate waits remain open | Runtime worker |
-| Stop/reassignment/rollback and native non-yield behavior | Runtime worker |
-| Read-only pending/completed history and current context/guidance | Root |
-| Four real native turns ending with a fifth terminal ledger entry | Root |
+| Normal completion closes atomically, legitimate waits remain open      | Runtime worker         |
+| Stop/reassignment/rollback and native non-yield behavior               | Runtime worker         |
+| Read-only pending/completed history and current context/guidance       | Root                   |
+| Four real native turns ending with a fifth terminal ledger entry       | Root                   |
 
 Historical reports above retain their original grades and earlier case-draft
 contract. New acceptance must use the revised definition digest and report.

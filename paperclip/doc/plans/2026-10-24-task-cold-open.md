@@ -19,14 +19,14 @@ the normal event path. Expansion fetches full history, preserves existing rows,
 and remains expanded on return in the session. Deep links and classic/Agent Chat
 retain their full-history behavior. No database migration or permissions change.
 
-| Case | Evidence |
-| --- | --- |
-| Cold task | Page tests hold enrichment/history pending while recent messages render; desktop/mobile thread tests keep content and composer visible. |
-| Long history | Disposable app with 80 comments and six large run histories; cold network uses recent comments, recent runs, and one conversation-events request. Expansion reveals older comments. |
-| Active page | Burst catch-up tests retain 60 messages across cursor pages; new-run tests retain previously visible runs. |
-| Native history | Real PostgreSQL test filters tool payloads, preserves request lifecycles and message deltas, and pages by sequence. Expansion test resets cursor without duplicates. |
-| Access | Core and preview route tests reject a foreign authenticated tenant. |
-| Compatibility | Existing task UI, full event reads, and full activity/run reads remain covered. |
+| Case           | Evidence                                                                                                                                                                            |
+|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Cold task      | Page tests hold enrichment/history pending while recent messages render; desktop/mobile thread tests keep content and composer visible.                                             |
+| Long history   | Disposable app with 80 comments and six large run histories; cold network uses recent comments, recent runs, and one conversation-events request. Expansion reveals older comments. |
+| Active page    | Burst catch-up tests retain 60 messages across cursor pages; new-run tests retain previously visible runs.                                                                          |
+| Native history | Real PostgreSQL test filters tool payloads, preserves request lifecycles and message deltas, and pages by sequence. Expansion test resets cursor without duplicates.                |
+| Access         | Core and preview route tests reject a foreign authenticated tenant.                                                                                                                 |
+| Compatibility  | Existing task UI, full event reads, and full activity/run reads remain covered.                                                                                                     |
 
 Measurements on the disposable local fixture: core read 50 ms; recent comments
 24 ms; recent run summaries 17 ms. Latest native conversation events: 839 JSON

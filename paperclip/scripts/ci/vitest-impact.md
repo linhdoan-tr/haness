@@ -48,14 +48,14 @@ Measured on `5c807d11fa` with Vitest 5.0.3, macOS, and Node 26.4.0. These are
 hypothetical single-file changes against that revision, not replays of historical
 PR checkouts. CI uses Node 24 and different hardware.
 
-| Changed file | Assessed project | Selected / total test files |
-| --- | --- | ---: |
-| `ui/src/pages/Inbox.tsx` | UI | 6 / 844 |
-| `ui/src/components/MarkdownBody.tsx` | UI | 135 / 844 |
-| `server/src/middleware/auth.ts` | Server | 45 / 1,428 |
-| `server/src/services/run-failure-report.ts` | Server | 787 / 1,428 |
-| `packages/shared/src/issue-references.ts` | Shared only | 5 / 96 |
-| `docs/api/issues.md` | Server | 0 / 1,428 — known false negative |
+| Changed file                                | Assessed project |      Selected / total test files |
+|---------------------------------------------|------------------|---------------------------------:|
+| `ui/src/pages/Inbox.tsx`                    | UI               |                          6 / 844 |
+| `ui/src/components/MarkdownBody.tsx`        | UI               |                        135 / 844 |
+| `server/src/middleware/auth.ts`             | Server           |                       45 / 1,428 |
+| `server/src/services/run-failure-report.ts` | Server           |                      787 / 1,428 |
+| `packages/shared/src/issue-references.ts`   | Shared only      |                           5 / 96 |
+| `docs/api/issues.md`                        | Server           | 0 / 1,428 — known false negative |
 
 Cold graph construction took 27.43 seconds for UI, 25.68 seconds for server,
 and 2.79 seconds for shared. Subsequent queries on the same graph took about

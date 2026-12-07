@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Plugin } from "vite";
+import type {Plugin} from "vite";
 
 /**
  * Stamp the service worker with a per-build id so bundle-only deploys still
@@ -19,12 +19,12 @@ export const SERVICE_WORKER_BUILD_ID_PLACEHOLDER = "__PAPERCLIP_BUILD_ID__";
 export const SERVICE_WORKER_OFFLINE_STYLES_PLACEHOLDER = "__PAPERCLIP_OFFLINE_STYLES__";
 
 export function embedServiceWorkerOfflineStyles(source: string, css: string): string {
-  const styles = css.match(/\/\* offline-recovery:start \*\/([\s\S]*?)\/\* offline-recovery:end \*\//)?.[1].trim();
-  const placeholder = JSON.stringify(SERVICE_WORKER_OFFLINE_STYLES_PLACEHOLDER);
-  if (!styles || !source.includes(placeholder)) {
-    throw new Error("service worker offline styles or placeholder are missing");
-  }
-  return source.replace(placeholder, () => JSON.stringify(styles));
+    const styles = css.match(/\/\* offline-recovery:start \*\/([\s\S]*?)\/\* offline-recovery:end \*\//)?.[1].trim();
+    const placeholder = JSON.stringify(SERVICE_WORKER_OFFLINE_STYLES_PLACEHOLDER);
+    if (!styles || !source.includes(placeholder)) {
+        throw new Error("service worker offline styles or placeholder are missing");
+    }
+    return source.replace(placeholder, () => JSON.stringify(styles));
 }
 
 /**
@@ -36,16 +36,16 @@ export function embedServiceWorkerOfflineStyles(source: string, css: string): st
  * a loud build failure beats a silent no-op.
  */
 export function stampServiceWorkerBuildId(source: string, buildId: string): string {
-  if (!source.includes(SERVICE_WORKER_BUILD_ID_PLACEHOLDER)) {
-    throw new Error(
-      `service worker is missing the ${SERVICE_WORKER_BUILD_ID_PLACEHOLDER} placeholder; ` +
-        "the build cannot stamp a build id and parked tabs would not refresh after a deploy",
-    );
-  }
-  if (!buildId) {
-    throw new Error("refusing to stamp the service worker with an empty build id");
-  }
-  return source.split(SERVICE_WORKER_BUILD_ID_PLACEHOLDER).join(buildId);
+    if (!source.includes(SERVICE_WORKER_BUILD_ID_PLACEHOLDER)) {
+        throw new Error(
+            `service worker is missing the ${SERVICE_WORKER_BUILD_ID_PLACEHOLDER} placeholder; ` +
+            "the build cannot stamp a build id and parked tabs would not refresh after a deploy",
+        );
+    }
+    if (!buildId) {
+        throw new Error("refusing to stamp the service worker with an empty build id");
+    }
+    return source.split(SERVICE_WORKER_BUILD_ID_PLACEHOLDER).join(buildId);
 }
 
 /**
@@ -54,43 +54,43 @@ export function stampServiceWorkerBuildId(source: string, buildId: string): stri
  * stable when it does not, so the worker rotates precisely with the app.
  */
 export function deriveBuildIdFromEntryFileName(entryFileName: string): string {
-  const base = path.basename(entryFileName).replace(/\.js$/, "");
-  // Keep only characters that are safe inside a Cache Storage name.
-  const sanitized = base.replace(/[^A-Za-z0-9_-]/g, "-");
-  return sanitized || "build";
+    const base = path.basename(entryFileName).replace(/\.js$/, "");
+    // Keep only characters that are safe inside a Cache Storage name.
+    const sanitized = base.replace(/[^A-Za-z0-9_-]/g, "-");
+    return sanitized || "build";
 }
 
 export function serviceWorkerBuildIdPlugin(
-  options: { serviceWorkerFileName?: string } = {},
+    options: { serviceWorkerFileName?: string } = {},
 ): Plugin {
-  const serviceWorkerFileName = options.serviceWorkerFileName ?? "sw.js";
-  let buildId: string | null = null;
-  let outDir = "dist";
-  let root = "";
+    const serviceWorkerFileName = options.serviceWorkerFileName ?? "sw.js";
+    let buildId: string | null = null;
+    let outDir = "dist";
+    let root = "";
 
-  return {
-    name: "paperclip-sw-build-id",
-    apply: "build",
-    configResolved(config) {
-      root = config.root;
-      outDir = config.build.outDir;
-    },
-    generateBundle(_options, bundle) {
-      const entry = Object.values(bundle).find(
-        (chunk) => chunk.type === "chunk" && chunk.isEntry,
-      );
-      if (entry) {
-        buildId = deriveBuildIdFromEntryFileName(entry.fileName);
-      }
-    },
-    closeBundle() {
-      const swPath = path.resolve(root, outDir, serviceWorkerFileName);
-      const source = fs.readFileSync(swPath, "utf8");
-      const css = fs.readFileSync(path.resolve(root, "src/index.css"), "utf8");
-      const stamped = stampServiceWorkerBuildId(
-        embedServiceWorkerOfflineStyles(source, css), buildId ?? "build",
-      );
-      fs.writeFileSync(swPath, stamped);
-    },
-  };
+    return {
+        name: "paperclip-sw-build-id",
+        apply: "build",
+        configResolved(config) {
+            root = config.root;
+            outDir = config.build.outDir;
+        },
+        generateBundle(_options, bundle) {
+            const entry = Object.values(bundle).find(
+                (chunk) => chunk.type === "chunk" && chunk.isEntry,
+            );
+            if (entry) {
+                buildId = deriveBuildIdFromEntryFileName(entry.fileName);
+            }
+        },
+        closeBundle() {
+            const swPath = path.resolve(root, outDir, serviceWorkerFileName);
+            const source = fs.readFileSync(swPath, "utf8");
+            const css = fs.readFileSync(path.resolve(root, "src/index.css"), "utf8");
+            const stamped = stampServiceWorkerBuildId(
+                embedServiceWorkerOfflineStyles(source, css), buildId ?? "build",
+            );
+            fs.writeFileSync(swPath, stamped);
+        },
+    };
 }

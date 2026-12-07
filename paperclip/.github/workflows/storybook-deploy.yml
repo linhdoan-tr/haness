@@ -63,7 +63,7 @@ jobs:
 
   build:
     name: Build selected branch Storybook
-    permissions: {}
+    permissions: { }
     needs: authorize
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -114,7 +114,7 @@ jobs:
 
   deploy:
     name: Publish branch Storybook to S3
-    needs: [authorize, build]
+    needs: [ authorize, build ]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:

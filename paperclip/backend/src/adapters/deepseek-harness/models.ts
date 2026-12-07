@@ -10,25 +10,26 @@
  */
 
 export interface AdapterModel {
-  id: string;
-  label: string;
+    id: string;
+    label: string;
 }
 
 export class DshGatewayError extends Error {
-  status: number;
-  constructor(message: string, status: number) {
-    super(message);
-    this.name = "DshGatewayError";
-    this.status = status;
-  }
+    status: number;
+
+    constructor(message: string, status: number) {
+        super(message);
+        this.name = "DshGatewayError";
+        this.status = status;
+    }
 }
 
 /** Build the OpenAI-compatible models URL from a route base URL. */
 export function gatewayModelsUrl(baseUrl: string): string {
-  const base = baseUrl.trim().replace(/\/+$/, "");
-  // pi-ai (openai-completions) discovery hits `${baseURL}/models`, expecting the
-  // base to already include /v1. Accept either form.
-  return base.endsWith("/v1") ? `${base}/models` : `${base}/v1/models`;
+    const base = baseUrl.trim().replace(/\/+$/, "");
+    // pi-ai (openai-completions) discovery hits `${baseURL}/models`, expecting the
+    // base to already include /v1. Accept either form.
+    return base.endsWith("/v1") ? `${base}/models` : `${base}/v1/models`;
 }
 
 type FetchLike = typeof fetch;
@@ -38,38 +39,38 @@ type FetchLike = typeof fetch;
  * `apiKey` is the gateway's PROXY_API_KEY. Returns [{id,label}] sorted by id.
  */
 export async function discoverDshGatewayModels(
-  baseUrl: string,
-  apiKey: string,
-  fetchImpl: FetchLike = fetch,
+    baseUrl: string,
+    apiKey: string,
+    fetchImpl: FetchLike = fetch,
 ): Promise<AdapterModel[]> {
-  const url = gatewayModelsUrl(baseUrl);
-  let res: Response;
-  try {
-    res = await fetchImpl(url, {
-      headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" },
-    });
-  } catch (err) {
-    throw new DshGatewayError(
-      `Could not reach the gateway at ${url}: ${err instanceof Error ? err.message : String(err)}`,
-      0,
-    );
-  }
-  if (!res.ok) {
-    throw new DshGatewayError(
-      res.status === 401 || res.status === 403
-        ? "The gateway rejected the API key (unauthorized)."
-        : `The gateway model listing failed (${res.status}).`,
-      res.status,
-    );
-  }
-  const body = (await res.json().catch(() => null)) as { data?: unknown } | null;
-  const data = Array.isArray(body?.data) ? body!.data : [];
-  const models: AdapterModel[] = [];
-  for (const entry of data) {
-    const id = entry && typeof entry === "object" ? (entry as { id?: unknown }).id : undefined;
-    if (typeof id === "string" && id.trim()) models.push({ id: id.trim(), label: id.trim() });
-  }
-  return models.sort((a, b) => a.id.localeCompare(b.id));
+    const url = gatewayModelsUrl(baseUrl);
+    let res: Response;
+    try {
+        res = await fetchImpl(url, {
+            headers: {Authorization: `Bearer ${apiKey}`, Accept: "application/json"},
+        });
+    } catch (err) {
+        throw new DshGatewayError(
+            `Could not reach the gateway at ${url}: ${err instanceof Error ? err.message : String(err)}`,
+            0,
+        );
+    }
+    if (!res.ok) {
+        throw new DshGatewayError(
+            res.status === 401 || res.status === 403
+                ? "The gateway rejected the API key (unauthorized)."
+                : `The gateway model listing failed (${res.status}).`,
+            res.status,
+        );
+    }
+    const body = (await res.json().catch(() => null)) as { data?: unknown } | null;
+    const data = Array.isArray(body?.data) ? body!.data : [];
+    const models: AdapterModel[] = [];
+    for (const entry of data) {
+        const id = entry && typeof entry === "object" ? (entry as { id?: unknown }).id : undefined;
+        if (typeof id === "string" && id.trim()) models.push({id: id.trim(), label: id.trim()});
+    }
+    return models.sort((a, b) => a.id.localeCompare(b.id));
 }
 
 /**
@@ -78,19 +79,19 @@ export async function discoverDshGatewayModels(
  * stored Kiro credentials (kiro_user_connections) + the ephemeral gateway.
  */
 export function gatewayConfigFromEnv(env: NodeJS.ProcessEnv = process.env): { baseUrl: string; apiKey: string } | null {
-  const baseUrl = env.PAPERCLIP_DSH_GATEWAY_URL?.trim();
-  const apiKey = env.PAPERCLIP_DSH_GATEWAY_API_KEY?.trim();
-  if (!baseUrl || !apiKey) return null;
-  return { baseUrl, apiKey };
+    const baseUrl = env.PAPERCLIP_DSH_GATEWAY_URL?.trim();
+    const apiKey = env.PAPERCLIP_DSH_GATEWAY_API_KEY?.trim();
+    if (!baseUrl || !apiKey) return null;
+    return {baseUrl, apiKey};
 }
 
 /** listModels() for the adapter: dynamic from the gateway, or [] when unset. */
 export async function listDeepseekHarnessModels(): Promise<AdapterModel[]> {
-  const gw = gatewayConfigFromEnv();
-  if (!gw) return [];
-  try {
-    return await discoverDshGatewayModels(gw.baseUrl, gw.apiKey);
-  } catch {
-    return [];
-  }
+    const gw = gatewayConfigFromEnv();
+    if (!gw) return [];
+    try {
+        return await discoverDshGatewayModels(gw.baseUrl, gw.apiKey);
+    } catch {
+        return [];
+    }
 }

@@ -1,7 +1,7 @@
-import { CAPABILITY_COMMAND_REQUIRED_CLAIMS } from "../mock-core/capability-control-plane-types.js";
+import {CAPABILITY_COMMAND_REQUIRED_CLAIMS} from "../mock-core/capability-control-plane-types.js";
 
 const CAPABILITY_FIXTURE_ADAPTER_CLAIMS = Object.freeze(
-  [...new Set(Object.values(CAPABILITY_COMMAND_REQUIRED_CLAIMS).flat())].sort(),
+    [...new Set(Object.values(CAPABILITY_COMMAND_REQUIRED_CLAIMS).flat())].sort(),
 );
 
 /**
@@ -11,7 +11,7 @@ const CAPABILITY_FIXTURE_ADAPTER_CLAIMS = Object.freeze(
  * fake agent or Codex.
  */
 export function capabilityFixtureRunCapabilities(
-  scenarioClaims: readonly string[],
+    scenarioClaims: readonly string[],
 ): string[] {
-  return [...new Set([...scenarioClaims, ...CAPABILITY_FIXTURE_ADAPTER_CLAIMS])].sort();
+    return [...new Set([...scenarioClaims, ...CAPABILITY_FIXTURE_ADAPTER_CLAIMS])].sort();
 }

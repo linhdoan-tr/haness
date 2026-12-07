@@ -1,1 +1,6 @@
-{ "schemaVersion": 1, "capabilities": ["workerCredentialEnv"] }
+{
+  "schemaVersion": 1,
+  "capabilities": [
+    "workerCredentialEnv"
+  ]
+}

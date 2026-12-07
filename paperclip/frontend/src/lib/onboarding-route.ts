@@ -1,20 +1,20 @@
 type OnboardingRouteCompany = {
-  id: string;
-  issuePrefix: string;
+    id: string;
+    issuePrefix: string;
 };
 
 export function isOnboardingPath(pathname: string): boolean {
-  const segments = pathname.split("/").filter(Boolean);
+    const segments = pathname.split("/").filter(Boolean);
 
-  if (segments.length === 1) {
-    return segments[0]?.toLowerCase() === "onboarding";
-  }
+    if (segments.length === 1) {
+        return segments[0]?.toLowerCase() === "onboarding";
+    }
 
-  if (segments.length === 2) {
-    return segments[1]?.toLowerCase() === "onboarding";
-  }
+    if (segments.length === 2) {
+        return segments[1]?.toLowerCase() === "onboarding";
+    }
 
-  return false;
+    return false;
 }
 
 /**
@@ -32,10 +32,10 @@ export function isOnboardingPath(pathname: string): boolean {
  * the first of exactly two segments. Anything else has no prefix to read.
  */
 export function companyPrefixFromOnboardingPath(pathname: string): string | undefined {
-  const segments = pathname.split("/").filter(Boolean);
-  if (segments.length !== 2) return undefined;
-  if (segments[1]?.toLowerCase() !== "onboarding") return undefined;
-  return segments[0];
+    const segments = pathname.split("/").filter(Boolean);
+    if (segments.length !== 2) return undefined;
+    if (segments[1]?.toLowerCase() !== "onboarding") return undefined;
+    return segments[0];
 }
 
 /** The wizard step that asks for the company's mission. */
@@ -53,8 +53,8 @@ export const ONBOARDING_MISSION_STEP = 2;
 export const ONBOARDING_AGENT_STEP = 3;
 
 export type ExistingCompanyOnboardingStep =
-  | typeof ONBOARDING_MISSION_STEP
-  | typeof ONBOARDING_AGENT_STEP;
+    | typeof ONBOARDING_MISSION_STEP
+    | typeof ONBOARDING_AGENT_STEP;
 
 /**
  * The step a company that already exists belongs on: always the agent.
@@ -72,51 +72,51 @@ export type ExistingCompanyOnboardingStep =
  * to keep computing it.
  */
 export function onboardingStepForCompany(): ExistingCompanyOnboardingStep {
-  return ONBOARDING_AGENT_STEP;
+    return ONBOARDING_AGENT_STEP;
 }
 
 export function resolveRouteOnboardingOptions(params: {
-  pathname: string;
-  companyPrefix?: string;
-  companies: OnboardingRouteCompany[];
-  /**
-   * Whether this instance is a Cloud-managed stack. Company creation lives on
-   * Cloud there — POST /companies is a 403 floor — so a route that cannot name
-   * an existing company must never open the create wizard: it would be a dead
-   * end wearing a form. A managed stack holds exactly one company, so the
-   * useful reading of a bare `/onboarding` is that company's agent arc.
-   */
-  cloudManaged?: boolean;
+    pathname: string;
+    companyPrefix?: string;
+    companies: OnboardingRouteCompany[];
+    /**
+     * Whether this instance is a Cloud-managed stack. Company creation lives on
+     * Cloud there — POST /companies is a 403 floor — so a route that cannot name
+     * an existing company must never open the create wizard: it would be a dead
+     * end wearing a form. A managed stack holds exactly one company, so the
+     * useful reading of a bare `/onboarding` is that company's agent arc.
+     */
+    cloudManaged?: boolean;
 }): { initialStep: 1 | ExistingCompanyOnboardingStep; companyId?: string } | null {
-  const { pathname, companyPrefix, companies, cloudManaged } = params;
+    const {pathname, companyPrefix, companies, cloudManaged} = params;
 
-  if (!isOnboardingPath(pathname)) return null;
+    if (!isOnboardingPath(pathname)) return null;
 
-  const managedFallback = (): { initialStep: ExistingCompanyOnboardingStep; companyId?: string } | null =>
-    companies.length === 1
-      ? { initialStep: onboardingStepForCompany(), companyId: companies[0]!.id }
-      : null;
+    const managedFallback = (): { initialStep: ExistingCompanyOnboardingStep; companyId?: string } | null =>
+        companies.length === 1
+            ? {initialStep: onboardingStepForCompany(), companyId: companies[0]!.id}
+            : null;
 
-  if (!companyPrefix) {
-    if (cloudManaged) return managedFallback();
-    return { initialStep: 1 };
-  }
+    if (!companyPrefix) {
+        if (cloudManaged) return managedFallback();
+        return {initialStep: 1};
+    }
 
-  const matchedCompany =
-    companies.find(
-      (company) =>
-        company.issuePrefix.toUpperCase() === companyPrefix.toUpperCase(),
-    ) ?? null;
+    const matchedCompany =
+        companies.find(
+            (company) =>
+                company.issuePrefix.toUpperCase() === companyPrefix.toUpperCase(),
+        ) ?? null;
 
-  if (!matchedCompany) {
-    if (cloudManaged) return managedFallback();
-    return { initialStep: 1 };
-  }
+    if (!matchedCompany) {
+        if (cloudManaged) return managedFallback();
+        return {initialStep: 1};
+    }
 
-  return {
-    initialStep: onboardingStepForCompany(),
-    companyId: matchedCompany.id,
-  };
+    return {
+        initialStep: onboardingStepForCompany(),
+        companyId: matchedCompany.id,
+    };
 }
 
 /**
@@ -146,17 +146,17 @@ export function resolveRouteOnboardingOptions(params: {
  * and the customer walks the agent and model steps a second time.
  */
 export function shouldRouteAgentlessCompanyToOnboarding(params: {
-  pathname: string;
-  agentsLoaded: boolean;
-  agentsRefreshing?: boolean;
-  agentCount: number;
+    pathname: string;
+    agentsLoaded: boolean;
+    agentsRefreshing?: boolean;
+    agentCount: number;
 }): boolean {
-  if (!params.agentsLoaded) return false;
-  if (params.agentsRefreshing) return false;
-  if (params.agentCount > 0) return false;
-  // Already there. Redirecting onto the path we are on is the loop that
-  // "finished the wizard but created no agent" would otherwise spin in.
-  return !isOnboardingPath(params.pathname);
+    if (!params.agentsLoaded) return false;
+    if (params.agentsRefreshing) return false;
+    if (params.agentCount > 0) return false;
+    // Already there. Redirecting onto the path we are on is the loop that
+    // "finished the wizard but created no agent" would otherwise spin in.
+    return !isOnboardingPath(params.pathname);
 }
 
 /**
@@ -169,10 +169,10 @@ export function shouldRouteAgentlessCompanyToOnboarding(params: {
  * a company, so it would make a second one.
  */
 export function canGoBackFromOnboardingStep(params: {
-  currentStep: number;
-  entryStep: number;
+    currentStep: number;
+    entryStep: number;
 }): boolean {
-  return params.currentStep > 1 && params.currentStep > params.entryStep;
+    return params.currentStep > 1 && params.currentStep > params.entryStep;
 }
 
 /**
@@ -184,20 +184,20 @@ export function canGoBackFromOnboardingStep(params: {
  * deliberately withholds.
  */
 export function canJumpToOnboardingStep(params: {
-  targetStep: number;
-  currentStep: number;
-  entryStep: number;
+    targetStep: number;
+    currentStep: number;
+    entryStep: number;
 }): boolean {
-  return (
-    params.targetStep < params.currentStep && params.targetStep >= params.entryStep
-  );
+    return (
+        params.targetStep < params.currentStep && params.targetStep >= params.entryStep
+    );
 }
 
 export function shouldRedirectCompanylessRouteToOnboarding(params: {
-  pathname: string;
-  hasCompanies: boolean;
+    pathname: string;
+    hasCompanies: boolean;
 }): boolean {
-  return !params.hasCompanies && !isOnboardingPath(params.pathname);
+    return !params.hasCompanies && !isOnboardingPath(params.pathname);
 }
 
 /**
@@ -209,8 +209,8 @@ export function shouldRedirectCompanylessRouteToOnboarding(params: {
  * (PAP-52).
  */
 export function isOnboardingWizardActive(params: {
-  onboardingOpen: boolean;
-  routeDismissed: boolean;
+    onboardingOpen: boolean;
+    routeDismissed: boolean;
 }): boolean {
-  return params.onboardingOpen || !params.routeDismissed;
+    return params.onboardingOpen || !params.routeDismissed;
 }

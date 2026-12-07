@@ -16,12 +16,12 @@ default, while operators can inspect command input, output, provider items,
 delta updates, event ids, sequence numbers, and timestamps. Long chat and
 command content wraps at mobile widths without horizontal page scrolling.
 
-| Import | Purpose |
-| --- | --- |
-| `@paperclipai/paperclip-runner` | Protocol, reducer, and existing package contracts |
-| `@paperclipai/paperclip-runner/browser` | Framework-free HTTP/SSE client, protocol types, transcript projection |
-| `@paperclipai/paperclip-runner/react` | Hook, reference console, and reusable React components |
-| `@paperclipai/paperclip-runner/styles.css` | Scoped light-theme token and component styles |
+| Import                                     | Purpose                                                               |
+|--------------------------------------------|-----------------------------------------------------------------------|
+| `@paperclipai/paperclip-runner`            | Protocol, reducer, and existing package contracts                     |
+| `@paperclipai/paperclip-runner/browser`    | Framework-free HTTP/SSE client, protocol types, transcript projection |
+| `@paperclipai/paperclip-runner/react`      | Hook, reference console, and reusable React components                |
+| `@paperclipai/paperclip-runner/styles.css` | Scoped light-theme token and component styles                         |
 
 React and React DOM are peer dependencies. The extracted surface adds no
 runtime dependency. It is client-only: it uses `window`, `sessionStorage`,
@@ -125,16 +125,16 @@ validates its workspace server-side and redacts provider paths and credentials.
 `styles.css` declares a light-only `color-scheme` and all visual values under
 `.pcr-root`. The shipped foreground/surface pairs are:
 
-| Foreground | Surface | Contrast |
-| --- | --- | ---: |
-| `--pcr-foreground` | `--pcr-background` | 16.4:1 |
-| `--pcr-card-foreground` | `--pcr-card` | 17.6:1 |
-| `--pcr-primary-foreground` | `--pcr-primary` | 15.6:1 |
-| `--pcr-muted-foreground` | `--pcr-muted` | 5.0:1 |
-| `--pcr-success` | `--pcr-success-surface` | 6.5:1 |
-| `--pcr-warning` | `--pcr-warning-surface` | 5.4:1 |
-| `--pcr-danger` | `--pcr-danger-surface` | 6.2:1 |
-| `--pcr-accent` | `--pcr-accent-surface` | 5.5:1 |
+| Foreground                 | Surface                 | Contrast |
+|----------------------------|-------------------------|---------:|
+| `--pcr-foreground`         | `--pcr-background`      |   16.4:1 |
+| `--pcr-card-foreground`    | `--pcr-card`            |   17.6:1 |
+| `--pcr-primary-foreground` | `--pcr-primary`         |   15.6:1 |
+| `--pcr-muted-foreground`   | `--pcr-muted`           |    5.0:1 |
+| `--pcr-success`            | `--pcr-success-surface` |    6.5:1 |
+| `--pcr-warning`            | `--pcr-warning-surface` |    5.4:1 |
+| `--pcr-danger`             | `--pcr-danger-surface`  |    6.2:1 |
+| `--pcr-accent`             | `--pcr-accent-surface`  |    5.5:1 |
 
 When a consumer overrides either side of a pair, that consumer owns a new
 contrast check. Keep normal text at 4.5:1 or better. Motion respects

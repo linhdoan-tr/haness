@@ -72,9 +72,9 @@ App only after a human accepts the exact research revision and connection set.
 ## Preflight
 
 1. Load the current Paperclip skill for checkout, comments, interactions,
-   durable state, and final disposition. Load the standard PR-preparation skill
-   (`prepare-paperclip-pr` for Paperclip agents) before opening any PR.
-2. Resolve the input URL(s), vendor/platform, intended MCP endpoint or API,
+   durable state, and final disposition. Load the standard PR-preparation skill (`prepare-paperclip-pr` for Paperclip
+   agents) before opening any PR.
+2. Resolve the input URL (s), vendor/platform, intended MCP endpoint or API,
    target repositories and branches, and the Paperclip issue that owns the
    work. Ask only when these cannot be determined safely from the brief.
 3. Fetch both repositories and record the target commit hashes. Read the
@@ -127,13 +127,13 @@ open a second PR for the same connection accidentally.
    them.
 3. Build the complete reviewable OKF/planning package required by the current
    pipeline. For MCP work, make the evidence sufficient to decide:
-   - official endpoint and transport;
-   - auth mode, credential ownership, scopes, discovery and DCR behavior;
-   - endpoint-precedence and redirect-origin constraints;
-   - token lifetime, rotation, refresh, revocation, and re-auth behavior;
-   - tool inventory, action risk, resource filters, account/tier/pricing
-     constraints, administrator setup, and validation needs;
-   - exact service involvement and system boundaries in Paperclip.
+    - official endpoint and transport;
+    - auth mode, credential ownership, scopes, discovery and DCR behavior;
+    - endpoint-precedence and redirect-origin constraints;
+    - token lifetime, rotation, refresh, revocation, and re-auth behavior;
+    - tool inventory, action risk, resource filters, account/tier/pricing
+      constraints, administrator setup, and validation needs;
+    - exact service involvement and system boundaries in Paperclip.
 4. Ground every Paperclip-surface claim in the maintained surface map and
    current App code. Reconcile before creating, update required indexes/logs,
    and preserve lineage, timestamps, immutable slugs, and absorbing phases as
@@ -148,10 +148,10 @@ open a second PR for the same connection accidentally.
 ## Gate Research Before Building
 
 1. Create or update a dedicated issue document that names:
-   - the research PR URL and exact head SHA;
-   - the content and App source commits used for research;
-   - the proposed connection set and why each item is independent;
-   - known limitations, prerequisites, and deferred questions.
+    - the research PR URL and exact head SHA;
+    - the content and App source commits used for research;
+    - the proposed connection set and why each item is independent;
+    - known limitations, prerequisites, and deferred questions.
 2. Create a Paperclip `request_confirmation` interaction targeted at that issue
    document's latest revision. Use a revision-specific idempotency key and a
    `wake_assignee` continuation policy so either acceptance or rejection wakes

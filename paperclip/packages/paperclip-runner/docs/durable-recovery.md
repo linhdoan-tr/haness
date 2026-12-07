@@ -120,8 +120,8 @@ or Runner dies while the start is in flight. Resending the prompt could
 duplicate it, and a continuation could lose it.
 
 The sidecar's runtime port keeps a prompt-dispatch journal,
-`paperclip-turn-dispatch.jsonl`, in the session's private runtime directory
-(`turnDispatchJournalFile` and `turnDispatchJournalRecord` in the sidecar
+`paperclip-turn-dispatch.jsonl`, in the session's private runtime directory (`turnDispatchJournalFile` and
+`turnDispatchJournalRecord` in the sidecar
 schema). When it starts a turn, before any provider work, it truncates the file
 and writes a `received` record. Immediately before ACPX writes the turn's first
 `session/prompt` request to the provider, it appends a `dispatched` record and
@@ -210,23 +210,24 @@ Restore re-binds a saved session to the current launch profile, and keeps the
 conversation, only when all of these are true:
 
 - The session is in one of these two states:
-  - **Settled.** This is the same rule `run.attach` uses to admit a session.
-    The warm-attach readiness probe reports the same guards, and also waits
-    until a restore notice is acknowledged. The session is not closed, has a provider identity, has no active turn and no
-    unconfirmed provider exit, and has no undelivered provider event except a
-    `session.resumed` restore notice. The lifecycle, the run that saved the
-    session, and an accepted semantic result do not matter. A Runner that is
-    retired or parked without `runner.suspend` leaves an open session, often
-    with the finished turn's result. The next run attaches to it on the
-    upgraded build, as it would on the same build. Same-build recovery then
-    runs unchanged.
-  - **An interrupted turn of the same heartbeat run.** The deploy restarted
-    the runner mid-turn and the same run resumes. There is no accepted
-    semantic result, no unconfirmed provider exit, and no active goal.
-    Lost-turn recovery then runs as it does after a same-build restart: the
-    conversation is restored once the original provider lifetime loses its
-    fence quorum, and otherwise the lost turn is closed. An active turn saved
-    by a different run stays strict.
+    - **Settled.** This is the same rule `run.attach` uses to admit a session.
+      The warm-attach readiness probe reports the same guards, and also waits
+      until a restore notice is acknowledged. The session is not closed, has a provider identity, has no active turn and
+      no
+      unconfirmed provider exit, and has no undelivered provider event except a
+      `session.resumed` restore notice. The lifecycle, the run that saved the
+      session, and an accepted semantic result do not matter. A Runner that is
+      retired or parked without `runner.suspend` leaves an open session, often
+      with the finished turn's result. The next run attaches to it on the
+      upgraded build, as it would on the same build. Same-build recovery then
+      runs unchanged.
+    - **An interrupted turn of the same heartbeat run.** The deploy restarted
+      the runner mid-turn and the same run resumes. There is no accepted
+      semantic result, no unconfirmed provider exit, and no active goal.
+      Lost-turn recovery then runs as it does after a same-build restart: the
+      conversation is restored once the original provider lifetime loses its
+      fence quorum, and otherwise the lost turn is closed. An active turn saved
+      by a different run stays strict.
 - No runtime request is pending.
 - The startup has no candidate admission.
 - The saved descriptor names the same launch as this startup: the same
@@ -321,8 +322,8 @@ the newest turn is one Paperclip never settled, Codex did create the turn and it
 may have done work. The runner still fails closed and never starts that work
 again by itself; continuing is a person's decision (Retry or a new message).
 
-A follow-up run that a prior owner's unproven runner state refuses
-(`runner_state_identity_mismatch: prior_owner_*`) fails before it asks for a
+A follow-up run that a prior owner's unproven runner state refuses (`runner_state_identity_mismatch: prior_owner_*`)
+fails before it asks for a
 runner, so it never had a process. The server records
 `native.prior_owner_fence_refused` for it, and Retry and new messages after it
 continue without waiting for a stop record of that run. A task Retry always
@@ -365,12 +366,12 @@ Every ACPX provider's `commandDigest` attests only its own upstream release.
 Each provider declares how in `ACPX_RELEASE_ATTESTATIONS`
 (`scripts/acpx-release-attestations.mjs`):
 
-| Kind | Providers | The digest is |
-| --- | --- | --- |
-| `installed-command` | Claude, Codex | the upstream package's launch command, hashed at installation |
-| `launcher` | Grok | the SHA-256 of the launcher shipped verbatim |
-| `closure` | Copilot, Pi, Kimi | upstream versions and the complete platform closure pins |
-| `declaration` | Cursor, Antigravity | a checked-in release declaration, as canonical JSON |
+| Kind                | Providers           | The digest is                                                 |
+|---------------------|---------------------|---------------------------------------------------------------|
+| `installed-command` | Claude, Codex       | the upstream package's launch command, hashed at installation |
+| `launcher`          | Grok                | the SHA-256 of the launcher shipped verbatim                  |
+| `closure`           | Copilot, Pi, Kimi   | upstream versions and the complete platform closure pins      |
+| `declaration`       | Cursor, Antigravity | a checked-in release declaration, as canonical JSON           |
 
 `generate:acpx-profiles` writes the computed digests and `check:acpx-profiles`
 refuses a stale one, so a digest changes only with its upstream release. Every
@@ -796,25 +797,25 @@ These tests use explicit barriers, durable reloads, real runner processes with
 scripted providers, and a real PostgreSQL database. They do not require a paid
 model or rely on an LLM choosing the desired timing.
 
-| Fault | Required assertion | Regression suite |
-| --- | --- | --- |
-| Stop before/after server result; restart before late delivery | No invented failure; pending identity survives; late result accepted | Rust `provider_bridge`, `codex_provider` |
-| Provider terminal before tool completion | New turn blocked until actual result; safe replay and later reuse | Rust `acpx_provider_turns`, `acpx_provider_state` |
-| Crash before/after applying a saved delivery receipt, before command completion | Exact result delivery recovers only for opted-in providers; changed commands and ordinary operations never replay | Rust durable runner tests |
-| Lost result acknowledgement; conflicting redelivery | Identical result accepted; changed result rejected with IDs and digests | Rust `codex_provider`, `provider_bridge` |
-| Concurrent writes held at filesystem commit; authority restart | One write, one audit record, same receipt; revoked authorization rejected | Server `agent-instruction-tools.integration.test.ts` |
-| Failure after file rename or rollback while saving the receipt | Durable attempt and audit evidence survive; no success claim and no second write | Server `agent-instruction-tools.integration.test.ts` |
-| Receipt commits but its database acknowledgement is lost | Exact original result replays; one file-update audit and one attempt record | Server `agent-instruction-tools.integration.test.ts` |
-| Tool handler throws an unknown-outcome error versus a validation error | Unknown propagates without a completed tool event; validation returns an ordinary failed response | `codex-app-server-driver.semantic-results.test.ts` |
-| Invalid arguments, oversized input, or stale base; restart and replay | Original failure replays with zero writes, even after the base becomes valid | Server `agent-instruction-tools.integration.test.ts` |
-| Failure receipt cannot be stored | No unrecorded final failure; attempt remains unsettled and never reexecutes | Server `agent-instruction-tools.integration.test.ts` |
-| Long Unicode input and result; corrupted input digest | Exact bytes across persistence/wire; no copied input in result; bad proof blocks settlement | Rust durable-state tests; `durable-prp-control-plane.test.ts` |
-| Handler finishes during close, after close budget, or persistence fails | Checkpoint marked settled only with completed delivery and drained provider | `runnerd-codex-transport.test.ts` |
-| Controller restarts with committed input but no result | No second dispatch and no fabricated outcome | `durable-prp-control-plane.test.ts` |
-| Execution and cleanup both fail | Original execution error retained; cleanup error attached | `native-session-runtime.test.ts` |
-| Retry in same process or after local log loss | Earlier attempts survive locally and in the durable mirror | Server `run-log-store.test.ts` |
-| Two restores overlap and one appends before the other publishes | Complete prefix is published without replacement; both attempts survive | Server `run-log-store.test.ts` |
-| New run whose row has no log reference, output sequence, or log size | No durable-mirror request; a later attempt with a recorded log reference still restores after local loss | Server `run-log-store.test.ts`, `heartbeat/run-output.test.ts` |
+| Fault                                                                           | Required assertion                                                                                                | Regression suite                                               |
+|---------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------|
+| Stop before/after server result; restart before late delivery                   | No invented failure; pending identity survives; late result accepted                                              | Rust `provider_bridge`, `codex_provider`                       |
+| Provider terminal before tool completion                                        | New turn blocked until actual result; safe replay and later reuse                                                 | Rust `acpx_provider_turns`, `acpx_provider_state`              |
+| Crash before/after applying a saved delivery receipt, before command completion | Exact result delivery recovers only for opted-in providers; changed commands and ordinary operations never replay | Rust durable runner tests                                      |
+| Lost result acknowledgement; conflicting redelivery                             | Identical result accepted; changed result rejected with IDs and digests                                           | Rust `codex_provider`, `provider_bridge`                       |
+| Concurrent writes held at filesystem commit; authority restart                  | One write, one audit record, same receipt; revoked authorization rejected                                         | Server `agent-instruction-tools.integration.test.ts`           |
+| Failure after file rename or rollback while saving the receipt                  | Durable attempt and audit evidence survive; no success claim and no second write                                  | Server `agent-instruction-tools.integration.test.ts`           |
+| Receipt commits but its database acknowledgement is lost                        | Exact original result replays; one file-update audit and one attempt record                                       | Server `agent-instruction-tools.integration.test.ts`           |
+| Tool handler throws an unknown-outcome error versus a validation error          | Unknown propagates without a completed tool event; validation returns an ordinary failed response                 | `codex-app-server-driver.semantic-results.test.ts`             |
+| Invalid arguments, oversized input, or stale base; restart and replay           | Original failure replays with zero writes, even after the base becomes valid                                      | Server `agent-instruction-tools.integration.test.ts`           |
+| Failure receipt cannot be stored                                                | No unrecorded final failure; attempt remains unsettled and never reexecutes                                       | Server `agent-instruction-tools.integration.test.ts`           |
+| Long Unicode input and result; corrupted input digest                           | Exact bytes across persistence/wire; no copied input in result; bad proof blocks settlement                       | Rust durable-state tests; `durable-prp-control-plane.test.ts`  |
+| Handler finishes during close, after close budget, or persistence fails         | Checkpoint marked settled only with completed delivery and drained provider                                       | `runnerd-codex-transport.test.ts`                              |
+| Controller restarts with committed input but no result                          | No second dispatch and no fabricated outcome                                                                      | `durable-prp-control-plane.test.ts`                            |
+| Execution and cleanup both fail                                                 | Original execution error retained; cleanup error attached                                                         | `native-session-runtime.test.ts`                               |
+| Retry in same process or after local log loss                                   | Earlier attempts survive locally and in the durable mirror                                                        | Server `run-log-store.test.ts`                                 |
+| Two restores overlap and one appends before the other publishes                 | Complete prefix is published without replacement; both attempts survive                                           | Server `run-log-store.test.ts`                                 |
+| New run whose row has no log reference, output sequence, or log size            | No durable-mirror request; a later attempt with a recorded log reference still restores after local loss          | Server `run-log-store.test.ts`, `heartbeat/run-output.test.ts` |
 
 ## Residual local trust and revocation window
 
@@ -986,4 +987,7 @@ Regenerate the checked fault matrix and every exact per-fault trace with:
 # Recorded evidence generation is deferred from this release.
 ```
 
-Checkpoint decoding also exposes read-only recovery evidence: the admitted runner/session identity, authenticated connection count, and highest recorded source sequence. This projection grants no authority and adds no checkpoint writes. Qualification compares it across controller replacement; a replayed canonical event by itself does not prove that a replacement controller has authenticated a runner.
+Checkpoint decoding also exposes read-only recovery evidence: the admitted runner/session identity, authenticated
+connection count, and highest recorded source sequence. This projection grants no authority and adds no checkpoint
+writes. Qualification compares it across controller replacement; a replayed canonical event by itself does not prove
+that a replacement controller has authenticated a runner.

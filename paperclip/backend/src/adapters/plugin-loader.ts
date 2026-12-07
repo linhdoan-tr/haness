@@ -11,19 +11,15 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
-import type { ServerAdapterModule } from "./types.js";
-import { validateAdapterLoginCapability } from "@paperclipai/adapter-utils";
-import { logger } from "../middleware/logger.js";
-import { isCloudManagedInstance } from "../services/cloud-instance.js";
-import { assertExternalAdapterCodeAllowed } from "../services/adapter-code-policy.js";
+import {pathToFileURL} from "node:url";
+import type {ServerAdapterModule} from "./types.js";
+import {validateAdapterLoginCapability} from "@paperclipai/adapter-utils";
+import {logger} from "../middleware/logger.js";
+import {isCloudManagedInstance} from "../services/cloud-instance.js";
+import {assertExternalAdapterCodeAllowed} from "../services/adapter-code-policy.js";
 
-import {
-  listAdapterPlugins,
-  getAdapterPluginsDir,
-  getAdapterPluginByType,
-} from "../services/adapter-plugin-store.js";
-import type { AdapterPluginRecord } from "../services/adapter-plugin-store.js";
+import type {AdapterPluginRecord} from "../services/adapter-plugin-store.js";
+import {getAdapterPluginByType, getAdapterPluginsDir, listAdapterPlugins,} from "../services/adapter-plugin-store.js";
 
 // ---------------------------------------------------------------------------
 // In-memory UI parser cache
@@ -32,8 +28,8 @@ import type { AdapterPluginRecord } from "../services/adapter-plugin-store.js";
 const uiParserCache = new Map<string, string>();
 
 export function getUiParserSource(adapterType: string): string | undefined {
-  if (isCloudManagedInstance()) return undefined;
-  return uiParserCache.get(adapterType);
+    if (isCloudManagedInstance()) return undefined;
+    return uiParserCache.get(adapterType);
 }
 
 /**
@@ -41,23 +37,23 @@ export function getUiParserSource(adapterType: string): string | undefined {
  * Makes the ui-parser.js endpoint self-healing.
  */
 export function getOrExtractUiParserSource(adapterType: string): string | undefined {
-  if (isCloudManagedInstance()) return undefined;
-  const cached = uiParserCache.get(adapterType);
-  if (cached) return cached;
+    if (isCloudManagedInstance()) return undefined;
+    const cached = uiParserCache.get(adapterType);
+    if (cached) return cached;
 
-  const record = getAdapterPluginByType(adapterType);
-  if (!record) return undefined;
+    const record = getAdapterPluginByType(adapterType);
+    if (!record) return undefined;
 
-  const packageDir = resolvePackageDir(record);
-  const source = extractUiParserSource(packageDir, record.packageName);
-  if (source) {
-    uiParserCache.set(adapterType, source);
-    logger.info(
-      { type: adapterType, packageName: record.packageName, origin: "lazy" },
-      "UI parser extracted on-demand (cache miss)",
-    );
-  }
-  return source;
+    const packageDir = resolvePackageDir(record);
+    const source = extractUiParserSource(packageDir, record.packageName);
+    if (source) {
+        uiParserCache.set(adapterType, source);
+        logger.info(
+            {type: adapterType, packageName: record.packageName, origin: "lazy"},
+            "UI parser extracted on-demand (cache miss)",
+        );
+    }
+    return source;
 }
 
 // ---------------------------------------------------------------------------
@@ -65,20 +61,20 @@ export function getOrExtractUiParserSource(adapterType: string): string | undefi
 // ---------------------------------------------------------------------------
 
 function resolvePackageDir(record: Pick<AdapterPluginRecord, "localPath" | "packageName">): string {
-  return record.localPath
-    ? path.resolve(record.localPath)
-    : path.resolve(getAdapterPluginsDir(), "node_modules", record.packageName);
+    return record.localPath
+        ? path.resolve(record.localPath)
+        : path.resolve(getAdapterPluginsDir(), "node_modules", record.packageName);
 }
 
 function resolvePackageEntryPoint(packageDir: string): string {
-  const pkgJsonPath = path.join(packageDir, "package.json");
-  const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, "utf-8"));
+    const pkgJsonPath = path.join(packageDir, "package.json");
+    const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, "utf-8"));
 
-  if (pkg.exports && typeof pkg.exports === "object" && pkg.exports["."]) {
-    const exp = pkg.exports["."];
-    return typeof exp === "string" ? exp : (exp.import ?? exp.default ?? "index.js");
-  }
-  return pkg.main ?? "index.js";
+    if (pkg.exports && typeof pkg.exports === "object" && pkg.exports["."]) {
+        const exp = pkg.exports["."];
+        return typeof exp === "string" ? exp : (exp.import ?? exp.default ?? "index.js");
+    }
+    return pkg.main ?? "index.js";
 }
 
 // ---------------------------------------------------------------------------
@@ -88,62 +84,62 @@ function resolvePackageEntryPoint(packageDir: string): string {
 const SUPPORTED_PARSER_CONTRACT = "1";
 
 function extractUiParserSource(
-  packageDir: string,
-  packageName: string,
+    packageDir: string,
+    packageName: string,
 ): string | undefined {
-  const pkgJsonPath = path.join(packageDir, "package.json");
-  const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, "utf-8"));
+    const pkgJsonPath = path.join(packageDir, "package.json");
+    const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, "utf-8"));
 
-  if (!pkg.exports || typeof pkg.exports !== "object" || !pkg.exports["./ui-parser"]) {
-    return undefined;
-  }
-
-  const contractVersion = pkg.paperclip?.adapterUiParser;
-  if (contractVersion) {
-    const major = contractVersion.split(".")[0];
-    if (major !== SUPPORTED_PARSER_CONTRACT) {
-      logger.warn(
-        { packageName, contractVersion, supported: `${SUPPORTED_PARSER_CONTRACT}.x` },
-        "Adapter declares unsupported UI parser contract version — skipping UI parser",
-      );
-      return undefined;
+    if (!pkg.exports || typeof pkg.exports !== "object" || !pkg.exports["./ui-parser"]) {
+        return undefined;
     }
-  } else {
-    logger.info(
-      { packageName },
-      "Adapter has ./ui-parser export but no paperclip.adapterUiParser version — loading anyway (future versions may require it)",
-    );
-  }
 
-  const uiParserExp = pkg.exports["./ui-parser"];
-  const uiParserFile = typeof uiParserExp === "string"
-    ? uiParserExp
-    : (uiParserExp.import ?? uiParserExp.default);
-  const uiParserPath = path.resolve(packageDir, uiParserFile);
+    const contractVersion = pkg.paperclip?.adapterUiParser;
+    if (contractVersion) {
+        const major = contractVersion.split(".")[0];
+        if (major !== SUPPORTED_PARSER_CONTRACT) {
+            logger.warn(
+                {packageName, contractVersion, supported: `${SUPPORTED_PARSER_CONTRACT}.x`},
+                "Adapter declares unsupported UI parser contract version — skipping UI parser",
+            );
+            return undefined;
+        }
+    } else {
+        logger.info(
+            {packageName},
+            "Adapter has ./ui-parser export but no paperclip.adapterUiParser version — loading anyway (future versions may require it)",
+        );
+    }
 
-  if (!uiParserPath.startsWith(packageDir + path.sep) && uiParserPath !== packageDir) {
-    logger.warn(
-      { packageName, uiParserFile },
-      "UI parser path escapes package directory — skipping",
-    );
-    return undefined;
-  }
+    const uiParserExp = pkg.exports["./ui-parser"];
+    const uiParserFile = typeof uiParserExp === "string"
+        ? uiParserExp
+        : (uiParserExp.import ?? uiParserExp.default);
+    const uiParserPath = path.resolve(packageDir, uiParserFile);
 
-  if (!fs.existsSync(uiParserPath)) {
-    return undefined;
-  }
+    if (!uiParserPath.startsWith(packageDir + path.sep) && uiParserPath !== packageDir) {
+        logger.warn(
+            {packageName, uiParserFile},
+            "UI parser path escapes package directory — skipping",
+        );
+        return undefined;
+    }
 
-  try {
-    const source = fs.readFileSync(uiParserPath, "utf-8");
-    logger.info(
-      { packageName, uiParserFile, size: source.length },
-      `Loaded UI parser from adapter package${contractVersion ? "" : " (no version declared)"}`,
-    );
-    return source;
-  } catch (err) {
-    logger.warn({ err, packageName, uiParserFile }, "Failed to read UI parser from adapter package");
-    return undefined;
-  }
+    if (!fs.existsSync(uiParserPath)) {
+        return undefined;
+    }
+
+    try {
+        const source = fs.readFileSync(uiParserPath, "utf-8");
+        logger.info(
+            {packageName, uiParserFile, size: source.length},
+            `Loaded UI parser from adapter package${contractVersion ? "" : " (no version declared)"}`,
+        );
+        return source;
+    } catch (err) {
+        logger.warn({err, packageName, uiParserFile}, "Failed to read UI parser from adapter package");
+        return undefined;
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -151,72 +147,78 @@ function extractUiParserSource(
 // ---------------------------------------------------------------------------
 
 export function validateAdapterModule(mod: unknown, packageName: string): ServerAdapterModule {
-  const m = mod as Record<string, unknown>;
-  const createServerAdapter = m.createServerAdapter;
-  if (typeof createServerAdapter !== "function") {
-    throw new Error(
-      `Package "${packageName}" does not export createServerAdapter(). ` +
-      `Ensure the package's main entry exports a createServerAdapter function.`,
-    );
-  }
+    const m = mod as Record<string, unknown>;
+    const createServerAdapter = m.createServerAdapter;
+    if (typeof createServerAdapter !== "function") {
+        throw new Error(
+            `Package "${packageName}" does not export createServerAdapter(). ` +
+            `Ensure the package's main entry exports a createServerAdapter function.`,
+        );
+    }
 
-  const adapterModule = createServerAdapter() as ServerAdapterModule;
-  if (!adapterModule || !adapterModule.type) {
-    throw new Error(
-      `createServerAdapter() from "${packageName}" returned an invalid module (missing "type").`,
-    );
-  }
+    const adapterModule = createServerAdapter() as ServerAdapterModule;
+    if (!adapterModule || !adapterModule.type) {
+        throw new Error(
+            `createServerAdapter() from "${packageName}" returned an invalid module (missing "type").`,
+        );
+    }
 
-  // Fail closed on a malformed login capability. The validator throws a clear
-  // error, so the loader rejects the adapter instead of loading it with a
-  // partial capability.
-  try {
-    validateAdapterLoginCapability(adapterModule);
-  } catch (err) {
-    throw new Error(
-      `createServerAdapter() from "${packageName}" returned an invalid login capability: ` +
-        `${err instanceof Error ? err.message : String(err)}`,
-    );
-  }
+    // Fail closed on a malformed login capability. The validator throws a clear
+    // error, so the loader rejects the adapter instead of loading it with a
+    // partial capability.
+    try {
+        validateAdapterLoginCapability(adapterModule);
+    } catch (err) {
+        throw new Error(
+            `createServerAdapter() from "${packageName}" returned an invalid login capability: ` +
+            `${err instanceof Error ? err.message : String(err)}`,
+        );
+    }
 
-  return adapterModule;
+    return adapterModule;
 }
 
 export async function loadExternalAdapterPackage(
-  packageName: string,
-  localPath?: string,
+    packageName: string,
+    localPath?: string,
 ): Promise<ServerAdapterModule> {
-  assertExternalAdapterCodeAllowed();
-  const packageDir = localPath
-    ? path.resolve(localPath)
-    : path.resolve(getAdapterPluginsDir(), "node_modules", packageName);
+    assertExternalAdapterCodeAllowed();
+    const packageDir = localPath
+        ? path.resolve(localPath)
+        : path.resolve(getAdapterPluginsDir(), "node_modules", packageName);
 
-  const entryPoint = resolvePackageEntryPoint(packageDir);
-  const modulePath = path.resolve(packageDir, entryPoint);
-  const uiParserSource = extractUiParserSource(packageDir, packageName);
+    const entryPoint = resolvePackageEntryPoint(packageDir);
+    const modulePath = path.resolve(packageDir, entryPoint);
+    const uiParserSource = extractUiParserSource(packageDir, packageName);
 
-  logger.info({ packageName, packageDir, entryPoint, modulePath, hasUiParser: !!uiParserSource }, "Loading external adapter package");
+    logger.info({
+        packageName,
+        packageDir,
+        entryPoint,
+        modulePath,
+        hasUiParser: !!uiParserSource
+    }, "Loading external adapter package");
 
-  const mod = await import(pathToFileURL(modulePath).href);
-  const adapterModule = validateAdapterModule(mod, packageName);
+    const mod = await import(pathToFileURL(modulePath).href);
+    const adapterModule = validateAdapterModule(mod, packageName);
 
-  if (uiParserSource) {
-    uiParserCache.set(adapterModule.type, uiParserSource);
-  }
+    if (uiParserSource) {
+        uiParserCache.set(adapterModule.type, uiParserSource);
+    }
 
-  return adapterModule;
+    return adapterModule;
 }
 
 async function loadFromRecord(record: AdapterPluginRecord): Promise<ServerAdapterModule | null> {
-  try {
-    return await loadExternalAdapterPackage(record.packageName, record.localPath);
-  } catch (err) {
-    logger.warn(
-      { err, packageName: record.packageName, type: record.type },
-      "Failed to dynamically load external adapter; skipping",
-    );
-    return null;
-  }
+    try {
+        return await loadExternalAdapterPackage(record.packageName, record.localPath);
+    } catch (err) {
+        logger.warn(
+            {err, packageName: record.packageName, type: record.type},
+            "Failed to dynamically load external adapter; skipping",
+        );
+        return null;
+    }
 }
 
 /**
@@ -224,76 +226,76 @@ async function loadFromRecord(record: AdapterPluginRecord): Promise<ServerAdapte
  * Busts the ESM module cache via a cache-busting query string.
  */
 export async function reloadExternalAdapter(
-  type: string,
+    type: string,
 ): Promise<ServerAdapterModule | null> {
-  assertExternalAdapterCodeAllowed();
-  const record = getAdapterPluginByType(type);
-  if (!record) return null;
+    assertExternalAdapterCodeAllowed();
+    const record = getAdapterPluginByType(type);
+    if (!record) return null;
 
-  const packageDir = resolvePackageDir(record);
-  const entryPoint = resolvePackageEntryPoint(packageDir);
-  const modulePath = path.resolve(packageDir, entryPoint);
-  const fileUrl = pathToFileURL(modulePath).href;
+    const packageDir = resolvePackageDir(record);
+    const entryPoint = resolvePackageEntryPoint(packageDir);
+    const modulePath = path.resolve(packageDir, entryPoint);
+    const fileUrl = pathToFileURL(modulePath).href;
 
-  // Bust ESM module cache so re-import loads fresh code from disk.
-  // Query-string trick (?t=...) works in Node; Bun may need the file:// URL
-  // to be evicted from its internal registry first.
-  try {
-    // @ts-expect-error -- Bun internal module cache
-    const bunCache = globalThis.Bun?.__moduleCache as Map<string, unknown> | undefined;
-    if (bunCache) {
-      bunCache.delete(fileUrl);
-      bunCache.delete(modulePath);
+    // Bust ESM module cache so re-import loads fresh code from disk.
+    // Query-string trick (?t=...) works in Node; Bun may need the file:// URL
+    // to be evicted from its internal registry first.
+    try {
+        // @ts-expect-error -- Bun internal module cache
+        const bunCache = globalThis.Bun?.__moduleCache as Map<string, unknown> | undefined;
+        if (bunCache) {
+            bunCache.delete(fileUrl);
+            bunCache.delete(modulePath);
+        }
+    } catch {
+        // Ignore — query-string fallback still works in Node
     }
-  } catch {
-    // Ignore — query-string fallback still works in Node
-  }
 
-  const cacheBustUrl = `${fileUrl}?t=${Date.now()}`;
+    const cacheBustUrl = `${fileUrl}?t=${Date.now()}`;
 
-  logger.info(
-    { type, packageName: record.packageName, modulePath, cacheBustUrl },
-    "Reloading external adapter (cache bust)",
-  );
+    logger.info(
+        {type, packageName: record.packageName, modulePath, cacheBustUrl},
+        "Reloading external adapter (cache bust)",
+    );
 
-  const mod = await import(cacheBustUrl);
-  const adapterModule = validateAdapterModule(mod, record.packageName);
+    const mod = await import(cacheBustUrl);
+    const adapterModule = validateAdapterModule(mod, record.packageName);
 
-  uiParserCache.delete(type);
-  const uiParserSource = extractUiParserSource(packageDir, record.packageName);
-  if (uiParserSource) {
-    uiParserCache.set(adapterModule.type, uiParserSource);
-  }
+    uiParserCache.delete(type);
+    const uiParserSource = extractUiParserSource(packageDir, record.packageName);
+    if (uiParserSource) {
+        uiParserCache.set(adapterModule.type, uiParserSource);
+    }
 
-  logger.info(
-    { type, packageName: record.packageName, hasUiParser: !!uiParserSource },
-    "Successfully reloaded external adapter",
-  );
+    logger.info(
+        {type, packageName: record.packageName, hasUiParser: !!uiParserSource},
+        "Successfully reloaded external adapter",
+    );
 
-  return adapterModule;
+    return adapterModule;
 }
 
 /**
  * Build all external adapter modules from the plugin store.
  */
 export async function buildExternalAdapters(): Promise<ServerAdapterModule[]> {
-  if (isCloudManagedInstance()) return [];
-  const results: ServerAdapterModule[] = [];
+    if (isCloudManagedInstance()) return [];
+    const results: ServerAdapterModule[] = [];
 
-  const storeRecords = listAdapterPlugins();
-  for (const record of storeRecords) {
-    const adapter = await loadFromRecord(record);
-    if (adapter) {
-      results.push(adapter);
+    const storeRecords = listAdapterPlugins();
+    for (const record of storeRecords) {
+        const adapter = await loadFromRecord(record);
+        if (adapter) {
+            results.push(adapter);
+        }
     }
-  }
 
-  if (results.length > 0) {
-    logger.info(
-      { count: results.length, adapters: results.map((a) => a.type) },
-      "Loaded external adapters from plugin store",
-    );
-  }
+    if (results.length > 0) {
+        logger.info(
+            {count: results.length, adapters: results.map((a) => a.type)},
+            "Loaded external adapters from plugin store",
+        );
+    }
 
-  return results;
+    return results;
 }

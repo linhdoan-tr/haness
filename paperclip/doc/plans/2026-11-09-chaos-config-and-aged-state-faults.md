@@ -1,6 +1,7 @@
 # Restart chaos: config and aged-state faults (CF1–CF4)
 
-Status: CF1–CF3 are implemented in `tests/restart-chaos/config-faults.ts` and `config-wave.ts`. CF4 is designed here but not built.
+Status: CF1–CF3 are implemented in `tests/restart-chaos/config-faults.ts` and `config-wave.ts`. CF4 is designed here but
+not built.
 
 ## Why
 
@@ -22,8 +23,8 @@ Every chaos wave starts from a new instance that has default, valid settings. On
 - **No silent waiting.** No run retries unchanged configuration forever. Nothing stays
   Queued without a live owner or a named wait.
 - **Restart safety.** The rest survives a K1 or K2 restart.
-- **Repair.** After the harness repairs the setting and uses the action the task offers
-  (card, Retry, or agent setup Retry), the task completes.
+- **Repair.** After the harness repairs the setting and uses the action the task offers (card, Retry, or agent setup
+  Retry), the task completes.
 
 See the README section "Config faults" for the exact checks.
 
@@ -63,9 +64,9 @@ Build CF4 on these. Do not add a second upgrade path.
 **What it covers that CF1–CF3 do not:**
 
 - Older-release run state is resumed by the current build:
-  - setup cards created by the older build
-  - lifecycle operations whose old retry policy was "retry every 60 s"
-  - interruptions projected by older code
+    - setup cards created by the older build
+    - lifecycle operations whose old retry policy was "retry every 60 s"
+    - interruptions projected by older code
 - Settings written by older validators that newer validators would reject. A
   `refused_on_write` setting can still exist in an aged database. CF4 is the only way to
   reach that case without writing directly to the database.

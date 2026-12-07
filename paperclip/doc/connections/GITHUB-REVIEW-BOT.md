@@ -60,7 +60,9 @@ Your localhost instance does not need HTTPS or a tunnel for this flow. Setup
 asks you to connect Cloud only if the instance is not already enrolled.
 The Cloud gateway capability must be deployed before localhost onboarding.
 Direct public-HTTPS webhook connections and manual existing-App credential
-recovery remain supported. An expired, unconsumed Cloud handoff can be renewed in the same draft after the configuring manager confirms that no App was created on GitHub. Claimed, consumed, and uncertain exchanges still require existing-App recovery. Setup tasks and copied prompts are not part of this
+recovery remain supported. An expired, unconsumed Cloud handoff can be renewed in the same draft after the configuring
+manager confirms that no App was created on GitHub. Claimed, consumed, and uncertain exchanges still require
+existing-App recovery. Setup tasks and copied prompts are not part of this
 wizard. Normal agent API keys cannot call its board-only management APIs.
 
 GitHub review bots use the existing agent runtime; this connector does not add
@@ -230,14 +232,14 @@ leading copied score headings for the current bot, with a plain or Markdown-esca
 name, or the legacy **Paperclip Review** name. Other review sections and the saved
 assessment remain intact.
 
-| Score | Assessment rubric |
-| --- | --- |
-| 0 | No usable assessment; explain what prevented evaluation. |
-| 1 | Critical defects make the change unsafe to ship. |
-| 2 | Major defects require substantial correction. |
-| 3 | Meaningful defects require correction before merging. |
-| 4 | Minor concerns remain; explain impact and remaining risk. |
-| 5 | No actionable defects found within the stated coverage and limitations. |
+| Score | Assessment rubric                                                       |
+|-------|-------------------------------------------------------------------------|
+| 0     | No usable assessment; explain what prevented evaluation.                |
+| 1     | Critical defects make the change unsafe to ship.                        |
+| 2     | Major defects require substantial correction.                           |
+| 3     | Meaningful defects require correction before merging.                   |
+| 4     | Minor concerns remain; explain impact and remaining risk.               |
+| 5     | No actionable defects found within the stated coverage and limitations. |
 
 Incomplete coverage cannot pass. Filtering which findings become inline comments
 does not remove them from the assessment. A new head requires a new assessment;

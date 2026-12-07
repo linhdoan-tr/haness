@@ -6,6 +6,6 @@
 export const SANDBOX_DISK_FULL_FAILURE_CODE = "sandbox_disk_full";
 
 export function isSandboxDiskFullFailure(error: unknown): boolean {
-  return typeof error === "object" && error !== null
-    && (error as { code?: unknown }).code === SANDBOX_DISK_FULL_FAILURE_CODE;
+    return typeof error === "object" && error !== null
+        && (error as { code?: unknown }).code === SANDBOX_DISK_FULL_FAILURE_CODE;
 }

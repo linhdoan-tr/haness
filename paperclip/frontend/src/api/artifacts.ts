@@ -1,18 +1,18 @@
-import { api } from "./client";
+import {api} from "./client";
 import type {
-  CompanyArtifact,
-  CompanyArtifactGroupBy,
-  CompanyArtifactMediaKind,
-  CompanyArtifactsResponse,
+    CompanyArtifact,
+    CompanyArtifactGroupBy,
+    CompanyArtifactMediaKind,
+    CompanyArtifactsResponse,
 } from "@paperclipai/shared";
 
 export type {
-  CompanyArtifact,
-  CompanyArtifactGroup,
-  CompanyArtifactGroupBy as ArtifactGroupBy,
-  CompanyArtifactMediaKind as ArtifactMediaKind,
-  CompanyArtifactsResponse,
-  CompanyArtifactSource as ArtifactSource,
+    CompanyArtifact,
+    CompanyArtifactGroup,
+    CompanyArtifactGroupBy as ArtifactGroupBy,
+    CompanyArtifactMediaKind as ArtifactMediaKind,
+    CompanyArtifactsResponse,
+    CompanyArtifactSource as ArtifactSource,
 } from "@paperclipai/shared";
 
 /**
@@ -32,31 +32,31 @@ export type {
 export type ArtifactKindFilter = Exclude<CompanyArtifactMediaKind, "empty"> | "all";
 
 export interface ListArtifactsParams {
-  kind?: ArtifactKindFilter;
-  projectId?: string;
-  /** Only artifacts attributed to this agent. */
-  agentId?: string;
-  q?: string;
-  /** Grouping mode. `none` (default) returns the flat artifact grid. */
-  groupBy?: CompanyArtifactGroupBy;
-  /** When grouping, selects a single stack to expand into its artifacts. */
-  groupIssueId?: string;
-  limit?: number;
-  cursor?: string;
+    kind?: ArtifactKindFilter;
+    projectId?: string;
+    /** Only artifacts attributed to this agent. */
+    agentId?: string;
+    q?: string;
+    /** Grouping mode. `none` (default) returns the flat artifact grid. */
+    groupBy?: CompanyArtifactGroupBy;
+    /** When grouping, selects a single stack to expand into its artifacts. */
+    groupIssueId?: string;
+    limit?: number;
+    cursor?: string;
 }
 
 function buildArtifactsQuery(params?: ListArtifactsParams): string {
-  const search = new URLSearchParams();
-  if (params?.kind && params.kind !== "all") search.set("kind", params.kind);
-  if (params?.projectId) search.set("projectId", params.projectId);
-  if (params?.agentId) search.set("agentId", params.agentId);
-  if (params?.q) search.set("q", params.q);
-  if (params?.groupBy && params.groupBy !== "none") search.set("groupBy", params.groupBy);
-  if (params?.groupIssueId) search.set("groupIssueId", params.groupIssueId);
-  if (params?.limit != null) search.set("limit", String(params.limit));
-  if (params?.cursor) search.set("cursor", params.cursor);
-  const qs = search.toString();
-  return qs ? `?${qs}` : "";
+    const search = new URLSearchParams();
+    if (params?.kind && params.kind !== "all") search.set("kind", params.kind);
+    if (params?.projectId) search.set("projectId", params.projectId);
+    if (params?.agentId) search.set("agentId", params.agentId);
+    if (params?.q) search.set("q", params.q);
+    if (params?.groupBy && params.groupBy !== "none") search.set("groupBy", params.groupBy);
+    if (params?.groupIssueId) search.set("groupIssueId", params.groupIssueId);
+    if (params?.limit != null) search.set("limit", String(params.limit));
+    if (params?.cursor) search.set("cursor", params.cursor);
+    const qs = search.toString();
+    return qs ? `?${qs}` : "";
 }
 
 /**
@@ -65,24 +65,24 @@ function buildArtifactsQuery(params?: ListArtifactsParams): string {
  * bare array so the page keeps working if the backend ships the simpler shape.
  */
 function normalizeArtifactsResponse(
-  raw: CompanyArtifactsResponse | CompanyArtifact[],
+    raw: CompanyArtifactsResponse | CompanyArtifact[],
 ): CompanyArtifactsResponse {
-  if (Array.isArray(raw)) {
-    return { artifacts: raw, nextCursor: null };
-  }
-  return {
-    artifacts: raw.artifacts ?? [],
-    groups: raw.groups,
-    selectedGroup: raw.selectedGroup,
-    nextCursor: raw.nextCursor ?? null,
-  };
+    if (Array.isArray(raw)) {
+        return {artifacts: raw, nextCursor: null};
+    }
+    return {
+        artifacts: raw.artifacts ?? [],
+        groups: raw.groups,
+        selectedGroup: raw.selectedGroup,
+        nextCursor: raw.nextCursor ?? null,
+    };
 }
 
 export const artifactsApi = {
-  list: async (companyId: string, params?: ListArtifactsParams): Promise<CompanyArtifactsResponse> => {
-    const raw = await api.get<CompanyArtifactsResponse | CompanyArtifact[]>(
-      `/companies/${companyId}/artifacts${buildArtifactsQuery(params)}`,
-    );
-    return normalizeArtifactsResponse(raw);
-  },
+    list: async (companyId: string, params?: ListArtifactsParams): Promise<CompanyArtifactsResponse> => {
+        const raw = await api.get<CompanyArtifactsResponse | CompanyArtifact[]>(
+            `/companies/${companyId}/artifacts${buildArtifactsQuery(params)}`,
+        );
+        return normalizeArtifactsResponse(raw);
+    },
 };

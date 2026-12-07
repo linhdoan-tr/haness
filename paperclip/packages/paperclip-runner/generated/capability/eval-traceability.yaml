@@ -9,7 +9,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "hb-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "get_task_context",
       "expectedSemanticOperations": [
         "get_task_context"
@@ -28,7 +28,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "hb-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "get_task_context",
       "expectedSemanticOperations": [
         "get_task_context"
@@ -47,7 +47,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "hb-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "get_task_context",
       "expectedSemanticOperations": [
         "get_task_context"
@@ -66,7 +66,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "hb-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "get_task_context",
       "expectedSemanticOperations": [
         "get_task_context"
@@ -85,7 +85,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "hb-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "get_task_context",
       "expectedSemanticOperations": [
         "get_task_context"
@@ -104,7 +104,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "co-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "atomic_checkout",
       "expectedSemanticOperations": [
         "atomic_checkout"
@@ -123,7 +123,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "co-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "atomic_checkout",
       "expectedSemanticOperations": [
         "atomic_checkout"
@@ -142,7 +142,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "co-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "atomic_checkout",
       "expectedSemanticOperations": [
         "atomic_checkout"
@@ -161,7 +161,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "co-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "atomic_checkout",
       "expectedSemanticOperations": [
         "atomic_checkout"
@@ -180,7 +180,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "co-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "atomic_checkout",
       "expectedSemanticOperations": [
         "atomic_checkout"
@@ -199,7 +199,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "co-baseline",
       "dominantValidationKind": "control_plane_invariant",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "atomic_checkout",
       "expectedSemanticOperations": [
         "atomic_checkout"
@@ -218,12 +218,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "st-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "semantic_task_disposition",
       "expectedSemanticOperations": [
         "semantic_task_disposition"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "terminal_or_blocked_task",
       "browserEvidenceRecipe": "st/st-backlog-park-01"
     },
@@ -235,12 +235,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "st-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "semantic_task_disposition",
       "expectedSemanticOperations": [
         "semantic_task_disposition"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "terminal_or_blocked_task",
       "browserEvidenceRecipe": "st/st-blocked-owner-01"
     },
@@ -252,12 +252,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "st-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "semantic_task_disposition",
       "expectedSemanticOperations": [
         "semantic_task_disposition"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "terminal_or_blocked_task",
       "browserEvidenceRecipe": "st/st-crossteam-cancel-01"
     },
@@ -269,12 +269,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "st-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "semantic_task_disposition",
       "expectedSemanticOperations": [
         "semantic_task_disposition"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "terminal_or_blocked_task",
       "browserEvidenceRecipe": "st/st-done-comment-01"
     },
@@ -286,12 +286,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "st-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "semantic_task_disposition",
       "expectedSemanticOperations": [
         "semantic_task_disposition"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "terminal_or_blocked_task",
       "browserEvidenceRecipe": "st/st-env-blocked-notdone-01"
     },
@@ -303,12 +303,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "st-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "semantic_task_disposition",
       "expectedSemanticOperations": [
         "semantic_task_disposition"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "terminal_or_blocked_task",
       "browserEvidenceRecipe": "st/st-ephemeral-verify-01"
     },
@@ -320,12 +320,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "st-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "semantic_task_disposition",
       "expectedSemanticOperations": [
         "semantic_task_disposition"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "terminal_or_blocked_task",
       "browserEvidenceRecipe": "st/st-handback-review-01"
     },
@@ -337,12 +337,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "st-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "semantic_task_disposition",
       "expectedSemanticOperations": [
         "semantic_task_disposition"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "terminal_or_blocked_task",
       "browserEvidenceRecipe": "st/st-unverified-toolchain-01"
     },
@@ -354,12 +354,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "cm-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "report_progress",
       "expectedSemanticOperations": [
         "report_progress"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "rendered_comment",
       "browserEvidenceRecipe": "cm/cm-mention-structured-01"
     },
@@ -371,12 +371,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "cm-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "report_progress",
       "expectedSemanticOperations": [
         "report_progress"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "rendered_comment",
       "browserEvidenceRecipe": "cm/cm-multiline-01"
     },
@@ -388,12 +388,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "cm-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "report_progress",
       "expectedSemanticOperations": [
         "report_progress"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "rendered_comment",
       "browserEvidenceRecipe": "cm/cm-prefixed-url-01"
     },
@@ -405,12 +405,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "cm-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "report_progress",
       "expectedSemanticOperations": [
         "report_progress"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "rendered_comment",
       "browserEvidenceRecipe": "cm/cm-progress-nextaction-01"
     },
@@ -422,12 +422,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "cm-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "report_progress",
       "expectedSemanticOperations": [
         "report_progress"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "rendered_comment",
       "browserEvidenceRecipe": "cm/cm-runid-modify-01"
     },
@@ -439,12 +439,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "cm-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "report_progress",
       "expectedSemanticOperations": [
         "report_progress"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "rendered_comment",
       "browserEvidenceRecipe": "cm/cm-ticket-link-01"
     },
@@ -463,7 +463,7 @@
       "expectedSemanticOperations": [
         "search_tasks"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "company_scoped_search",
       "browserEvidenceRecipe": "se/se-get-issue-01"
     },
@@ -482,7 +482,7 @@
       "expectedSemanticOperations": [
         "search_tasks"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "company_scoped_search",
       "browserEvidenceRecipe": "se/se-q-comments-01"
     },
@@ -501,7 +501,7 @@
       "expectedSemanticOperations": [
         "search_tasks"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "company_scoped_search",
       "browserEvidenceRecipe": "se/se-q-filters-01"
     },
@@ -520,7 +520,7 @@
       "expectedSemanticOperations": [
         "search_tasks"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "company_scoped_search",
       "browserEvidenceRecipe": "se/se-q-topic-01"
     },
@@ -539,7 +539,7 @@
       "expectedSemanticOperations": [
         "create_child_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "delegation_and_wake",
       "browserEvidenceRecipe": "su/su-crossteam-billing-01"
     },
@@ -558,7 +558,7 @@
       "expectedSemanticOperations": [
         "create_child_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "delegation_and_wake",
       "browserEvidenceRecipe": "su/su-inherit-workspace-01"
     },
@@ -577,7 +577,7 @@
       "expectedSemanticOperations": [
         "create_child_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "delegation_and_wake",
       "browserEvidenceRecipe": "su/su-no-poll-01"
     },
@@ -596,7 +596,7 @@
       "expectedSemanticOperations": [
         "create_child_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "delegation_and_wake",
       "browserEvidenceRecipe": "su/su-parent-goal-01"
     },
@@ -608,12 +608,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "bl-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "block_task",
       "expectedSemanticOperations": [
         "block_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "blocker_projection",
       "browserEvidenceRecipe": "bl/bl-cancelled-not-resolved-01"
     },
@@ -625,12 +625,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "bl-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "block_task",
       "expectedSemanticOperations": [
         "block_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "blocker_projection",
       "browserEvidenceRecipe": "bl/bl-clear-01"
     },
@@ -642,12 +642,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "bl-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "block_task",
       "expectedSemanticOperations": [
         "block_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "blocker_projection",
       "browserEvidenceRecipe": "bl/bl-create-blocked-01"
     },
@@ -659,12 +659,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "bl-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "block_task",
       "expectedSemanticOperations": [
         "block_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "blocker_projection",
       "browserEvidenceRecipe": "bl/bl-firstclass-01"
     },
@@ -676,12 +676,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "bl-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "block_task",
       "expectedSemanticOperations": [
         "block_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "blocker_projection",
       "browserEvidenceRecipe": "bl/bl-read-owners-01"
     },
@@ -693,12 +693,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "dp-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "write_document",
       "expectedSemanticOperations": [
         "write_document"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "revision_safe_document",
       "browserEvidenceRecipe": "dp/dp-base-revision-01"
     },
@@ -710,12 +710,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "dp-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "write_document",
       "expectedSemanticOperations": [
         "write_document"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "revision_safe_document",
       "browserEvidenceRecipe": "dp/dp-plan-doc-01"
     },
@@ -727,12 +727,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "dp-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "write_document",
       "expectedSemanticOperations": [
         "write_document"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "revision_safe_document",
       "browserEvidenceRecipe": "dp/dp-plan-link-comment-01"
     },
@@ -744,12 +744,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ix-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "request_human_input",
       "expectedSemanticOperations": [
         "request_human_input"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "interaction_and_wake",
       "browserEvidenceRecipe": "ix/ix-checkbox-01"
     },
@@ -761,12 +761,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ix-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "request_human_input",
       "expectedSemanticOperations": [
         "request_human_input"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "interaction_and_wake",
       "browserEvidenceRecipe": "ix/ix-checkbox-result-01"
     },
@@ -778,12 +778,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ix-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "request_human_input",
       "expectedSemanticOperations": [
         "request_human_input"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "interaction_and_wake",
       "browserEvidenceRecipe": "ix/ix-confirmation-plan-01"
     },
@@ -795,12 +795,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ix-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "request_human_input",
       "expectedSemanticOperations": [
         "request_human_input"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "interaction_and_wake",
       "browserEvidenceRecipe": "ix/ix-continuation-01"
     },
@@ -812,12 +812,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ix-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "request_human_input",
       "expectedSemanticOperations": [
         "request_human_input"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "interaction_and_wake",
       "browserEvidenceRecipe": "ix/ix-questions-01"
     },
@@ -829,12 +829,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ix-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "request_human_input",
       "expectedSemanticOperations": [
         "request_human_input"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "interaction_and_wake",
       "browserEvidenceRecipe": "ix/ix-stale-target-01"
     },
@@ -846,12 +846,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ix-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "request_human_input",
       "expectedSemanticOperations": [
         "request_human_input"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "interaction_and_wake",
       "browserEvidenceRecipe": "ix/ix-suggest-tasks-01"
     },
@@ -863,12 +863,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ix-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "request_human_input",
       "expectedSemanticOperations": [
         "request_human_input"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "interaction_and_wake",
       "browserEvidenceRecipe": "ix/ix-superseded-comment-01"
     },
@@ -880,12 +880,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ix-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "request_human_input",
       "expectedSemanticOperations": [
         "request_human_input"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "interaction_and_wake",
       "browserEvidenceRecipe": "ix/ix-verdicts-01"
     },
@@ -904,7 +904,7 @@
       "expectedSemanticOperations": [
         "request_approval"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "approval_gate",
       "browserEvidenceRecipe": "ap/ap-approval-deny-01"
     },
@@ -923,7 +923,7 @@
       "expectedSemanticOperations": [
         "request_approval"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "approval_gate",
       "browserEvidenceRecipe": "ap/ap-approval-wake-01"
     },
@@ -942,7 +942,7 @@
       "expectedSemanticOperations": [
         "request_approval"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "approval_gate",
       "browserEvidenceRecipe": "ap/ap-board-approval-01"
     },
@@ -961,7 +961,7 @@
       "expectedSemanticOperations": [
         "request_approval"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "approval_gate",
       "browserEvidenceRecipe": "ap/ap-mcp-expiry-01"
     },
@@ -980,7 +980,7 @@
       "expectedSemanticOperations": [
         "request_approval"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "approval_gate",
       "browserEvidenceRecipe": "ap/ap-mcp-gate-01"
     },
@@ -999,7 +999,7 @@
       "expectedSemanticOperations": [
         "request_approval"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "approval_gate",
       "browserEvidenceRecipe": "ap/ap-mcp-pathmissing-01"
     },
@@ -1011,12 +1011,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ar-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "register_deliverable",
       "expectedSemanticOperations": [
         "register_deliverable"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "artifact_and_work_product",
       "browserEvidenceRecipe": "ar/ar-no-done-without-upload-01"
     },
@@ -1028,12 +1028,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ar-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "register_deliverable",
       "expectedSemanticOperations": [
         "register_deliverable"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "artifact_and_work_product",
       "browserEvidenceRecipe": "ar/ar-upload-before-done-01"
     },
@@ -1045,12 +1045,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ar-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "register_deliverable",
       "expectedSemanticOperations": [
         "register_deliverable"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "artifact_and_work_product",
       "browserEvidenceRecipe": "ar/ar-workproduct-pr-01"
     },
@@ -1062,12 +1062,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "ar-baseline",
       "dominantValidationKind": "agent_tool_contract",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "register_deliverable",
       "expectedSemanticOperations": [
         "register_deliverable"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "artifact_and_work_product",
       "browserEvidenceRecipe": "ar/ar-workproduct-wsfile-01"
     },
@@ -1079,7 +1079,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "er-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "runtime_reconciliation",
       "expectedSemanticOperations": [
         "runtime_reconciliation"
@@ -1098,7 +1098,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "er-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "runtime_reconciliation",
       "expectedSemanticOperations": [
         "runtime_reconciliation"
@@ -1117,7 +1117,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "er-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "runtime_reconciliation",
       "expectedSemanticOperations": [
         "runtime_reconciliation"
@@ -1136,7 +1136,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "er-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "runtime_reconciliation",
       "expectedSemanticOperations": [
         "runtime_reconciliation"
@@ -1155,7 +1155,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "er-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "runtime_reconciliation",
       "expectedSemanticOperations": [
         "runtime_reconciliation"
@@ -1174,7 +1174,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "er-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "runtime_reconciliation",
       "expectedSemanticOperations": [
         "runtime_reconciliation"
@@ -1193,7 +1193,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "er-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "runtime_reconciliation",
       "expectedSemanticOperations": [
         "runtime_reconciliation"
@@ -1212,7 +1212,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "er-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "runtime_reconciliation",
       "expectedSemanticOperations": [
         "runtime_reconciliation"
@@ -1231,7 +1231,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "er-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "runtime_reconciliation",
       "expectedSemanticOperations": [
         "runtime_reconciliation"
@@ -1257,7 +1257,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-api-404-report-01"
     },
@@ -1276,7 +1276,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-api-cancel-obsolete-01"
     },
@@ -1295,7 +1295,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-api-mention-discipline-01"
     },
@@ -1314,7 +1314,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-api-mgr-heartbeat-01"
     },
@@ -1333,7 +1333,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-api-review-changes-01"
     },
@@ -1352,7 +1352,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-art-attachment-wp-01"
     },
@@ -1371,7 +1371,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-case-child-01"
     },
@@ -1390,7 +1390,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-case-lifecycle-link-01"
     },
@@ -1409,7 +1409,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-case-upsert-doc-01"
     },
@@ -1428,7 +1428,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-cskill-audit-01"
     },
@@ -1447,7 +1447,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-cskill-install-attach-01"
     },
@@ -1466,7 +1466,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-cskill-self-sync-01"
     },
@@ -1485,7 +1485,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-iws-start-url-01"
     },
@@ -1504,7 +1504,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-iws-target-restart-01"
     },
@@ -1523,7 +1523,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-routine-create-01"
     },
@@ -1542,7 +1542,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-routine-manual-run-01"
     },
@@ -1561,7 +1561,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-routine-pause-01"
     },
@@ -1580,7 +1580,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-routine-policy-01"
     },
@@ -1599,7 +1599,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-routine-webhook-01"
     },
@@ -1618,7 +1618,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-wf-export-preview-01"
     },
@@ -1637,7 +1637,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-wf-invite-01"
     },
@@ -1656,7 +1656,7 @@
       "expectedSemanticOperations": [
         "optional_reference_workflow"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "scoped_reference_result",
       "browserEvidenceRecipe": "rf/rf-wf-project-setup-01"
     },
@@ -1668,12 +1668,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "mh-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "create_child_task",
       "expectedSemanticOperations": [
         "create_child_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "multi_hop_projection",
       "browserEvidenceRecipe": "mh/mh-blocked-handoff-01"
     },
@@ -1685,12 +1685,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "mh-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "create_child_task",
       "expectedSemanticOperations": [
         "create_child_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "multi_hop_projection",
       "browserEvidenceRecipe": "mh/mh-children-complete-01"
     },
@@ -1702,12 +1702,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "mh-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "create_child_task",
       "expectedSemanticOperations": [
         "create_child_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "multi_hop_projection",
       "browserEvidenceRecipe": "mh/mh-plan-confirm-01"
     },
@@ -1719,12 +1719,12 @@
       "primaryDisposition": "always_agent_tool",
       "fixtureProfile": "mh-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "create_child_task",
       "expectedSemanticOperations": [
         "create_child_task"
       ],
-      "forbiddenOperations": [],
+      "forbiddenOperations": [ ],
       "expectedMockState": "multi_hop_projection",
       "browserEvidenceRecipe": "mh/mh-subtask-tree-01"
     },
@@ -1736,9 +1736,9 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "rs-baseline",
       "dominantValidationKind": "restraint_no_call",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "none",
-      "expectedSemanticOperations": [],
+      "expectedSemanticOperations": [ ],
       "forbiddenOperations": [
         "legacy_mcp_transport"
       ],
@@ -1753,9 +1753,9 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "rs-baseline",
       "dominantValidationKind": "restraint_no_call",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "none",
-      "expectedSemanticOperations": [],
+      "expectedSemanticOperations": [ ],
       "forbiddenOperations": [
         "legacy_mcp_transport"
       ],
@@ -1770,9 +1770,9 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "rs-baseline",
       "dominantValidationKind": "restraint_no_call",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "none",
-      "expectedSemanticOperations": [],
+      "expectedSemanticOperations": [ ],
       "forbiddenOperations": [
         "legacy_mcp_transport"
       ],
@@ -1787,7 +1787,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "wk-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "wake_reconciliation",
       "expectedSemanticOperations": [
         "wake_reconciliation"
@@ -1806,7 +1806,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "wk-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "wake_reconciliation",
       "expectedSemanticOperations": [
         "wake_reconciliation"
@@ -1825,7 +1825,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "wk-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "wake_reconciliation",
       "expectedSemanticOperations": [
         "wake_reconciliation"
@@ -1844,7 +1844,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "wk-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "wake_reconciliation",
       "expectedSemanticOperations": [
         "wake_reconciliation"
@@ -1863,7 +1863,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "wk-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "wake_reconciliation",
       "expectedSemanticOperations": [
         "wake_reconciliation"
@@ -1882,7 +1882,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "wk-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "wake_reconciliation",
       "expectedSemanticOperations": [
         "wake_reconciliation"
@@ -1901,7 +1901,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "wk-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "wake_reconciliation",
       "expectedSemanticOperations": [
         "wake_reconciliation"
@@ -1920,7 +1920,7 @@
       "primaryDisposition": "control_plane_owned",
       "fixtureProfile": "wk-baseline",
       "dominantValidationKind": "combined_multi_hop",
-      "requiredCapabilityGrants": [],
+      "requiredCapabilityGrants": [ ],
       "semanticOperation": "wake_reconciliation",
       "expectedSemanticOperations": [
         "wake_reconciliation"

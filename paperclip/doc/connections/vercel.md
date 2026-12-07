@@ -10,15 +10,15 @@ providers and does not supply this connection's token.
 
 ## Transport and authentication
 
-| Axis | Selection |
-| --- | --- |
-| Method | `rest-api-key` |
-| Transport | Reviewed `rest_api` adapter, delivered by the normal run-scoped tool gateway |
-| API origin | `https://api.vercel.com` with fixed versioned routes |
-| Credential | Vercel access token, sent only as `Authorization: Bearer …` |
-| Ownership | Customer credential in the Paperclip vault; personal grants keep user-owned secret references |
+| Axis           | Selection                                                                                                                        |
+|----------------|----------------------------------------------------------------------------------------------------------------------------------|
+| Method         | `rest-api-key`                                                                                                                   |
+| Transport      | Reviewed `rest_api` adapter, delivered by the normal run-scoped tool gateway                                                     |
+| API origin     | `https://api.vercel.com` with fixed versioned routes                                                                             |
+| Credential     | Vercel access token, sent only as `Authorization: Bearer …`                                                                      |
+| Ownership      | Customer credential in the Paperclip vault; personal grants keep user-owned secret references                                    |
 | Resource scope | Required `teamId`; targeted project actions verify the returned project's `accountId`, and deployment actions verify `projectId` |
-| Permission | Provider team/token role plus Paperclip agent access and individual action policy |
+| Permission     | Provider team/token role plus Paperclip agent access and individual action policy                                                |
 
 Vercel's token team selection, expiration and the account's permissions determine
 provider access. Paperclip cannot expand an issued token. See
@@ -39,19 +39,19 @@ The historical MCP method is not advertised as a second setup choice.
 
 Public preflight on 2026-10-22, without registering a client or signing in:
 
-| Observation | Result |
-| --- | --- |
-| Endpoint | `https://mcp.vercel.com` |
-| Unauthenticated GET | HTTP 401; Bearer `invalid_token` challenge |
-| Protected resource metadata | `https://mcp.vercel.com/.well-known/oauth-protected-resource` |
-| Resource | `https://mcp.vercel.com/` |
-| Authorization server metadata | `https://mcp.vercel.com/.well-known/oauth-authorization-server` |
-| Issuer / authorization | `https://vercel.com` / `https://vercel.com/oauth/authorize` |
-| Token / revocation | `https://vercel.com/api/login/oauth/token` / `https://vercel.com/api/login/oauth/token/revoke` |
-| Registration | `https://vercel.com/api/login/oauth/register` advertised; not called |
-| PKCE / token authentication | S256 / `none` |
-| Protected-resource scopes | `openid` |
-| Authorization-server advertised scopes | `openid`, `email`, `offline_access`, `profile`; not automatically requested |
+| Observation                            | Result                                                                                         |
+|----------------------------------------|------------------------------------------------------------------------------------------------|
+| Endpoint                               | `https://mcp.vercel.com`                                                                       |
+| Unauthenticated GET                    | HTTP 401; Bearer `invalid_token` challenge                                                     |
+| Protected resource metadata            | `https://mcp.vercel.com/.well-known/oauth-protected-resource`                                  |
+| Resource                               | `https://mcp.vercel.com/`                                                                      |
+| Authorization server metadata          | `https://mcp.vercel.com/.well-known/oauth-authorization-server`                                |
+| Issuer / authorization                 | `https://vercel.com` / `https://vercel.com/oauth/authorize`                                    |
+| Token / revocation                     | `https://vercel.com/api/login/oauth/token` / `https://vercel.com/api/login/oauth/token/revoke` |
+| Registration                           | `https://vercel.com/api/login/oauth/register` advertised; not called                           |
+| PKCE / token authentication            | S256 / `none`                                                                                  |
+| Protected-resource scopes              | `openid`                                                                                       |
+| Authorization-server advertised scopes | `openid`, `email`, `offline_access`, `profile`; not automatically requested                    |
 
 These observations are public protocol evidence only. MCP transport negotiation,
 client approval, redirects, consent, token lifetime and account entitlements were
@@ -90,17 +90,17 @@ action policies. The normal removal path revokes access and cleans credential re
 
 All names below have the `vercel_` prefix.
 
-| Capability | Actions | Risk |
-| --- | --- | --- |
-| Project inventory | `list_projects`, `get_project` | Read |
-| Project build configuration | `create_project`, `update_project` | Write |
-| Deployment inventory/status | `list_deployments`, `get_deployment` | Read |
-| Deploy | `create_deployment` | Write |
-| Environment metadata | `list_environment_variables` | Read |
-| Set environment variables | `upsert_environment_variable` | Write |
-| Domain inventory | `list_domains` | Read |
-| Attach/verify owned domains | `add_domain`, `verify_domain` | Write |
-| Cleanup and interruption | `delete_project`, `delete_deployment`, `cancel_deployment`, `delete_environment_variable`, `remove_domain` | Destructive |
+| Capability                  | Actions                                                                                                    | Risk        |
+|-----------------------------|------------------------------------------------------------------------------------------------------------|-------------|
+| Project inventory           | `list_projects`, `get_project`                                                                             | Read        |
+| Project build configuration | `create_project`, `update_project`                                                                         | Write       |
+| Deployment inventory/status | `list_deployments`, `get_deployment`                                                                       | Read        |
+| Deploy                      | `create_deployment`                                                                                        | Write       |
+| Environment metadata        | `list_environment_variables`                                                                               | Read        |
+| Set environment variables   | `upsert_environment_variable`                                                                              | Write       |
+| Domain inventory            | `list_domains`                                                                                             | Read        |
+| Attach/verify owned domains | `add_domain`, `verify_domain`                                                                              | Write       |
+| Cleanup and interruption    | `delete_project`, `delete_deployment`, `cancel_deployment`, `delete_environment_variable`, `remove_domain` | Destructive |
 
 Unknown tool names fail closed. Changed catalog schemas or risks require refresh
 and review through the shared catalog contract. The adapter does not expose a

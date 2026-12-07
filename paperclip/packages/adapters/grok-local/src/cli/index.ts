@@ -1,1 +1,1 @@
-export { printGrokStreamEvent } from "./format-event.js";
+export {printGrokStreamEvent} from "./format-event.js";

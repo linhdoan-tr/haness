@@ -21,10 +21,12 @@ tags:
 
 # Content Machine
 
-This optional fixture proves local skill resolution and recurring task inventory without introducing external source risk.
+This optional fixture proves local skill resolution and recurring task inventory without introducing external source
+risk.
 
 ## Contents
 
 - `ContentLead` — content operations lead responsible for calendar planning and publication workflow triage.
 - `content-operations` project — rolling backlog for editorial planning and content production review.
-- `weekly-content-review` routine — recurring content lead check-in to choose next posts and surface blocked publication work.
+- `weekly-content-review` routine — recurring content lead check-in to choose next posts and surface blocked publication
+  work.

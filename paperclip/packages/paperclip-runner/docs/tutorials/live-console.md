@@ -36,8 +36,7 @@ routes, and the pure transcript model the console renders.
 pnpm --filter @paperclipai/paperclip-runner console:live-console
 ```
 
-Keep this terminal open. Open `http://127.0.0.1:4180/` in a browser and press
-**Live console**.
+Keep this terminal open. Open `http://127.0.0.1:4180/` in a browser and press **Live console**.
 
 Expected screen: an empty transcript that says
 `Pick a demo chat or start a blank session`, a list of demo chats on the left,
@@ -69,18 +68,18 @@ Expected facts:
 - The chip never merges into the answer before the acknowledgement.
 
 Now type text while the turn is running, wait for `Turn completed`, and press
-the button. The chip becomes `rejected — turn already ended` and offers
-**Send as new message**. Your text is never discarded.
+the button. The chip becomes `rejected — turn already ended` and offers **Send as new message**. Your text is never
+discarded.
 
 ## Step 5: Stop a turn in three ways
 
 Run each demo chat and press **Stop**:
 
-| Demo chat | When to press Stop | Expected result |
-| --- | --- | --- |
-| Interrupt before start | right away | `Cancelled before start`, and no answer item is created |
-| Interrupt during generation | while text streams | the stream stops, the partial text stays, and an interrupted divider appears |
-| Interrupt during a tool call | while the tool runs | the tool keeps its last status and shows no result |
+| Demo chat                    | When to press Stop  | Expected result                                                              |
+|------------------------------|---------------------|------------------------------------------------------------------------------|
+| Interrupt before start       | right away          | `Cancelled before start`, and no answer item is created                      |
+| Interrupt during generation  | while text streams  | the stream stops, the partial text stays, and an interrupted divider appears |
+| Interrupt during a tool call | while the tool runs | the tool keeps its last status and shows no result                           |
 
 The session is never replaced. After a stop you can simply send again.
 

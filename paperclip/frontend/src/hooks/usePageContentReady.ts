@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef } from "react";
+import {useLayoutEffect, useRef} from "react";
 import {
-  registerPageContentGate,
-  setPageContentGateReady,
-  unregisterPageContentGate,
+    registerPageContentGate,
+    setPageContentGateReady,
+    unregisterPageContentGate,
 } from "@/lib/browser-tracing/page-content-gates";
 
 /**
@@ -21,48 +21,48 @@ import {
  * entry while mounted.
  */
 export function usePageContentReady(
-  ready: boolean,
-  paintedAt?: number | null,
-  { enabled = true }: { enabled?: boolean } = {},
+    ready: boolean,
+    paintedAt?: number | null,
+    {enabled = true}: { enabled?: boolean } = {},
 ): void {
-  const gateRef = useRef<number | null>(null);
+    const gateRef = useRef<number | null>(null);
 
-  // `enabled: false` leaves the page on the generic rule, for a surface that
-  // has no content signal in its current state.
-  useLayoutEffect(() => {
-    if (!enabled) return;
-    const id = registerPageContentGate("content");
-    gateRef.current = id;
-    return () => {
-      unregisterPageContentGate(id);
-      gateRef.current = null;
-    };
-  }, [enabled]);
+    // `enabled: false` leaves the page on the generic rule, for a surface that
+    // has no content signal in its current state.
+    useLayoutEffect(() => {
+        if (!enabled) return;
+        const id = registerPageContentGate("content");
+        gateRef.current = id;
+        return () => {
+            unregisterPageContentGate(id);
+            gateRef.current = null;
+        };
+    }, [enabled]);
 
-  useLayoutEffect(() => {
-    const id = gateRef.current;
-    if (id === null) return;
-    if (!ready) {
-      setPageContentGateReady(id, null);
-      return;
-    }
-    if (typeof paintedAt === "number") {
-      setPageContentGateReady(id, paintedAt);
-      return;
-    }
-    if (typeof requestAnimationFrame !== "function") {
-      setPageContentGateReady(id, performance.now());
-      return;
-    }
-    let second = 0;
-    const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => setPageContentGateReady(id, performance.now()));
-    });
-    return () => {
-      cancelAnimationFrame(first);
-      cancelAnimationFrame(second);
-    };
-  }, [ready, paintedAt, enabled]);
+    useLayoutEffect(() => {
+        const id = gateRef.current;
+        if (id === null) return;
+        if (!ready) {
+            setPageContentGateReady(id, null);
+            return;
+        }
+        if (typeof paintedAt === "number") {
+            setPageContentGateReady(id, paintedAt);
+            return;
+        }
+        if (typeof requestAnimationFrame !== "function") {
+            setPageContentGateReady(id, performance.now());
+            return;
+        }
+        let second = 0;
+        const first = requestAnimationFrame(() => {
+            second = requestAnimationFrame(() => setPageContentGateReady(id, performance.now()));
+        });
+        return () => {
+            cancelAnimationFrame(first);
+            cancelAnimationFrame(second);
+        };
+    }, [ready, paintedAt, enabled]);
 }
 
 /**
@@ -70,8 +70,8 @@ export function usePageContentReady(
  * screen. A navigation cannot count as loaded while one is mounted.
  */
 export function useBlockingPageGate(): void {
-  useLayoutEffect(() => {
-    const id = registerPageContentGate("blocking");
-    return () => unregisterPageContentGate(id);
-  }, []);
+    useLayoutEffect(() => {
+        const id = registerPageContentGate("blocking");
+        return () => unregisterPageContentGate(id);
+    }, []);
 }

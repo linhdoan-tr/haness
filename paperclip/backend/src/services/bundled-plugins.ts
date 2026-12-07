@@ -1,10 +1,14 @@
 import path from "node:path";
 import fs from "node:fs";
-import { isDeepStrictEqual } from "node:util";
-import { isCloudManagedInstance } from "./cloud-instance.js";
-import { pluginManifestJson } from "./bundled-plugin-package.js";
-import type { PaperclipPluginManifestV1 } from "@paperclipai/shared";
-import { assertDistributionManifestCapabilities, readDistributionPluginCatalog, type DistributionPlugin } from "./distribution-plugin-catalog.js";
+import {isDeepStrictEqual} from "node:util";
+import {isCloudManagedInstance} from "./cloud-instance.js";
+import {pluginManifestJson} from "./bundled-plugin-package.js";
+import type {PaperclipPluginManifestV1} from "@paperclipai/shared";
+import {
+    assertDistributionManifestCapabilities,
+    type DistributionPlugin,
+    readDistributionPluginCatalog
+} from "./distribution-plugin-catalog.js";
 
 /**
  * Bundled plugin auto-provisioning.
@@ -45,18 +49,18 @@ export const DEFAULT_BUNDLED_CATALOG_ROOT = "/app/packages/plugins";
 export const BUNDLED_CATALOG_ROOT_ENV_VAR = "PAPERCLIP_BUNDLED_PLUGIN_ROOT";
 
 export interface BundledPluginCatalogEntry {
-  /** Key the managed config's `plugins.autoInstall` list uses. */
-  key: string;
-  /** Manifest id / registry `pluginKey` the bundle installs as. */
-  pluginKey: string;
-  /** Bundle location relative to the bundled catalog root. */
-  relativePath: string;
-  /**
-   * Legacy absolute-path override honored for compatibility (the kubernetes
-   * bundle predates the catalog). Overrides are still subject to catalog
-   * containment when enforcement is on.
-   */
-  pathOverrideEnvVar?: string;
+    /** Key the managed config's `plugins.autoInstall` list uses. */
+    key: string;
+    /** Manifest id / registry `pluginKey` the bundle installs as. */
+    pluginKey: string;
+    /** Bundle location relative to the bundled catalog root. */
+    relativePath: string;
+    /**
+     * Legacy absolute-path override honored for compatibility (the kubernetes
+     * bundle predates the catalog). Overrides are still subject to catalog
+     * containment when enforcement is on.
+     */
+    pathOverrideEnvVar?: string;
 }
 
 /**
@@ -65,52 +69,52 @@ export interface BundledPluginCatalogEntry {
  * regardless of what the managed config document says.
  */
 export const BUNDLED_PLUGIN_CATALOG: readonly BundledPluginCatalogEntry[] = [
-  {
-    key: "boxd",
-    pluginKey: "paperclip.boxd-sandbox-provider",
-    relativePath: "sandbox-providers/boxd",
-  },
-  {
-    key: "createos",
-    pluginKey: "paperclip.createos-sandbox-provider",
-    relativePath: "sandbox-providers/createos",
-  },
-  {
-    key: "cloudflare",
-    pluginKey: "paperclip.cloudflare-sandbox-provider",
-    relativePath: "sandbox-providers/cloudflare",
-  },
-  {
-    key: "daytona",
-    pluginKey: "paperclip.daytona-sandbox-provider",
-    relativePath: "sandbox-providers/daytona",
-  },
-  {
-    key: "e2b",
-    pluginKey: "paperclip.e2b-sandbox-provider",
-    relativePath: "sandbox-providers/e2b",
-  },
-  {
-    key: "exe-dev",
-    pluginKey: "paperclip.exe-dev-sandbox-provider",
-    relativePath: "sandbox-providers/exe-dev",
-  },
-  {
-    key: "kubernetes",
-    pluginKey: "paperclip.kubernetes-sandbox-provider",
-    relativePath: "sandbox-providers/kubernetes",
-    pathOverrideEnvVar: "PAPERCLIP_KUBERNETES_PLUGIN_PATH",
-  },
-  {
-    key: "modal",
-    pluginKey: "paperclip.modal-sandbox-provider",
-    relativePath: "sandbox-providers/modal",
-  },
-  {
-    key: "novita",
-    pluginKey: "paperclip.novita-sandbox-provider",
-    relativePath: "sandbox-providers/novita",
-  },
+    {
+        key: "boxd",
+        pluginKey: "paperclip.boxd-sandbox-provider",
+        relativePath: "sandbox-providers/boxd",
+    },
+    {
+        key: "createos",
+        pluginKey: "paperclip.createos-sandbox-provider",
+        relativePath: "sandbox-providers/createos",
+    },
+    {
+        key: "cloudflare",
+        pluginKey: "paperclip.cloudflare-sandbox-provider",
+        relativePath: "sandbox-providers/cloudflare",
+    },
+    {
+        key: "daytona",
+        pluginKey: "paperclip.daytona-sandbox-provider",
+        relativePath: "sandbox-providers/daytona",
+    },
+    {
+        key: "e2b",
+        pluginKey: "paperclip.e2b-sandbox-provider",
+        relativePath: "sandbox-providers/e2b",
+    },
+    {
+        key: "exe-dev",
+        pluginKey: "paperclip.exe-dev-sandbox-provider",
+        relativePath: "sandbox-providers/exe-dev",
+    },
+    {
+        key: "kubernetes",
+        pluginKey: "paperclip.kubernetes-sandbox-provider",
+        relativePath: "sandbox-providers/kubernetes",
+        pathOverrideEnvVar: "PAPERCLIP_KUBERNETES_PLUGIN_PATH",
+    },
+    {
+        key: "modal",
+        pluginKey: "paperclip.modal-sandbox-provider",
+        relativePath: "sandbox-providers/modal",
+    },
+    {
+        key: "novita",
+        pluginKey: "paperclip.novita-sandbox-provider",
+        relativePath: "sandbox-providers/novita",
+    },
 ];
 
 /**
@@ -121,26 +125,26 @@ export const BUNDLED_PLUGIN_CATALOG: readonly BundledPluginCatalogEntry[] = [
 export const SELF_HOSTED_AUTO_INSTALL_KEYS: readonly string[] = ["kubernetes"];
 
 export function resolveManagedBundledPluginKeys(
-  keys: readonly string[] | null | undefined,
-  env: Record<string, string | undefined> = process.env,
+    keys: readonly string[] | null | undefined,
+    env: Record<string, string | undefined> = process.env,
 ): readonly string[] | null {
-  return keys ?? (isCloudManagedInstance(env) ? [] : null);
+    return keys ?? (isCloudManagedInstance(env) ? [] : null);
 }
 
 export function resolveBundledCatalogRoot(
-  env: Record<string, string | undefined>,
+    env: Record<string, string | undefined>,
 ): string {
-  const override = env[BUNDLED_CATALOG_ROOT_ENV_VAR]?.trim();
-  return override ? override : DEFAULT_BUNDLED_CATALOG_ROOT;
+    const override = env[BUNDLED_CATALOG_ROOT_ENV_VAR]?.trim();
+    return override ? override : DEFAULT_BUNDLED_CATALOG_ROOT;
 }
 
 export interface ResolvedBundledPlugin {
-  key: string;
-  pluginKey: string;
-  /** Absolute path handed to `loader.installPlugin({ localPath })`. */
-  localPath: string;
-  /** Image-owned entries require exact manifest identity/version matching. */
-  distribution?: DistributionPlugin;
+    key: string;
+    pluginKey: string;
+    /** Absolute path handed to `loader.installPlugin({ localPath })`. */
+    localPath: string;
+    /** Image-owned entries require exact manifest identity/version matching. */
+    distribution?: DistributionPlugin;
 }
 
 /**
@@ -150,17 +154,17 @@ export interface ResolvedBundledPlugin {
  * lexical resolve (`..` segments still collapse).
  */
 function canonicalize(p: string): string {
-  const resolved = path.resolve(p);
-  try {
-    return fs.realpathSync(resolved);
-  } catch {
-    return resolved;
-  }
+    const resolved = path.resolve(p);
+    try {
+        return fs.realpathSync(resolved);
+    } catch {
+        return resolved;
+    }
 }
 
 function isInsideRoot(candidate: string, root: string): boolean {
-  const rel = path.relative(root, candidate);
-  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+    const rel = path.relative(root, candidate);
+    return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 
 /**
@@ -174,108 +178,122 @@ function isInsideRoot(candidate: string, root: string): boolean {
  * kubernetes path override may point anywhere (unchanged behavior).
  */
 export function resolveBundledPluginInstalls(
-  keys: readonly string[],
-  opts: {
-    catalogRoot: string;
-    env: Record<string, string | undefined>;
-    enforceCatalogRoot: boolean;
-    distributionPlugins?: readonly DistributionPlugin[];
-  },
+    keys: readonly string[],
+    opts: {
+        catalogRoot: string;
+        env: Record<string, string | undefined>;
+        enforceCatalogRoot: boolean;
+        distributionPlugins?: readonly DistributionPlugin[];
+    },
 ): ResolvedBundledPlugin[] {
-  const resolved: ResolvedBundledPlugin[] = [];
-  const seen = new Set<string>();
-  const canonicalRoot = canonicalize(opts.catalogRoot);
-  const distributionPlugins = opts.distributionPlugins ?? readDistributionPluginCatalog(opts.catalogRoot, BUNDLED_PLUGIN_CATALOG);
-  for (const key of keys) {
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const entry = BUNDLED_PLUGIN_CATALOG.find((candidate) => candidate.key === key);
-    if (!entry) {
-      const distribution = distributionPlugins.find((candidate) => candidate.key === key);
-      if (distribution) {
-        resolved.push({ key, pluginKey: distribution.pluginKey, localPath: distribution.localPath, distribution });
-        continue;
-      }
-      const known = BUNDLED_PLUGIN_CATALOG.map((candidate) => candidate.key).join(", ");
-      throw new Error(
-        `bundled plugin auto-install key "${key}" is not in the bundled catalog (known keys: ${known}); refusing to start`,
-      );
+    const resolved: ResolvedBundledPlugin[] = [];
+    const seen = new Set<string>();
+    const canonicalRoot = canonicalize(opts.catalogRoot);
+    const distributionPlugins = opts.distributionPlugins ?? readDistributionPluginCatalog(opts.catalogRoot, BUNDLED_PLUGIN_CATALOG);
+    for (const key of keys) {
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const entry = BUNDLED_PLUGIN_CATALOG.find((candidate) => candidate.key === key);
+        if (!entry) {
+            const distribution = distributionPlugins.find((candidate) => candidate.key === key);
+            if (distribution) {
+                resolved.push({
+                    key,
+                    pluginKey: distribution.pluginKey,
+                    localPath: distribution.localPath,
+                    distribution
+                });
+                continue;
+            }
+            const known = BUNDLED_PLUGIN_CATALOG.map((candidate) => candidate.key).join(", ");
+            throw new Error(
+                `bundled plugin auto-install key "${key}" is not in the bundled catalog (known keys: ${known}); refusing to start`,
+            );
+        }
+        const override = entry.pathOverrideEnvVar
+            ? opts.env[entry.pathOverrideEnvVar]?.trim()
+            : undefined;
+        const localPath = override
+            ? path.resolve(override)
+            : path.resolve(opts.catalogRoot, entry.relativePath);
+        if (opts.enforceCatalogRoot && !isInsideRoot(canonicalize(localPath), canonicalRoot)) {
+            throw new Error(
+                `bundled plugin "${key}" resolves to "${localPath}", outside the bundled catalog root "${opts.catalogRoot}"; refusing to start`,
+            );
+        }
+        resolved.push({
+            key: entry.key,
+            pluginKey: entry.pluginKey,
+            localPath: opts.enforceCatalogRoot ? canonicalize(localPath) : localPath
+        });
     }
-    const override = entry.pathOverrideEnvVar
-      ? opts.env[entry.pathOverrideEnvVar]?.trim()
-      : undefined;
-    const localPath = override
-      ? path.resolve(override)
-      : path.resolve(opts.catalogRoot, entry.relativePath);
-    if (opts.enforceCatalogRoot && !isInsideRoot(canonicalize(localPath), canonicalRoot)) {
-      throw new Error(
-        `bundled plugin "${key}" resolves to "${localPath}", outside the bundled catalog root "${opts.catalogRoot}"; refusing to start`,
-      );
-    }
-    resolved.push({ key: entry.key, pluginKey: entry.pluginKey, localPath: opts.enforceCatalogRoot ? canonicalize(localPath) : localPath });
-  }
-  return resolved;
+    return resolved;
 }
 
 interface RegistryPluginRow {
-  id: string;
-  pluginKey: string;
-  status: string;
-  version: string;
-  manifestJson: PaperclipPluginManifestV1;
-  packagePath?: string | null;
-  lastError?: string | null;
+    id: string;
+    pluginKey: string;
+    status: string;
+    version: string;
+    manifestJson: PaperclipPluginManifestV1;
+    packagePath?: string | null;
+    lastError?: string | null;
 }
 
 export interface BundledPluginProvisionerDeps {
-  registry: {
-    getByKey(pluginKey: string): Promise<RegistryPluginRow | null>;
-    update(
-      id: string,
-      data: { version?: string; manifest?: PaperclipPluginManifestV1; packagePath?: string; status?: "upgrade_pending" },
-    ): Promise<unknown>;
-    updateStatus(id: string, input: { status: "ready"; lastError: string | null }): Promise<unknown>;
-  };
-  loader: {
-    installPlugin(options: { localPath: string }): Promise<{
-      manifest: { id: string } | null;
-    }>;
-    loadManifest(packagePath: string): Promise<PaperclipPluginManifestV1 | null>;
-  };
-  lifecycle: {
-    load(pluginId: string): Promise<unknown>;
-  };
-  logger: {
-    info(obj: unknown, msg?: string): void;
-    warn(obj: unknown, msg?: string): void;
-    error(obj: unknown, msg?: string): void;
-  };
-  /** Overridable for tests; defaults to checking `dist/manifest.js`. */
-  bundleManifestExists?: (localPath: string) => boolean;
+    registry: {
+        getByKey(pluginKey: string): Promise<RegistryPluginRow | null>;
+        update(
+            id: string,
+            data: {
+                version?: string;
+                manifest?: PaperclipPluginManifestV1;
+                packagePath?: string;
+                status?: "upgrade_pending"
+            },
+        ): Promise<unknown>;
+        updateStatus(id: string, input: { status: "ready"; lastError: string | null }): Promise<unknown>;
+    };
+    loader: {
+        installPlugin(options: { localPath: string }): Promise<{
+            manifest: { id: string } | null;
+        }>;
+        loadManifest(packagePath: string): Promise<PaperclipPluginManifestV1 | null>;
+    };
+    lifecycle: {
+        load(pluginId: string): Promise<unknown>;
+    };
+    logger: {
+        info(obj: unknown, msg?: string): void;
+        warn(obj: unknown, msg?: string): void;
+        error(obj: unknown, msg?: string): void;
+    };
+    /** Overridable for tests; defaults to checking `dist/manifest.js`. */
+    bundleManifestExists?: (localPath: string) => boolean;
 }
 
 function defaultBundleManifestExists(localPath: string): boolean {
-  return fs.existsSync(path.join(localPath, "dist", "manifest.js"));
+    return fs.existsSync(path.join(localPath, "dist", "manifest.js"));
 }
 
 function withoutDisplayDescriptions(manifest: PaperclipPluginManifestV1): unknown {
-  const copy = pluginManifestJson(manifest) as unknown as Record<string, unknown>;
-  const removeDescription = (value: unknown) => {
-    if (value && typeof value === "object" && !Array.isArray(value)) {
-      const object = value as Record<string, unknown>;
-      if (typeof object.description === "string") delete object.description;
+    const copy = pluginManifestJson(manifest) as unknown as Record<string, unknown>;
+    const removeDescription = (value: unknown) => {
+        if (value && typeof value === "object" && !Array.isArray(value)) {
+            const object = value as Record<string, unknown>;
+            if (typeof object.description === "string") delete object.description;
+        }
+    };
+    removeDescription(copy);
+    if (Array.isArray(copy.environmentDrivers)) for (const driver of copy.environmentDrivers) {
+        removeDescription(driver);
+        const schema = driver?.configSchema;
+        removeDescription(schema);
+        if (schema?.properties && typeof schema.properties === "object" && !Array.isArray(schema.properties)) {
+            for (const property of Object.values(schema.properties)) removeDescription(property);
+        }
     }
-  };
-  removeDescription(copy);
-  if (Array.isArray(copy.environmentDrivers)) for (const driver of copy.environmentDrivers) {
-    removeDescription(driver);
-    const schema = driver?.configSchema;
-    removeDescription(schema);
-    if (schema?.properties && typeof schema.properties === "object" && !Array.isArray(schema.properties)) {
-      for (const property of Object.values(schema.properties)) removeDescription(property);
-    }
-  }
-  return copy;
+    return copy;
 }
 
 /**
@@ -293,56 +311,56 @@ function withoutDisplayDescriptions(manifest: PaperclipPluginManifestV1): unknow
  * The step updates only the stored manifest row; it never restarts the worker.
  */
 async function reconcileBundledPluginManifest(
-  existing: RegistryPluginRow,
-  install: ResolvedBundledPlugin,
-  deps: BundledPluginProvisionerDeps,
-  bundleManifestExists: (localPath: string) => boolean,
-  verifiedManifest?: PaperclipPluginManifestV1,
-  preservePackagePath = false,
+    existing: RegistryPluginRow,
+    install: ResolvedBundledPlugin,
+    deps: BundledPluginProvisionerDeps,
+    bundleManifestExists: (localPath: string) => boolean,
+    verifiedManifest?: PaperclipPluginManifestV1,
+    preservePackagePath = false,
 ): Promise<"upgrade_pending" | undefined> {
-  try {
-    // Managed reinstalls take the install path instead; this branch means the
-    // operator's uninstall must be retained, including its status.
-    if (install.distribution && existing.status === "uninstalled") return;
-    if (!verifiedManifest && !bundleManifestExists(install.localPath)) return;
-    const bundleManifest = verifiedManifest ?? await deps.loader.loadManifest(install.localPath);
-    if (!bundleManifest) return;
-    let requiresApproval = false;
-    if (install.distribution) {
-      assertDistributionManifestCapabilities(bundleManifest);
-      const approved = new Set(existing.manifestJson.capabilities ?? []);
-      requiresApproval = bundleManifest.capabilities.some((capability) => !approved.has(capability));
+    try {
+        // Managed reinstalls take the install path instead; this branch means the
+        // operator's uninstall must be retained, including its status.
+        if (install.distribution && existing.status === "uninstalled") return;
+        if (!verifiedManifest && !bundleManifestExists(install.localPath)) return;
+        const bundleManifest = verifiedManifest ?? await deps.loader.loadManifest(install.localPath);
+        if (!bundleManifest) return;
+        let requiresApproval = false;
+        if (install.distribution) {
+            assertDistributionManifestCapabilities(bundleManifest);
+            const approved = new Set(existing.manifestJson.capabilities ?? []);
+            requiresApproval = bundleManifest.capabilities.some((capability) => !approved.has(capability));
+        }
+        const rebindPackage = !preservePackagePath && install.distribution && existing.packagePath !== install.localPath && existing.status !== "uninstalled";
+        const refreshDistribution = install.distribution && !isDeepStrictEqual(bundleManifest, existing.manifestJson);
+        const refreshDescriptions = !install.distribution && !["uninstalled", "upgrade_pending"].includes(existing.status) &&
+            !isDeepStrictEqual(pluginManifestJson(bundleManifest), pluginManifestJson(existing.manifestJson)) &&
+            isDeepStrictEqual(withoutDisplayDescriptions(bundleManifest), withoutDisplayDescriptions(existing.manifestJson));
+        if (bundleManifest.version === existing.version && !rebindPackage && !requiresApproval && !refreshDistribution && !refreshDescriptions) return;
+        await deps.registry.update(existing.id, {
+            version: bundleManifest.version,
+            manifest: bundleManifest,
+            ...(rebindPackage ? {packagePath: install.localPath} : {}),
+            // Persist the replacement and its approval gate in one write. A crash
+            // between separate manifest/status updates must never grant capabilities.
+            ...(requiresApproval ? {status: "upgrade_pending" as const} : {}),
+        });
+        deps.logger.info(
+            {
+                pluginKey: install.pluginKey,
+                fromVersion: existing.version,
+                toVersion: bundleManifest.version,
+                ...(rebindPackage ? {packagePath: install.localPath} : {}),
+            },
+            "reconciled bundled plugin manifest to the shipped bundle version",
+        );
+        if (requiresApproval) return "upgrade_pending";
+    } catch (err) {
+        deps.logger.error(
+            {err, pluginKey: install.pluginKey},
+            "Failed to reconcile bundled plugin manifest; continuing boot with the stored manifest",
+        );
     }
-    const rebindPackage = !preservePackagePath && install.distribution && existing.packagePath !== install.localPath && existing.status !== "uninstalled";
-    const refreshDistribution = install.distribution && !isDeepStrictEqual(bundleManifest, existing.manifestJson);
-    const refreshDescriptions = !install.distribution && !["uninstalled", "upgrade_pending"].includes(existing.status) &&
-      !isDeepStrictEqual(pluginManifestJson(bundleManifest), pluginManifestJson(existing.manifestJson)) &&
-      isDeepStrictEqual(withoutDisplayDescriptions(bundleManifest), withoutDisplayDescriptions(existing.manifestJson));
-    if (bundleManifest.version === existing.version && !rebindPackage && !requiresApproval && !refreshDistribution && !refreshDescriptions) return;
-    await deps.registry.update(existing.id, {
-      version: bundleManifest.version,
-      manifest: bundleManifest,
-      ...(rebindPackage ? { packagePath: install.localPath } : {}),
-      // Persist the replacement and its approval gate in one write. A crash
-      // between separate manifest/status updates must never grant capabilities.
-      ...(requiresApproval ? { status: "upgrade_pending" as const } : {}),
-    });
-    deps.logger.info(
-      {
-        pluginKey: install.pluginKey,
-        fromVersion: existing.version,
-        toVersion: bundleManifest.version,
-        ...(rebindPackage ? { packagePath: install.localPath } : {}),
-      },
-      "reconciled bundled plugin manifest to the shipped bundle version",
-    );
-    if (requiresApproval) return "upgrade_pending";
-  } catch (err) {
-    deps.logger.error(
-      { err, pluginKey: install.pluginKey },
-      "Failed to reconcile bundled plugin manifest; continuing boot with the stored manifest",
-    );
-  }
 }
 
 /**
@@ -371,30 +389,30 @@ async function reconcileBundledPluginManifest(
  * logged and boot continues with the plugin unavailable.
  */
 async function reenableErroredBundledPlugin(
-  existing: RegistryPluginRow,
-  install: ResolvedBundledPlugin,
-  deps: BundledPluginProvisionerDeps,
+    existing: RegistryPluginRow,
+    install: ResolvedBundledPlugin,
+    deps: BundledPluginProvisionerDeps,
 ): Promise<void> {
-  deps.logger.warn(
-    {
-      pluginId: existing.id,
-      pluginKey: install.pluginKey,
-      lastError: existing.lastError ?? null,
-    },
-    "bundled plugin is in error status from a previous activation; re-enabling it for this boot",
-  );
-  try {
-    await deps.registry.updateStatus(existing.id, { status: "ready", lastError: null });
-    deps.logger.info(
-      { pluginId: existing.id, pluginKey: install.pluginKey },
-      "bundled plugin reset to ready; the startup loader will activate it",
+    deps.logger.warn(
+        {
+            pluginId: existing.id,
+            pluginKey: install.pluginKey,
+            lastError: existing.lastError ?? null,
+        },
+        "bundled plugin is in error status from a previous activation; re-enabling it for this boot",
     );
-  } catch (err) {
-    deps.logger.error(
-      { err, pluginId: existing.id, pluginKey: install.pluginKey },
-      "Failed to re-enable errored bundled plugin; continuing boot (degraded: plugin unavailable)",
-    );
-  }
+    try {
+        await deps.registry.updateStatus(existing.id, {status: "ready", lastError: null});
+        deps.logger.info(
+            {pluginId: existing.id, pluginKey: install.pluginKey},
+            "bundled plugin reset to ready; the startup loader will activate it",
+        );
+    } catch (err) {
+        deps.logger.error(
+            {err, pluginId: existing.id, pluginKey: install.pluginKey},
+            "Failed to re-enable errored bundled plugin; continuing boot (degraded: plugin unavailable)",
+        );
+    }
 }
 
 /**
@@ -420,86 +438,86 @@ async function reenableErroredBundledPlugin(
  *   leaving an operator's uninstall alone.
  */
 export async function ensureBundledPlugins(
-  installs: readonly ResolvedBundledPlugin[],
-  deps: BundledPluginProvisionerDeps,
-  opts: { reinstallUninstalled: boolean; preservePackagePath?: boolean },
+    installs: readonly ResolvedBundledPlugin[],
+    deps: BundledPluginProvisionerDeps,
+    opts: { reinstallUninstalled: boolean; preservePackagePath?: boolean },
 ): Promise<void> {
-  const bundleManifestExists = deps.bundleManifestExists ?? defaultBundleManifestExists;
-  for (const install of installs) {
-    try {
-      let verifiedManifest: PaperclipPluginManifestV1 | undefined;
-      if (install.distribution) {
-        const manifest = await deps.loader.loadManifest(install.localPath);
-        if (manifest?.id !== install.pluginKey || manifest.version !== install.distribution.version) {
-          throw new Error("Distribution manifest does not match its catalog identity/version");
+    const bundleManifestExists = deps.bundleManifestExists ?? defaultBundleManifestExists;
+    for (const install of installs) {
+        try {
+            let verifiedManifest: PaperclipPluginManifestV1 | undefined;
+            if (install.distribution) {
+                const manifest = await deps.loader.loadManifest(install.localPath);
+                if (manifest?.id !== install.pluginKey || manifest.version !== install.distribution.version) {
+                    throw new Error("Distribution manifest does not match its catalog identity/version");
+                }
+                verifiedManifest = manifest;
+            }
+            const existing = await deps.registry.getByKey(install.pluginKey);
+            if (existing && (existing.status !== "uninstalled" || !opts.reinstallUninstalled)) {
+                // The bundle ships with the release image, so its manifest is the
+                // source of truth for a present plugin. Reconcile the persisted
+                // manifest when the shipped bundle declares a different version. Without
+                // this step a manifest capability added to a bundle never reaches an
+                // existing install, because the auto-install below skips a present
+                // plugin. Distribution entries also replace a legacy/npm package path
+                // before loadAll resolves the worker. Configuration and status stay put.
+                const reconciledStatus = await reconcileBundledPluginManifest(existing, install, deps, bundleManifestExists, verifiedManifest, opts.preservePackagePath);
+                if (reconciledStatus === "upgrade_pending") continue;
+                if (existing.status === "error") {
+                    await reenableErroredBundledPlugin(existing, install, deps);
+                    continue;
+                }
+                deps.logger.info(
+                    {pluginKey: install.pluginKey, status: existing.status},
+                    "bundled plugin already present; skipping auto-install",
+                );
+                continue;
+            }
+            // Skip silently when the bundle is absent (e.g. local dev or an image
+            // built without the plugin). Not an error condition.
+            if (!verifiedManifest && !bundleManifestExists(install.localPath)) {
+                deps.logger.info(
+                    {pluginKey: install.pluginKey, pluginPath: install.localPath},
+                    "bundled plugin bundle not present; skipping auto-install",
+                );
+                continue;
+            }
+            deps.logger.info(
+                {pluginKey: install.pluginKey, pluginPath: install.localPath},
+                "auto-installing bundled plugin",
+            );
+            const discovered = await deps.loader.installPlugin({localPath: install.localPath});
+            if (!discovered.manifest) {
+                deps.logger.error(
+                    {pluginKey: install.pluginKey},
+                    "bundled plugin installed but manifest is missing",
+                );
+                continue;
+            }
+            // Transition installed -> ready. Whether this also starts the worker
+            // depends on the injected lifecycle manager: one built with a
+            // runtime-capable loader activates here; the boot-time manager in
+            // app.ts is not, so at startup this only records `ready` and the
+            // worker is started exactly once by the subsequent loader.loadAll().
+            const installed = await deps.registry.getByKey(discovered.manifest.id);
+            if (installed) {
+                await deps.lifecycle.load(installed.id);
+                deps.logger.info(
+                    {pluginId: installed.id, pluginKey: installed.pluginKey},
+                    "bundled plugin auto-installed and loaded",
+                );
+            } else {
+                deps.logger.error(
+                    {pluginKey: install.pluginKey},
+                    "bundled plugin installed but not found in registry",
+                );
+            }
+        } catch (err) {
+            deps.logger.error(
+                {err, pluginKey: install.pluginKey},
+                "Failed to auto-install bundled plugin; continuing boot (degraded: plugin unavailable)",
+            );
         }
-        verifiedManifest = manifest;
-      }
-      const existing = await deps.registry.getByKey(install.pluginKey);
-      if (existing && (existing.status !== "uninstalled" || !opts.reinstallUninstalled)) {
-        // The bundle ships with the release image, so its manifest is the
-        // source of truth for a present plugin. Reconcile the persisted
-        // manifest when the shipped bundle declares a different version. Without
-        // this step a manifest capability added to a bundle never reaches an
-        // existing install, because the auto-install below skips a present
-        // plugin. Distribution entries also replace a legacy/npm package path
-        // before loadAll resolves the worker. Configuration and status stay put.
-        const reconciledStatus = await reconcileBundledPluginManifest(existing, install, deps, bundleManifestExists, verifiedManifest, opts.preservePackagePath);
-        if (reconciledStatus === "upgrade_pending") continue;
-        if (existing.status === "error") {
-          await reenableErroredBundledPlugin(existing, install, deps);
-          continue;
-        }
-        deps.logger.info(
-          { pluginKey: install.pluginKey, status: existing.status },
-          "bundled plugin already present; skipping auto-install",
-        );
-        continue;
-      }
-      // Skip silently when the bundle is absent (e.g. local dev or an image
-      // built without the plugin). Not an error condition.
-      if (!verifiedManifest && !bundleManifestExists(install.localPath)) {
-        deps.logger.info(
-          { pluginKey: install.pluginKey, pluginPath: install.localPath },
-          "bundled plugin bundle not present; skipping auto-install",
-        );
-        continue;
-      }
-      deps.logger.info(
-        { pluginKey: install.pluginKey, pluginPath: install.localPath },
-        "auto-installing bundled plugin",
-      );
-      const discovered = await deps.loader.installPlugin({ localPath: install.localPath });
-      if (!discovered.manifest) {
-        deps.logger.error(
-          { pluginKey: install.pluginKey },
-          "bundled plugin installed but manifest is missing",
-        );
-        continue;
-      }
-      // Transition installed -> ready. Whether this also starts the worker
-      // depends on the injected lifecycle manager: one built with a
-      // runtime-capable loader activates here; the boot-time manager in
-      // app.ts is not, so at startup this only records `ready` and the
-      // worker is started exactly once by the subsequent loader.loadAll().
-      const installed = await deps.registry.getByKey(discovered.manifest.id);
-      if (installed) {
-        await deps.lifecycle.load(installed.id);
-        deps.logger.info(
-          { pluginId: installed.id, pluginKey: installed.pluginKey },
-          "bundled plugin auto-installed and loaded",
-        );
-      } else {
-        deps.logger.error(
-          { pluginKey: install.pluginKey },
-          "bundled plugin installed but not found in registry",
-        );
-      }
-    } catch (err) {
-      deps.logger.error(
-        { err, pluginKey: install.pluginKey },
-        "Failed to auto-install bundled plugin; continuing boot (degraded: plugin unavailable)",
-      );
     }
-  }
 }

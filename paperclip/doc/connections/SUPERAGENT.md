@@ -23,8 +23,8 @@ that redirect for POST requests.
 
 This curated connection is the polished route: it provides branding, key
 guidance, and a billable/destructive-tool warning. None of it is *required* to
-reach Superagent's server. It can also be connected generically from
-**Connect your own MCP server** with the same URL and header. See
+reach Superagent's server. It can also be connected generically from **Connect your own MCP server** with the same URL
+and header. See
 [Connecting any remote MCP server](./GENERIC-REMOTE-MCP.md).
 
 ## Service involvement
@@ -39,8 +39,7 @@ self-hosted instances use the same path.
 1. In Superagent, open **Settings → API keys** (`/app/settings#api-keys`) and
    create a key for Paperclip. Use a separate key so it can be revoked
    independently.
-2. In Paperclip, open **Apps → Browse → Superagent**, paste the key, and click
-   **Connect**.
+2. In Paperclip, open **Apps → Browse → Superagent**, paste the key, and click **Connect**.
 3. On the connection's **Permissions** screen, set the billable and
    destructive actions listed below to **Ask first** or **Off** if agents run
    unattended.
@@ -67,8 +66,8 @@ Superagent's documentation calls out these tools:
   `restore_agent_builtin_rule`.
 
 Paperclip applies a reviewed Superagent risk rule in `classifyRisk`, because
-several mutations use names the generic classifier reads as reads
-(`triage_finding`, `scan_*`, `restore_agent_builtin_rule`). Only `list_*` and
+several mutations use names the generic classifier reads as reads (`triage_finding`, `scan_*`,
+`restore_agent_builtin_rule`). Only `list_*` and
 `get_*` tools, and tools Superagent marks `readOnlyHint: true`, are reads.
 `delete_*` and `revoke_agent_client` are destructive. Everything else is a
 write. The API-key helper text tells operators to put billable and
@@ -103,14 +102,14 @@ server. Narrowing is done with per-action policies.
 
 ## Manifest
 
-| Field | Value |
-| --- | --- |
-| Slug | `superagent` |
-| Category | `developer` |
-| Method | `mcp-api-key` (`customer` ownership, risk tier S4) |
-| Server URL | `https://www.superagent.sh/mcp` |
-| Credential | `authorization`, password, required, placeholder `sk_live_...` |
-| Key placement | header `Authorization`, prefix `Bearer ` |
+| Field         | Value                                                                                             |
+|---------------|---------------------------------------------------------------------------------------------------|
+| Slug          | `superagent`                                                                                      |
+| Category      | `developer`                                                                                       |
+| Method        | `mcp-api-key` (`customer` ownership, risk tier S4)                                                |
+| Server URL    | `https://www.superagent.sh/mcp`                                                                   |
+| Credential    | `authorization`, password, required, placeholder `sk_live_...`                                    |
+| Key placement | header `Authorization`, prefix `Bearer `                                                          |
 | Console links | keys `https://www.superagent.sh/app/settings#api-keys`, docs `https://www.superagent.sh/docs/mcp` |
 
 The definition is generated from the `superagent` row in
@@ -135,14 +134,14 @@ Permissions screen.
 
 ## Brand provenance
 
-Superagent's site publishes its pyramid mark only as 32×32 WebP favicons
-(light and dark), below the catalog's 128px minimum. The same mark is the
+Superagent's site publishes its pyramid mark only as 32×32 WebP favicons (light and dark), below the catalog's 128px
+minimum. The same mark is the
 avatar of Superagent's official GitHub organization (`superagent-ai`, whose
 profile links `https://superagent.sh`), published as a 460×460 transparent
 PNG. That file is used unchanged in both themes.
 
-| File | Source | SHA-256 |
-| --- | --- | --- |
+| File                                             | Source                                                        | SHA-256                                                            |
+|--------------------------------------------------|---------------------------------------------------------------|--------------------------------------------------------------------|
 | `ui/public/brands/apps/superagent.png` (460×460) | `https://avatars.githubusercontent.com/u/152537519?v=4&s=512` | `2c731c7a4cdaabe2ed341b141dc75608e23b362b9a6e5ee81d1c7a373154fbcf` |
 
 ## Validation hook

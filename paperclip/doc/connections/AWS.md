@@ -30,12 +30,12 @@ and [the workload identity issuer](../plans/2026-11-17-workload-identity-issuer.
   connection health checks resolve the `Authorization` header in
   `server/src/services/connectors/aws/mcp-credentials.ts`.
 - **Role method (`aws-role`, recommended):** no stored keys.
-  1. The connection proves itself with a 5-minute token signed by the company's
-     workload identity issuer (`sub = connection:<id>`,
-     `aud = sts.amazonaws.com`).
-  2. STS `AssumeRoleWithWebIdentity` returns role credentials.
-  3. AWS Sign-in `CreateOAuth2TokenWithIAM` (`client_credentials`, resource
-     `aws-mcp.amazonaws.com`) returns the bearer token.
+    1. The connection proves itself with a 5-minute token signed by the company's
+       workload identity issuer (`sub = connection:<id>`,
+       `aud = sts.amazonaws.com`).
+    2. STS `AssumeRoleWithWebIdentity` returns role credentials.
+    3. AWS Sign-in `CreateOAuth2TokenWithIAM` (`client_credentials`, resource
+       `aws-mcp.amazonaws.com`) returns the bearer token.
 
   This method needs a public HTTPS address that AWS can reach.
 - **Access-key method (`aws-access-key`):** a dedicated IAM user's key, stored
@@ -44,16 +44,16 @@ and [the workload identity issuer](../plans/2026-11-17-workload-identity-issuer.
   access uses the key directly. With a role ARN, the minter uses `AssumeRole`.
   This method works on any instance, including local ones.
 - **Access level** is set per connection:
-  - `read_only` (the default) adds `ReadOnlyAccess` and
-    `AWSMCPSignInOAuthAccessPolicy` as session policies, so AWS refuses changes
-    even when the role allows them. Without the second policy, the token
-    exchange fails.
-  - `full` uses everything the role or key allows.
+    - `read_only` (the default) adds `ReadOnlyAccess` and
+      `AWSMCPSignInOAuthAccessPolicy` as session policies, so AWS refuses changes
+      even when the role allows them. Without the second policy, the token
+      exchange fails.
+    - `full` uses everything the role or key allows.
 - **Caching:** the token is cached in memory for each connection and grant until
   about 55 minutes in. It is minted again when these change:
-  - the saved settings;
-  - the stored key references;
-  - connection or grant status.
+    - the saved settings;
+    - the stored key references;
+    - connection or grant status.
 
   When AWS answers 401, the gateway mints a fresh token and does not replay the
   call. The caller retries. Catalog discovery lists again automatically.
@@ -98,37 +98,37 @@ already exists. The setup screen walks through them:
    issuer. The role is named after the connection (`paperclip-<connection id>`),
    and CloudFormation fills in the account, so nothing is typed by hand. The
    screen shows one thing by default:
-   - **Set it up with your agent** copies a prompt for an agent (Claude Code,
-     Codex) on a computer signed in to the AWS account. The agent checks which
-     account the CLI uses, checks for an existing identity provider, deploys
-     the template with `aws cloudformation deploy` and reports the stack's
-     `RoleArn` output. For full access it asks which policy to attach. The
-     prompt holds no AWS credential, but its progress token is a credential
-     for this setup's checklist: give the prompt only to your own agent, not
-     to a shared chat or public place. The token only updates that checklist
-     and stops working after six hours.
-   - While the agent works, the step shows its live checklist (it sets and
-     ticks off its steps with the URLs and token in the prompt; see
-     `docs/api/agent-setup-progress.md`), and its finish summary carries the
-     role ARN. When the agent finishes, the screen fills in that ARN itself. It
-     accepts only an ARN naming this connection's own role, and keeps any ARN
-     you typed yourself.
+    - **Set it up with your agent** copies a prompt for an agent (Claude Code,
+      Codex) on a computer signed in to the AWS account. The agent checks which
+      account the CLI uses, checks for an existing identity provider, deploys
+      the template with `aws cloudformation deploy` and reports the stack's
+      `RoleArn` output. For full access it asks which policy to attach. The
+      prompt holds no AWS credential, but its progress token is a credential
+      for this setup's checklist: give the prompt only to your own agent, not
+      to a shared chat or public place. The token only updates that checklist
+      and stops working after six hours.
+    - While the agent works, the step shows its live checklist (it sets and
+      ticks off its steps with the URLs and token in the prompt; see
+      `docs/api/agent-setup-progress.md`), and its finish summary carries the
+      role ARN. When the agent finishes, the screen fills in that ARN itself. It
+      accepts only an ARN naming this connection's own role, and keeps any ARN
+      you typed yourself.
 
    **Or do it by hand** shows the same setup without an agent, and holds the
    Role ARN field. It opens on its own when a test fails or the agent finished
    without a usable ARN:
-   - **With CloudFormation.** Download the template, create a stack from it in
-     the AWS account, set `CreateIdentityProvider` to `false` if the account
-     already has an identity provider for this issuer, choose `AccessPolicyArn`
-     for full access, and acknowledge that the stack creates IAM resources
-     (`CAPABILITY_NAMED_IAM`). Copy `RoleArn` from the stack's outputs into the
-     Role ARN field.
-   - **In the IAM console or AWS CLI.** Add an OpenID Connect provider with the
-     shown provider URL and audience, then create the role with the shown trust
-     policy (replace `ACCOUNT_ID`), which trusts only `connection:<id>`. Attach
-     `AWSMCPSignInOAuthAccessPolicy` and the agents' permissions. The CLI
-     commands read the account ID themselves and print the role ARN to paste
-     into the Role ARN field.
+    - **With CloudFormation.** Download the template, create a stack from it in
+      the AWS account, set `CreateIdentityProvider` to `false` if the account
+      already has an identity provider for this issuer, choose `AccessPolicyArn`
+      for full access, and acknowledge that the stack creates IAM resources (`CAPABILITY_NAMED_IAM`). Copy `RoleArn`
+      from the stack's outputs into the
+      Role ARN field.
+    - **In the IAM console or AWS CLI.** Add an OpenID Connect provider with the
+      shown provider URL and audience, then create the role with the shown trust
+      policy (replace `ACCOUNT_ID`), which trusts only `connection:<id>`. Attach
+      `AWSMCPSignInOAuthAccessPolicy` and the agents' permissions. The CLI
+      commands read the account ID themselves and print the role ARN to paste
+      into the Role ARN field.
 
    If the instance's address changed after the draft was saved, the screen
    shows no steps and asks you to go back and click **Connect** again, which
@@ -167,15 +167,15 @@ hiding `run_script`.
 Each code appears on the connection's health with a plain message. AWS's own
 error text is never shown, because it can contain account IDs and ARNs.
 
-| Code | Health | Meaning |
-|---|---|---|
-| `aws_mcp_settings_invalid` | error | Saved settings are incomplete, or the URL is not AWS's endpoint for the saved region. |
-| `aws_identity_unavailable` | error | The role method needs a stable public HTTPS address. |
-| `aws_issuer_changed` | error | The instance's address changed since setup. Register the new issuer in AWS (and update the role's trust), then reconnect: reconnecting records the current address. |
-| `aws_role_access_denied` | error | AWS refused the role: it is missing, or its trust does not match this connection. |
-| `aws_access_key_invalid` | error | The access key is invalid or inactive, or the user cannot call `GetFederationToken`. |
-| `aws_mcp_signin_denied` | error | The token exchange was refused. Attach `AWSMCPSignInOAuthAccessPolicy`. |
-| `aws_unavailable` | degraded | AWS did not respond, or throttled the request. |
+| Code                       | Health   | Meaning                                                                                                                                                             |
+|----------------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `aws_mcp_settings_invalid` | error    | Saved settings are incomplete, or the URL is not AWS's endpoint for the saved region.                                                                               |
+| `aws_identity_unavailable` | error    | The role method needs a stable public HTTPS address.                                                                                                                |
+| `aws_issuer_changed`       | error    | The instance's address changed since setup. Register the new issuer in AWS (and update the role's trust), then reconnect: reconnecting records the current address. |
+| `aws_role_access_denied`   | error    | AWS refused the role: it is missing, or its trust does not match this connection.                                                                                   |
+| `aws_access_key_invalid`   | error    | The access key is invalid or inactive, or the user cannot call `GetFederationToken`.                                                                                |
+| `aws_mcp_signin_denied`    | error    | The token exchange was refused. Attach `AWSMCPSignInOAuthAccessPolicy`.                                                                                             |
+| `aws_unavailable`          | degraded | AWS did not respond, or throttled the request.                                                                                                                      |
 
 ## Verification record
 

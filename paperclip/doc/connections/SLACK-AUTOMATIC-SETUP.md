@@ -12,8 +12,8 @@ v2 directly; neither the operator nor the assisting agent needs the Slack CLI.
    and slash command. Defaults use the agent name without random suffixes.
 2. On App configuration access token, select **Get your App configuration access token**. In
    [Slack app settings](https://api.slack.com/apps), open **Your App Configuration
-   Tokens → Generate Token**, select the workspace, and paste the temporary
-   **Access Token** directly into Paperclip's password field. Do not supply
+   Tokens → Generate Token**, select the workspace, and paste the temporary **Access Token** directly into Paperclip's
+   password field. Do not supply
    its refresh token. Select **Create Slack app**.
 3. After creation and configuration succeed, Paperclip advances to **Install Slack app**
    and opens Slack installation in a new window. Approve installation in the intended
@@ -67,14 +67,15 @@ temporary configuration token is used for app creation, `apps.manifest.update`, 
 discarded after the request. Save & exit keeps
 the draft and all saved non-secret progress.
 
-**Create manually** and **Use an existing app** are under Advanced on the token step.
-**Create manually** uses the same generated manifest. **Use an existing app**
+**Create manually** and **Use an existing app** are under Advanced on the token step. **Create manually** uses the same
+generated manifest. **Use an existing app**
 keeps the existing credential-entry workflow. These paths retain explicit
 personal account linking through the displayed `/command connect` command.
 To connect a different account after setup, use the connection’s Access page.
 Both options remain available for
 recovery on the same draft. The selected automatic, manual, or existing-app method
-is saved, so an existing-app draft reopens at credential entry. Agent instructions require the user to enter the temporary token and handle login/admin approval.
+is saved, so an existing-app draft reopens at credential entry. Agent instructions require the user to enter the
+temporary token and handle login/admin approval.
 
 **Invite people** copies instructions for the saved app’s `connect` command.
 Each recipient gets their own expiring confirmation link in Slack and confirms
@@ -126,7 +127,6 @@ onto white, so this export has an opaque background before upload. Normal
 Paperclip avatars retain transparency. Existing Slack apps need an icon re-upload
 to adopt the new background; changing Paperclip does not replace their saved icon.
 
-
 ## Deployment
 
 Automatic setup requires a canonical public HTTPS board origin and a public HTTPS
@@ -145,8 +145,8 @@ the browser cannot supply a manifest, scopes, or callback destination.
   512 × 512 with the Paperclip dark background. The temporary configuration
   token stays in the Authorization header and is discarded after setup.
 - Cloud resolves its current canonical origin from its claimed runtime identity.
-  Self-hosted deployments use the configured authentication public base URL
-  (`PAPERCLIP_AUTH_PUBLIC_BASE_URL` or `PAPERCLIP_PUBLIC_URL`).
+  Self-hosted deployments use the configured authentication public base URL (`PAPERCLIP_AUTH_PUBLIC_BASE_URL` or
+  `PAPERCLIP_PUBLIC_URL`).
   Both URLs must have valid certificates and be reachable by their intended
   callers. A private Tailscale Serve address is insufficient for Slack webhooks.
 - Origin changes invalidate outstanding authorization attempts. Restore the saved
@@ -155,20 +155,20 @@ the browser cannot supply a manifest, scopes, or callback destination.
 
 ## Recovery and invariants
 
-| Saved state | Operator action |
-| --- | --- |
-| Invalid/expired configuration token | Generate a new configuration token and retry. Draft details are preserved. |
-| Creation uncertain after timeout/restart | Inspect Slack app settings. Recover an existing app manually on this draft. Start another creation only after explicitly confirming that no app exists. |
-| App saved; event configuration pending after failure/restart | Enter an app configuration access token and select Retry app configuration. The same saved app and canonical manifest are reused; installation is blocked until this update succeeds. |
-| App created; installation declined/pending | Install the saved app again. No configuration token is needed. |
-| Revoked bot token or uninstalled app | Start fresh installation authorization for the same saved app. Existing workspace, bot, and account bindings are preserved; consent started before revocation cannot restore the connection. |
-| Authorization expired or code exchange uncertain | Start fresh installation authorization. Used codes are never replayed. |
-| Credentials saved; connection check failed | Use Retry connecting. Paperclip reuses vaulted credentials. If Slack access changed or the token was revoked, use Authorize in Slack again for the same app. |
-| Wrong app/workspace/bot or missing scopes | Correct the installation of this app. Activation remains blocked. |
-| Avatar upload failed or interrupted | Continue setup with the saved app. Optionally upload the avatar from Settings later. The configuration token is not retained for retries. |
-| Existing or revoked personal account link conflicts | Manage account links in Access settings. Installation never overwrites someone else’s link or restores a revoked link. |
-| Welcome DM failed or interrupted | Continue setup and open Slack directly. A saved dispatch is never replayed after refresh, restart, or reauthorization. |
-| Removed connection | Pending state and app-registration secrets are invalidated. Remove the customer's app separately through its Slack management link if desired. |
+| Saved state                                                  | Operator action                                                                                                                                                                              |
+|--------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Invalid/expired configuration token                          | Generate a new configuration token and retry. Draft details are preserved.                                                                                                                   |
+| Creation uncertain after timeout/restart                     | Inspect Slack app settings. Recover an existing app manually on this draft. Start another creation only after explicitly confirming that no app exists.                                      |
+| App saved; event configuration pending after failure/restart | Enter an app configuration access token and select Retry app configuration. The same saved app and canonical manifest are reused; installation is blocked until this update succeeds.        |
+| App created; installation declined/pending                   | Install the saved app again. No configuration token is needed.                                                                                                                               |
+| Revoked bot token or uninstalled app                         | Start fresh installation authorization for the same saved app. Existing workspace, bot, and account bindings are preserved; consent started before revocation cannot restore the connection. |
+| Authorization expired or code exchange uncertain             | Start fresh installation authorization. Used codes are never replayed.                                                                                                                       |
+| Credentials saved; connection check failed                   | Use Retry connecting. Paperclip reuses vaulted credentials. If Slack access changed or the token was revoked, use Authorize in Slack again for the same app.                                 |
+| Wrong app/workspace/bot or missing scopes                    | Correct the installation of this app. Activation remains blocked.                                                                                                                            |
+| Avatar upload failed or interrupted                          | Continue setup with the saved app. Optionally upload the avatar from Settings later. The configuration token is not retained for retries.                                                    |
+| Existing or revoked personal account link conflicts          | Manage account links in Access settings. Installation never overwrites someone else’s link or restores a revoked link.                                                                       |
+| Welcome DM failed or interrupted                             | Continue setup and open Slack directly. A saved dispatch is never replayed after refresh, restart, or reauthorization.                                                                       |
+| Removed connection                                           | Pending state and app-registration secrets are invalidated. Remove the customer's app separately through its Slack management link if desired.                                               |
 
 App details are immutable after creation dispatch, including when the outcome is
 uncertain. The endpoint's existing credential lease serializes creation,
@@ -216,7 +216,8 @@ revocation, removal, and provider failure cases passed deterministic fixtures.
 In a subsequent two-phase creation run, Slack accepted the manifest update but
 sent no URL challenge. An Events API callback returned HTTP 200, and the operator
 confirmed a real agent reply without clicking Retry. The new automatic advancement
-based on that kind of event is covered by fixtures; the operator subsequently confirmed live automatic advancement after another message.
+based on that kind of event is covered by fixtures; the operator subsequently confirmed live automatic advancement after
+another message.
 Same-thread follow-up, reauthorization, and removal qualification remain outstanding.
 
 For live acceptance, use an isolated HTTPS Paperclip instance, a dedicated test

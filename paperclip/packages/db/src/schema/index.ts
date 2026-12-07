@@ -291,6 +291,9 @@ export * from "./prompt_injection_prevention.js";
 export * from "./responsibility_summary_invocations.js";
 export { responsibilityDashboardVersions } from "./responsibility_dashboard_versions.js";
 export { workflows } from "./workflows.js";
+export { workflowDefinitions, workflowDefinitionVersions } from "./workflow_definitions.js";
+export { agentTasks } from "./agent_tasks.js";
+export { agentTaskRuns, agentTaskRunSteps } from "./agent_task_runs.js";
 
 export { userWorkspacePreferences } from "./user_workspace_preferences.js";
 

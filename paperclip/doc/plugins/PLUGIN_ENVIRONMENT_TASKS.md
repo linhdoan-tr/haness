@@ -30,23 +30,23 @@ See [the schemas](../../packages/plugins/sdk/src/environment-tasks.ts) for all f
 
 ## Operations
 
-| Operation | Result | Required behavior |
-| --- | --- | --- |
-| `describe` | `description` | Return the installed Runner version and SHA-256 digest. |
-| `prepare` | `prepared` | Prepare the provider configuration for the exact Core requirements. Do not start a process. |
-| `submit` | `accepted` | Start the same opaque task at most once. Use the structured launch inputs. |
-| `copilot_metadata` | `copilot_metadata` | Verify a Copilot account and model on a private setup lease. Send no prompt. |
-| `connection` | `connection` | Return an authenticated WSS endpoint and its generation. |
-| `status` | `status` | Report the phase and observed process termination. |
-| `check_project_auth` | `project_auth` | Validate the prepared project configuration before managed credential transfer. |
-| `read_file` | `file` | Read one bounded, task-scoped file from the active task. |
-| `read_state` | `state` | Read the exact retained Runner checkpoint. |
-| `archive_state` | `state` | Archive suspended authority with an idempotent archive key. Keep provider session files. |
-| `credentials` | `credentials` | Return the selected account after process termination. |
-| `stop` | `accepted` | Stop the task and its descendants. Fence a delayed submission. |
-| `complete` | `accepted` | Release task resources after Core saves required results. |
-| `release` | `released` | End active use of an exact, settled Runner session. Requires `releaseResumeVersion: 1`. |
-| `resume` | `resume` | Request the same logical session with a fresh bootstrap ticket. Requires `releaseResumeVersion: 1`. |
+| Operation            | Result             | Required behavior                                                                                   |
+|----------------------|--------------------|-----------------------------------------------------------------------------------------------------|
+| `describe`           | `description`      | Return the installed Runner version and SHA-256 digest.                                             |
+| `prepare`            | `prepared`         | Prepare the provider configuration for the exact Core requirements. Do not start a process.         |
+| `submit`             | `accepted`         | Start the same opaque task at most once. Use the structured launch inputs.                          |
+| `copilot_metadata`   | `copilot_metadata` | Verify a Copilot account and model on a private setup lease. Send no prompt.                        |
+| `connection`         | `connection`       | Return an authenticated WSS endpoint and its generation.                                            |
+| `status`             | `status`           | Report the phase and observed process termination.                                                  |
+| `check_project_auth` | `project_auth`     | Validate the prepared project configuration before managed credential transfer.                     |
+| `read_file`          | `file`             | Read one bounded, task-scoped file from the active task.                                            |
+| `read_state`         | `state`            | Read the exact retained Runner checkpoint.                                                          |
+| `archive_state`      | `state`            | Archive suspended authority with an idempotent archive key. Keep provider session files.            |
+| `credentials`        | `credentials`      | Return the selected account after process termination.                                              |
+| `stop`               | `accepted`         | Stop the task and its descendants. Fence a delayed submission.                                      |
+| `complete`           | `accepted`         | Release task resources after Core saves required results.                                           |
+| `release`            | `released`         | End active use of an exact, settled Runner session. Requires `releaseResumeVersion: 1`.             |
+| `resume`             | `resume`           | Request the same logical session with a fresh bootstrap ticket. Requires `releaseResumeVersion: 1`. |
 
 For a refused `submit` with `resumeFrom`, a driver can throw an error with
 `status: 409`, `code: "SESSION_STATE_UNAVAILABLE"`, and `reason` set to
@@ -73,11 +73,11 @@ executable command or a guest path.
 
 The `credential` field has one of these types:
 
-| `type` | Contents | Harness |
-| --- | --- | --- |
-| `auth-file` | `provider` and `content`: the provider's saved sign-in file, as written | `codex`, `grok`, or `antigravity` |
-| `claude-env` | `environment`: exactly one of `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | `claude` |
-| `provider-env` | `provider` and `environment`: one complete variable set for that provider | `grok`, `copilot`, `opencode` or `antigravity` |
+| `type`         | Contents                                                                       | Harness                                        |
+|----------------|--------------------------------------------------------------------------------|------------------------------------------------|
+| `auth-file`    | `provider` and `content`: the provider's saved sign-in file, as written        | `codex`, `grok`, or `antigravity`              |
+| `claude-env`   | `environment`: exactly one of `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | `claude`                                       |
+| `provider-env` | `provider` and `environment`: one complete variable set for that provider      | `grok`, `copilot`, `opencode` or `antigravity` |
 
 An `auth-file` carries a saved Codex, Grok, or Google sign-in. Install it as
 written in the provider's home. When the provider refreshes it, the `credentials`
@@ -87,12 +87,12 @@ account. `ENVIRONMENT_TASK_AUTH_FILE_PROVIDERS` exports the provider list.
 A `provider-env` credential contains exactly one of these variable sets and no
 other variable:
 
-| `provider` | Variable sets |
-| --- | --- |
-| `grok` | `XAI_API_KEY` |
-| `copilot` | `COPILOT_GITHUB_TOKEN` |
-| `opencode` | `OPENROUTER_API_KEY`, or `PAPERCLIP_AI_PROVIDER_URL` with `PAPERCLIP_AI_PROVIDER_KEY` |
-| `antigravity` | `GEMINI_API_KEY`, or `PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET` |
+| `provider`    | Variable sets                                                                         |
+|---------------|---------------------------------------------------------------------------------------|
+| `grok`        | `XAI_API_KEY`                                                                         |
+| `copilot`     | `COPILOT_GITHUB_TOKEN`                                                                |
+| `opencode`    | `OPENROUTER_API_KEY`, or `PAPERCLIP_AI_PROVIDER_URL` with `PAPERCLIP_AI_PROVIDER_KEY` |
+| `antigravity` | `GEMINI_API_KEY`, or `PAPERCLIP_ACPX_ANTIGRAVITY_AUTH_JSON_SECRET`                    |
 
 `ENVIRONMENT_TASK_PROVIDER_CREDENTIAL_KEY_SETS` exports this list. A server test
 checks every set against the names that the Runner forwards to each provider. Every value
@@ -344,8 +344,8 @@ act on, throw `PluginEnvironmentTaskError` with a code from
 `ENVIRONMENT_TASK_ERROR_CODES`. The SDK sends only the code as structured RPC
 error data.
 
-| Code | When to use it | Core behavior |
-| --- | --- | --- |
+| Code                       | When to use it                                                                                                                                      | Core behavior                                                                                                                                                     |
+|----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `runner_revision_mismatch` | The installed Runner does not match the revision that the plugin launches. Throw it from `describe` or `submit` before you prepare or start a task. | A run that has not started provider work is retried for up to 10 minutes. Agent verification checks again every minute. The task is not blocked during this wait. |
 
 ```ts
@@ -356,7 +356,8 @@ if (installed.revision !== expectedRevision) {
 }
 ```
 
-Any other error stays an ordinary setup failure. The source refusal diagnostic above is separate: it uses its own envelope and does not authorize a retry.
+Any other error stays an ordinary setup failure. The source refusal diagnostic above is separate: it uses its own
+envelope and does not authorize a retry.
 
 ## Launch preparation
 
@@ -408,7 +409,8 @@ It grants no replacement authority or exception to deterministic recovery refusa
 The authenticated request belongs to
 the current run while `prepare` and `submit` carry the predecessor Runner identity.
 Core derives this relationship from its saved source-consumer claim; a mismatched
-run ID alone never grants recovery. Both operations must name the same `resumeFrom`, exact source Runner identity, and current
+run ID alone never grants recovery. Both operations must name the same `resumeFrom`, exact source Runner identity, and
+current
 `accountIdentity`. The request and lease still belong to the current run.
 Preparation must save this source binding with its new configuration. Submission
 must verify the same binding before it starts the source process.
@@ -427,7 +429,8 @@ uncertain work before launch. Runner verifies that a saved idle provider remains
 idle when restored.
 Until the existing authenticated `run.attach` operation changes authority, the
 Core retains semantic inputs and sends no fresh predecessor business commands
-while the restored source reconciles its journal and known cleanup. Ordinary suspended recovery and live attachment keep their existing
+while the restored source reconciles its journal and known cleanup. Ordinary suspended recovery and live attachment keep
+their existing
 checks. Providers that omit the capability do not support predecessor recovery.
 
 ## Launch authentication validation
@@ -591,7 +594,6 @@ for fresh attempts; ordinary preparation and reuse retain their existing contrac
 Core keeps transfer files while preparation is uncertain. Confirmed task completion
 and provider workspace removal release these disposable copies. The descriptors
 remain stable: a later preparation downloads the same verified files again.
-
 
 ## Task workspace files
 

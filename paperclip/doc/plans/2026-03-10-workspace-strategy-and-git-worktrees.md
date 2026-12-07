@@ -2,13 +2,15 @@
 
 ## Context
 
-`PAP-447` asks how Paperclip should support worktree-driven coding workflows for local coding agents without turning that into a universal product requirement.
+`PAP-447` asks how Paperclip should support worktree-driven coding workflows for local coding agents without turning
+that into a universal product requirement.
 
 The motivating use case is strong:
 
 - when an issue starts, a local coding agent may want its own isolated checkout
 - the agent may need a dedicated branch and a predictable path to push later
-- the agent may need to start one or more long-lived workspace runtime services, discover reachable ports or URLs, and report them back into the issue
+- the agent may need to start one or more long-lived workspace runtime services, discover reachable ports or URLs, and
+  report them back into the issue
 - the workflow should reuse the same Paperclip instance and embedded database instead of creating a blank environment
 - local agent auth should remain low-friction
 
@@ -41,7 +43,8 @@ This keeps the abstraction portable:
 This also keeps the abstraction valid for non-local adapters:
 
 - local adapters may receive a real filesystem cwd produced by Paperclip
-- remote or cloud adapters may receive the same execution intent in structured form and realize it inside their own environment
+- remote or cloud adapters may receive the same execution intent in structured form and realize it inside their own
+  environment
 - Paperclip should not assume that every adapter can see or use a host filesystem path directly
 
 ## Answer to the Main Framing Questions
@@ -50,7 +53,9 @@ This also keeps the abstraction valid for non-local adapters:
 
 They should be treated as **repo/project-scoped infrastructure**, not agent identity.
 
-The stable object is the project workspace. Agents come and go, ownership changes, and the same issue may be reassigned. A git worktree is a derived checkout of a repo workspace for a specific task or issue. The agent uses it, but should not own the abstraction.
+The stable object is the project workspace. Agents come and go, ownership changes, and the same issue may be reassigned.
+A git worktree is a derived checkout of a repo workspace for a specific task or issue. The agent uses it, but should not
+own the abstraction.
 
 If Paperclip makes worktrees agent-first, it will blur:
 
@@ -82,7 +87,8 @@ By splitting responsibilities:
 
 This avoids forcing a Claude-shaped or Codex-shaped model onto all adapters.
 
-It also avoids forcing a host-filesystem model onto cloud agents. A cloud adapter may interpret the same requested strategy as:
+It also avoids forcing a host-filesystem model onto cloud agents. A cloud adapter may interpret the same requested
+strategy as:
 
 - create a fresh sandbox checkout from repo + ref
 - create an isolated branch/workspace inside the provider's remote environment
@@ -103,7 +109,8 @@ Those should not be collapsed into one label in the UI.
 For product/UI copy:
 
 - use **execution workspace** for the generic cross-adapter concept
-- use **isolated issue checkout** for the user-facing feature when we want to say "this issue gets its own branch/checkout"
+- use **isolated issue checkout** for the user-facing feature when we want to say "this issue gets its own
+  branch/checkout"
 - reserve **git worktree** for advanced or implementation detail views
 
 That gives Paperclip room to support:
@@ -157,7 +164,8 @@ For `claude_local` and `codex_local`, the likely desired behavior is:
 
 - Paperclip handles workspace runtime services under the hood using project/workspace policy
 - operators do not need to hand-author generic runtime JSON in the agent form
-- if a provider-specific adapter later needs richer runtime configuration, give it a purpose-built UI rather than generic JSON by default
+- if a provider-specific adapter later needs richer runtime configuration, give it a purpose-built UI rather than
+  generic JSON by default
 
 So the UI recommendation is:
 
@@ -192,14 +200,16 @@ Those should not be buried inside adapter prompts. They are workflow policy.
 
 ### Human operator workflows are different from issue-isolation workflows
 
-A human operator may want a long-lived personal integration branch such as `dotta` and may not want every task to create a new branch/workspace dance.
+A human operator may want a long-lived personal integration branch such as `dotta` and may not want every task to create
+a new branch/workspace dance.
 
 That is a legitimate workflow and should be supported directly.
 
 So Paperclip should distinguish:
 
 - **isolated issue checkout workflows**: optimized for agent parallelism and issue-scoped isolation
-- **personal branch workflows**: optimized for a human or operator making multiple related changes on a long-lived branch and creating PRs back to the main branch when convenient
+- **personal branch workflows**: optimized for a human or operator making multiple related changes on a long-lived
+  branch and creating PRs back to the main branch when convenient
 
 This implies:
 
@@ -216,12 +226,12 @@ Projects should have a dedicated settings area for workspace automation.
 Suggested structure:
 
 - `Execution Workspaces`
-  - `Enable isolated issue checkouts`
-  - `Default for new issues`
-  - `Checkout implementation`
-  - `Branch and PR behavior`
-  - `Runtime services`
-  - `Cleanup behavior`
+    - `Enable isolated issue checkouts`
+    - `Default for new issues`
+    - `Checkout implementation`
+    - `Branch and PR behavior`
+    - `Runtime services`
+    - `Cleanup behavior`
 
 For a local git-backed project, the visible language can be more concrete:
 
@@ -354,7 +364,8 @@ This changes the emphasis of the plan in a useful way:
 - the agent becomes an executor that usually inherits the workflow policy
 - raw runtime JSON becomes an advanced/internal representation, not the main UX
 
-It also clarifies that PR creation and cleanup are not optional side notes. They are core parts of the workspace automation product surface.
+It also clarifies that PR creation and cleanup are not optional side notes. They are core parts of the workspace
+automation product surface.
 
 ## Concrete Integration Checklist
 
@@ -511,7 +522,8 @@ Files:
 Tasks:
 
 - accept issue-level `executionWorkspaceSettings`
-- when creating an issue in a project with execution workspaces enabled, default the issue setting from the project policy if not explicitly provided
+- when creating an issue in a project with execution workspaces enabled, default the issue setting from the project
+  policy if not explicitly provided
 - keep issue payload simple for normal clients; advanced fields may be optional
 
 ### 6. Heartbeat and run resolution
@@ -559,13 +571,13 @@ Likely files:
 Add a project-owned section:
 
 - `Execution Workspaces`
-  - enable isolated issue checkouts
-  - default for new issues
-  - implementation type
-  - branch settings
-  - PR settings
-  - cleanup settings
-  - runtime service defaults
+    - enable isolated issue checkouts
+    - default for new issues
+    - implementation type
+    - branch settings
+    - PR settings
+    - cleanup settings
+    - runtime service defaults
 
 Important UX rule:
 
@@ -677,7 +689,8 @@ Needed behaviors:
 To integrate these ideas without destabilizing the system, implement in this order:
 
 1. Add project policy fields to shared types, validators, DB, services, routes, and project UI.
-2. Add issue-level execution workspace setting fields to shared types, validators, DB, services, routes, and issue create/edit UI.
+2. Add issue-level execution workspace setting fields to shared types, validators, DB, services, routes, and issue
+   create/edit UI.
 3. Refactor heartbeat to compute effective execution workspace policy from issue -> project -> agent override.
 4. Change local-agent UI so workspace/runtime JSON becomes advanced-only.
 5. Move default runtime service behavior to project settings.
@@ -702,8 +715,10 @@ Paperclip already has the right foundation for a project-first model.
 ### Project workspace is already first-class
 
 - `project_workspaces` already exists in `packages/db/src/schema/project_workspaces.ts`
-- the shared `ProjectWorkspace` type already includes `cwd`, `repoUrl`, and `repoRef` in `packages/shared/src/types/project.ts`
-- docs already state that agents use the project's primary workspace for project-scoped tasks in `docs/api/goals-and-projects.md`
+- the shared `ProjectWorkspace` type already includes `cwd`, `repoUrl`, and `repoRef` in
+  `packages/shared/src/types/project.ts`
+- docs already state that agents use the project's primary workspace for project-scoped tasks in
+  `docs/api/goals-and-projects.md`
 
 ### Heartbeat already resolves workspace in the right order
 
@@ -722,7 +737,8 @@ Both local coding adapters treat session continuity as cwd-bound:
 - Codex: `packages/adapters/codex-local/src/server/execute.ts`
 - Claude: `packages/adapters/claude-local/src/server/execute.ts`
 
-That means the clean insertion point is before adapter execution: resolve the final execution cwd first, then let the adapter run normally.
+That means the clean insertion point is before adapter execution: resolve the final execution cwd first, then let the
+adapter run normally.
 
 ### Server-spawned local auth already exists
 
@@ -730,10 +746,11 @@ For server-spawned local adapters, Paperclip already injects a short-lived local
 
 - JWT creation: `server/src/services/heartbeat.ts`
 - adapter env injection:
-  - `packages/adapters/codex-local/src/server/execute.ts`
-  - `packages/adapters/claude-local/src/server/execute.ts`
+    - `packages/adapters/codex-local/src/server/execute.ts`
+    - `packages/adapters/claude-local/src/server/execute.ts`
 
-The manual-local bootstrap path is still weaker in authenticated mode, but that is a related auth ergonomics problem, not a reason to make worktrees a core invariant.
+The manual-local bootstrap path is still weaker in authenticated mode, but that is a related auth ergonomics problem,
+not a reason to make worktrees a core invariant.
 
 ## Tooling Observations from Vendor Docs
 
@@ -743,7 +760,8 @@ The linked tool docs support a project-first, adapter-specific launch model.
 
 - Codex app has a native worktree concept for parallel tasks in git repos
 - Codex CLI documents running in a chosen working directory and resuming sessions from the current working directory
-- Codex CLI does not present a single first-class portable CLI worktree abstraction that Paperclip should mirror directly
+- Codex CLI does not present a single first-class portable CLI worktree abstraction that Paperclip should mirror
+  directly
 
 Implication:
 
@@ -801,7 +819,8 @@ Adapters should be free to map that intent into their own environment:
 - cloud sandbox adapter: clone repo into a sandbox, create a branch there, and return sandbox metadata
 - hosted remote coding agent: call provider APIs that create a remote workspace/thread bound to the requested branch/ref
 
-The important constraint is that the adapter reports back the realized execution workspace metadata in a normalized shape, even if the underlying implementation is not a git worktree.
+The important constraint is that the adapter reports back the realized execution workspace metadata in a normalized
+shape, even if the underlying implementation is not a git worktree.
 
 ## Proposed Model
 
@@ -849,7 +868,8 @@ These are not specific to Paperclip. They are a common property of working in a 
 
 ### 4. Adapter session
 
-Claude/Codex conversation continuity and runtime state, which remains cwd-aware and should follow the execution workspace rather than define it.
+Claude/Codex conversation continuity and runtime state, which remains cwd-aware and should follow the execution
+workspace rather than define it.
 
 ## Recommended Configuration Surface
 
@@ -956,21 +976,22 @@ Paperclip should distinguish between:
 Examples:
 
 - local adapter:
-  - starts `pnpm dev`
-  - allocates a free host port
-  - health-checks a localhost URL
-  - reports `{ pid, port, url }`
+    - starts `pnpm dev`
+    - allocates a free host port
+    - health-checks a localhost URL
+    - reports `{ pid, port, url }`
 - cloud sandbox adapter:
-  - starts a preview process inside the sandbox
-  - receives a provider preview URL
-  - reports `{ sandboxId, previewUrl }`
+    - starts a preview process inside the sandbox
+    - receives a provider preview URL
+    - reports `{ sandboxId, previewUrl }`
 - hosted remote coding agent:
-  - may ask the provider to create a preview environment
-  - reports provider-native workspace/service metadata
+    - may ask the provider to create a preview environment
+    - reports provider-native workspace/service metadata
 
 Paperclip should normalize the reported metadata without requiring every adapter to look like a host-local process.
 
-Keep issue-level overrides possible through the existing `assigneeAdapterOverrides` shape in `packages/shared/src/types/issue.ts`.
+Keep issue-level overrides possible through the existing `assigneeAdapterOverrides` shape in
+`packages/shared/src/types/issue.ts`.
 
 ## Responsibilities by Layer
 
@@ -1009,7 +1030,8 @@ This helper can be reused by:
 - `claude_local`
 - future local adapters like Cursor/OpenCode equivalents
 
-This helper is intentionally for local adapters only. Remote adapters should not be forced through a host-local git helper.
+This helper is intentionally for local adapters only. Remote adapters should not be forced through a host-local git
+helper.
 
 ### Shared Runtime Service Manager
 
@@ -1041,7 +1063,8 @@ For example:
 
 - `codex_local`: run inside cwd, likely with `--cd` or process cwd
 - `claude_local`: run inside cwd, optionally use `--worktree` when it helps
-- remote sandbox adapter: create its own isolated workspace from repo/ref/branch intent and report the realized remote workspace metadata back to Paperclip
+- remote sandbox adapter: create its own isolated workspace from repo/ref/branch intent and report the realized remote
+  workspace metadata back to Paperclip
 
 For runtime services:
 
@@ -1063,7 +1086,8 @@ Suggested fields to introduce:
 - `executionServiceRefs`
 - `executionCleanupStatus`
 
-These can live first on `heartbeat_runs.context_snapshot` or adjacent run metadata, with an optional later move into a dedicated table if the UI and cleanup workflows justify it.
+These can live first on `heartbeat_runs.context_snapshot` or adjacent run metadata, with an optional later move into a
+dedicated table if the UI and cleanup workflows justify it.
 
 For runtime services specifically, Paperclip should eventually track normalized fields such as:
 
@@ -1085,7 +1109,8 @@ For runtime services specifically, Paperclip should eventually track normalized 
 - `stopPolicy`
 - `healthStatus`
 
-The first implementation can keep this in run metadata if needed, but the long-term shape is a generic runtime service registry rather than one-off server URL fields.
+The first implementation can keep this in run metadata if needed, but the long-term shape is a generic runtime service
+registry rather than one-off server URL fields.
 
 ## Concrete Implementation Plan
 
@@ -1093,23 +1118,24 @@ The first implementation can keep this in run metadata if needed, but the long-t
 
 1. Introduce a shared execution workspace strategy contract in `packages/shared`.
 2. Add adapter-config schema support for:
-   - `workspaceStrategy.type`
-   - `baseRef`
-   - `branchTemplate`
-   - `worktreeParentDir`
-   - `cleanupPolicy`
-   - optional workspace runtime service settings
+    - `workspaceStrategy.type`
+    - `baseRef`
+    - `branchTemplate`
+    - `worktreeParentDir`
+    - `cleanupPolicy`
+    - optional workspace runtime service settings
 3. Keep the existing `useProjectWorkspace` flag working as a lower-level compatibility control.
-4. Distinguish local realization fields from generic intent fields so remote adapters are not forced to consume host cwd values.
+4. Distinguish local realization fields from generic intent fields so remote adapters are not forced to consume host cwd
+   values.
 5. Define a generic `workspaceRuntime.services[]` contract with:
-   - service name
-   - command or provider-managed intent
-   - env overrides
-   - readiness checks
-   - exposure metadata
-   - reuse scope
-   - lifecycle
-   - stop policy
+    - service name
+    - command or provider-managed intent
+    - env overrides
+    - readiness checks
+    - exposure metadata
+    - reuse scope
+    - lifecycle
+    - stop policy
 
 Acceptance:
 
@@ -1121,10 +1147,12 @@ Acceptance:
 
 1. Extend heartbeat workspace resolution so it can return a richer execution workspace result.
 2. Keep current fallback order, but distinguish:
-   - base project workspace
-   - derived execution workspace
-3. Inject resolved execution workspace details into `context.paperclipWorkspace` for local adapters and into a generic execution-workspace intent payload for adapters that need structured remote realization.
-4. Resolve configured runtime service intent alongside the execution workspace so the adapter or host manager receives a complete workspace runtime contract.
+    - base project workspace
+    - derived execution workspace
+3. Inject resolved execution workspace details into `context.paperclipWorkspace` for local adapters and into a generic
+   execution-workspace intent payload for adapters that need structured remote realization.
+4. Resolve configured runtime service intent alongside the execution workspace so the adapter or host manager receives a
+   complete workspace runtime contract.
 
 Primary touchpoints:
 
@@ -1139,15 +1167,15 @@ Acceptance:
 
 1. Create a server-side helper module for local repo checkout strategies.
 2. Implement `git_worktree` strategy:
-   - validate git repo at base workspace cwd
-   - derive branch name from issue
-   - create or reuse a worktree path
-   - detect collisions cleanly
+    - validate git repo at base workspace cwd
+    - derive branch name from issue
+    - create or reuse a worktree path
+    - detect collisions cleanly
 3. Return structured metadata:
-   - final cwd
-   - branch name
-   - worktree path
-   - repo root
+    - final cwd
+    - branch name
+    - worktree path
+    - repo root
 
 Acceptance:
 
@@ -1161,16 +1189,16 @@ Rename this phase conceptually to **workspace runtime service lifecycle**.
 
 1. Add optional runtime service startup on execution workspace creation.
 2. Support both:
-   - host-managed local services
-   - adapter-managed remote services
+    - host-managed local services
+    - adapter-managed remote services
 3. For local services:
-   - allocate a free port before launch when required
-   - start the configured command in the correct cwd
-   - run readiness checks
-   - register the realized metadata
+    - allocate a free port before launch when required
+    - start the configured command in the correct cwd
+    - run readiness checks
+    - register the realized metadata
 4. For remote services:
-   - let the adapter return normalized service metadata after provisioning
-   - do not assume PID or localhost access
+    - let the adapter return normalized service metadata after provisioning
+    - do not assume PID or localhost access
 5. Post or update issue-visible metadata with the service URLs and labels.
 
 Acceptance:
@@ -1184,37 +1212,37 @@ Acceptance:
 
 1. Introduce a generic runtime service registry.
 2. Each service should be tracked with:
-   - `scopeType`: `project_workspace | execution_workspace | run | agent`
-   - `scopeId`
-   - `serviceName`
-   - `status`
-   - `command` or provider metadata
-   - `cwd` if local
-   - `envFingerprint`
-   - `port`
-   - `url`
-   - `provider` / `providerRef`
-   - `ownerAgentId`
-   - `startedByRunId`
-   - `lastUsedAt`
-   - `stopPolicy`
+    - `scopeType`: `project_workspace | execution_workspace | run | agent`
+    - `scopeId`
+    - `serviceName`
+    - `status`
+    - `command` or provider metadata
+    - `cwd` if local
+    - `envFingerprint`
+    - `port`
+    - `url`
+    - `provider` / `providerRef`
+    - `ownerAgentId`
+    - `startedByRunId`
+    - `lastUsedAt`
+    - `stopPolicy`
 3. Introduce a deterministic `reuseKey`, for example:
-   - `projectWorkspaceId + serviceName + envFingerprint`
+    - `projectWorkspaceId + serviceName + envFingerprint`
 4. Reuse policy:
-   - if a healthy service with the same reuse key exists, attach to it
-   - otherwise start a new service
+    - if a healthy service with the same reuse key exists, attach to it
+    - otherwise start a new service
 5. Distinguish lifecycle classes:
-   - `shared`: reusable across runs, usually scoped to `project_workspace`
-   - `ephemeral`: tied to `execution_workspace` or `run`
+    - `shared`: reusable across runs, usually scoped to `project_workspace`
+    - `ephemeral`: tied to `execution_workspace` or `run`
 6. Shutdown policy:
-   - `run` scope: stop when run ends
-   - `execution_workspace` scope: stop when workspace is cleaned up
-   - `project_workspace` scope: stop on idle timeout, explicit stop, or workspace removal
-   - `agent` scope: stop when ownership is transferred or agent policy requires it
+    - `run` scope: stop when run ends
+    - `execution_workspace` scope: stop when workspace is cleaned up
+    - `project_workspace` scope: stop on idle timeout, explicit stop, or workspace removal
+    - `agent` scope: stop when ownership is transferred or agent policy requires it
 7. Health policy:
-   - readiness check at startup
-   - periodic or on-demand liveness checks
-   - mark unhealthy before killing when possible
+    - readiness check at startup
+    - periodic or on-demand liveness checks
+    - mark unhealthy before killing when possible
 
 Acceptance:
 
@@ -1227,11 +1255,13 @@ Acceptance:
 
 1. Update `codex_local` to consume resolved execution workspace cwd.
 2. Update `claude_local` to consume resolved execution workspace cwd.
-3. Define a normalized adapter contract for remote adapters that receive execution workspace intent instead of a host-local cwd.
-4. Optionally allow Claude-specific optimization paths using native `--worktree`, but keep the shared server-side checkout strategy as canonical for local adapters.
+3. Define a normalized adapter contract for remote adapters that receive execution workspace intent instead of a
+   host-local cwd.
+4. Optionally allow Claude-specific optimization paths using native `--worktree`, but keep the shared server-side
+   checkout strategy as canonical for local adapters.
 5. Define how adapters return runtime service realizations:
-   - local host-managed service reference
-   - remote provider-managed service reference
+    - local host-managed service reference
+    - remote provider-managed service reference
 
 Acceptance:
 
@@ -1244,21 +1274,21 @@ Acceptance:
 ## Phase 7: Visibility and Issue Comments
 
 1. Expose execution workspace metadata in run details and optionally issue detail UI:
-   - strategy
-   - cwd
-   - branch
-   - runtime service refs
+    - strategy
+    - cwd
+    - branch
+    - runtime service refs
 2. Expose runtime services with:
-   - service name
-   - status
-   - URL
-   - scope
-   - owner
-   - health
+    - service name
+    - status
+    - URL
+    - scope
+    - owner
+    - health
 3. Add standard issue comment output when a worktree-backed or remotely isolated run starts:
-   - branch
-   - worktree path
-   - service URLs if present
+    - branch
+    - worktree path
+    - service URLs if present
 
 Acceptance:
 
@@ -1269,15 +1299,15 @@ Acceptance:
 ## Phase 8: Cleanup Policies
 
 1. Implement cleanup policies:
-   - `manual`
-   - `on_done`
-   - `on_merged`
+    - `manual`
+    - `on_done`
+    - `on_merged`
 2. For worktree cleanup:
-   - stop tracked runtime services if owned by the workspace lifecycle
-   - remove worktree
-   - optionally delete local branch after merge
+    - stop tracked runtime services if owned by the workspace lifecycle
+    - remove worktree
+    - optionally delete local branch after merge
 3. Start with conservative defaults:
-   - do not auto-delete anything unless explicitly configured
+    - do not auto-delete anything unless explicitly configured
 
 Acceptance:
 
@@ -1290,7 +1320,8 @@ This is related, but should be tracked separately from the workspace strategy wo
 
 Needed improvement:
 
-- make manual local agent bootstrap in authenticated/private mode easier, so operators can become `codexcoder` or `claudecoder` locally without depending on an already-established browser-auth CLI context
+- make manual local agent bootstrap in authenticated/private mode easier, so operators can become `codexcoder` or
+  `claudecoder` locally without depending on an already-established browser-auth CLI context
 
 This should likely take the form of a local operator bootstrap flow, not a weakening of runtime auth boundaries.
 

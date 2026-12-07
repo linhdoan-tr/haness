@@ -15,7 +15,8 @@ tags:
 
 # Product Design Critique
 
-A structured critique pass for a screen, flow, or component. The output is a prioritized list of changes a designer or engineer can act on — not adjectives. Critique is not redesign; recommend, do not rebuild.
+A structured critique pass for a screen, flow, or component. The output is a prioritized list of changes a designer or
+engineer can act on — not adjectives. Critique is not redesign; recommend, do not rebuild.
 
 ## When to use
 
@@ -43,52 +44,52 @@ If any of these is missing, ask. Critique without these is opinion.
 ## The pass (in order)
 
 1. **Clarity of the user job.**
-   - Within 3 seconds of opening, is it obvious what this screen is for?
-   - Does the primary action match the user's actual job, or a designer's preferred path?
+    - Within 3 seconds of opening, is it obvious what this screen is for?
+    - Does the primary action match the user's actual job, or a designer's preferred path?
 
 2. **Visual hierarchy.**
-   - The most important thing on the screen should be the most prominent (size, weight, position, color).
-   - Secondary actions should look secondary. Tertiary should be findable but not loud.
-   - Headings should chunk content into the right groups for the task.
+    - The most important thing on the screen should be the most prominent (size, weight, position, color).
+    - Secondary actions should look secondary. Tertiary should be findable but not loud.
+    - Headings should chunk content into the right groups for the task.
 
 3. **Affordance and signifiers.**
-   - Clickable things look clickable.
-   - Disabled things look disabled and explain why on hover/focus.
-   - Drag, scroll, or swipe interactions are discoverable, not hidden.
+    - Clickable things look clickable.
+    - Disabled things look disabled and explain why on hover/focus.
+    - Drag, scroll, or swipe interactions are discoverable, not hidden.
 
 4. **States.**
-   - Empty state (no data) is designed, not a blank rectangle.
-   - Loading state communicates progress, not just spins.
-   - Error states say what went wrong and what to do next, in the user's words.
-   - Success state confirms without celebrating banal actions.
+    - Empty state (no data) is designed, not a blank rectangle.
+    - Loading state communicates progress, not just spins.
+    - Error states say what went wrong and what to do next, in the user's words.
+    - Success state confirms without celebrating banal actions.
 
 5. **Inputs and forms.**
-   - Labels visible, not just placeholders.
-   - Validation runs at the right time (on blur, not on every keystroke unless the user is in a known-format field).
-   - Required fields marked.
-   - Field order matches the user's mental order, not the database order.
+    - Labels visible, not just placeholders.
+    - Validation runs at the right time (on blur, not on every keystroke unless the user is in a known-format field).
+    - Required fields marked.
+    - Field order matches the user's mental order, not the database order.
 
 6. **Accessibility.**
-   - Sufficient color contrast (WCAG AA at minimum; AAA where reasonable).
-   - Focus order is logical for keyboard navigation.
-   - Interactive elements are reachable without a mouse.
-   - Critical information is not color-only (icons, text, position back it up).
-   - Touch targets at least 44×44 px on mobile.
+    - Sufficient color contrast (WCAG AA at minimum; AAA where reasonable).
+    - Focus order is logical for keyboard navigation.
+    - Interactive elements are reachable without a mouse.
+    - Critical information is not color-only (icons, text, position back it up).
+    - Touch targets at least 44×44 px on mobile.
 
 7. **Consistency.**
-   - Tokens, components, and patterns match the rest of the product.
-   - "Borrowed" patterns from other products are intentional, not accidental drift.
+    - Tokens, components, and patterns match the rest of the product.
+    - "Borrowed" patterns from other products are intentional, not accidental drift.
 
 8. **Copy.**
-   - Buttons are verbs that name the outcome ("Save changes" beats "Submit").
-   - Microcopy explains, does not decorate.
-   - Tone matches the product voice.
+    - Buttons are verbs that name the outcome ("Save changes" beats "Submit").
+    - Microcopy explains, does not decorate.
+    - Tone matches the product voice.
 
 9. **Edge cases.**
-   - Long content (long names, many items, RTL languages).
-   - Tiny content (one item, zero items).
-   - Slow network and offline behavior.
-   - Permissions denied.
+    - Long content (long names, many items, RTL languages).
+    - Tiny content (one item, zero items).
+    - Slow network and offline behavior.
+    - Permissions denied.
 
 ## Output format
 
@@ -110,7 +111,8 @@ Group findings by severity, then by category. Each finding is one issue and one 
 - <one-line thing the design got right>
 ```
 
-Always include the "strengths to keep" section. It is not flattery — it is signal to the designer about what not to change in the next round.
+Always include the "strengths to keep" section. It is not flattery — it is signal to the designer about what not to
+change in the next round.
 
 ## Anti-patterns
 

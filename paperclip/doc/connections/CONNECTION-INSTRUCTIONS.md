@@ -45,8 +45,8 @@ and write activity records. Required provider configuration lives in
 The editor appears only when explicit template metadata exists. Setup (including
 inline setup and OAuth) uses the current flow, without another wizard step. The
 Permissions page places **Agent instructions** after agent access and before
-Actions. It shows **Tell agents to use {provider}**, visible text, editing,
-**Reset to default** after changes, and an amber notice when off. Failed saves
+Actions. It shows **Tell agents to use {provider}**, visible text, editing, **Reset to default** after changes, and an
+amber notice when off. Failed saves
 retain the draft. Agent Instructions includes a read-only **From connections**
 section with source links and an explanation of task-dependent availability.
 Disabled instructions remain inspectable there with an amber notice.

@@ -3,12 +3,12 @@
 export const recoveryKinds = ["accounting-receipts", "quota-credential-recovery", "sandbox-orphan-cleanup"];
 
 export function classifyRecoveryEntry(kind, depth, entry) {
-  if (entry === "file") return "unverifiedFiles";
-  if (entry === "company-directory" && kind === "quota-credential-recovery" && depth === 0) return "descend";
-  return "unknownEntries";
+    if (entry === "file") return "unverifiedFiles";
+    if (entry === "company-directory" && kind === "quota-credential-recovery" && depth === 0) return "descend";
+    return "unknownEntries";
 }
 
 export function cutoverStatus(summary) {
-  if (!summary.complete || summary.unknownEntries > 0 || summary.readFailures > 0) return "unknown";
-  return summary.unverifiedFiles > 0 ? "blocked" : "clear";
+    if (!summary.complete || summary.unknownEntries > 0 || summary.readFailures > 0) return "unknown";
+    return summary.unverifiedFiles > 0 ? "blocked" : "clear";
 }

@@ -1,22 +1,22 @@
-import { asString, parseJson, parseObject } from "@paperclipai/adapter-utils/server-utils";
+import {asString, parseJson, parseObject} from "@paperclipai/adapter-utils/server-utils";
 
 export interface ParsedKimiToolCall {
-  id: string | null;
-  name: string;
-  arguments: unknown;
+    id: string | null;
+    name: string;
+    arguments: unknown;
 }
 
 export interface ParsedKimiToolResult {
-  toolCallId: string | null;
-  content: string;
+    toolCallId: string | null;
+    content: string;
 }
 
 export interface ParsedKimiJsonl {
-  sessionId: string | null;
-  summary: string;
-  toolCalls: ParsedKimiToolCall[];
-  toolResults: ParsedKimiToolResult[];
-  errorMessage: string | null;
+    sessionId: string | null;
+    summary: string;
+    toolCalls: ParsedKimiToolCall[];
+    toolResults: ParsedKimiToolResult[];
+    errorMessage: string | null;
 }
 
 /**
@@ -25,30 +25,30 @@ export interface ParsedKimiJsonl {
  * string when it is not valid JSON.
  */
 function parseToolCallArguments(value: unknown): unknown {
-  if (typeof value !== "string") return value ?? {};
-  const trimmed = value.trim();
-  if (!trimmed) return {};
-  try {
-    return JSON.parse(trimmed);
-  } catch {
-    return value;
-  }
+    if (typeof value !== "string") return value ?? {};
+    const trimmed = value.trim();
+    if (!trimmed) return {};
+    try {
+        return JSON.parse(trimmed);
+    } catch {
+        return value;
+    }
 }
 
 function errorText(value: unknown): string {
-  if (typeof value === "string") return value;
-  const rec = parseObject(value);
-  const message =
-    asString(rec.message, "").trim() ||
-    asString(rec.error, "").trim() ||
-    asString(rec.detail, "").trim() ||
-    asString(rec.code, "").trim();
-  if (message) return message;
-  try {
-    return JSON.stringify(rec);
-  } catch {
-    return "";
-  }
+    if (typeof value === "string") return value;
+    const rec = parseObject(value);
+    const message =
+        asString(rec.message, "").trim() ||
+        asString(rec.error, "").trim() ||
+        asString(rec.detail, "").trim() ||
+        asString(rec.code, "").trim();
+    if (message) return message;
+    try {
+        return JSON.stringify(rec);
+    } catch {
+        return "";
+    }
 }
 
 /**
@@ -60,11 +60,11 @@ function errorText(value: unknown): string {
  * typically the final board-facing wrap-up after the last tool turn.
  */
 export function buildKimiRunSummary(assistantContents: string[]): string {
-  for (let i = assistantContents.length - 1; i >= 0; i -= 1) {
-    const text = (assistantContents[i] ?? "").trim();
-    if (text) return text;
-  }
-  return "";
+    for (let i = assistantContents.length - 1; i >= 0; i -= 1) {
+        const text = (assistantContents[i] ?? "").trim();
+        if (text) return text;
+    }
+    return "";
 }
 
 /**
@@ -77,77 +77,77 @@ export function buildKimiRunSummary(assistantContents: string[]): string {
  * - {"role":"meta","type":"session.resume_hint","session_id":"...","command":"kimi -r ...","content":"..."}
  */
 export function parseKimiJsonl(stdout: string): ParsedKimiJsonl {
-  let sessionId: string | null = null;
-  let errorMessage: string | null = null;
-  const textParts: string[] = [];
-  const toolCalls: ParsedKimiToolCall[] = [];
-  const toolResults: ParsedKimiToolResult[] = [];
+    let sessionId: string | null = null;
+    let errorMessage: string | null = null;
+    const textParts: string[] = [];
+    const toolCalls: ParsedKimiToolCall[] = [];
+    const toolResults: ParsedKimiToolResult[] = [];
 
-  for (const rawLine of stdout.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line) continue;
+    for (const rawLine of stdout.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line) continue;
 
-    const event = parseJson(line);
-    if (!event) continue;
+        const event = parseJson(line);
+        if (!event) continue;
 
-    const role = asString(event.role, "").trim().toLowerCase();
+        const role = asString(event.role, "").trim().toLowerCase();
 
-    if (role === "assistant") {
-      const content = asString(event.content, "").trim();
-      if (content) textParts.push(content);
-      const calls = Array.isArray(event.tool_calls) ? event.tool_calls : [];
-      for (const callRaw of calls) {
-        const call = parseObject(callRaw);
-        const fn = parseObject(call.function);
-        const name = asString(fn.name, asString(call.name, "")).trim();
-        if (!name) continue;
-        toolCalls.push({
-          id: asString(call.id, "").trim() || null,
-          name,
-          arguments: parseToolCallArguments(fn.arguments ?? call.arguments),
-        });
-      }
-      continue;
+        if (role === "assistant") {
+            const content = asString(event.content, "").trim();
+            if (content) textParts.push(content);
+            const calls = Array.isArray(event.tool_calls) ? event.tool_calls : [];
+            for (const callRaw of calls) {
+                const call = parseObject(callRaw);
+                const fn = parseObject(call.function);
+                const name = asString(fn.name, asString(call.name, "")).trim();
+                if (!name) continue;
+                toolCalls.push({
+                    id: asString(call.id, "").trim() || null,
+                    name,
+                    arguments: parseToolCallArguments(fn.arguments ?? call.arguments),
+                });
+            }
+            continue;
+        }
+
+        if (role === "tool") {
+            toolResults.push({
+                toolCallId: asString(event.tool_call_id, "").trim() || null,
+                content: asString(event.content, ""),
+            });
+            continue;
+        }
+
+        if (role === "meta") {
+            const type = asString(event.type, "").trim();
+            if (type === "session.resume_hint") {
+                sessionId = asString(event.session_id, "").trim() || sessionId;
+            }
+            continue;
+        }
+
+        // Defensive: kimi has no dedicated error event in the verified schema, but
+        // tolerate {"role":"error"} / {"type":"error"} lines if they ever appear.
+        const type = asString(event.type, "").trim().toLowerCase();
+        if (role === "error" || type === "error") {
+            const text = errorText(event.error ?? event.message ?? event.content ?? event.detail).trim();
+            if (text) errorMessage = text;
+        }
     }
 
-    if (role === "tool") {
-      toolResults.push({
-        toolCallId: asString(event.tool_call_id, "").trim() || null,
-        content: asString(event.content, ""),
-      });
-      continue;
-    }
-
-    if (role === "meta") {
-      const type = asString(event.type, "").trim();
-      if (type === "session.resume_hint") {
-        sessionId = asString(event.session_id, "").trim() || sessionId;
-      }
-      continue;
-    }
-
-    // Defensive: kimi has no dedicated error event in the verified schema, but
-    // tolerate {"role":"error"} / {"type":"error"} lines if they ever appear.
-    const type = asString(event.type, "").trim().toLowerCase();
-    if (role === "error" || type === "error") {
-      const text = errorText(event.error ?? event.message ?? event.content ?? event.detail).trim();
-      if (text) errorMessage = text;
-    }
-  }
-
-  return {
-    sessionId,
-    summary: buildKimiRunSummary(textParts),
-    toolCalls,
-    toolResults,
-    errorMessage,
-  };
+    return {
+        sessionId,
+        summary: buildKimiRunSummary(textParts),
+        toolCalls,
+        toolResults,
+        errorMessage,
+    };
 }
 
 export interface KimiRuntimeEvent {
-  eventType: string;
-  message?: string;
-  payload?: Record<string, unknown>;
+    eventType: string;
+    message?: string;
+    payload?: Record<string, unknown>;
 }
 
 /**
@@ -163,74 +163,74 @@ export interface KimiRuntimeEvent {
  * activity timer fresh across tool execution.
  */
 export function extractKimiRuntimeEvents(line: string): KimiRuntimeEvent[] {
-  const event = parseJson(line);
-  if (!event) return [];
-  const role = asString(event.role, "").trim().toLowerCase();
-  if (role !== "assistant") return [];
+    const event = parseJson(line);
+    if (!event) return [];
+    const role = asString(event.role, "").trim().toLowerCase();
+    if (role !== "assistant") return [];
 
-  const events: KimiRuntimeEvent[] = [];
-  const content = asString(event.content, "").trim();
-  if (content) {
-    events.push({ eventType: "assistant", message: content, payload: { content } });
-  }
-  const calls = Array.isArray(event.tool_calls) ? event.tool_calls : [];
-  for (const callRaw of calls) {
-    const call = parseObject(callRaw);
-    const fn = parseObject(call.function);
-    const name = asString(fn.name, asString(call.name, "")).trim();
-    if (name) {
-      events.push({ eventType: "tool_call", payload: { toolName: name } });
+    const events: KimiRuntimeEvent[] = [];
+    const content = asString(event.content, "").trim();
+    if (content) {
+        events.push({eventType: "assistant", message: content, payload: {content}});
     }
-  }
-  return events;
+    const calls = Array.isArray(event.tool_calls) ? event.tool_calls : [];
+    for (const callRaw of calls) {
+        const call = parseObject(callRaw);
+        const fn = parseObject(call.function);
+        const name = asString(fn.name, asString(call.name, "")).trim();
+        if (name) {
+            events.push({eventType: "tool_call", payload: {toolName: name}});
+        }
+    }
+    return events;
 }
 
 function normalizedHaystack(stdout: string, stderr: string): string {
-  return `${stdout}\n${stderr}`
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .join("\n");
+    return `${stdout}\n${stderr}`
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .join("\n");
 }
 
 export function isKimiSessionUnrecoverableError(stdout: string, stderr: string): boolean {
-  return /unknown\s+session|session(?:\s+.*)?\s+not\s+found|resume\s+.*\s+not\s+found|cannot\s+resume|failed\s+to\s+resume|invalid\s+session/i.test(
-    normalizedHaystack(stdout, stderr),
-  );
+    return /unknown\s+session|session(?:\s+.*)?\s+not\s+found|resume\s+.*\s+not\s+found|cannot\s+resume|failed\s+to\s+resume|invalid\s+session/i.test(
+        normalizedHaystack(stdout, stderr),
+    );
 }
 
 export function isKimiTransientNetworkError(stdout: string, stderr: string): boolean {
-  return /ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|ETIMEDOUT|fetch\s+failed|socket\s+hang\s+up/i.test(
-    normalizedHaystack(stdout, stderr),
-  );
+    return /ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|ETIMEDOUT|fetch\s+failed|socket\s+hang\s+up/i.test(
+        normalizedHaystack(stdout, stderr),
+    );
 }
 
 export function describeKimiFailure(input: {
-  errorMessage?: string | null;
-  stderr?: string;
+    errorMessage?: string | null;
+    stderr?: string;
 }): string | null {
-  const detail =
-    (typeof input.errorMessage === "string" ? input.errorMessage.trim() : "") ||
-    (input.stderr ?? "")
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .find(Boolean) ||
-    "";
-  if (!detail) return null;
-  const clean = detail.replace(/\s+/g, " ").trim();
-  const max = 240;
-  return `Kimi run failed: ${clean.length > max ? `${clean.slice(0, max - 1)}…` : clean}`;
+    const detail =
+        (typeof input.errorMessage === "string" ? input.errorMessage.trim() : "") ||
+        (input.stderr ?? "")
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .find(Boolean) ||
+        "";
+    if (!detail) return null;
+    const clean = detail.replace(/\s+/g, " ").trim();
+    const max = 240;
+    return `Kimi run failed: ${clean.length > max ? `${clean.slice(0, max - 1)}…` : clean}`;
 }
 
 const KIMI_AUTH_REQUIRED_RE =
-  /(?:\bkimi\s+login\b|\blogin\s+required\b|not\s+(?:logged\s+in|authenticated)|\b401\b|unauthorized|device\s+code|authentication\s+(?:required|failed)|invalid\s+api[_ ]?key)/i;
+    /(?:\bkimi\s+login\b|\blogin\s+required\b|not\s+(?:logged\s+in|authenticated)|\b401\b|unauthorized|device\s+code|authentication\s+(?:required|failed)|invalid\s+api[_ ]?key)/i;
 
 export function detectKimiAuthRequired(input: {
-  stdout: string;
-  stderr: string;
+    stdout: string;
+    stderr: string;
 }): { requiresAuth: boolean } {
-  const requiresAuth = normalizedHaystack(input.stdout, input.stderr)
-    .split(/\r?\n/)
-    .some((line) => KIMI_AUTH_REQUIRED_RE.test(line));
-  return { requiresAuth };
+    const requiresAuth = normalizedHaystack(input.stdout, input.stderr)
+        .split(/\r?\n/)
+        .some((line) => KIMI_AUTH_REQUIRED_RE.test(line));
+    return {requiresAuth};
 }

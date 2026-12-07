@@ -1,1 +1,1 @@
-export { executionAdmissionCompanyDeletion } from "./adapters/company-deletion.js";
+export {executionAdmissionCompanyDeletion} from "./adapters/company-deletion.js";

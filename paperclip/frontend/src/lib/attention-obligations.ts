@@ -1,5 +1,5 @@
-import type { AttentionItem } from "@paperclipai/shared";
-import { attentionDetailLine, sourceMeta } from "./attention";
+import type {AttentionItem} from "@paperclipai/shared";
+import {attentionDetailLine, sourceMeta} from "./attention";
 
 /**
  * One card for each obligation (PAP-749 plan §2, Rule 11). The server keeps
@@ -8,16 +8,16 @@ import { attentionDetailLine, sourceMeta } from "./attention";
  * folds the others into it as evidence.
  */
 export interface FoldedAttentionObligations {
-  /** The cards to show: each lead, each card that is its own obligation, and evidence whose lead is not in the list. */
-  cards: AttentionItem[];
-  /** The evidence cards folded into each shown lead, keyed by the lead's `id`. */
-  evidenceByLeadId: ReadonlyMap<string, AttentionItem[]>;
+    /** The cards to show: each lead, each card that is its own obligation, and evidence whose lead is not in the list. */
+    cards: AttentionItem[];
+    /** The evidence cards folded into each shown lead, keyed by the lead's `id`. */
+    evidenceByLeadId: ReadonlyMap<string, AttentionItem[]>;
 }
 
 const NO_EVIDENCE: readonly AttentionItem[] = [];
 
 export function isAttentionObligationEvidence(item: AttentionItem): boolean {
-  return item.obligationLeadId != null && item.obligationLeadId !== item.id;
+    return item.obligationLeadId != null && item.obligationLeadId !== item.id;
 }
 
 /**
@@ -25,60 +25,65 @@ export function isAttentionObligationEvidence(item: AttentionItem): boolean {
  * stays a card of its own, so nothing of the obligation disappears.
  */
 export function foldAttentionObligations(items: readonly AttentionItem[]): FoldedAttentionObligations {
-  const ids = new Set(items.map((item) => item.id));
-  const cards: AttentionItem[] = [];
-  const evidenceByLeadId = new Map<string, AttentionItem[]>();
-  for (const item of items) {
-    if (isAttentionObligationEvidence(item) && ids.has(item.obligationLeadId!)) {
-      const evidence = evidenceByLeadId.get(item.obligationLeadId!);
-      if (evidence) evidence.push(item);
-      else evidenceByLeadId.set(item.obligationLeadId!, [item]);
-    } else {
-      cards.push(item);
+    const ids = new Set(items.map((item) => item.id));
+    const cards: AttentionItem[] = [];
+    const evidenceByLeadId = new Map<string, AttentionItem[]>();
+    for (const item of items) {
+        if (isAttentionObligationEvidence(item) && ids.has(item.obligationLeadId!)) {
+            const evidence = evidenceByLeadId.get(item.obligationLeadId!);
+            if (evidence) evidence.push(item);
+            else evidenceByLeadId.set(item.obligationLeadId!, [item]);
+        } else {
+            cards.push(item);
+        }
     }
-  }
-  return { cards, evidenceByLeadId };
+    return {cards, evidenceByLeadId};
 }
 
 export function attentionObligationEvidence(
-  folded: FoldedAttentionObligations,
-  item: AttentionItem,
+    folded: FoldedAttentionObligations,
+    item: AttentionItem,
 ): readonly AttentionItem[] {
-  return folded.evidenceByLeadId.get(item.id) ?? NO_EVIDENCE;
+    return folded.evidenceByLeadId.get(item.id) ?? NO_EVIDENCE;
 }
 
 /** The task rows a provider-limit card represents in the inbox toolbar. */
 function inboxCardMembers(folded: FoldedAttentionObligations, item: AttentionItem) {
-  return item.providerLimit ? [item, ...attentionObligationEvidence(folded, item)] : [item];
+    return item.providerLimit ? [item, ...attentionObligationEvidence(folded, item)] : [item];
 }
 
 export function inboxProjectOptions(folded: FoldedAttentionObligations, cards: readonly AttentionItem[],
-  receipts: readonly { projectId: string | null; projectName: string | null }[]) {
-  const projects = new Map<string, string>();
-  for (const card of cards) {
-    for (const member of inboxCardMembers(folded, card)) {
-      const project = member.project;
-      if (project) projects.set(project.id, project.name);
+                                    receipts: readonly { projectId: string | null; projectName: string | null }[]) {
+    const projects = new Map<string, string>();
+    for (const card of cards) {
+        for (const member of inboxCardMembers(folded, card)) {
+            const project = member.project;
+            if (project) projects.set(project.id, project.name);
+        }
     }
-  }
-  for (const receipt of receipts) {
-    if (receipt.projectId) projects.set(receipt.projectId, receipt.projectName ?? "Unnamed project");
-  }
-  return [...projects.entries()];
+    for (const receipt of receipts) {
+        if (receipt.projectId) projects.set(receipt.projectId, receipt.projectName ?? "Unnamed project");
+    }
+    return [...projects.entries()];
 }
 
 export function inboxCardMatchesFilters(folded: FoldedAttentionObligations, item: AttentionItem,
-  filters: { query: string; agentId: string; agentName?: string; projectId: string }) {
-  const query = filters.query.trim().toLocaleLowerCase();
-  return inboxCardMembers(folded, item).some(member => {
-    if (filters.projectId && member.project?.id !== filters.projectId) return false;
-    const agentId = member.providerLimit?.agentId ?? member.subject.metadata?.createdByAgentId ?? member.subject.metadata?.originAgentId;
-    if (filters.agentId && agentId !== filters.agentId
-      && (agentId || !filters.agentName || member.originAgentName !== filters.agentName)) return false;
-    if (!query) return true;
-    return [member.subject.title, member.relatedIssue?.title, member.relatedIssue?.identifier, member.originAgentName,
-      member.providerLimit?.agentName, member.project?.name, attentionDetailLine(member)].join(" ").toLocaleLowerCase().includes(query);
-  });
+                                        filters: {
+                                            query: string;
+                                            agentId: string;
+                                            agentName?: string;
+                                            projectId: string
+                                        }) {
+    const query = filters.query.trim().toLocaleLowerCase();
+    return inboxCardMembers(folded, item).some(member => {
+        if (filters.projectId && member.project?.id !== filters.projectId) return false;
+        const agentId = member.providerLimit?.agentId ?? member.subject.metadata?.createdByAgentId ?? member.subject.metadata?.originAgentId;
+        if (filters.agentId && agentId !== filters.agentId
+            && (agentId || !filters.agentName || member.originAgentName !== filters.agentName)) return false;
+        if (!query) return true;
+        return [member.subject.title, member.relatedIssue?.title, member.relatedIssue?.identifier, member.originAgentName,
+            member.providerLimit?.agentName, member.project?.name, attentionDetailLine(member)].join(" ").toLocaleLowerCase().includes(query);
+    });
 }
 
 /**
@@ -86,18 +91,18 @@ export function inboxCardMatchesFilters(folded: FoldedAttentionObligations, item
  * the work a failed run blocks, or another cause.
  */
 export function attentionEvidenceLabel(lead: AttentionItem, evidence: AttentionItem): string {
-  if (evidence.sourceKind === "review") return lead.sourceKind === "approval" ? "Task waiting on this approval" : "Task in review";
-  if (evidence.sourceKind === "blocker_attention") return lead.sourceKind === "failed_run" ? "Blocked by this run" : "Blocked work";
-  if (evidence.sourceKind === "failed_run") return "Also failed";
-  // Raise limit approves the override approval and Keep paused rejects it (PAP-768).
-  if (evidence.sourceKind === "approval" && lead.sourceKind === "budget_alert") return "Approval this answers";
-  return sourceMeta(evidence.sourceKind).label;
+    if (evidence.sourceKind === "review") return lead.sourceKind === "approval" ? "Task waiting on this approval" : "Task in review";
+    if (evidence.sourceKind === "blocker_attention") return lead.sourceKind === "failed_run" ? "Blocked by this run" : "Blocked work";
+    if (evidence.sourceKind === "failed_run") return "Also failed";
+    // Raise limit approves the override approval and Keep paused rejects it (PAP-768).
+    if (evidence.sourceKind === "approval" && lead.sourceKind === "budget_alert") return "Approval this answers";
+    return sourceMeta(evidence.sourceKind).label;
 }
 
 /** The one line an evidence card adds: what it is about and what it says. */
 export function attentionEvidenceText(evidence: AttentionItem): { title: string; detail: string | null } {
-  const subject = evidence.subject;
-  const title = [subject.identifier, subject.title].filter(Boolean).join(" ") || sourceMeta(evidence.sourceKind).label;
-  const detail = attentionDetailLine(evidence) ?? evidence.whyNow;
-  return { title, detail: detail && detail !== subject.title ? detail : null };
+    const subject = evidence.subject;
+    const title = [subject.identifier, subject.title].filter(Boolean).join(" ") || sourceMeta(evidence.sourceKind).label;
+    const detail = attentionDetailLine(evidence) ?? evidence.whyNow;
+    return {title, detail: detail && detail !== subject.title ? detail : null};
 }

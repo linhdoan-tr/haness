@@ -6,19 +6,19 @@ Exa, Firecrawl, GSC Wizard, Parallel Search, Tavily, and Windsor.ai. Airtable,
 Linear, Make, and PostHog already have catalog entries. AgentMail uses the
 existing full integration; this change adds no AgentMail method or channel.
 
-| Provider | Live read | Catalog and reload proof | Write policy during qualification |
-|---|---|---|---|
-| Airtable | Bounded base-name search, 0.6s | 46 actions; persisted after reload | All 22 writes Off; grant limited to one test base |
-| Calendly | Current user, 2.5s | 36 actions; persisted after reload | All 11 writes Off |
-| Exa | Public search found the official repository | Reload and refresh passed | No write call |
-| Firecrawl | Public site scrape, HTTP 200, 0.6s | Connected with three actions; reload/refresh passed | No write call |
-| GSC Wizard | Account, property list, seven-day performance summary, 1.1s | 112 actions; persisted after reload | All 32 writes Off; one selected property read |
-| Linear | List teams, 0.3s | 68 actions; persisted after reload | All 30 writes Off |
-| Make | Organization/team metadata | 133 actions; persisted after reload | All 59 writes Off |
-| Parallel Search | Public search found the official repository | Reload and refresh passed | No write call |
-| PostHog | Current user, 0.7s | 380 actions; persisted after reload | All seven writes Off; provider read-only preset |
-| Tavily | Public search returned five results, 1.7s | Five read actions; persisted after reload | No write actions discovered |
-| Windsor.ai | Source fields and bounded five-day Search Console data, 1.5s | 19 actions; persisted after reload | All five writes Off; Google source read-only |
+| Provider        | Live read                                                    | Catalog and reload proof                            | Write policy during qualification                 |
+|-----------------|--------------------------------------------------------------|-----------------------------------------------------|---------------------------------------------------|
+| Airtable        | Bounded base-name search, 0.6s                               | 46 actions; persisted after reload                  | All 22 writes Off; grant limited to one test base |
+| Calendly        | Current user, 2.5s                                           | 36 actions; persisted after reload                  | All 11 writes Off                                 |
+| Exa             | Public search found the official repository                  | Reload and refresh passed                           | No write call                                     |
+| Firecrawl       | Public site scrape, HTTP 200, 0.6s                           | Connected with three actions; reload/refresh passed | No write call                                     |
+| GSC Wizard      | Account, property list, seven-day performance summary, 1.1s  | 112 actions; persisted after reload                 | All 32 writes Off; one selected property read     |
+| Linear          | List teams, 0.3s                                             | 68 actions; persisted after reload                  | All 30 writes Off                                 |
+| Make            | Organization/team metadata                                   | 133 actions; persisted after reload                 | All 59 writes Off                                 |
+| Parallel Search | Public search found the official repository                  | Reload and refresh passed                           | No write call                                     |
+| PostHog         | Current user, 0.7s                                           | 380 actions; persisted after reload                 | All seven writes Off; provider read-only preset   |
+| Tavily          | Public search returned five results, 1.7s                    | Five read actions; persisted after reload           | No write actions discovered                       |
+| Windsor.ai      | Source fields and bounded five-day Search Console data, 1.5s | 19 actions; persisted after reload                  | All five writes Off; Google source read-only      |
 
 The catalog keeps documented read/write capabilities. The test policy above
 records the qualification settings; it does not change normal catalog defaults
@@ -55,10 +55,17 @@ execution through an actual agent adapter.
 
 ## PR UI retest
 
-The PR checkout UI was previewed on a separate loopback port against the existing, authorized local qualification server. This retest covers frontend behavior; it is not a new live proof of the revised server OAuth recovery path. Calendly appeared connected in the catalog and its setup screen displayed before authorization. The Firecrawl scrape tester succeeded after expanding More options, entering only the public `https://paperclip.ing` URL, and leaving nested optional inputs untouched. No new provider authorization or agent heartbeat was started.
+The PR checkout UI was previewed on a separate loopback port against the existing, authorized local qualification
+server. This retest covers frontend behavior; it is not a new live proof of the revised server OAuth recovery path.
+Calendly appeared connected in the catalog and its setup screen displayed before authorization. The Firecrawl scrape
+tester succeeded after expanding More options, entering only the public `https://paperclip.ing` URL, and leaving nested
+optional inputs untouched. No new provider authorization or agent heartbeat was started.
 
 - [Calendly catalog](verified-mcp-qualification-2026-10-08/calendly-catalog.jpg)
 - [Calendly setup before authorization](verified-mcp-qualification-2026-10-08/calendly-setup.jpg)
 - [Firecrawl successful read](verified-mcp-qualification-2026-10-08/firecrawl-read.jpg)
 
-OAuth recovery now refreshes credentials after an upstream 401 and returns `oauth_refreshed_retry_required` without replaying the tool call. The caller must retry explicitly; that invocation creates a session with refreshed credentials when required. The regression test verifies single dispatch on each invocation and fresh session/protocol headers on explicit retry. This behavior also applies to the existing managed and Vercel OAuth gateway paths.
+OAuth recovery now refreshes credentials after an upstream 401 and returns `oauth_refreshed_retry_required` without
+replaying the tool call. The caller must retry explicitly; that invocation creates a session with refreshed credentials
+when required. The regression test verifies single dispatch on each invocation and fresh session/protocol headers on
+explicit retry. This behavior also applies to the existing managed and Vercel OAuth gateway paths.

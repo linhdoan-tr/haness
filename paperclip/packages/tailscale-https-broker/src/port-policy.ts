@@ -11,10 +11,10 @@ export const DEFAULT_HMR_PORT_MIN = DEFAULT_APP_PORT_MIN + DEFAULT_HMR_PORT_OFFS
 export const DEFAULT_HMR_PORT_MAX = DEFAULT_APP_PORT_MAX + DEFAULT_HMR_PORT_OFFSET;
 
 export function defaultIsAllowedPort(port: number): boolean {
-  if (!Number.isInteger(port)) return false;
-  const inApp = port >= DEFAULT_APP_PORT_MIN && port <= DEFAULT_APP_PORT_MAX;
-  const inHmr = port >= DEFAULT_HMR_PORT_MIN && port <= DEFAULT_HMR_PORT_MAX;
-  return inApp || inHmr;
+    if (!Number.isInteger(port)) return false;
+    const inApp = port >= DEFAULT_APP_PORT_MIN && port <= DEFAULT_APP_PORT_MAX;
+    const inHmr = port >= DEFAULT_HMR_PORT_MIN && port <= DEFAULT_HMR_PORT_MAX;
+    return inApp || inHmr;
 }
 
 /**
@@ -28,21 +28,21 @@ export function defaultIsAllowedPort(port: number): boolean {
  * listing it here would imply it were opt-in.
  */
 export function parseProtectedPorts(raw: string | undefined): number[] {
-  if (raw === undefined) return [];
-  const tokens = raw.split(/[,\s]+/).filter((token) => token.length > 0);
-  const ports = new Set<number>();
-  for (const token of tokens) {
-    if (!/^[0-9]{1,5}$/.test(token)) {
-      throw new Error(`BROKER_PROTECTED_PORTS contains a non-numeric entry: ${JSON.stringify(token)}`);
+    if (raw === undefined) return [];
+    const tokens = raw.split(/[,\s]+/).filter((token) => token.length > 0);
+    const ports = new Set<number>();
+    for (const token of tokens) {
+        if (!/^[0-9]{1,5}$/.test(token)) {
+            throw new Error(`BROKER_PROTECTED_PORTS contains a non-numeric entry: ${JSON.stringify(token)}`);
+        }
+        const port = Number(token);
+        if (port < 1 || port > 65535) {
+            throw new Error(`BROKER_PROTECTED_PORTS contains an out-of-range port: ${token}`);
+        }
+        if (port === 443) {
+            throw new Error("BROKER_PROTECTED_PORTS must not list 443; the primary route is always protected");
+        }
+        ports.add(port);
     }
-    const port = Number(token);
-    if (port < 1 || port > 65535) {
-      throw new Error(`BROKER_PROTECTED_PORTS contains an out-of-range port: ${token}`);
-    }
-    if (port === 443) {
-      throw new Error("BROKER_PROTECTED_PORTS must not list 443; the primary route is always protected");
-    }
-    ports.add(port);
-  }
-  return [...ports].sort((a, b) => a - b);
+    return [...ports].sort((a, b) => a - b);
 }

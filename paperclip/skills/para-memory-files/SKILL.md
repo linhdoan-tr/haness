@@ -8,7 +8,8 @@ description: >
 
 # PARA Memory Files
 
-Persistent, file-based memory organized by Tiago Forte's PARA method. Three layers: a knowledge graph, daily notes, and tacit knowledge. All paths are relative to `$AGENT_HOME`.
+Persistent, file-based memory organized by Tiago Forte's PARA method. Three layers: a knowledge graph, daily notes, and
+tacit knowledge. All paths are relative to `$AGENT_HOME`.
 
 ## Three Memory Layers
 
@@ -97,4 +98,6 @@ Vectors + BM25 + reranking finds things even when the wording differs.
 
 ## Planning
 
-Keep plans in timestamped files in `plans/` at the project root (outside personal memory so other agents can access them). Use `qmd` to search plans. Plans go stale -- if a newer plan exists, do not confuse yourself with an older version. If you notice staleness, update the file to note what it is supersededBy.
+Keep plans in timestamped files in `plans/` at the project root (outside personal memory so other agents can access
+them). Use `qmd` to search plans. Plans go stale -- if a newer plan exists, do not confuse yourself with an older
+version. If you notice staleness, update the file to note what it is supersededBy.

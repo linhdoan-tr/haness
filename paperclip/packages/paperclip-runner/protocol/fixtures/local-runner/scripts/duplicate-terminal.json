@@ -20,8 +20,16 @@
         "artifacts": []
       }
     },
-    { "kind": "event", "event_type": "turn.completed", "payload": {} },
-    { "kind": "event", "event_type": "session.closed", "payload": {} },
+    {
+      "kind": "event",
+      "event_type": "turn.completed",
+      "payload": {}
+    },
+    {
+      "kind": "event",
+      "event_type": "session.closed",
+      "payload": {}
+    },
     {
       "kind": "terminal",
       "payload": {
@@ -40,6 +48,9 @@
         "reportedWorkDisposition": "yielded"
       }
     },
-    { "kind": "exit", "code": 0 }
+    {
+      "kind": "exit",
+      "code": 0
+    }
   ]
 }

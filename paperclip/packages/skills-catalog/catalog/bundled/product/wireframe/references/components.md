@@ -1,12 +1,15 @@
 # Component primitives
 
-Copy these snippets directly into your SVG. Each primitive is wrapped in a `<g transform="translate(0, 0)">` so you can position it by changing the translate values. All sizes follow the 8px grid and the type scale defined in `grid-system.md`.
+Copy these snippets directly into your SVG. Each primitive is wrapped in a `<g transform="translate(0, 0)">` so you can
+position it by changing the translate values. All sizes follow the 8px grid and the type scale defined in
+`grid-system.md`.
 
 ## Conventions used below
 
 - `W`, `H` placeholders mean "pick a multiple of 8 that fits your layout".
 - `Label`, `Placeholder`, etc. mean "replace with the actual copy".
-- The root `<svg>` is assumed to set: `font-family="-apple-system, system-ui, sans-serif" fill="#fff" stroke="#000" stroke-width="1.5"`.
+- The root `<svg>` is assumed to set:
+  `font-family="-apple-system, system-ui, sans-serif" fill="#fff" stroke="#000" stroke-width="1.5"`.
 - Always set `stroke="none"` on `<text>` elements.
 
 ---
@@ -444,7 +447,8 @@ Copy these snippets directly into your SVG. Each primitive is wrapped in a `<g t
 
 ## Annotation layer
 
-Use these for callouts and reviewer notes. Render them in a final `<g data-region="annotations">` so reviewers can hide them by toggling the group.
+Use these for callouts and reviewer notes. Render them in a final `<g data-region="annotations">` so reviewers can hide
+them by toggling the group.
 
 ### Numbered callout
 

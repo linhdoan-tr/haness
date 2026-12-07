@@ -14,15 +14,33 @@
     "driverSessionId"
   ],
   "properties": {
-    "schema": { "const": "paperclip.prp.identity.v1" },
-    "companyId": { "$ref": "#/$defs/stableId" },
-    "issueId": { "$ref": "#/$defs/stableId" },
-    "runId": { "$ref": "#/$defs/stableId" },
-    "environmentLeaseId": { "$ref": "#/$defs/stableId" },
-    "runnerInstanceId": { "$ref": "#/$defs/stableId" },
-    "normalizedSessionId": { "$ref": "#/$defs/stableId" },
-    "driverSessionId": { "$ref": "#/$defs/stableId" },
-    "providerSessionId": { "$ref": "#/$defs/stableId" }
+    "schema": {
+      "const": "paperclip.prp.identity.v1"
+    },
+    "companyId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "issueId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "runId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "environmentLeaseId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "runnerInstanceId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "normalizedSessionId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "driverSessionId": {
+      "$ref": "#/$defs/stableId"
+    },
+    "providerSessionId": {
+      "$ref": "#/$defs/stableId"
+    }
   },
   "additionalProperties": true,
   "$defs": {

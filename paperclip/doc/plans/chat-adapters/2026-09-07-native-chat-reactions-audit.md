@@ -16,16 +16,15 @@ message bodies, or model reasoning were copied into this evidence.
 ## First-cycle result
 
 | Provider | Event  | Browser action UTC | Received → processed UTC    | Delivery ID                            |
-| -------- | ------ | ------------------ | --------------------------- | -------------------------------------- |
+|----------|--------|--------------------|-----------------------------|----------------------------------------|
 | Slack    | Add    | 18:27:38.318       | 18:27:39.413 → 18:27:39.415 | `7d36d051-02e2-49b1-b53a-518bfc432403` |
 | Slack    | Remove | 18:28:12.516       | 18:28:13.527 → 18:28:13.529 | `e0595765-cb21-4aee-b699-6a13108409df` |
 | Discord  | Add    | 18:27:43.071       | 18:27:43.593 → 18:27:43.594 | `d39b9424-8270-437a-91b8-1a39a4447437` |
 | Discord  | Remove | 18:28:18.539       | 18:28:18.818 → 18:28:18.821 | `015aceb0-c6b3-459f-a39a-81bb6902d97c` |
 
 All four were processed, bound to the existing conversation, and had no error.
-From **18:27:28.160** through **18:29:52.686 UTC**, counts remained Maya runs
-**86**, company tasks **17**, internal comments **216**, and publications
-**200**. Reactions were not interpreted as a message, answer, or authority.
+From **18:27:28.160** through **18:29:52.686 UTC**, counts remained Maya runs **86**, company tasks **17**, internal
+comments **216**, and publications **200**. Reactions were not interpreted as a message, answer, or authority.
 The test reactions were removed; the bot's existing eyes reactions were not
 changed.
 
@@ -64,9 +63,8 @@ five-second end-to-end latency guarantee or a comprehensive transition audit.
 
 ## Repeated Discord cycle defect
 
-Repeating the same Discord thumbs-up at **18:31:01.614** and removing it at
-**18:31:19.087** produced no additional delivery rows. A later add at
-**18:32:59.051** also produced none. This is distinct from the UI cache defect:
+Repeating the same Discord thumbs-up at **18:31:01.614** and removing it at **18:31:19.087** produced no additional
+delivery rows. A later add at **18:32:59.051** also produced none. This is distinct from the UI cache defect:
 the database itself still held only the original add/remove pair. All added
 test reactions were subsequently removed.
 
@@ -102,12 +100,12 @@ reaction, but Paperclip recorded neither event. That provider message
 `417200359:43` belongs to completed DM generation **5**, conversation
 `3f13f43b-b9a7-44d9-9b8c-846ce77b0305`.
 
-As a control, reacted to the newer native image-reading reply at
-**18:40:25.370**. Its message `417200359:45` belongs to active generation **6**,
+As a control, reacted to the newer native image-reading reply at **18:40:25.370**. Its message `417200359:45` belongs to
+active generation **6**,
 conversation `2b080821-103d-478e-b421-462014db7b30`. Delivery
 `ef99baa0-19f9-43e2-bd17-ec3fc3426a5f` was received at **18:40:25.557** and
-processed at **18:40:25.559**, with no error. Removed this test reaction at
-**18:40:49.340**; delivery `31f43dcc-2d99-4f13-b6ba-f9dbced3dcf5` was received
+processed at **18:40:25.559**, with no error. Removed this test reaction at **18:40:49.340**; delivery
+`31f43dcc-2d99-4f13-b6ba-f9dbced3dcf5` was received
 at **18:40:49.533** and processed at **18:40:49.535**. No message was sent and
 no bot acknowledgement was changed.
 
@@ -145,7 +143,7 @@ The same signed-in browser repeated two thumbs-up add/remove cycles on each
 original test message. Every event below was processed once with a null error.
 
 | Provider | Event    | Browser action UTC | Received → processed UTC    | Delivery ID                            |
-| -------- | -------- | ------------------ | --------------------------- | -------------------------------------- |
+|----------|----------|--------------------|-----------------------------|----------------------------------------|
 | Discord  | Add 1    | 19:18:51.109       | 19:18:51.537 → 19:18:51.539 | `324d147a-6ace-44fe-9952-529a02bfaced` |
 | Discord  | Remove 1 | 19:18:56.075       | 19:18:56.336 → 19:18:56.338 | `d98047bd-9efb-48b4-98b5-ed79f2aea964` |
 | Discord  | Add 2    | 19:19:10.424       | 19:19:10.661 → 19:19:10.663 | `71185c1a-bf33-4b75-87d9-9ba530c417e1` |
@@ -155,8 +153,8 @@ original test message. Every event below was processed once with a null error.
 | Telegram | Add 2    | 19:20:15.526       | 19:20:15.711 → 19:20:15.714 | `e41b4e64-750d-4ae0-a59d-66f37edba765` |
 | Telegram | Remove 2 | 19:20:33.120       | 19:20:33.386 → 19:20:33.387 | `267118ca-5d62-4c57-8856-eeaf55f6400b` |
 
-Discord's second pair appeared in its already-open Activity view by
-**19:19:21.917**, without reload/navigation. Telegram's first pair appeared
+Discord's second pair appeared in its already-open Activity view by **19:19:21.917**, without reload/navigation.
+Telegram's first pair appeared
 after navigating from the catalog into Activity; no automatic-refresh claim is
 made for that first pair. With that view kept open, its second addition was
 visible at **19:20:28.587** and removal at **19:20:40.938**. Both providers'

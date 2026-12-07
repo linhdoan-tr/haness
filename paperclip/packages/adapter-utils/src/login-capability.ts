@@ -38,8 +38,8 @@ export type AdapterLoginCompletionClaim = (typeof ADAPTER_LOGIN_COMPLETION_CLAIM
  * carries no credential secret.
  */
 export interface AdapterLoginPrompt {
-  url: string;
-  code?: string;
+    url: string;
+    code?: string;
 }
 
 /**
@@ -47,8 +47,8 @@ export interface AdapterLoginPrompt {
  * carries the non-secret completion state. It carries no credential byte.
  */
 export interface AdapterLoginCompletionContext {
-  /** The session identifier that the flow stored, when it stored one. */
-  storedSessionId?: string;
+    /** The session identifier that the flow stored, when it stored one. */
+    storedSessionId?: string;
 }
 
 /**
@@ -58,36 +58,36 @@ export interface AdapterLoginCompletionContext {
  * vendor) declares no capability.
  */
 export interface AdapterLoginCapability {
-  /** The login panel mode. */
-  panelMode: AdapterLoginPanelMode;
-  /** The host-side timeout policy. */
-  timeoutPolicy: AdapterLoginTimeoutPolicy;
-  /** Returns the fixed, non-secret login command. */
-  getCommand: () => string;
-  /**
-   * Parses the authorization prompt from the login output. Returns null when the
-   * output holds no prompt yet. The parser keeps every input byte out of its
-   * result and out of every thrown error.
-   */
-  parsePrompt: (output: string) => AdapterLoginPrompt | null;
-  /**
-   * Captures the minted credential from the login output. Returns the raw
-   * credential bytes, or null when the output holds no credential yet. Only a
-   * flow that prints the credential to the terminal sets it. The result is a
-   * runtime secret; the capability data never stores it.
-   */
-  captureCredential?: (output: string) => Buffer | null;
-  /**
-   * Runs after a successful login. It records the non-secret completion state.
-   * It carries no credential byte.
-   */
-  onComplete?: (ctx: AdapterLoginCompletionContext) => Promise<void>;
-  /** The optional completion claim that the flow records on success. */
-  completionClaim?: AdapterLoginCompletionClaim;
+    /** The login panel mode. */
+    panelMode: AdapterLoginPanelMode;
+    /** The host-side timeout policy. */
+    timeoutPolicy: AdapterLoginTimeoutPolicy;
+    /** Returns the fixed, non-secret login command. */
+    getCommand: () => string;
+    /**
+     * Parses the authorization prompt from the login output. Returns null when the
+     * output holds no prompt yet. The parser keeps every input byte out of its
+     * result and out of every thrown error.
+     */
+    parsePrompt: (output: string) => AdapterLoginPrompt | null;
+    /**
+     * Captures the minted credential from the login output. Returns the raw
+     * credential bytes, or null when the output holds no credential yet. Only a
+     * flow that prints the credential to the terminal sets it. The result is a
+     * runtime secret; the capability data never stores it.
+     */
+    captureCredential?: (output: string) => Buffer | null;
+    /**
+     * Runs after a successful login. It records the non-secret completion state.
+     * It carries no credential byte.
+     */
+    onComplete?: (ctx: AdapterLoginCompletionContext) => Promise<void>;
+    /** The optional completion claim that the flow records on success. */
+    completionClaim?: AdapterLoginCompletionClaim;
 }
 
 function isOneOf<T extends readonly string[]>(values: T, candidate: unknown): candidate is T[number] {
-  return typeof candidate === "string" && (values as readonly string[]).includes(candidate);
+    return typeof candidate === "string" && (values as readonly string[]).includes(candidate);
 }
 
 /**
@@ -98,45 +98,45 @@ function isOneOf<T extends readonly string[]>(values: T, candidate: unknown): ca
  * error text.
  */
 export function assertValidAdapterLoginCapability(
-  value: unknown,
-  adapterType: string,
+    value: unknown,
+    adapterType: string,
 ): asserts value is AdapterLoginCapability {
-  const prefix = `Adapter "${adapterType}" declares an invalid login capability`;
-  if (typeof value !== "object" || value === null) {
-    throw new Error(`${prefix}: the capability must be an object.`);
-  }
-  const cap = value as Record<string, unknown>;
+    const prefix = `Adapter "${adapterType}" declares an invalid login capability`;
+    if (typeof value !== "object" || value === null) {
+        throw new Error(`${prefix}: the capability must be an object.`);
+    }
+    const cap = value as Record<string, unknown>;
 
-  if (!isOneOf(ADAPTER_LOGIN_PANEL_MODES, cap.panelMode)) {
-    throw new Error(
-      `${prefix}: "panelMode" must be one of ${ADAPTER_LOGIN_PANEL_MODES.join(", ")}.`,
-    );
-  }
-  if (!isOneOf(ADAPTER_LOGIN_TIMEOUT_POLICIES, cap.timeoutPolicy)) {
-    throw new Error(
-      `${prefix}: "timeoutPolicy" must be one of ${ADAPTER_LOGIN_TIMEOUT_POLICIES.join(", ")}.`,
-    );
-  }
-  if (typeof cap.getCommand !== "function") {
-    throw new Error(`${prefix}: "getCommand" must be a function.`);
-  }
-  if (typeof cap.parsePrompt !== "function") {
-    throw new Error(`${prefix}: "parsePrompt" must be a function.`);
-  }
-  if (cap.captureCredential !== undefined && typeof cap.captureCredential !== "function") {
-    throw new Error(`${prefix}: "captureCredential" must be a function when present.`);
-  }
-  if (cap.onComplete !== undefined && typeof cap.onComplete !== "function") {
-    throw new Error(`${prefix}: "onComplete" must be a function when present.`);
-  }
-  if (
-    cap.completionClaim !== undefined &&
-    !isOneOf(ADAPTER_LOGIN_COMPLETION_CLAIMS, cap.completionClaim)
-  ) {
-    throw new Error(
-      `${prefix}: "completionClaim" must be one of ${ADAPTER_LOGIN_COMPLETION_CLAIMS.join(", ")} when present.`,
-    );
-  }
+    if (!isOneOf(ADAPTER_LOGIN_PANEL_MODES, cap.panelMode)) {
+        throw new Error(
+            `${prefix}: "panelMode" must be one of ${ADAPTER_LOGIN_PANEL_MODES.join(", ")}.`,
+        );
+    }
+    if (!isOneOf(ADAPTER_LOGIN_TIMEOUT_POLICIES, cap.timeoutPolicy)) {
+        throw new Error(
+            `${prefix}: "timeoutPolicy" must be one of ${ADAPTER_LOGIN_TIMEOUT_POLICIES.join(", ")}.`,
+        );
+    }
+    if (typeof cap.getCommand !== "function") {
+        throw new Error(`${prefix}: "getCommand" must be a function.`);
+    }
+    if (typeof cap.parsePrompt !== "function") {
+        throw new Error(`${prefix}: "parsePrompt" must be a function.`);
+    }
+    if (cap.captureCredential !== undefined && typeof cap.captureCredential !== "function") {
+        throw new Error(`${prefix}: "captureCredential" must be a function when present.`);
+    }
+    if (cap.onComplete !== undefined && typeof cap.onComplete !== "function") {
+        throw new Error(`${prefix}: "onComplete" must be a function when present.`);
+    }
+    if (
+        cap.completionClaim !== undefined &&
+        !isOneOf(ADAPTER_LOGIN_COMPLETION_CLAIMS, cap.completionClaim)
+    ) {
+        throw new Error(
+            `${prefix}: "completionClaim" must be one of ${ADAPTER_LOGIN_COMPLETION_CLAIMS.join(", ")} when present.`,
+        );
+    }
 }
 
 /**
@@ -145,10 +145,10 @@ export function assertValidAdapterLoginCapability(
  * when the module declares a malformed capability, so the loader fails closed.
  */
 export function validateAdapterLoginCapability(mod: {
-  type?: unknown;
-  loginCapability?: unknown;
+    type?: unknown;
+    loginCapability?: unknown;
 }): void {
-  if (mod.loginCapability === undefined) return;
-  const adapterType = typeof mod.type === "string" && mod.type.length > 0 ? mod.type : "unknown";
-  assertValidAdapterLoginCapability(mod.loginCapability, adapterType);
+    if (mod.loginCapability === undefined) return;
+    const adapterType = typeof mod.type === "string" && mod.type.length > 0 ? mod.type : "unknown";
+    assertValidAdapterLoginCapability(mod.loginCapability, adapterType);
 }

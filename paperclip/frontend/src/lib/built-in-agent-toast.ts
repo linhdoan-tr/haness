@@ -1,12 +1,12 @@
-import type { ToastInput } from "@/context/ToastContext";
+import type {ToastInput} from "@/context/ToastContext";
 
 export interface BuiltInAgentPausedToastOptions {
-  /** Display name of the paused built-in agent, e.g. "Briefs Agent". */
-  displayName: string;
-  /** Deep link to the agent page (from `agentUrl(agent)`). */
-  agentHref: string;
-  /** Noun for the feature item, e.g. "brief". */
-  featureNoun?: string;
+    /** Display name of the paused built-in agent, e.g. "Briefs Agent". */
+    displayName: string;
+    /** Deep link to the agent page (from `agentUrl(agent)`). */
+    agentHref: string;
+    /** Noun for the feature item, e.g. "brief". */
+    featureNoun?: string;
 }
 
 /**
@@ -17,12 +17,12 @@ export interface BuiltInAgentPausedToastOptions {
  * feature actions don't stack duplicate toasts.
  */
 export function buildBuiltInAgentPausedToast(options: BuiltInAgentPausedToastOptions): ToastInput {
-  const noun = options.featureNoun ?? "item";
-  return {
-    dedupeKey: `built-in-agent-paused:${options.displayName}`,
-    title: `${options.displayName} is paused`,
-    body: `Resume the agent to generate this ${noun}.`,
-    tone: "warn",
-    action: { label: "View agent", href: options.agentHref },
-  };
+    const noun = options.featureNoun ?? "item";
+    return {
+        dedupeKey: `built-in-agent-paused:${options.displayName}`,
+        title: `${options.displayName} is paused`,
+        body: `Resume the agent to generate this ${noun}.`,
+        tone: "warn",
+        action: {label: "View agent", href: options.agentHref},
+    };
 }

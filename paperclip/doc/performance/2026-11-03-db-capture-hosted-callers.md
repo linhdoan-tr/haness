@@ -38,16 +38,17 @@ ran, but the host was not idle. CPU is process CPU, including JIT/GC.
 
 Microseconds per query, median [minimum–maximum]:
 
-| Mode | Variant | Process CPU | Wall |
-| --- | --- | --- | --- |
-| disabled | current | 11.767 [7.687–25.037] | 8.543 [7.637–8.917] |
-| disabled | candidate | 9.934 [8.294–31.978] | 8.260 [7.897–8.665] |
-| unowned | current | 21.675 [14.754–32.634] | 15.841 [14.633–16.434] |
-| unowned | candidate | 21.865 [14.563–33.807] | 15.642 [14.370–16.377] |
-| http.request | current | 15.461 [9.734–17.897] | 10.528 [9.531–10.910] |
-| http.request | candidate | 17.662 [15.080–20.058] | 15.169 [14.589–15.986] |
-| response.presentation | current | 10.704 [9.656–11.078] | 9.870 [9.544–10.500] |
-| response.presentation | candidate | 12.323 [9.884–16.804] | 10.758 [9.683–10.810] |
+| Mode                  | Variant   | Process CPU            | Wall                   |
+|-----------------------|-----------|------------------------|------------------------|
+| disabled              | current   | 11.767 [7.687–25.037]  | 8.543 [7.637–8.917]    |
+| disabled              | candidate | 9.934 [8.294–31.978]   | 8.260 [7.897–8.665]    |
+| unowned               | current   | 21.675 [14.754–32.634] | 15.841 [14.633–16.434] |
+| unowned               | candidate | 21.865 [14.563–33.807] | 15.642 [14.370–16.377] |
+| http.request          | current   | 15.461 [9.734–17.897]  | 10.528 [9.531–10.910]  |
+| http.request          | candidate | 17.662 [15.080–20.058] | 15.169 [14.589–15.986] |
+| response.presentation | current   | 10.704 [9.656–11.078]  | 9.870 [9.544–10.500]   |
+| response.presentation | candidate | 12.323 [9.884–16.804]  | 10.758 [9.683–10.810]  |
+
 For both unowned and generic HTTP queries, the control yields no caller for
 1,000 queries. The candidate yields two distinct exact application anchors,
 covering all 1,000 queries. Both variants keep the same specific semantic owner

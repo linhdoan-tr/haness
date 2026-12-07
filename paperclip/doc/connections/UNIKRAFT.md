@@ -12,25 +12,25 @@ stores resource tokens; no connections hub on the ID service.
 
 ## Vendor
 
-| Item | Value |
-| --- | --- |
-| Product | Unikraft Cloud (formerly KraftCloud) |
-| API reference | https://unikraft.com/docs/api/platform/v1 |
-| Specification | https://github.com/unikraft-cloud/openapi (`platform.json`, `plugins/sandbox.json`) |
-| Metros | https://unikraft.com/docs/platform/metros |
-| Tokens | https://unikraft.com/docs/sdks/overview#authentication |
-| Console | https://console.unikraft.com |
-| Hosted MCP server | None. Unikraft's MCP guides describe hosting your own MCP server on Unikraft. |
+| Item              | Value                                                                               |
+|-------------------|-------------------------------------------------------------------------------------|
+| Product           | Unikraft Cloud (formerly KraftCloud)                                                |
+| API reference     | https://unikraft.com/docs/api/platform/v1                                           |
+| Specification     | https://github.com/unikraft-cloud/openapi (`platform.json`, `plugins/sandbox.json`) |
+| Metros            | https://unikraft.com/docs/platform/metros                                           |
+| Tokens            | https://unikraft.com/docs/sdks/overview#authentication                              |
+| Console           | https://console.unikraft.com                                                        |
+| Hosted MCP server | None. Unikraft's MCP guides describe hosting your own MCP server on Unikraft.       |
 
 ## Transport and auth
 
-| Axis | Value |
-| --- | --- |
-| Transport | `rest_api`, executed by Paperclip's native provider bridge |
-| Authentication | `api_key`, sent as `Authorization: Bearer <token>` |
-| OAuth client ownership | Not applicable; Unikraft offers no third-party OAuth |
-| Credential source | Paperclip vault |
-| Grant identity | `organization` or `user` |
+| Axis                   | Value                                                      |
+|------------------------|------------------------------------------------------------|
+| Transport              | `rest_api`, executed by Paperclip's native provider bridge |
+| Authentication         | `api_key`, sent as `Authorization: Bearer <token>`         |
+| OAuth client ownership | Not applicable; Unikraft offers no third-party OAuth       |
+| Credential source      | Paperclip vault                                            |
+| Grant identity         | `organization` or `user`                                   |
 
 Unikraft Cloud has no global platform endpoint. Each metro serves its own API at
 `https://api.<metro>.unikraft.cloud/v1/...`. The reviewed specification
@@ -102,11 +102,11 @@ The catalog contains **105 actions** generated from Unikraft's published
 specifications at commit `5dd107ea1cd8716b83cb86a83ed2a6ee46f99b5b`:
 89 platform API operations and 16 sandbox plugin operations.
 
-| Group | Examples | Classification |
-| --- | --- | --- |
-| Reads, logs, metrics, history and waits | `unikraft_get_instances`, `unikraft_get_instance_logs_by_uuid`, `unikraft_wait_instances`, `unikraft_sandbox_read_file` | Read |
-| Creation, updates, start, attach, clone and pinning | `unikraft_create_instance`, `unikraft_update_service_group_by_uuid`, `unikraft_start_instances`, `unikraft_sandbox_write_file` | Write |
-| Deletion, stop, suspend, detach, unpin, and sandbox command execution, signals and stdin | `unikraft_delete_volume_by_uuid`, `unikraft_stop_instances`, `unikraft_sandbox_run_command` | Destructive |
+| Group                                                                                    | Examples                                                                                                                       | Classification |
+|------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|----------------|
+| Reads, logs, metrics, history and waits                                                  | `unikraft_get_instances`, `unikraft_get_instance_logs_by_uuid`, `unikraft_wait_instances`, `unikraft_sandbox_read_file`        | Read           |
+| Creation, updates, start, attach, clone and pinning                                      | `unikraft_create_instance`, `unikraft_update_service_group_by_uuid`, `unikraft_start_instances`, `unikraft_sandbox_write_file` | Write          |
+| Deletion, stop, suspend, detach, unpin, and sandbox command execution, signals and stdin | `unikraft_delete_volume_by_uuid`, `unikraft_stop_instances`, `unikraft_sandbox_run_command`                                    | Destructive    |
 
 Platform actions keep Unikraft's operation names (`unikraft_<operation>`).
 Sandbox plugin actions are `unikraft_sandbox_<operation>` and take an
@@ -172,8 +172,7 @@ server. Generator tests cover streaming endpoints, shared parameter references,
 unsigned integer formats and risk classification.
 
 These fixtures do not qualify a real Unikraft account. Live provider proof is
-pending an operator connecting a token and trying an allowed read and write
-(`liveProof: not-run`).
+pending an operator connecting a token and trying an allowed read and write (`liveProof: not-run`).
 
 ## Brand
 

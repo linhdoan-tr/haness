@@ -52,12 +52,12 @@ across the observed host. Burst rate, company distribution and actual lock hold
 time are missing. The acquisition spans include database/network time and Node
 scheduling, so their long tails alone do not prove PostgreSQL row-lock saturation.
 
-| Problem | What this design changes | Remaining condition |
-| --- | --- | --- |
-| Eligibility checks enter a mutating company transaction | Read-only admission, separate reconciliation | Classify callers and preserve manual holds, resume behavior and execution fencing |
-| Independent receipts serialize by company | Independent immutable inserts | Qualify actual receipt rate, index/FK waits and durable ingestion capacity |
-| Repeated exposure work and shared counters limit growth | Coalesced evaluation and partitioned projections | Show less work per receipt and sufficient projection throughput |
-| Main-loop CPU/event-loop contention | Some synchronous work leaves the request path | Same-process reducers still consume CPU; batching must reduce work or processing must move to another runtime |
+| Problem                                                 | What this design changes                         | Remaining condition                                                                                           |
+|---------------------------------------------------------|--------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
+| Eligibility checks enter a mutating company transaction | Read-only admission, separate reconciliation     | Classify callers and preserve manual holds, resume behavior and execution fencing                             |
+| Independent receipts serialize by company               | Independent immutable inserts                    | Qualify actual receipt rate, index/FK waits and durable ingestion capacity                                    |
+| Repeated exposure work and shared counters limit growth | Coalesced evaluation and partitioned projections | Show less work per receipt and sufficient projection throughput                                               |
+| Main-loop CPU/event-loop contention                     | Some synchronous work leaves the request path    | Same-process reducers still consume CPU; batching must reduce work or processing must move to another runtime |
 
 The immutable identity model, closure changes and partition publication protocol
 are target-architecture work, not prerequisites for the first latency improvement.
@@ -132,15 +132,15 @@ Stop is accounting-only; it never grants authority to continue execution.
 Extend/generalize the existing `run_usage_receipts` contract. The conceptual
 receipt contains:
 
-| Field | Purpose |
-| --- | --- |
-| Company and operation IDs | Tenant boundary and accounting unit |
-| Attempt and admitted source identity | Separate paid attempts from reconnect/replay |
-| Stable source event ID and source sequence | Replay identity and ordering within that source |
-| Receipt kind and normalization version | Partial usage, final usage, source handoff, closure, correction |
-| Cumulative usage, price and provenance | Evidence; unknown price stays unknown |
-| Payload fingerprint | Detect conflicting reuse of an identity |
-| Server-assigned ingestion time and deterministic partition | Recovery, pending-work age and routing |
+| Field                                                      | Purpose                                                         |
+|------------------------------------------------------------|-----------------------------------------------------------------|
+| Company and operation IDs                                  | Tenant boundary and accounting unit                             |
+| Attempt and admitted source identity                       | Separate paid attempts from reconnect/replay                    |
+| Stable source event ID and source sequence                 | Replay identity and ordering within that source                 |
+| Receipt kind and normalization version                     | Partial usage, final usage, source handoff, closure, correction |
+| Cumulative usage, price and provenance                     | Evidence; unknown price stays unknown                           |
+| Payload fingerprint                                        | Detect conflicting reuse of an identity                         |
+| Server-assigned ingestion time and deterministic partition | Recovery, pending-work age and routing                          |
 
 Provider event time remains separate. Freshness protection never trusts a caller's
 timestamp. External charge callers need a stable request identity to obtain
@@ -181,14 +181,14 @@ count requires an explicit migration; do not silently rehash active operations.
 
 The minimal conceptual storage is:
 
-| Record | Write frequency and ownership |
-| --- | --- |
-| Operation identity | Once per admitted operation; immutable attribution |
-| Receipt journal | Append per receipt; unique identity; durable pending metadata |
-| Operation view | Replaced by its partition reducer, at most once per operation per batch |
-| Scope/window/partition totals | Updated in a bounded batch, never by receipt ingestion |
-| Partition publication head | One conditional generation advance per batch |
-| Budget policy and decision | Policy edits and coalesced evaluations; independent of receipt acceptance |
+| Record                                      | Write frequency and ownership                                                  |
+|---------------------------------------------|--------------------------------------------------------------------------------|
+| Operation identity                          | Once per admitted operation; immutable attribution                             |
+| Receipt journal                             | Append per receipt; unique identity; durable pending metadata                  |
+| Operation view                              | Replaced by its partition reducer, at most once per operation per batch        |
+| Scope/window/partition totals               | Updated in a bounded batch, never by receipt ingestion                         |
+| Partition publication head                  | One conditional generation advance per batch                                   |
+| Budget policy and decision                  | Policy edits and coalesced evaluations; independent of receipt acceptance      |
 | Ledger, adjustments, incidents, stop intent | Existing domain records, adapted to operation identities and idempotent writes |
 
 Some records can extend existing tables. Separate immutable identities from
@@ -364,22 +364,22 @@ would also stop the evidence needed to settle it.
 
 ## Failure cases the design must pass
 
-| Event/race | Required outcome |
-| --- | --- |
-| Same receipt delivered twice | One logical receipt; equal fingerprint accepted as replay |
-| Same identity, different content | Conflict retained/reported; no silent overwrite or second charge |
-| Sequence 8 arrives before 7 | Correct cumulative state; 7 cannot rewind it |
-| Earlier allocated receipt commits after a batch | It remains discoverable as pending work |
-| Producer loses ACK after commit | Safe redelivery with the same identity |
-| Reducer dies before or during publication | All batch effects commit together or remain replayable |
-| Two reducers compute from generation 12 | One publishes generation 13; the other recomputes |
-| Final receipt races partial receipt | Closure and canonical reduction determine one contribution, independent of arrival order |
-| Final bill is lower than live estimate | Correct signed adjustment/replacement; no double counting |
-| Source changes during recovery | Verified handoff retains prior debt; no guessed new baseline |
-| Policy is lowered during evaluation | Old policy revision cannot publish a decision |
-| Manual Stop races budget resume | Manual execution hold remains authoritative |
-| Evaluator stops while receipts continue | Evidence accumulates durably; stale-view admission protection activates |
-| No new accounting work | Reducers and evaluator become quiet |
+| Event/race                                      | Required outcome                                                                         |
+|-------------------------------------------------|------------------------------------------------------------------------------------------|
+| Same receipt delivered twice                    | One logical receipt; equal fingerprint accepted as replay                                |
+| Same identity, different content                | Conflict retained/reported; no silent overwrite or second charge                         |
+| Sequence 8 arrives before 7                     | Correct cumulative state; 7 cannot rewind it                                             |
+| Earlier allocated receipt commits after a batch | It remains discoverable as pending work                                                  |
+| Producer loses ACK after commit                 | Safe redelivery with the same identity                                                   |
+| Reducer dies before or during publication       | All batch effects commit together or remain replayable                                   |
+| Two reducers compute from generation 12         | One publishes generation 13; the other recomputes                                        |
+| Final receipt races partial receipt             | Closure and canonical reduction determine one contribution, independent of arrival order |
+| Final bill is lower than live estimate          | Correct signed adjustment/replacement; no double counting                                |
+| Source changes during recovery                  | Verified handoff retains prior debt; no guessed new baseline                             |
+| Policy is lowered during evaluation             | Old policy revision cannot publish a decision                                            |
+| Manual Stop races budget resume                 | Manual execution hold remains authoritative                                              |
+| Evaluator stops while receipts continue         | Evidence accumulates durably; stale-view admission protection activates                  |
+| No new accounting work                          | Reducers and evaluator become quiet                                                      |
 
 ## Implementation and migration
 

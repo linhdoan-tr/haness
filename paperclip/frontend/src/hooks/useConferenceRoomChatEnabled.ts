@@ -1,7 +1,7 @@
-import { useContext } from "react";
-import { QueryClient, QueryClientContext, useQuery } from "@tanstack/react-query";
-import { instanceSettingsApi } from "@/api/instanceSettings";
-import { queryKeys } from "@/lib/queryKeys";
+import {useContext} from "react";
+import {QueryClient, QueryClientContext, useQuery} from "@tanstack/react-query";
+import {instanceSettingsApi} from "@/api/instanceSettings";
+import {queryKeys} from "@/lib/queryKeys";
 
 /**
  * Fallback client for hosts that render gated components without a
@@ -10,9 +10,10 @@ import { queryKeys } from "@/lib/queryKeys";
  * keeps `useQuery` from throwing. Created lazily so app code never pays for it.
  */
 let detachedClient: QueryClient | null = null;
+
 function getDetachedClient(): QueryClient {
-  detachedClient ??= new QueryClient();
-  return detachedClient;
+    detachedClient ??= new QueryClient();
+    return detachedClient;
 }
 
 /**
@@ -29,17 +30,17 @@ function getDetachedClient(): QueryClient {
  * leaf components like StatusIcon stay mountable in isolation.
  */
 export function useConferenceRoomChatEnabled(): { enabled: boolean; loaded: boolean } {
-  const contextClient = useContext(QueryClientContext);
-  const { data, isFetched } = useQuery(
-    {
-      queryKey: queryKeys.instance.experimentalSettings,
-      queryFn: () => instanceSettingsApi.getExperimental(),
-      enabled: contextClient != null,
-    },
-    contextClient ?? getDetachedClient(),
-  );
-  if (!contextClient) {
-    return { enabled: false, loaded: true };
-  }
-  return { enabled: data?.enableConferenceRoomChat === true, loaded: isFetched };
+    const contextClient = useContext(QueryClientContext);
+    const {data, isFetched} = useQuery(
+        {
+            queryKey: queryKeys.instance.experimentalSettings,
+            queryFn: () => instanceSettingsApi.getExperimental(),
+            enabled: contextClient != null,
+        },
+        contextClient ?? getDetachedClient(),
+    );
+    if (!contextClient) {
+        return {enabled: false, loaded: true};
+    }
+    return {enabled: data?.enableConferenceRoomChat === true, loaded: isFetched};
 }

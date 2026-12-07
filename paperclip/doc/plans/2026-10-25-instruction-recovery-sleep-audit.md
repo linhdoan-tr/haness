@@ -5,6 +5,7 @@ Master inspected 5a28f7acf8. The following is the initial audit; implementation
 and acceptance evidence for slice 40 are recorded below.
 
 The apparent two calls in heartbeat/recovery.ts hide at least three reasons:
+
 1. recoverStopped: collect/dispose registered instruction copies after terminal run
    AND independently established local/remote process stop. Never infer stop from
    terminal status. Temporary staging failure has its own pre-launch guarantee.
@@ -21,15 +22,16 @@ separately migrated. Do not retire recoverCaptured wholesale with only save cove
 
 Durability already exists in agent_instruction_working_copies, defined in
 packages/db/src/schema/agent_instruction_revisions.ts. Existing index
-agent_instruction_copies_pending_idx(state,next_attempt_at) may suffice; inspect
+agent_instruction_copies_pending_idx (state,next_attempt_at) may suffice; inspect
 EXPLAIN before adding an index. No new table needed. Attempts and nextAttemptAt
 are business recovery state; do not reset the three-attempt bound.
 
 Producer map:
+
 - agent-instruction-working-copies.ts::patch owns CAS writes with state, attempts,
   baseHash, retainedByRunId predicates. Add before-write signal in short existing/
   new DB transaction, without enclosing file/network work.
-- collectStopped captures bytes via patch(pending_commit) before calling commit.
+- collectStopped captures bytes via patch (pending_commit) before calling commit.
   commitCandidate updates saved/conflict/retry state via patch; resolve also patch.
 - prepare inserts preparing rows; no captured work until patch. acknowledgeExplicitSave
   only advances prepared baseline, not pending work.
@@ -50,6 +52,7 @@ commit and verify canonical bytes, one durable activity receipt, and final state
 No transaction should contain process/file collection just to emit a signal.
 
 Stopped-copy producer audit is wider:
+
 - terminal run transitions (including direct recovery writers)
 - copies.processStoppedAt and retention/handoff state
 - native.local_process_stopped via recordNativeLocalProcessStop in heartbeat,
@@ -72,6 +75,7 @@ Remaining acceptance of 39 and older stack gates stays outstanding. No merge
 is authorized. No claim about host suspension or expanded Cloud alarm coverage.
 
 Baseline acceptance before changing production behavior:
+
 - 20 instruction working-copy tests passed in 6.83 seconds.
 - 87 persistent agent-directory tests passed in 18.27 seconds.
 - Suites used separate dedicated PostgreSQL databases through the guarded external
@@ -162,7 +166,8 @@ No provider is launched to recover a captured legacy instruction candidate.
 Current PR CI and fresh review are still required. Host suspension, database
 suspension, external wake delivery, the two remaining instruction duties, the
 other run-reaper duties, and the complete original stack inventory remain open.
-The later stack campaign authorizes an ordinary protected merge only after exact-current-head Greptile 5/5, clean CI, and required review findings are resolved.
+The later stack campaign authorizes an ordinary protected merge only after exact-current-head Greptile 5/5, clean CI,
+and required review findings are resolved.
 
 ## Foreground ownership correction (2026-10-27)
 
@@ -182,6 +187,7 @@ This is process-local ownership within the existing supported writer model, not 
 cross-replica lock. Persisted candidates still reconstruct after process restart.
 
 Regression evidence against owner head d1a7c64c8b03ada0741c7c5ebb8ff9cb5190479b:
+
 - The six-case real-save barrier regression failed in five cases before the fix:
   attempts advanced from one to two while foreground file replacement was held.
   The shared-service success case passed; the result is not described as six failures.
@@ -216,7 +222,6 @@ All 38 instruction-copy cases pass on a fresh PostgreSQL 17 database with the
 owner branch's 396 migrations. The controlled reproduction fails without the
 fixture correction. No production retry code, timeout, or assertion is weakened.
 
-
 ## Current parent composition and acceptance (2026-10-28)
 
 The existing slice was integrated with the updated cancellation parent
@@ -230,14 +235,14 @@ parent: this slice has no migration or table.
 
 All six complete files passed, **268 cases with no skips**, in 46.26 seconds:
 
-| Complete file | Passing cases |
-| --- | ---: |
-| Instruction working copies and captured commits | 38 |
-| Persistent agent directory working copies | 87 |
-| Server startup and feedback export | 53 |
-| Heartbeat instruction-copy boundary | 14 |
-| Heartbeat recovery | 45 |
-| Heartbeat run lifecycle | 31 |
+| Complete file                                   | Passing cases |
+|-------------------------------------------------|--------------:|
+| Instruction working copies and captured commits |            38 |
+| Persistent agent directory working copies       |            87 |
+| Server startup and feedback export              |            53 |
+| Heartbeat instruction-copy boundary             |            14 |
+| Heartbeat recovery                              |            45 |
+| Heartbeat run lifecycle                         |            31 |
 
 Instruction copies, directory copies, and recovery each used a separate newly
 created PostgreSQL database migrated through the current 0404 parent history
@@ -256,7 +261,6 @@ started to replay captured bytes.
 This is local worker and integration evidence. Final publication must carry the
 actual landed parent ancestry, followed by fresh current-head CI and review.
 It does not establish host or database suspension or a durable Cloud alarm.
-
 
 ## Review style correction and interrupted CI
 

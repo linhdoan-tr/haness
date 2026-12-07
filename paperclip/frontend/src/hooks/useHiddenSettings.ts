@@ -1,7 +1,7 @@
-import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { healthApi } from "@/api/health";
-import { queryKeys } from "@/lib/queryKeys";
+import {useMemo} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {healthApi} from "@/api/health";
+import {queryKeys} from "@/lib/queryKeys";
 
 /**
  * Settings surfaces hidden by the hosting operator, from the app-wide health
@@ -13,15 +13,15 @@ import { queryKeys } from "@/lib/queryKeys";
  * render nothing rather than flash a surface that may turn out to be hidden.
  */
 export function useHiddenSettings(): { hidden: ReadonlySet<string>; loaded: boolean } {
-  const healthQuery = useQuery({
-    queryKey: queryKeys.health,
-    queryFn: () => healthApi.get(),
-    enabled: false,
-  });
+    const healthQuery = useQuery({
+        queryKey: queryKeys.health,
+        queryFn: () => healthApi.get(),
+        enabled: false,
+    });
 
-  const data = healthQuery.data;
-  return useMemo(
-    () => ({ hidden: new Set(data?.hiddenSettings ?? []), loaded: data !== undefined }),
-    [data],
-  );
+    const data = healthQuery.data;
+    return useMemo(
+        () => ({hidden: new Set(data?.hiddenSettings ?? []), loaded: data !== undefined}),
+        [data],
+    );
 }

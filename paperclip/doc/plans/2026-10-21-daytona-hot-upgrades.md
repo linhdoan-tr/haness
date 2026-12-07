@@ -17,17 +17,17 @@ and legacy server-owned stdio adapters are outside this first contract.
 
 ## Acceptance matrix
 
-| Case | Required result | Evidence |
-| --- | --- | --- |
-| Active Daytona run, graceful server replacement | Same run, sandbox, runner PID/start identity, provider session and turn | Before/after identity and independently read receipts |
-| Controller crash and empty replacement controller disk | Recover authenticated authority from Postgres; no duplicate provider start | Separate controller generations and unavailable original files |
-| Five-minute outage during computation | Runner and provider stay alive; unacknowledged output retained and replayed | Real-process outage test plus persisted ordered events |
-| Server-dependent tool pending across disconnect | Wait/reconcile without replaying an uncertain external effect | Tool receipt and invocation count |
-| Completion during outage | Final result and workspace commit once after reconnect | Postgres result/finalization records and saved output |
-| New work before/after replacement | Accepted queued work resumes automatically; no global pause required | Second run reaches useful completion |
-| Concurrent old/new controllers | Only the current fenced owner may issue commands/ACK events | Postgres lease race and stale-writer tests |
-| Existing runs and differing server/runner artifacts | Preserve admitted execution and runner identity; unsupported historical state remains explicit | Compatibility and artifact-identity tests |
-| Explicit Stop and changed authority | Recovery cannot undo cancellation or bypass company/budget controls | Stop/reconnect and cross-company negative cases |
+| Case                                                   | Required result                                                                                | Evidence                                                       |
+|--------------------------------------------------------|------------------------------------------------------------------------------------------------|----------------------------------------------------------------|
+| Active Daytona run, graceful server replacement        | Same run, sandbox, runner PID/start identity, provider session and turn                        | Before/after identity and independently read receipts          |
+| Controller crash and empty replacement controller disk | Recover authenticated authority from Postgres; no duplicate provider start                     | Separate controller generations and unavailable original files |
+| Five-minute outage during computation                  | Runner and provider stay alive; unacknowledged output retained and replayed                    | Real-process outage test plus persisted ordered events         |
+| Server-dependent tool pending across disconnect        | Wait/reconcile without replaying an uncertain external effect                                  | Tool receipt and invocation count                              |
+| Completion during outage                               | Final result and workspace commit once after reconnect                                         | Postgres result/finalization records and saved output          |
+| New work before/after replacement                      | Accepted queued work resumes automatically; no global pause required                           | Second run reaches useful completion                           |
+| Concurrent old/new controllers                         | Only the current fenced owner may issue commands/ACK events                                    | Postgres lease race and stale-writer tests                     |
+| Existing runs and differing server/runner artifacts    | Preserve admitted execution and runner identity; unsupported historical state remains explicit | Compatibility and artifact-identity tests                      |
+| Explicit Stop and changed authority                    | Recovery cannot undo cancellation or bypass company/budget controls                            | Stop/reconnect and cross-company negative cases                |
 
 ## Lean recovery revision
 
@@ -47,13 +47,13 @@ This is recovery of the same running agent, not a second durable transcript.
 The runner must explicitly support this authenticated cursor contract; never
 trust the unauthenticated hello or silently downgrade a sparse checkpoint.
 
-| Outcome | Evidence required | Remaining work |
-| --- | --- | --- |
-| No recovery DB transactions during ordinary output streaming | 64 streamed chunks: zero external callbacks and unchanged controller cache | Passed |
-| Empty-controller recovery across an output-only cursor gap | Both real-Postgres variants preserve runner/provider/turn across a 64-event cursor gap | Passed |
-| Tool/result safety remains durable | 95 Rust durability tests; focused server and controller suites | Passed |
-| Recovery state stays bounded and preserves current session/turn anchors | Full-window retention and warm-handoff controller tests | Passed |
-| Five-minute outage still meets the original contract | First lean proof passed in 339.39 s; final cache optimization proof tracked in PR | Verification tracked in PR |
+| Outcome                                                                 | Evidence required                                                                      | Remaining work             |
+|-------------------------------------------------------------------------|----------------------------------------------------------------------------------------|----------------------------|
+| No recovery DB transactions during ordinary output streaming            | 64 streamed chunks: zero external callbacks and unchanged controller cache             | Passed                     |
+| Empty-controller recovery across an output-only cursor gap              | Both real-Postgres variants preserve runner/provider/turn across a 64-event cursor gap | Passed                     |
+| Tool/result safety remains durable                                      | 95 Rust durability tests; focused server and controller suites                         | Passed                     |
+| Recovery state stays bounded and preserves current session/turn anchors | Full-window retention and warm-handoff controller tests                                | Passed                     |
+| Five-minute outage still meets the original contract                    | First lean proof passed in 339.39 s; final cache optimization proof tracked in PR      | Verification tracked in PR |
 
 The tradeoff is explicit: the checkpoint no longer supplies a duplicate copy of
 every displayed output chunk. Recovery-critical state remains durable; a crash
@@ -128,11 +128,10 @@ No production deployment has been performed.
 
 Verified locally with real PostgreSQL and the Rust runner, using a scripted Codex
 provider (not a live model):
+
 - 125 controller protocol tests passed (`/tmp/daytona-core-final.log`).
-- 84 affected server ownership/transport/shutdown tests passed
-  (`/tmp/daytona-focused-server-tests.log`).
-- Encrypted journal restore and stale-owner rejection passed
-  (`/tmp/daytona-db-checkpoint-test.log`).
+- 84 affected server ownership/transport/shutdown tests passed (`/tmp/daytona-focused-server-tests.log`).
+- Encrypted journal restore and stale-owner rejection passed (`/tmp/daytona-db-checkpoint-test.log`).
 - Empty controller filesystem recovery passed, including a real 300-second
   outage, identical runner/provider PIDs and start identity, identical active
   session/turn, and exactly one provider turn start. The replacement did not have
@@ -141,8 +140,8 @@ provider (not a live model):
   that failed attempt remains in `/tmp/daytona-empty-disk-test.log`.
 - Full workspace typecheck and production build passed.
 - Real remote executor warm continuity and actual controller SIGKILL recovery
-  passed against isolated Linux/Postgres, including three turns and idle close
-  (`/tmp/daytona-remote-warm-final.log`, `/tmp/daytona-remote-hard-final.log`).
+  passed against isolated Linux/Postgres, including three turns and idle close (`/tmp/daytona-remote-warm-final.log`,
+  `/tmp/daytona-remote-hard-final.log`).
   Qualification found and fixed two journal ownership defects: the pre-attachment
   snapshot needs the current controller's successor lease, and each attachment
   must bind its writer to the new run. The first idle-close attempt also exposed
@@ -154,8 +153,8 @@ provider (not a live model):
   added-test attempt failed fixture FK cleanup after the assertions; cleanup
   now removes the finalization row before its run.
 
-The final ownership implementation also passed the real five-minute repeat
-(`/tmp/daytona-five-minute-final.log`, 323.85 seconds). External Dot/Muse driver
+The final ownership implementation also passed the real five-minute repeat (`/tmp/daytona-five-minute-final.log`, 323.85
+seconds). External Dot/Muse driver
 coverage passed 24 tests, including restoring an empty controller directory and
 retaining the old running artifact without its executable. Review identified
 same-server detach fencing and read-only API response recovery gaps. Detach
@@ -167,11 +166,13 @@ restart recovery now selects the Postgres run checkpoint. Its regression
 intentionally corrupts the local warm projection and asserts one provider start.
 The failed fixture attempts retained in `/tmp/daytona-same-server-*.log` include
 controller-local artifact paths and incomplete remote workspace metadata;
-`/tmp/daytona-same-server-review-final4.log` records the extra-turn failure. Copilot's source-bound identity moves to v54
+`/tmp/daytona-same-server-review-final4.log` records the extra-turn failure. Copilot's source-bound identity moves to
+v54
 while retaining v53 decoding compatibility. CI found two peer mocks missing the
 new persistence methods; the corrected permission suites passed 27 tests.
 
 Boundary revision verification:
+
 - 147 protocol and external-driver tests passed, including opaque checkpoint
   restoration and rejection of missing, malformed, and misidentified records.
 - 45 real-HTTP tool tests passed. The new recovery assertion exposed a pre-existing
@@ -203,7 +204,6 @@ Operational prerequisites: retain the same Postgres database and instance secret
 master key across replacement. A first rollout cannot extend the reconnect grace
 already baked into a runner launched by the previous release; the new contract
 applies to runners admitted with durable controller persistence and the new grace.
-
 
 ## Integration with plugin-owned workspaces
 
@@ -408,7 +408,6 @@ Original evidence: `/tmp/hot-upgrade-cost-merged-full-tests.log`. Rerun evidence
 `/tmp/checkpoint-unrelated-chat-recheck.log` and
 `/tmp/checkpoint-workspace-gateway-recheck.log`.
 
-
 Lean revision verification so far: 64 ordinary text events produced zero external
 checkpoint callbacks, and a fresh controller directory recovered the authenticated
 cursor before accepting event 65. Both real Postgres empty-disk variants passed
@@ -423,7 +422,6 @@ Logs: `/tmp/lean-controller-tests.log`, `/tmp/lean-rust-durable-tests.log`,
 `/tmp/lean-postgres-empty-disk-fresh.log`, `/tmp/lean-workspace-typecheck.log`,
 and `/tmp/lean-workspace-build.log`. The five-minute proof and broader revised
 suites are tracked separately; prior-head CI is not evidence for this revision.
-
 
 The lean protocol/transport suite passed 422 tests. A 300-second outage with the
 controller directory deleted passed in 339.39 seconds total, before the final
@@ -447,7 +445,6 @@ Fresh final-cache five-minute evidence, full-suite results and current-head CI
 are recorded in the PR's Verification section rather than inferred from prior
 commits. Hosted Daytona remains unqualified because its builder failed before
 sandbox launch.
-
 
 ### Lean-design review follow-up
 
@@ -555,7 +552,6 @@ without changing the saved checkpoint. It fails on the prior writer and passes
 with the fix. Both phases remain one SQL statement and database round trip.
 The repeated 8/512-chunk cost gate still measures eight checkpoint writes, seven
 transactions and fourteen changed rows, with zero streaming or idle SQL.
-
 
 ### Project creation receipt recovery
 

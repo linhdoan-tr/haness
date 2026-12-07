@@ -54,16 +54,16 @@ sequenceDiagram
 
 The current hosted endpoints are:
 
-| Purpose | Endpoint |
-| --- | --- |
-| MCP resource | `https://mcp.posthog.com/mcp` |
-| Protected-resource metadata | `https://mcp.posthog.com/.well-known/oauth-protected-resource/mcp` |
+| Purpose                       | Endpoint                                                           |
+|-------------------------------|--------------------------------------------------------------------|
+| MCP resource                  | `https://mcp.posthog.com/mcp`                                      |
+| Protected-resource metadata   | `https://mcp.posthog.com/.well-known/oauth-protected-resource/mcp` |
 | Authorization-server metadata | `https://oauth.posthog.com/.well-known/oauth-authorization-server` |
-| Authorize | `https://oauth.posthog.com/oauth/authorize/` |
-| Token | `https://oauth.posthog.com/oauth/token/` |
-| Dynamic client registration | `https://oauth.posthog.com/oauth/register/` |
-| Revoke | `https://oauth.posthog.com/oauth/revoke/` |
-| Paperclip callback | `/api/tools/oauth/callback` |
+| Authorize                     | `https://oauth.posthog.com/oauth/authorize/`                       |
+| Token                         | `https://oauth.posthog.com/oauth/token/`                           |
+| Dynamic client registration   | `https://oauth.posthog.com/oauth/register/`                        |
+| Revoke                        | `https://oauth.posthog.com/oauth/revoke/`                          |
+| Paperclip callback            | `/api/tools/oauth/callback`                                        |
 
 Redirect-URI constraints and token lifetimes remain provider-controlled and
 must be rechecked during credentialed QA; Paperclip does not encode guessed

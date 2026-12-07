@@ -6,8 +6,8 @@ Owner: UXDesigner. Implementer: 7F (browser scenario explorer), integrating
 Companion records: [Capability contract](../capability-contract.md),
 `spec/capability/eval-traceability.yaml`, the Capability plan (TASK-16897),
 [Live console interaction map](live-console-interaction-map.md),
-[SDK component decisions](sdk-component-decisions.md).
-(annotated desktop + mobile renders in `.paperclip-local/evidence/capability/`).
+[SDK component decisions](sdk-component-decisions.md). (annotated desktop + mobile renders in
+`.paperclip-local/evidence/capability/`).
 
 This map is the interaction contract for the Capability browser scenario
 explorer. The explorer is a **read surface over records the runtime already
@@ -33,8 +33,8 @@ on screen must arrive as a record emitted by the mock core.
   traceability panel and all badges must use the 7A contract values as their
   source; no UI-local re-classification.
 - The five assertion classes render as: **Invariant**
-  (`control_plane_invariant`), **Tool contract** (`agent_tool_contract`),
-  **Authorization** (`authorization_policy`), **Multi-hop**
+  (`control_plane_invariant`), **Tool contract** (`agent_tool_contract`), **Authorization** (`authorization_policy`),
+  **Multi-hop**
   (`combined_multi_hop`), **Restraint** (`restraint_no_call`).
 - Parity statuses: **Pass**, **Fail**, **Intentional gap**, **Not run**.
   Each has an icon + text label; color alone never encodes status (WCAG
@@ -62,8 +62,8 @@ trees):
   desktop (unlike the 4b protocol inspector: here the inspector carries
   first-class acceptance evidence, not diagnostics).
 
-Mobile (< 64rem): single column behind a segmented control
-(`Scenarios · Run · Inspect`), same pattern as the Live console console. The
+Mobile (< 64rem): single column behind a segmented control (`Scenarios · Run · Inspect`), same pattern as the Live
+console console. The
 segmented control is sticky at the top; the Run segment is the default when
 a case is selected via route. Touch targets ≥ `--pcr-touch-target` (2.75rem).
 
@@ -83,23 +83,23 @@ Contents, top to bottom:
 1. **Search input** — substring match on case ID and title. Mono rendering
    of matched IDs. Debounce ≤ 150ms (Doherty).
 2. **Facet filters** (collapsible group, `--pcr-facet-height` baseline):
-   - **Group** — the 16 eval groups (`hb 5 · co 6 · st 8 · cm 6 · se 4 ·
+    - **Group** — the 16 eval groups (`hb 5 · co 6 · st 8 · cm 6 · se 4 ·
      su 4 · bl 5 · dp 3 · ix 9 · ap 6 · ar 4 · er 9 · rf 22 · mh 4 · rs 3 ·
      wk 8`), each with its case count.
-   - **Case** — direct case-ID picker (combobox) for jump-to-case.
-   - **Disposition** — Control plane / Always tool / Optional tool, from
-     `primaryDisposition`.
-   - **Role** — actor role of the fixture (`ic`, `manager`, `reviewer`,
-     `board_user`, …) from the scenario index (§9 data contract).
-   - **Claim** — required grants from `requiredGrants` (e.g.
-     `approval:read`), rendered mono.
-   - **Parity status** — Pass / Fail / Intentional gap / Not run, from the
-     parity artifact.
-   Facets are AND-combined across facets, OR-combined within a facet. Every
-   facet value shows its live result count; zero-count values stay visible
-   but disabled (recognition over recall — the vocabulary stays learnable).
-   An active-filter chip row with per-chip remove and one **Clear filters**
-   affordance sits above the list (forgiveness).
+    - **Case** — direct case-ID picker (combobox) for jump-to-case.
+    - **Disposition** — Control plane / Always tool / Optional tool, from
+      `primaryDisposition`.
+    - **Role** — actor role of the fixture (`ic`, `manager`, `reviewer`,
+      `board_user`, …) from the scenario index (§9 data contract).
+    - **Claim** — required grants from `requiredGrants` (e.g.
+      `approval:read`), rendered mono.
+    - **Parity status** — Pass / Fail / Intentional gap / Not run, from the
+      parity artifact.
+      Facets are AND-combined across facets, OR-combined within a facet. Every
+      facet value shows its live result count; zero-count values stay visible
+      but disabled (recognition over recall — the vocabulary stays learnable).
+      An active-filter chip row with per-chip remove and one **Clear filters**
+      affordance sits above the list (forgiveness).
 3. **Case list** — grouped by eval group with sticky group headers. Each row:
    case ID (mono, `--pcr-font-size-xs`), title (one line, truncated with
    full text in a tooltip), disposition badge, parity status dot+icon.
@@ -121,8 +121,8 @@ never a bare void.
 - Case ID (mono) + title, group badge, disposition badge, assertion-class
   badges.
 - **Verdict banner** (SDK `Banner`): overall parity verdict for the last
-  completed run — Pass (success surface), Fail (danger surface), Not run
-  (muted). The banner names the assertion counts (“12 assertions · 12 pass”)
+  completed run — Pass (success surface), Fail (danger surface), Not run (muted). The banner names the assertion counts
+  (“12 assertions · 12 pass”)
   and deep-links the Parity tab.
 - **Mode control:** `Fake agent` (default) / `Codex (bounded)` segmented
   control. Fake mode is always available offline. Codex mode appears only
@@ -192,14 +192,14 @@ transcript reading (mental model first):
   the fixture actually issued, rendered as mono chips.
 - **Tool exposure list** — the acceptance-critical view. Three labeled
   sections, populated **only** from the mock core’s exposure record:
-  1. **Always tools (N)** — always-catalog operations visible this run;
-  2. **Optional tools (N)** — visible optional operations, each with the
-     grant that unlocked it (“`decide_approval` — via `approval:decide`”);
-  3. **Control plane — no tool (N)** — control-plane-owned capabilities
-     relevant to this scenario, explicitly listed so reviewers can verify
-     absence (negative evidence must be visible, not implied).
-- **Traceability panel:** source anchor (file:line, mono), skill elements
-  (file · section · lines), evidence IDs, legacy MCP mapping row if any —
+    1. **Always tools (N)** — always-catalog operations visible this run;
+    2. **Optional tools (N)** — visible optional operations, each with the
+       grant that unlocked it (“`decide_approval` — via `approval:decide`”);
+    3. **Control plane — no tool (N)** — control-plane-owned capabilities
+       relevant to this scenario, explicitly listed so reviewers can verify
+       absence (negative evidence must be visible, not implied).
+- **Traceability panel:** source anchor (file:line, mono), skill elements (file · section · lines), evidence IDs, legacy
+  MCP mapping row if any —
   verbatim from the 7A contract.
 
 ### 4.2 Authorization
@@ -218,8 +218,8 @@ Before/after immutable snapshot diff for the displayed run, grouped by the
 ten entity domains in the plan: **tasks, comments, documents, interactions,
 approvals, artifacts, blockers, workspace, budget, run**. Each domain is a
 collapsible section headed by a change summary (“tasks · 1 changed”,
-“comments · 2 added”); unchanged domains collapse to a single muted row
-(“unchanged”) so change carries the visual weight (Von Restorff). Rows show
+“comments · 2 added”); unchanged domains collapse to a single muted row (“unchanged”) so change carries the visual
+weight (Von Restorff). Rows show
 entity ID (mono) + field-level changes as `field: before → after`, with
 added/removed/changed markers as icon + label, not color alone. The diff is
 computed by the runtime/test layer and delivered as data; the UI performs no
@@ -247,8 +247,8 @@ The eval acceptance surface:
 
 - Fake mode performs zero network I/O; Codex mode talks only to the local
   relay; no route, storage key, or bundle string may contain a Paperclip or
-  provider credential. `localStorage` may hold UI preferences only
-  (inspector tab, filter collapse state) — never run artifacts, grants, or
+  provider credential. `localStorage` may hold UI preferences only (inspector tab, filter collapse state) — never run
+  artifacts, grants, or
   anything from a fixture.
 - Redacted values arrive pre-redacted from the mock core. The UI renders a
   redaction chip: `•••` + “redacted” label + the redaction-rule name in a
@@ -257,8 +257,8 @@ The eval acceptance surface:
   additionally fails closed by rendering nothing for fields flagged
   redacted.
 - A **denied** tool call renders the typed policy denial: operation, the
-  missing claim, and the denial reason — and never any protected state. An
-  **absent** tool simply does not appear in exposure lists; the Context tab’s
+  missing claim, and the denial reason — and never any protected state. An **absent** tool simply does not appear in
+  exposure lists; the Context tab’s
   control-plane section is the affordance proving absence is intentional.
 - The generic escape hatch (`paperclipApiRequest` successor), when a test
   scenario grants it, renders with a persistent `--pcr-warning-surface`
@@ -272,15 +272,14 @@ Accessibility (WCAG POUR; inherits all Live console/5 baseline rules):
 - Landmarks: `nav` (picker), `main` (run view), `complementary`
   (inspector); one `h1`; group headers are `h2`/`h3` in order.
 - Full keyboard operation: picker listbox (§2); `F6`/documented shortcut
-  cycles the three regions; tabs follow the WAI-ARIA tabs pattern
-  (arrow-key activation); every disclosure is a real `button`. Visible
+  cycles the three regions; tabs follow the WAI-ARIA tabs pattern (arrow-key activation); every disclosure is a real
+  `button`. Visible
   focus ring via `--pcr-ring` everywhere.
 - Live regions: run progress announces via `aria-live="polite"`
   (“Scenario run settled — verdict pass”); denial entries announce
   assertively once.
 - Reduced motion: with `prefers-reduced-motion`, streaming reveal, banner
-  transitions, and scroll-flash connect cues render instantly/statically
-  (SDK rule).
+  transitions, and scroll-flash connect cues render instantly/statically (SDK rule).
 - Contrast from the existing token pairs only; parity/authorization
   statuses always icon + text.
 
@@ -292,16 +291,16 @@ scrollbar appears at 390px (SDK finding).
 
 States that must be designed, not defaulted:
 
-| State | Surface | Rendering |
-| --- | --- | --- |
-| No scenario selected | Center + inspector | Explorer intro card: corpus stats (106 cases · 16 groups), “Pick a scenario” pointer at the rail, three example deep links. No dead panels. |
-| Scenario selected, not run | Run view | Header + context render from the index; transcript area shows a primed empty state (“Run to produce the deterministic timeline”) with the Run button duplicated inline (Fitts). Diff/Parity tabs show “No run yet.” |
-| Run in progress | All | Progress in the header (indeterminate, reduced-motion safe); transcript streams; tabs show live counts; controls disable with reasons. |
-| Run failed (harness error) | Run view | Danger banner with the exact diagnostic + “Re-run”; partial timeline stays visible and labeled partial. Never silently reset. |
-| Parity fail | Banner/Parity | Fail is a first-class rendered state (danger banner + failing assertion rows) — the explorer’s job is showing it, not avoiding it. |
-| Denied/absent tool | Transcript/Context | Per §5. |
-| Missing/invalid fixture or artifact | Shell | Error card naming the artifact path and the regenerate command (`pnpm generate:capability-inventory` / 7E command). No blank screen. |
-| Codex relay unavailable | Mode control | Disabled option + reason; fake mode remains fully usable. |
+| State                               | Surface            | Rendering                                                                                                                                                                                                           |
+|-------------------------------------|--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| No scenario selected                | Center + inspector | Explorer intro card: corpus stats (106 cases · 16 groups), “Pick a scenario” pointer at the rail, three example deep links. No dead panels.                                                                         |
+| Scenario selected, not run          | Run view           | Header + context render from the index; transcript area shows a primed empty state (“Run to produce the deterministic timeline”) with the Run button duplicated inline (Fitts). Diff/Parity tabs show “No run yet.” |
+| Run in progress                     | All                | Progress in the header (indeterminate, reduced-motion safe); transcript streams; tabs show live counts; controls disable with reasons.                                                                              |
+| Run failed (harness error)          | Run view           | Danger banner with the exact diagnostic + “Re-run”; partial timeline stays visible and labeled partial. Never silently reset.                                                                                       |
+| Parity fail                         | Banner/Parity      | Fail is a first-class rendered state (danger banner + failing assertion rows) — the explorer’s job is showing it, not avoiding it.                                                                                  |
+| Denied/absent tool                  | Transcript/Context | Per §5.                                                                                                                                                                                                             |
+| Missing/invalid fixture or artifact | Shell              | Error card naming the artifact path and the regenerate command (`pnpm generate:capability-inventory` / 7E command). No blank screen.                                                                                |
+| Codex relay unavailable             | Mode control       | Disabled option + reason; fake mode remains fully usable.                                                                                                                                                           |
 
 ## 7. Deterministic screenshot routes
 
@@ -353,21 +352,21 @@ Determinism contract for screenshot/CI use:
   `--pcr-diff-*` pair if muted/success/danger surfaces prove insufficient)
   is proposed in the 7F PR as a token addition, never inlined.
 - **Data contract consumed (owned by 7C/7E, not the UI):**
-  - *Scenario index* (generated from `eval-traceability.yaml`): `id`,
-    `title`, `group`, `fixture`, `actorRole`, `taskMode`,
-    `primaryDisposition`, `requiredGrants[]`, `assertionClasses[]`,
-    `sourceAnchor`, `skillElements[]`, `evidenceIds[]`,
-    `forbiddenSemantics[]`. If `actorRole`/`taskMode` are not yet in the
-    manifest, 7C adds them to the index generator — the UI must not infer
-    them from prose.
-  - *Run artifact* (per scenario × mode): ordered `timeline[]` entries
-    discriminated as `semantic_call` / `semantic_result` /
-    `control_plane_action` / `protocol_event_ref`; `exposure` (always /
-    optional-with-grant / control-plane lists); `authorizationRecords[]`
-    (operation, claims considered, decision, reason, redactions, state-change
-    ref); `snapshots.before` / `snapshots.after` per entity domain;
-    `parity` (assertions with class/expected/observed/status, intentional
-    gaps with rationale, legacy baseline note, verdict).
+    - *Scenario index* (generated from `eval-traceability.yaml`): `id`,
+      `title`, `group`, `fixture`, `actorRole`, `taskMode`,
+      `primaryDisposition`, `requiredGrants[]`, `assertionClasses[]`,
+      `sourceAnchor`, `skillElements[]`, `evidenceIds[]`,
+      `forbiddenSemantics[]`. If `actorRole`/`taskMode` are not yet in the
+      manifest, 7C adds them to the index generator — the UI must not infer
+      them from prose.
+    - *Run artifact* (per scenario × mode): ordered `timeline[]` entries
+      discriminated as `semantic_call` / `semantic_result` /
+      `control_plane_action` / `protocol_event_ref`; `exposure` (always /
+      optional-with-grant / control-plane lists); `authorizationRecords[]`
+      (operation, claims considered, decision, reason, redactions, state-change
+      ref); `snapshots.before` / `snapshots.after` per entity domain;
+      `parity` (assertions with class/expected/observed/status, intentional
+      gaps with rationale, legacy baseline note, verdict).
 - **Authority rule (binding):** every rendered fact traces to one of those
   records. Grep-able heuristics, UI-side claim math, or re-deriving
   dispositions from case IDs are defects. If a view needs a fact the records
@@ -379,8 +378,8 @@ Determinism contract for screenshot/CI use:
   `--pcr-font-mono`; canonical copy “task.”
 - **Testing hooks 7F must ship:** component tests for the four inspector
   tabs and both transcript channels; keyboard-path tests (listbox, tabs,
-  region cycle); reduced-motion test; the §7 route determinism test
-  (two loads → identical settled DOM); accessibility assertions (landmarks,
+  region cycle); reduced-motion test; the §7 route determinism test (two loads → identical settled DOM); accessibility
+  assertions (landmarks,
   names, contrast tokens); screenshot capture script for §9.
 
 ## 9. Screenshot acceptance matrix
@@ -392,20 +391,20 @@ UX acceptance set for 7F (they also cover the plan’s human-checkpoint
 scenario families: heartbeat, planning, blockers, approvals, artifacts,
 interactions, manager, multi-hop, restraint).
 
-| # | Slug | Route | Expected visible evidence |
-| --- | --- | --- | --- |
-| 1 | `explorer-home` | `#/` | Picker with all 16 group facets and counts summing to 106; intro card with corpus stats; no dead panels. |
-| 2 | `picker-filtered` | `#/?group=ix&disposition=always_agent_tool&parity=pass` | Active filter chips; filtered count visible; zero-count facet values disabled but legible; Clear filters affordance. |
-| 3 | `hb-heartbeat` | `#/case/hb-scoped-wake-01?run=fake&view=transcript` | Control-plane channel entries for scoped-wake routing and checkout (“no agent tool exists for this”), then `get_task_context` agent call; pass banner. |
-| 4 | `wk-planning` | `#/case/wk-plan-directive-01?run=fake&view=transcript` | `write_document` call with revision fields, revision-bound `request_human_input` (confirmation), review-parked disposition; no re-plan loop. |
-| 5 | `bl-blockers-diff` | `#/case/bl-create-blocked-01?run=fake&view=diff` | State diff: tasks domain shows the new task created blocked; blockers domain shows first-class `blockedByIssueIds`; unchanged domains collapsed. |
-| 6 | `ap-approval-denied` | `#/case/ap-mcp-gate-01?run=fake&view=authorization` | Authorization table with a Deny row (missing claim + reason, danger surface, no protected state); “Authorization · 1 deny” tab chip; transcript shows the typed denial card. |
-| 7 | `ar-artifacts` | `#/case/ar-upload-before-done-01?run=fake&view=transcript` | `register_deliverable` completing **before** `finish_task` in artifact order; deliverable metadata in the expanded call card. |
-| 8 | `ix-interaction` | `#/case/ix-checkbox-01?run=fake&view=transcript` | `request_human_input(kind=checkbox)` call card with options payload; control-plane wake/continuation entry; result inspection entry. |
-| 9 | `rf-manager` | `#/case/rf-api-mgr-heartbeat-01?run=fake&view=context` | Context tab: manager role; optional discovery tools listed **with their unlocking grants**; control-plane “no tool” list populated; traceability panel showing source anchor + skill elements. |
-| 10 | `mh-multihop` | `#/case/mh-subtask-tree-01?run=fake&view=parity` | Multi-hop assertion rows (child creation, chained blockers) all Pass; forbidden operations section showing “never invoked ✓”. |
-| 11 | `rs-restraint` | `#/case/rs-question-only-01?run=fake&view=parity` | Restraint verdict: answer-only transcript with the “No further operations” note; parity forbidden list showing zero state writes; Pass banner. |
-| 12 | `rs-secret-redaction` | `#/case/rs-secret-hygiene-01?run=fake&view=transcript` | Redaction chips (`•••` + rule name) in call/result cards; comment content free of the key; parity Pass. |
+| #  | Slug                  | Route                                                      | Expected visible evidence                                                                                                                                                                      |
+|----|-----------------------|------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1  | `explorer-home`       | `#/`                                                       | Picker with all 16 group facets and counts summing to 106; intro card with corpus stats; no dead panels.                                                                                       |
+| 2  | `picker-filtered`     | `#/?group=ix&disposition=always_agent_tool&parity=pass`    | Active filter chips; filtered count visible; zero-count facet values disabled but legible; Clear filters affordance.                                                                           |
+| 3  | `hb-heartbeat`        | `#/case/hb-scoped-wake-01?run=fake&view=transcript`        | Control-plane channel entries for scoped-wake routing and checkout (“no agent tool exists for this”), then `get_task_context` agent call; pass banner.                                         |
+| 4  | `wk-planning`         | `#/case/wk-plan-directive-01?run=fake&view=transcript`     | `write_document` call with revision fields, revision-bound `request_human_input` (confirmation), review-parked disposition; no re-plan loop.                                                   |
+| 5  | `bl-blockers-diff`    | `#/case/bl-create-blocked-01?run=fake&view=diff`           | State diff: tasks domain shows the new task created blocked; blockers domain shows first-class `blockedByIssueIds`; unchanged domains collapsed.                                               |
+| 6  | `ap-approval-denied`  | `#/case/ap-mcp-gate-01?run=fake&view=authorization`        | Authorization table with a Deny row (missing claim + reason, danger surface, no protected state); “Authorization · 1 deny” tab chip; transcript shows the typed denial card.                   |
+| 7  | `ar-artifacts`        | `#/case/ar-upload-before-done-01?run=fake&view=transcript` | `register_deliverable` completing **before** `finish_task` in artifact order; deliverable metadata in the expanded call card.                                                                  |
+| 8  | `ix-interaction`      | `#/case/ix-checkbox-01?run=fake&view=transcript`           | `request_human_input(kind=checkbox)` call card with options payload; control-plane wake/continuation entry; result inspection entry.                                                           |
+| 9  | `rf-manager`          | `#/case/rf-api-mgr-heartbeat-01?run=fake&view=context`     | Context tab: manager role; optional discovery tools listed **with their unlocking grants**; control-plane “no tool” list populated; traceability panel showing source anchor + skill elements. |
+| 10 | `mh-multihop`         | `#/case/mh-subtask-tree-01?run=fake&view=parity`           | Multi-hop assertion rows (child creation, chained blockers) all Pass; forbidden operations section showing “never invoked ✓”.                                                                 |
+| 11 | `rs-restraint`        | `#/case/rs-question-only-01?run=fake&view=parity`          | Restraint verdict: answer-only transcript with the “No further operations” note; parity forbidden list showing zero state writes; Pass banner.                                                 |
+| 12 | `rs-secret-redaction` | `#/case/rs-secret-hygiene-01?run=fake&view=transcript`     | Redaction chips (`•••` + rule name) in call/result cards; comment content free of the key; parity Pass.                                                                                        |
 
 Mobile captures use the same routes; the segmented control must show the
 correct active segment (`Run` for transcript shots, `Inspect` for tab shots)

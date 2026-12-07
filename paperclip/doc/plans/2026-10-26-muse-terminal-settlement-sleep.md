@@ -92,20 +92,20 @@ All notifications register intent before the write in the existing transaction.
 No caller owns a new recovery wrapper or a table. The external-agent public
 module supplies the notification contract; Muse owns its durable predicates.
 
-| Producer | Existing transaction and new wake | Scope / boundary |
-| --- | --- | --- |
-| Run lifecycle | Native terminal status and cancellation/failure helpers | Recorded company and run |
-| Native committed projection | Actual repair CAS, after finding a repairable row | Recorded company and run; no hint for unchanged projection |
-| Native finalization | Existing finalization fanout, live committed projection, exhausted/blocked finalization | Company/run/issue identifiers only |
-| Native recovery/execution | Stranded failure, restart failure, executor terminal failure, cancelled continuation | Existing native ownership checks stay in force |
-| Execution-control recovery | Terminal failure after its ownership checks | Recorded company and run |
-| Stale-run recovery and watchdog | Eligible run terminalization / resolved-source fold | Existing CAS and runtime-settlement guards stay in force |
-| Queue/run dispatch | Stale retry, discarded queued comment, superseded handoff, stopped recovery, and reassigned issue cancellation | Existing transaction; exact affected run |
-| Muse native result | `port.settle` before receipt, assignment, and independent hold writes | Original binding; identical stored outcome returns before notification |
-| Muse send failure | Rejected send gets a transaction; unknown-send uses the existing admission guard and binding lock | Exact original binding; actual CAS still decides whether to reopen an effect hold |
-| New Muse assignment | Existing dispatch transaction | Binding-scoped, rather than all-binding scan |
-| Qualification, pairing, revoke, OAuth | Existing authority transaction | Explicit `*` survives coalescing with scoped writes in the same outer transaction |
-| Worktree execution setting | Existing settings transaction | Global reconstruction after reactivation |
+| Producer                              | Existing transaction and new wake                                                                              | Scope / boundary                                                                  |
+|---------------------------------------|----------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Run lifecycle                         | Native terminal status and cancellation/failure helpers                                                        | Recorded company and run                                                          |
+| Native committed projection           | Actual repair CAS, after finding a repairable row                                                              | Recorded company and run; no hint for unchanged projection                        |
+| Native finalization                   | Existing finalization fanout, live committed projection, exhausted/blocked finalization                        | Company/run/issue identifiers only                                                |
+| Native recovery/execution             | Stranded failure, restart failure, executor terminal failure, cancelled continuation                           | Existing native ownership checks stay in force                                    |
+| Execution-control recovery            | Terminal failure after its ownership checks                                                                    | Recorded company and run                                                          |
+| Stale-run recovery and watchdog       | Eligible run terminalization / resolved-source fold                                                            | Existing CAS and runtime-settlement guards stay in force                          |
+| Queue/run dispatch                    | Stale retry, discarded queued comment, superseded handoff, stopped recovery, and reassigned issue cancellation | Existing transaction; exact affected run                                          |
+| Muse native result                    | `port.settle` before receipt, assignment, and independent hold writes                                          | Original binding; identical stored outcome returns before notification            |
+| Muse send failure                     | Rejected send gets a transaction; unknown-send uses the existing admission guard and binding lock              | Exact original binding; actual CAS still decides whether to reopen an effect hold |
+| New Muse assignment                   | Existing dispatch transaction                                                                                  | Binding-scoped, rather than all-binding scan                                      |
+| Qualification, pairing, revoke, OAuth | Existing authority transaction                                                                                 | Explicit `*` survives coalescing with scoped writes in the same outer transaction |
+| Worktree execution setting            | Existing settings transaction                                                                                  | Global reconstruction after reactivation                                          |
 
 Controller attach runs under execution admission and the binding lock, with
 controller ownership on a running run. Its pending-to-unknown transition keeps
@@ -183,7 +183,8 @@ Integrated typecheck, build, and remote checks remain required.
 
 ## Current master integration and quiet producers (2026-10-29)
 
-Production source `584015018ed4a9d57d2b0f192b75847503b54e53` contains reviewed parent `b256bb52647affd9f5279ea8c40f48bbe40f031f`.
+Production source `584015018ed4a9d57d2b0f192b75847503b54e53` contains reviewed parent
+`b256bb52647affd9f5279ea8c40f48bbe40f031f`.
 The parent is merged as `4d0847c4ca2912af72506e3374e34536b4f39943`. A normal merge adopts its actual squash
 with the complete accepted child tree unchanged. Final publication adds only
 audit text, a parent migration-count clarification, and the proved Photon regression extension; production stays byte

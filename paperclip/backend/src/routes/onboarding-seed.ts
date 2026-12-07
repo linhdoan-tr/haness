@@ -1,9 +1,9 @@
-import { Router } from "express";
-import type { Db } from "@paperclipai/db";
-import { applyOnboardingSeedSchema } from "@paperclipai/shared";
-import { validate } from "../middleware/index.js";
-import { onboardingSeedService } from "../services/onboarding-seed.js";
-import { assertCompanyAccess, getActorInfo } from "./authz.js";
+import {Router} from "express";
+import type {Db} from "@paperclipai/db";
+import {applyOnboardingSeedSchema} from "@paperclipai/shared";
+import {validate} from "../middleware/index.js";
+import {onboardingSeedService} from "../services/onboarding-seed.js";
+import {assertCompanyAccess, getActorInfo} from "./authz.js";
 
 /**
  * Receiver for the onboarding seed Paperclip Cloud collects at signup and
@@ -31,36 +31,36 @@ import { assertCompanyAccess, getActorInfo } from "./authz.js";
  * lost after the response is a half that is lost for good.
  */
 export function onboardingSeedRoutes(db: Db) {
-  const router = Router();
-  const svc = onboardingSeedService(db);
+    const router = Router();
+    const svc = onboardingSeedService(db);
 
-  router.post(
-    "/companies/:companyId/onboarding-seed",
-    validate(applyOnboardingSeedSchema),
-    async (req, res) => {
-      const companyId = req.params.companyId as string;
-      assertCompanyAccess(req, companyId);
+    router.post(
+        "/companies/:companyId/onboarding-seed",
+        validate(applyOnboardingSeedSchema),
+        async (req, res) => {
+            const companyId = req.params.companyId as string;
+            assertCompanyAccess(req, companyId);
 
-      // The audit entry is written inside `apply`'s own transaction, so it
-      // commits with the seed or not at all. A logging failure therefore rolls
-      // the seed back and surfaces as a 500 — which is the *recoverable*
-      // outcome, because Cloud's retry then finds no stored revision, re-applies
-      // and re-logs. Handling it here instead, as this route used to, could only
-      // pick which half to lose: 500 and the retry reports `changed: false` and
-      // never logs; 200 and Cloud stops retrying with the entry still absent.
-      const result = await svc.apply(companyId, req.body, getActorInfo(req));
+            // The audit entry is written inside `apply`'s own transaction, so it
+            // commits with the seed or not at all. A logging failure therefore rolls
+            // the seed back and surfaces as a 500 — which is the *recoverable*
+            // outcome, because Cloud's retry then finds no stored revision, re-applies
+            // and re-logs. Handling it here instead, as this route used to, could only
+            // pick which half to lose: 500 and the retry reports `changed: false` and
+            // never logs; 200 and Cloud stops retrying with the entry still absent.
+            const result = await svc.apply(companyId, req.body, getActorInfo(req));
 
-      res.status(200).json({
-        companyId,
-        revision: result.revision,
-        applied: true,
-        changed: result.changed,
-        goalId: result.goalId,
-        agentId: result.agentId,
-        issueId: result.issueId,
-      });
-    },
-  );
+            res.status(200).json({
+                companyId,
+                revision: result.revision,
+                applied: true,
+                changed: result.changed,
+                goalId: result.goalId,
+                agentId: result.agentId,
+                issueId: result.issueId,
+            });
+        },
+    );
 
-  return router;
+    return router;
 }

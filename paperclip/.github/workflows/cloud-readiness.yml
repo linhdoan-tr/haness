@@ -3,10 +3,10 @@ run-name: Cloud readiness ${{ github.sha }}
 
 on:
   push:
-    branches: [master]
+    branches: [ master ]
   workflow_dispatch:
 
-permissions: {}
+permissions: { }
 
 # Source verification stays independent of npm publication and image builds.
 concurrency:
@@ -69,7 +69,7 @@ jobs:
     # Keep it independent of image/migrator availability, and fail closed when
     # any source check fails, is cancelled, or is skipped.
     name: Cloud source verified v1
-    needs: [verify]
+    needs: [ verify ]
     if: github.repository == 'paperclipai/paperclip' && github.ref == 'refs/heads/master'
     # Keep the final proof off the shared hosted queue too. The protected
     # fleet has a separate job ceiling and launches Spot workers on demand.

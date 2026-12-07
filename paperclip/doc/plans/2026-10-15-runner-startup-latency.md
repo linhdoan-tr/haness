@@ -11,7 +11,8 @@ remain intact. The stale stacked-branch workflow assertion is excluded.
 The original branch is preserved as
 `archive/claude-startup-latency-pre-master-20261019` at
 `ca3833fe8e4ca8f9fcc47e66041cb0f3cbab3b31`. The dated evidence below describes
-its tested deployments, not a deployment of the rebased source. Fresh local verification passed 44 archive/provider tests and all token gates.
+its tested deployments, not a deployment of the rebased source. Fresh local verification passed 44 archive/provider
+tests and all token gates.
 Review found that custom hosts with incompatible tar or no checksum utility
 could enter archive staging and fail. Both archive formats now check the full
 extraction tool set before staging. Six isolated-PATH regressions cover BSD tar,
@@ -31,14 +32,14 @@ The user requested trace-led diagnosis and a fix on the dedicated test workspace
 This remains within the $50 qualification ceiling; Docker/Rust builds stay remote.
 No merge, production rollout, or fleet-wide image change is authorized by this work.
 
-| Acceptance | Baseline | Required evidence |
-| --- | --- | --- |
-| Fresh sandbox startup | 133.446s native startup; 122.117s pack upload | Under 30s to prompt admission; timing/trace from exact serving source |
-| Follow-up in a new sandbox | 136.285s resume; 125.798s pack upload | Under 30s, same provider session, successful artifact revision |
-| Runtime admission | Older managed snapshot; verified pack fallback uploads | Exact pack/daemon identities, full integrity/architecture checks retained |
-| Correctness | Two downloaded versions verified | Independently download new outputs and verify revision plus session continuity |
-| Regressions | Shared native transport, staged/preinstalled/upload paths | Focused existing tests including corrupt/mismatched pack rejection; applicable CI |
-| Deployment | Dedicated test organization only | Recorded startup spans and healthy target, usable preview, reviewable delivery |
+| Acceptance                 | Baseline                                                  | Required evidence                                                                 |
+|----------------------------|-----------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Fresh sandbox startup      | 133.446s native startup; 122.117s pack upload             | Under 30s to prompt admission; timing/trace from exact serving source             |
+| Follow-up in a new sandbox | 136.285s resume; 125.798s pack upload                     | Under 30s, same provider session, successful artifact revision                    |
+| Runtime admission          | Older managed snapshot; verified pack fallback uploads    | Exact pack/daemon identities, full integrity/architecture checks retained         |
+| Correctness                | Two downloaded versions verified                          | Independently download new outputs and verify revision plus session continuity    |
+| Regressions                | Shared native transport, staged/preinstalled/upload paths | Focused existing tests including corrupt/mismatched pack rejection; applicable CI |
+| Deployment                 | Dedicated test organization only                          | Recorded startup spans and healthy target, usable preview, reviewable delivery    |
 
 The first experiment makes no paid Claude prompt: separate archive creation,
 transfer, and extraction, inspect the snapshot's preinstalled identity, and test
@@ -103,7 +104,6 @@ single-target deployment are running remotely; the first deployment watcher was
 stopped before rollout so the reviewed candidate can replace it. No fleet default
 or production setting was changed.
 
-
 ### First startup optimization deployed; follow-up threshold not met — 2026-10-15
 
 Serving source `0215a521fd17ed18ff159f2f13da1e1d98647df2`, image
@@ -118,10 +118,10 @@ produced two successful useful files and preserved the provider session.
 Performance acceptance remains **failed**: the follow-up exceeded the unchanged
 30-second native-startup target. No paid retries were started.
 
-| Turn | Run | Native startup | Archive transfer / extract | Task duration | API estimate |
-| --- | --- | --- | --- | --- | --- |
-| First | `d77d718b-810b-4244-bff5-3f7366199108` | 26.594s | 6.474s / 5.545s | 1m35s | $0.2166 |
-| Follow-up | `50d643e2-82a1-44f9-93c2-b416ada77eeb` | 48.388s | 21.469s / 6.242s | 1m55s | $0.1475 |
+| Turn      | Run                                    | Native startup | Archive transfer / extract | Task duration | API estimate |
+|-----------|----------------------------------------|----------------|----------------------------|---------------|--------------|
+| First     | `d77d718b-810b-4244-bff5-3f7366199108` | 26.594s        | 6.474s / 5.545s            | 1m35s         | $0.2166      |
+| Follow-up | `50d643e2-82a1-44f9-93c2-b416ada77eeb` | 48.388s        | 21.469s / 6.242s           | 1m55s         | $0.1475      |
 
 These startup spans exclude task preparation (9.155s / 17.504s) and model
 response time. They must not be presented as time from click to first response.
@@ -143,7 +143,6 @@ out and three runner-eval support tests failed. A longer existing verification
 run is in progress; no full-harness pass is claimed. Next experiment: quantify
 hash-matched files already in the stale image to remove the large network transfer
 without relaxing admission or changing fleet-wide sandbox defaults.
-
 
 The second no-prompt experiment verified 2,012,177,122 bytes of identical large
 files already present in the stale image (48 files; 3.548s hash inspection).
@@ -183,10 +182,10 @@ completed both tasks, independently downloaded both files, checked the original
 again, and reloaded the saved result. Correctness passed. Performance acceptance
 is still **failed** against the unchanged target of both startup spans below 30s.
 
-| Turn | Run | Native startup | Pack selection | Transfer / extract | Task duration | API estimate |
-| --- | --- | --- | --- | --- | --- | --- |
-| First | `40da6e01-e114-4244-886d-1dd159f6233f` | 20.017s | 12.461s | 2.066s / 2.762s | 1m12s | $0.2097 |
-| Follow-up | `a4de4222-542d-468e-9016-69e883cfa15a` | 37.834s | 23.512s | 10.500s / 3.202s | 1m43s | $0.1582 |
+| Turn      | Run                                    | Native startup | Pack selection | Transfer / extract | Task duration | API estimate |
+|-----------|----------------------------------------|----------------|----------------|--------------------|---------------|--------------|
+| First     | `40da6e01-e114-4244-886d-1dd159f6233f` | 20.017s        | 12.461s        | 2.066s / 2.762s    | 1m12s         | $0.2097      |
+| Follow-up | `a4de4222-542d-468e-9016-69e883cfa15a` | 37.834s        | 23.512s        | 10.500s / 3.202s   | 1m43s         | $0.1582      |
 
 Relative to the original pair, native startup fell by 85.0% and 72.2%. These are
 startup spans, not click-to-response times. Task preparation was 8.218s / 19.035s;

@@ -39,7 +39,7 @@ After restarting with the latest-message fix, each provider received
 made explicit that this was a new message. All four provider UIs showed `69`.
 
 | Provider | Native run ID                          | Agent runtime | Send to publication acknowledgement |
-| -------- | -------------------------------------- | ------------: | ----------------------------------: |
+|----------|----------------------------------------|--------------:|------------------------------------:|
 | Discord  | `a37453a9-9a01-42bc-a6c2-73b1a1793761` |      11.169 s |                            13.472 s |
 | Telegram | `b950314c-1a62-4046-8db7-2dd31f1fc27a` |      12.288 s |                            14.743 s |
 | Slack    | `9001a484-ce26-489f-99f9-26446d979447` |      11.015 s |                            13.554 s |
@@ -74,7 +74,7 @@ together. The latter run's persisted wake IDs contained both pending messages.
 No requested marker was omitted and no duplicate final answer was observed.
 
 | Provider | First run                              | Coalesced follow-up run                |
-| -------- | -------------------------------------- | -------------------------------------- |
+|----------|----------------------------------------|----------------------------------------|
 | Discord  | `948adf45-9264-4060-84fd-66dcdb2ffb5b` | `1e4b610e-a61e-4054-b3b3-adb1c2b6d241` |
 | Telegram | `61044c8b-a6ab-4f7a-afa5-41aa3239b00c` | `efb8fee1-15ad-4b83-bd62-aa6a8a7e1895` |
 | Slack    | `838b739d-0361-4a01-bc3f-48703b65d426` | `bccb60a2-4f52-4153-b1e9-62354b8dbe27` |
@@ -208,7 +208,7 @@ existing audited publication path still owns provider delivery.
 ### Native media evidence
 
 | Provider / case                              | Native run                             | Observed result                                                                                                                                                                       |
-| -------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|----------------------------------------------|----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Telegram, generated text file                | `8047d0ca-aabf-42d7-b8a9-753a84edbade` | Actual `native-telegram-0907.txt` document, 23 bytes; exact content `NATIVE-TELEGRAM-0907-OK`, no newline.                                                                            |
 | Telegram, inbound text                       | `21e85d82-f13e-4e9a-9003-7f8f08834d36` | Read new 103-byte fixture and returned the correct unseen phrase `violet birch 82`; 21.099 s.                                                                                         |
 | Telegram, image round-trip                   | `c7fa20f1-d2d5-4ec2-91b2-00293735e5d5` | Described the orange tabby, sofa, and plant, then returned an actual photo; visually opened and inspected. 38.885 s.                                                                  |

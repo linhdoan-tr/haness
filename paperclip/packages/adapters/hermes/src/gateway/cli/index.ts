@@ -1,1 +1,1 @@
-export { printHermesGatewayStreamEvent as formatStdoutEvent } from "./format-event.js";
+export {printHermesGatewayStreamEvent as formatStdoutEvent} from "./format-event.js";

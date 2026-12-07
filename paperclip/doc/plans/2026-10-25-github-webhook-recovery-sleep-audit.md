@@ -73,18 +73,18 @@ failed reconstruction, and saved deadlines without passive SQL.
 
 ## Producer inventory
 
-| Owner | Mutation and notification |
-| --- | --- |
-| `configuration.ts` | Configure/reconnect, pause, resume, removal and failure paths already call `notifyChatEndpointWork` in their owned transactions; that now includes the connection-scoped GitHub topic. |
-| `setup-probes.ts` and chat task admission | Successful activation already notifies through `notifyChatEndpointWork` or endpoint configuration. |
-| `credentials.ts` | Credential reference replacement and clearing notify endpoint configuration before writes. |
-| `resource-reconciliation.ts`, `provider-effects.ts`, interaction callbacks and publication failures | Eligibility/status changes use existing configuration notifications. |
-| `github/installation-lifecycle.ts` | New explicit endpoint notification precedes revocation, legacy identity upgrade, runtime generation/availability settlement, and failed-inventory transitions. |
-| `chat-github-wizard.ts` | Setting `cloudRegistrationId` now notifies inside its short owned setup transaction; unrelated wizard metadata does not signal this worker. |
-| `github/webhook-ingress.ts` | Claim and final recovery-window CAS writes notify before writing, including manual recovery. |
-| Tool connection configuration/health and company deletion | Existing connection/company notification fan-out now carries this topic; removal invalidates cached deadlines. |
-| `github/app-setup.ts` | Initial identity claim is restricted to incomplete setup; later credential persistence and activation are covered. Stage/management URL metadata alone does not change recovery eligibility. |
-| Webhook authentication, ordinary activity, review settings, endpoint display/task settings | Do not change recovery eligibility, runtime epoch, callback origin, or recovery checkpoint; no added signal. |
+| Owner                                                                                               | Mutation and notification                                                                                                                                                                    |
+|-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `configuration.ts`                                                                                  | Configure/reconnect, pause, resume, removal and failure paths already call `notifyChatEndpointWork` in their owned transactions; that now includes the connection-scoped GitHub topic.       |
+| `setup-probes.ts` and chat task admission                                                           | Successful activation already notifies through `notifyChatEndpointWork` or endpoint configuration.                                                                                           |
+| `credentials.ts`                                                                                    | Credential reference replacement and clearing notify endpoint configuration before writes.                                                                                                   |
+| `resource-reconciliation.ts`, `provider-effects.ts`, interaction callbacks and publication failures | Eligibility/status changes use existing configuration notifications.                                                                                                                         |
+| `github/installation-lifecycle.ts`                                                                  | New explicit endpoint notification precedes revocation, legacy identity upgrade, runtime generation/availability settlement, and failed-inventory transitions.                               |
+| `chat-github-wizard.ts`                                                                             | Setting `cloudRegistrationId` now notifies inside its short owned setup transaction; unrelated wizard metadata does not signal this worker.                                                  |
+| `github/webhook-ingress.ts`                                                                         | Claim and final recovery-window CAS writes notify before writing, including manual recovery.                                                                                                 |
+| Tool connection configuration/health and company deletion                                           | Existing connection/company notification fan-out now carries this topic; removal invalidates cached deadlines.                                                                               |
+| `github/app-setup.ts`                                                                               | Initial identity claim is restricted to incomplete setup; later credential persistence and activation are covered. Stage/management URL metadata alone does not change recovery eligibility. |
+| Webhook authentication, ordinary activity, review settings, endpoint display/task settings          | Do not change recovery eligibility, runtime epoch, callback origin, or recovery checkpoint; no added signal.                                                                                 |
 
 Supported writes share the database owner's process-local transaction signals.
 Independent SQL writers and another server process need a separate integration;
@@ -106,8 +106,7 @@ process. No permanent URL-discovery poll is introduced.
   One assertion confused a numeric scheduler deadline with a Date. Two lifecycle
   cases created real timers before installing fake timers. The resume fixture
   forced active status without complete setup. Corrected fixture/clock ownership;
-  no production timing change. All 31 selected cases then passed in 15.87 seconds
-  (`/tmp/sleep38-worker-fixed.log`).
+  no production timing change. All 31 selected cases then passed in 15.87 seconds (`/tmp/sleep38-worker-fixed.log`).
 - The first installation producer test passed while startup checkpoint signals
   were still pending. Waiting for their actual future deadline exposed the missing
   notification: deletion left the deadline armed. This regression failed in
@@ -116,8 +115,8 @@ process. No permanent URL-discovery poll is introduced.
 - Wired acceptance passed all integration cases but failed two obsolete source
   assertions about the removed timer. Updated them to assert shared worker
   registration and absence of the coordinator/interval.
-- Final bounded selection: 41 passed in 26.55 seconds
-  (`/tmp/sleep38-bounded-tests.log`). Includes quiet unconfigured/Cloud/disabled
+- Final bounded selection: 41 passed in 26.55 seconds (`/tmp/sleep38-bounded-tests.log`). Includes quiet
+  unconfigured/Cloud/disabled
   states, no SQL before a saved deadline, real callback-only admission, real
   resume/pause, restart/drain/standby, nested rollback/outer commit, credential-only
   epoch change, reconstruction failure across drain, held HTTP with independent
@@ -143,8 +142,8 @@ previous receipt (`/tmp/sleep38-unsent-regression.log`, four failures).
 The owner now distinguishes transport admission from a persisted claim. If the
 request did not start, it restores the prior receipt or removes the new receipt
 inside a short notifying transaction. If transport may have started, it retains
-`delivery_unknown`. Settlement and restoration use the exact attempt identity
-(id, processing status, count, provider delivery, and requested timestamp), so
+`delivery_unknown`. Settlement and restoration use the exact attempt identity (id, processing status, count, provider
+delivery, and requested timestamp), so
 an older attempt cannot overwrite a successor. Lease failure before HTTP follows
 the same known-unsent path. Neither database transactions nor the provider POST
 are replayed automatically. A crash between commit and transport, or failure to
@@ -155,10 +154,10 @@ persist restoration, still requires conservative durable uncertainty handling.
   `/tmp/sleep38-unsent-fixed.log`, 28.91 seconds).
 - Two additional cases replace the receipt timestamp while preserving its
   processing status and attempt count. All six stop-before-transport cases pass;
-  restoration leaves the newer receipt intact and restart does not replay it
-  (`/tmp/sleep38-unsent-cas.log`, 10.27 seconds).
-- The initial full command passed 1,586 tests across two files in 571.36 seconds
-  (`/tmp/sleep38-full-chat.log`). It misspelled the standalone publication suite
+  restoration leaves the newer receipt intact and restart does not replay it (`/tmp/sleep38-unsent-cas.log`, 10.27
+  seconds).
+- The initial full command passed 1,586 tests across two files in 571.36 seconds (`/tmp/sleep38-full-chat.log`). It
+  misspelled the standalone publication suite
   filename, so it did not run that suite and is not three-suite acceptance.
   The corrected complete command includes `chat-interaction-publications.test.ts`.
 - Final workspace typecheck/build passed. Corrected three-suite acceptance on
@@ -168,8 +167,8 @@ persist restoration, still requires conservative durable uncertainty handling.
   deadline and the coordinator scheduled it. It now waits for idle tracking to
   settle and a deadline more than 30 seconds in the future, then verifies pause
   disarms it. Production code is unchanged by this assertion repair.
-- All 37 selected lifecycle/publication/startup cases pass with that assertion
-  (`/tmp/sleep38-settlement-fixed.log`, 23.10 seconds). This is focused repair
+- All 37 selected lifecycle/publication/startup cases pass with that assertion (`/tmp/sleep38-settlement-fixed.log`,
+  23.10 seconds). This is focused repair
   evidence, not a claim that the earlier full run passed. The latest commit still
   requires all remote CI and fresh review. The production repair at `491a7e1eef`
   received Greptile 5/5 and its P1 thread is resolved.
@@ -185,7 +184,6 @@ merged-PR confirmation are separate remaining duties.
 All earlier stack CI/review findings, remaining original inventory items, final
 master reconciliation, and each latest-head PR gate remain required. No merge is
 authorized or performed by this migration stack.
-
 
 ## Current-parent acceptance (October 28)
 
@@ -233,7 +231,6 @@ Direct GitHub Apps retain their real one-minute external recovery obligation;
 Cloud relay and disabled endpoints remain excluded. This does not expand Cloud
 alarm coverage or prove deployed host/database suspension or fleet savings.
 
-
 ## Parent startup boundary correction
 
 The parent stale-review PR received a valid required review finding: its legacy
@@ -249,7 +246,6 @@ unchanged. The complete server, package, and UI source trees still match the
 this overlap. This is a superseded test for removed functionality, not a waiver
 of an unresolved production finding. Fresh review and CI remain required.
 
-
 ## Orphan-assignment review investigation (2026-10-28)
 
 Ponytail's review of `836acef0370d42323fdfdbd6d62a805b2469f1d4` required
@@ -258,8 +254,8 @@ cannot resolve. Its reasoning correctly identifies that the loader does not
 join agents, but the proposed orphan state conflicts with existing database
 constraints. Investigation must establish that boundary before changing SQL.
 
-The first attempted reproduction set `assigned_agent_id` to NULL. It failed
-**during fixture mutation**, with PostgreSQL 23502, before the worker ran. This
+The first attempted reproduction set `assigned_agent_id` to NULL. It failed **during fixture mutation**, with PostgreSQL
+23502, before the worker ran. This
 is not a failing worker regression and is not described as one. The original
 schema and a freshly migrated PostgreSQL catalog confirm:
 
@@ -277,11 +273,12 @@ different unsupported state; the tests do not weaken the schema to manufacture i
 
 Three new real-database cases verify the boundary: NULL assignment fails 23502,
 assignment to a missing UUID fails 23503, and deletion of the assigned agent fails
+
 23503. Each proves the original assignment remains, then runs real webhook
-recovery, observes one redelivery and a saved future deadline, and advances
-15 seconds with no SQL reads or extra transport. All **22 recovery-scheduling
-cases** pass on a fresh database, including the previous 19 cases and these
-three additions. The 1759 unselected cases are not counted as current passes.
+       recovery, observes one redelivery and a saved future deadline, and advances
+       15 seconds with no SQL reads or extra transport. All **22 recovery-scheduling
+       cases** pass on a fresh database, including the previous 19 cases and these
+       three additions. The 1759 unselected cases are not counted as current passes.
 
 Production source is unchanged. The earlier 751-case acceptance retains its
 stated revision and scope; these 22 overlap 19 of those cases, so there are
@@ -292,7 +289,6 @@ tree identical to the previously validated branch, so already-landed parent
 changes no longer inflate this PR's diff. Fresh current-head CI and review
 must evaluate the constraint evidence before this slice can merge; an old
 conditional verdict or neutral check is not treated as a pass.
-
 
 ## Repository comment rule follow-up
 
@@ -306,7 +302,6 @@ or transport call changes. The 22-case current recovery acceptance and earlier
 751-case runtime evidence keep their stated revisions and scope. Fresh head CI
 and review are still required; neither an old score nor comment-only equivalence
 by itself satisfies the merge gates.
-
 
 ## Current CI test corrections (2026-10-29)
 

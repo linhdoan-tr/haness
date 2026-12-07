@@ -64,18 +64,18 @@ sequenceDiagram
 
 ## Endpoints
 
-| Purpose | URL |
-| --- | --- |
-| MCP resource | `https://circleback.ai/api/mcp` |
-| Protected-resource metadata | `https://circleback.ai/.well-known/oauth-protected-resource/api/mcp` |
-| Authorization-server metadata | `https://circleback.ai/.well-known/oauth-authorization-server` |
-| Authorize | `https://circleback.ai/api/oauth/authorize` |
-| Token | `https://circleback.ai/api/oauth/access-token` |
-| Dynamic client registration | `https://circleback.ai/api/oauth/register` |
-| Paperclip callback | `/api/tools/oauth/callback` |
+| Purpose                       | URL                                                                  |
+|-------------------------------|----------------------------------------------------------------------|
+| MCP resource                  | `https://circleback.ai/api/mcp`                                      |
+| Protected-resource metadata   | `https://circleback.ai/.well-known/oauth-protected-resource/api/mcp` |
+| Authorization-server metadata | `https://circleback.ai/.well-known/oauth-authorization-server`       |
+| Authorize                     | `https://circleback.ai/api/oauth/authorize`                          |
+| Token                         | `https://circleback.ai/api/oauth/access-token`                       |
+| Dynamic client registration   | `https://circleback.ai/api/oauth/register`                           |
+| Paperclip callback            | `/api/tools/oauth/callback`                                          |
 
-`app.circleback.ai` serves the same paths with its own issuer and resource
-(`https://app.circleback.ai/api/mcp`). The definition uses the documented
+`app.circleback.ai` serves the same paths with its own issuer and resource (`https://app.circleback.ai/api/mcp`). The
+definition uses the documented
 `circleback.ai` host; both hosts are in `urlPatterns`, so a pasted URL on
 either host opens this connection.
 
@@ -96,8 +96,8 @@ access. This is recorded as an explicit review in
 Nothing needs to be registered: Paperclip registers its own public client the
 first time someone connects. The instance needs an HTTPS or loopback origin.
 
-1. In Paperclip, open **Apps → Browse → Circleback** and click
-   **Continue to Circleback**. The screen lists the sharing warning first.
+1. In Paperclip, open **Apps → Browse → Circleback** and click **Continue to Circleback**. The screen lists the sharing
+   warning first.
 2. Sign in to Circleback and approve access.
 3. On the connection's **Permissions** screen, set the share and delete
    actions to **Ask first** or **Off** if agents run unattended.
@@ -110,15 +110,15 @@ To disconnect, remove the connection in Paperclip.
 Circleback documents these tools (checked against a live connection on
 2026-11-12):
 
-| Group | Tools | Risk |
-| --- | --- | --- |
-| Meetings and transcripts | `SearchMeetings`, `ReadMeetings`, `GetTranscriptsForMeetings`, `SearchTranscripts` | read |
-| Action items, calendar, email | `SearchActionItems`, `SearchCalendarEvents`, `SearchEmails` | read |
-| People, companies, workspace | `FindProfiles`, `FindCompanies`, `ListTeams`, `ListTags`, `ListFolders`, `ReadFolders`, `SearchSupportArticles` | read |
-| Meeting cards | `DisplayMeetings`, `DisplayActionItems`, `DisplayCalendarEvents` | read |
-| Edits | `CreateActionItem`, `UpdateActionItem`, `CreateTag`, `UpdateTag`, `CreateFolder`, `UpdateFolder`, `UpdateMeeting`, `UpdateCalendarEvent` | write |
-| Outward-facing | `ShareMeeting`, `ShareFolder`, `SubmitFeedback` | write |
-| Deletes | `DeleteActionItem`, `DeleteTag`, `DeleteFolder` | destructive |
+| Group                         | Tools                                                                                                                                    | Risk        |
+|-------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|-------------|
+| Meetings and transcripts      | `SearchMeetings`, `ReadMeetings`, `GetTranscriptsForMeetings`, `SearchTranscripts`                                                       | read        |
+| Action items, calendar, email | `SearchActionItems`, `SearchCalendarEvents`, `SearchEmails`                                                                              | read        |
+| People, companies, workspace  | `FindProfiles`, `FindCompanies`, `ListTeams`, `ListTags`, `ListFolders`, `ReadFolders`, `SearchSupportArticles`                          | read        |
+| Meeting cards                 | `DisplayMeetings`, `DisplayActionItems`, `DisplayCalendarEvents`                                                                         | read        |
+| Edits                         | `CreateActionItem`, `UpdateActionItem`, `CreateTag`, `UpdateTag`, `CreateFolder`, `UpdateFolder`, `UpdateMeeting`, `UpdateCalendarEvent` | write       |
+| Outward-facing                | `ShareMeeting`, `ShareFolder`, `SubmitFeedback`                                                                                          | write       |
+| Deletes                       | `DeleteActionItem`, `DeleteTag`, `DeleteFolder`                                                                                          | destructive |
 
 The generic classifier reads `share` and `submit` as reads, so
 `server/src/services/connectors/circleback/risk.ts` classifies Circleback by
@@ -135,8 +135,8 @@ first.
 ### Meeting cards in chat
 
 `DisplayMeetings`, `DisplayActionItems` and `DisplayCalendarEvents` render as
-interactive cards in the task chat through the MCP Apps extension
-(`io.modelcontextprotocol/ui`): meetings open in Circleback, action items form
+interactive cards in the task chat through the MCP Apps extension (`io.modelcontextprotocol/ui`): meetings open in
+Circleback, action items form
 a checklist, and calendar events show whether Circleback joins. A change made
 from a card is a call to the matching write tool and follows that tool's
 policy. Clients without MCP Apps receive the same results as text. See
@@ -157,15 +157,15 @@ narrow further with per-action policies.
 
 ## Manifest
 
-| Field | Value |
-| --- | --- |
-| Slug | `circleback` |
-| Category | `productivity` |
-| Method | `mcp-oauth` (`dcr`, S3, scopes `user`, `user:write`) |
-| Server URL | `https://circleback.ai/api/mcp` |
-| URL patterns | `https://circleback.ai/*`, `https://app.circleback.ai/*` |
-| Capability profile | `write`, with the share and delete warning |
-| Console links | docs `https://circleback.ai/docs/support/platform/circleback-mcp` |
+| Field              | Value                                                             |
+|--------------------|-------------------------------------------------------------------|
+| Slug               | `circleback`                                                      |
+| Category           | `productivity`                                                    |
+| Method             | `mcp-oauth` (`dcr`, S3, scopes `user`, `user:write`)              |
+| Server URL         | `https://circleback.ai/api/mcp`                                   |
+| URL patterns       | `https://circleback.ai/*`, `https://app.circleback.ai/*`          |
+| Capability profile | `write`, with the share and delete warning                        |
+| Console links      | docs `https://circleback.ai/docs/support/platform/circleback-mcp` |
 
 The definition source is
 `scripts/app-definition-overrides/circleback.json`, with the research row in
@@ -196,8 +196,8 @@ themes. The `apple-touch-icon.png` is the same mark on an opaque white
 background, and `logos/circleback.svg` is the wide wordmark with an embedded
 bitmap, so neither was used.
 
-| File | Source | SHA-256 |
-| --- | --- | --- |
+| File                                             | Source                                              | SHA-256                                                            |
+|--------------------------------------------------|-----------------------------------------------------|--------------------------------------------------------------------|
 | `ui/public/brands/apps/circleback.png` (560×560) | `https://circleback.ai/logos/circleback_square.png` | `dd858dae1efd29d95d46cb3b99a9e27603d50840bf9e3bdac109eb38dc80e3ac` |
 
 ## Validation hook

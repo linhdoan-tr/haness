@@ -1,4 +1,4 @@
-import type { AdapterEnvironmentCheck } from "@paperclipai/adapter-utils";
+import type {AdapterEnvironmentCheck} from "@paperclipai/adapter-utils";
 
 /**
  * The fixed label a Test result shows when the probe runs on the local
@@ -30,12 +30,12 @@ const MAX_ERROR_CLASS_NAME_CHARS = 64;
  *     not match the expected reply.
  */
 export type SandboxProbeDiagnosticClassification =
-  | "timeout"
-  | "auth_required"
-  | "nonzero_exit"
-  | "spawn_error"
-  | "empty_output"
-  | "unexpected_output";
+    | "timeout"
+    | "auth_required"
+    | "nonzero_exit"
+    | "spawn_error"
+    | "empty_output"
+    | "unexpected_output";
 
 /**
  * The safe structured fields a call site may add to a probe diagnostic. Each
@@ -43,11 +43,11 @@ export type SandboxProbeDiagnosticClassification =
  * safe.
  */
 export interface SandboxProbeDiagnosticFields {
-  // The process exit code. The helper logs it only when it is a finite number.
-  exitCode?: number | null;
-  // The class name of a thrown value. Use `classifyThrownErrorClass` to derive
-  // it. The helper sanitizes it again before it logs it.
-  errorClass?: string | null;
+    // The process exit code. The helper logs it only when it is a finite number.
+    exitCode?: number | null;
+    // The class name of a thrown value. Use `classifyThrownErrorClass` to derive
+    // it. The helper sanitizes it again before it logs it.
+    errorClass?: string | null;
 }
 
 /**
@@ -57,16 +57,16 @@ export interface SandboxProbeDiagnosticFields {
  * it carries no untrusted probe text.
  */
 export function classifyThrownErrorClass(err: unknown): string | null {
-  if (err instanceof Error) return err.constructor?.name ?? "Error";
-  return null;
+    if (err instanceof Error) return err.constructor?.name ?? "Error";
+    return null;
 }
 
 // Keep only identifier characters and bound the length. The result cannot carry
 // untrusted probe text.
 function sanitizeErrorClassName(name: string | null | undefined): string | null {
-  if (typeof name !== "string") return null;
-  const safe = name.replace(/[^A-Za-z0-9_$]/g, "").slice(0, MAX_ERROR_CLASS_NAME_CHARS);
-  return safe.length > 0 ? safe : null;
+    if (typeof name !== "string") return null;
+    const safe = name.replace(/[^A-Za-z0-9_$]/g, "").slice(0, MAX_ERROR_CLASS_NAME_CHARS);
+    return safe.length > 0 ? safe : null;
 }
 
 /**
@@ -91,21 +91,21 @@ function sanitizeErrorClassName(name: string | null | undefined): string | null 
  * @param fields Optional safe structured fields, such as the exit code.
  */
 export function logSandboxProbeDiagnostic(
-  context: string,
-  classification: SandboxProbeDiagnosticClassification,
-  fields?: SandboxProbeDiagnosticFields,
+    context: string,
+    classification: SandboxProbeDiagnosticClassification,
+    fields?: SandboxProbeDiagnosticFields,
 ): void {
-  const detail: {
-    classification: SandboxProbeDiagnosticClassification;
-    exitCode?: number;
-    errorClass?: string;
-  } = { classification };
-  if (typeof fields?.exitCode === "number" && Number.isFinite(fields.exitCode)) {
-    detail.exitCode = fields.exitCode;
-  }
-  const errorClass = sanitizeErrorClassName(fields?.errorClass);
-  if (errorClass) detail.errorClass = errorClass;
-  console.warn(`[paperclip] ${context}`, detail);
+    const detail: {
+        classification: SandboxProbeDiagnosticClassification;
+        exitCode?: number;
+        errorClass?: string;
+    } = {classification};
+    if (typeof fields?.exitCode === "number" && Number.isFinite(fields.exitCode)) {
+        detail.exitCode = fields.exitCode;
+    }
+    const errorClass = sanitizeErrorClassName(fields?.errorClass);
+    if (errorClass) detail.errorClass = errorClass;
+    console.warn(`[paperclip] ${context}`, detail);
 }
 
 /**
@@ -123,22 +123,22 @@ export function logSandboxProbeDiagnostic(
  * `null`.
  */
 export function normalizeClaudeLoginUrl(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== "https:") return null;
-  if (url.username || url.password || url.port) return null;
-  if (url.search || url.hash) return null;
-  const host = url.hostname.toLowerCase();
-  const allowed = ALLOWED_LOGIN_URL_HOST_SUFFIXES.some(
-    (suffix) => host === suffix || host.endsWith(`.${suffix}`),
-  );
-  if (!allowed) return null;
-  return url.toString();
+    if (!raw) return null;
+    let url: URL;
+    try {
+        url = new URL(raw);
+    } catch {
+        return null;
+    }
+    if (url.protocol !== "https:") return null;
+    if (url.username || url.password || url.port) return null;
+    if (url.search || url.hash) return null;
+    const host = url.hostname.toLowerCase();
+    const allowed = ALLOWED_LOGIN_URL_HOST_SUFFIXES.some(
+        (suffix) => host === suffix || host.endsWith(`.${suffix}`),
+    );
+    if (!allowed) return null;
+    return url.toString();
 }
 
 /**
@@ -147,10 +147,10 @@ export function normalizeClaudeLoginUrl(raw: string | null | undefined): string 
  * operator to run `claude login`.
  */
 export function buildClaudeLoginRequiredHint(loginUrl: string | null | undefined): string {
-  const safeUrl = normalizeClaudeLoginUrl(loginUrl);
-  return safeUrl
-    ? `Run \`claude login\` and complete sign-in at ${safeUrl}, then retry.`
-    : "Run `claude login` in this environment, then retry the probe.";
+    const safeUrl = normalizeClaudeLoginUrl(loginUrl);
+    return safeUrl
+        ? `Run \`claude login\` and complete sign-in at ${safeUrl}, then retry.`
+        : "Run `claude login` in this environment, then retry the probe.";
 }
 
 /**
@@ -161,12 +161,12 @@ export function buildClaudeLoginRequiredHint(loginUrl: string | null | undefined
  * string.
  */
 export function resolveAdapterTestTargetLabel(input: {
-  targetIsRemote: boolean;
-  environmentName: string | null | undefined;
+    targetIsRemote: boolean;
+    environmentName: string | null | undefined;
 }): string {
-  if (!input.targetIsRemote) return ADAPTER_TEST_HOST_TARGET_LABEL;
-  const name = typeof input.environmentName === "string" ? input.environmentName.trim() : "";
-  return name.length > 0 ? name : "the selected environment";
+    if (!input.targetIsRemote) return ADAPTER_TEST_HOST_TARGET_LABEL;
+    const name = typeof input.environmentName === "string" ? input.environmentName.trim() : "";
+    return name.length > 0 ? name : "the selected environment";
 }
 
 /**
@@ -176,15 +176,15 @@ export function resolveAdapterTestTargetLabel(input: {
  * label or the fixed host label.
  */
 export function buildAdapterTestTargetCheck(input: {
-  targetIsRemote: boolean;
-  environmentName: string | null | undefined;
+    targetIsRemote: boolean;
+    environmentName: string | null | undefined;
 }): AdapterEnvironmentCheck {
-  const label = resolveAdapterTestTargetLabel(input);
-  return {
-    code: "claude_environment_target",
-    level: "info",
-    message: input.targetIsRemote
-      ? `Probing inside environment: ${label}`
-      : "Probing on the Paperclip host.",
-  };
+    const label = resolveAdapterTestTargetLabel(input);
+    return {
+        code: "claude_environment_target",
+        level: "info",
+        message: input.targetIsRemote
+            ? `Probing inside environment: ${label}`
+            : "Probing on the Paperclip host.",
+    };
 }

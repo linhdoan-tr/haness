@@ -19,11 +19,11 @@ recorded walkthrough in [doc/MCP-DEMO-SCRIPT.md](../../doc/MCP-DEMO-SCRIPT.md).
 ## What you get
 
 - Four MCP tools (over the Streamable HTTP transport):
-  - `kv_list` (read) — list every key/value, optionally filtered by `prefix`.
-  - `kv_get` (read) — read one key.
-  - `kv_set` (write) — set one key to a string value.
-  - `kv_delete` (destructive) — delete a key. Carries `destructiveHint: true`
-    so Paperclip's catalog quarantines it on first sight.
+    - `kv_list` (read) — list every key/value, optionally filtered by `prefix`.
+    - `kv_get` (read) — read one key.
+    - `kv_set` (write) — set one key to a string value.
+    - `kv_delete` (destructive) — delete a key. Carries `destructiveHint: true`
+      so Paperclip's catalog quarantines it on first sight.
 - `slow_with_progress` (read) — waits `steps` × `stepMs` and sends MCP
   `notifications/progress` after each step (`withTotal: false` leaves the total
   out). For the task chat's tool progress; see
@@ -61,11 +61,11 @@ Open the Values UI in a browser tab and keep it visible. Every successful
 
 All configuration is via environment variables:
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `PORT` (or `KV_DEMO_PORT`) | `8848` | Listen port. Use `0` for a random free port. |
-| `KV_DEMO_HOST` | `127.0.0.1` | Bind host. Use `0.0.0.0` to accept connections from another machine on the LAN. |
-| `KV_DEMO_TOKEN` | unset | Optional shared secret. When set, data and MCP routes require it. |
+| Variable                   | Default     | Purpose                                                                         |
+|----------------------------|-------------|---------------------------------------------------------------------------------|
+| `PORT` (or `KV_DEMO_PORT`) | `8848`      | Listen port. Use `0` for a random free port.                                    |
+| `KV_DEMO_HOST`             | `127.0.0.1` | Bind host. Use `0.0.0.0` to accept connections from another machine on the LAN. |
+| `KV_DEMO_TOKEN`            | unset       | Optional shared secret. When set, data and MCP routes require it.               |
 
 When `KV_DEMO_TOKEN` is set, present it as `Authorization: Bearer <token>`.
 For the browser UI, open `http://127.0.0.1:8848/#token=<token>`; the fragment is
@@ -87,8 +87,8 @@ process supervision to you (just `Ctrl+C` the server when you are done).
 1. Open the company's Tools UI at `/<prefix>/companies/<companyId>/tools`.
 2. Go to **Connect an app** and pick **Connect with a link**.
 3. Paste `http://127.0.0.1:8848/mcp` and give it a name (e.g. "KV demo").
-4. If you launched the server with `KV_DEMO_TOKEN`, paste the token in the
-   **App key** field. The wizard stores it as an `Authorization: Bearer …`
+4. If you launched the server with `KV_DEMO_TOKEN`, paste the token in the **App key** field. The wizard stores it as an
+   `Authorization: Bearer …`
    header secret.
 5. Pick the profile defaults (read/write/destructive) and finish. Paperclip
    imports the four tools and quarantines `kv_delete`.
@@ -162,13 +162,13 @@ rows above.
 
 ## What lives where
 
-| Concern | Stored in this package | Stored in Paperclip |
-| --- | --- | --- |
-| Key/value entries (`kv_*` data) | In-memory `Map`, lost on restart. | Not stored. Paperclip never sees the values directly; the gateway only sees the MCP request/response envelope and the redacted-by-policy view the audit log keeps. |
-| Connection record (URL, token, transport) | Not stored. | Persisted in `tool_connections`. The optional token becomes a secret. |
-| Profile / policy / binding decisions | Not stored. | Persisted under `tool_profiles`, `tool_policies`, and `tool_profile_bindings`. |
-| Approval action requests | Not stored. | Persisted under `tool_action_requests`, linked to issue-thread interactions. |
-| Audit rows for each call | Not stored. | Persisted under `tool_call_events`. Append-only. |
+| Concern                                   | Stored in this package            | Stored in Paperclip                                                                                                                                                |
+|-------------------------------------------|-----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Key/value entries (`kv_*` data)           | In-memory `Map`, lost on restart. | Not stored. Paperclip never sees the values directly; the gateway only sees the MCP request/response envelope and the redacted-by-policy view the audit log keeps. |
+| Connection record (URL, token, transport) | Not stored.                       | Persisted in `tool_connections`. The optional token becomes a secret.                                                                                              |
+| Profile / policy / binding decisions      | Not stored.                       | Persisted under `tool_profiles`, `tool_policies`, and `tool_profile_bindings`.                                                                                     |
+| Approval action requests                  | Not stored.                       | Persisted under `tool_action_requests`, linked to issue-thread interactions.                                                                                       |
+| Audit rows for each call                  | Not stored.                       | Persisted under `tool_call_events`. Append-only.                                                                                                                   |
 
 ## Cleanup and reset
 
@@ -219,14 +219,14 @@ stateless MCP revision 2026-07-28 (`server/discover`, no session) and declares
 the `io.modelcontextprotocol/tasks` extension. It needs no credentials and
 calls nothing outside its own process: the "work" is a timer.
 
-| Tool | What it shows |
-| --- | --- |
-| `slow_report` | Returns a task, then a report after `seconds` (default 20). Polling. |
+| Tool             | What it shows                                                                                    |
+|------------------|--------------------------------------------------------------------------------------------------|
+| `slow_report`    | Returns a task, then a report after `seconds` (default 20). Polling.                             |
 | `needs_approval` | Asks a form question (approve or reject); finishes after the answer arrives with `tasks/update`. |
-| `will_fail` | Fails after `seconds` (default 5). A failed task. |
-| `cancellable` | Runs for `seconds` (default 600) and stops on `tasks/cancel`. |
-| `expires` | Its TTL (`ttlSeconds`, default 15) passes before it finishes, so the server forgets it. |
-| `quick_echo` | Answers at once, without a task. |
+| `will_fail`      | Fails after `seconds` (default 5). A failed task.                                                |
+| `cancellable`    | Runs for `seconds` (default 600) and stops on `tasks/cancel`.                                    |
+| `expires`        | Its TTL (`ttlSeconds`, default 15) passes before it finishes, so the server forgets it.          |
+| `quick_echo`     | Answers at once, without a task.                                                                 |
 
 It returns a task only to a request that declares the extension. Without it,
 the long tools answer with an error that says the client does not support
@@ -250,12 +250,12 @@ Task state is saved to a file (by default `~/.paperclip-tasks-demo/state.json`),
 so you can stop and start the server mid-task. A task's progress is worked out
 from the clock, so a restart neither resets nor repeats it.
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `TASKS_DEMO_PORT` (or `PORT`) | `8849` | Port to listen on. |
-| `TASKS_DEMO_HOST` | `127.0.0.1` | Interface to bind. |
-| `TASKS_DEMO_STATE_FILE` | `~/.paperclip-tasks-demo/state.json` | Where task state is saved. Its folder must be yours and not writable by others. `memory` keeps it in memory only. |
-| `TASKS_DEMO_TOKEN` | unset | When set, `/mcp` and `/api/state` require `Authorization: Bearer <token>`. |
+| Variable                      | Default                              | Purpose                                                                                                           |
+|-------------------------------|--------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| `TASKS_DEMO_PORT` (or `PORT`) | `8849`                               | Port to listen on.                                                                                                |
+| `TASKS_DEMO_HOST`             | `127.0.0.1`                          | Interface to bind.                                                                                                |
+| `TASKS_DEMO_STATE_FILE`       | `~/.paperclip-tasks-demo/state.json` | Where task state is saved. Its folder must be yours and not writable by others. `memory` keeps it in memory only. |
+| `TASKS_DEMO_TOKEN`            | unset                                | When set, `/mcp` and `/api/state` require `Authorization: Bearer <token>`.                                        |
 
 See "Try it yourself" in [MCP-TASKS.md](../../doc/connections/MCP-TASKS.md) for
 the full walkthrough with Paperclip.

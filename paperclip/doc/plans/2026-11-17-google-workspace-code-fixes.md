@@ -15,18 +15,18 @@ change in fix 2, the deploy order is app first, then broker (see fix 10).
 
 ## Order
 
-| # | Fix | Size | Blocks submission | Status |
-| --- | --- | --- | --- | --- |
-| 1 | Data-use disclosure in the picker | Small | Yes | Done, [#21998](https://github.com/paperclipai/paperclip/pull/21998); removed Nov 24 by owner decision |
-| 2 | Lock the managed scope set to 14 | Small to medium | Yes | Done in the app, [#22001](https://github.com/paperclipai/paperclip/pull/22001) |
-| 3 | Take `gmail.modify` off the Paperclip-managed client | Small | Yes | Done, [#22001](https://github.com/paperclipai/paperclip/pull/22001) |
-| 4 | Confirm injection screening on Google results | Check, then small | Yes | Done, [#21999](https://github.com/paperclipai/paperclip/pull/21999) |
-| 5 | Revoke at Google on last disconnect | Medium | Likely | Not started |
-| 6 | Retention and deletion of Google content | Audit, then unknown | Yes | Done with limits, [#22010](https://github.com/paperclipai/paperclip/pull/22010) |
-| 7 | Security scan findings | Unknown | Yes (assessment) | Not started |
-| 8 | Remove the experimental gate | Small | No, release step | Not started |
-| 9 | REST-backed tool set | Large | Yes | All 36 tools and the switch merged; none switched on |
-| 10 | Scope cleanup across code, Cloud and Console | Medium | Yes | App done; broker and Console open |
+| #  | Fix                                                  | Size                | Blocks submission | Status                                                                                                |
+|----|------------------------------------------------------|---------------------|-------------------|-------------------------------------------------------------------------------------------------------|
+| 1  | Data-use disclosure in the picker                    | Small               | Yes               | Done, [#21998](https://github.com/paperclipai/paperclip/pull/21998); removed Nov 24 by owner decision |
+| 2  | Lock the managed scope set to 14                     | Small to medium     | Yes               | Done in the app, [#22001](https://github.com/paperclipai/paperclip/pull/22001)                        |
+| 3  | Take `gmail.modify` off the Paperclip-managed client | Small               | Yes               | Done, [#22001](https://github.com/paperclipai/paperclip/pull/22001)                                   |
+| 4  | Confirm injection screening on Google results        | Check, then small   | Yes               | Done, [#21999](https://github.com/paperclipai/paperclip/pull/21999)                                   |
+| 5  | Revoke at Google on last disconnect                  | Medium              | Likely            | Not started                                                                                           |
+| 6  | Retention and deletion of Google content             | Audit, then unknown | Yes               | Done with limits, [#22010](https://github.com/paperclipai/paperclip/pull/22010)                       |
+| 7  | Security scan findings                               | Unknown             | Yes (assessment)  | Not started                                                                                           |
+| 8  | Remove the experimental gate                         | Small               | No, release step  | Not started                                                                                           |
+| 9  | REST-backed tool set                                 | Large               | Yes               | All 36 tools and the switch merged; none switched on                                                  |
+| 10 | Scope cleanup across code, Cloud and Console         | Medium              | Yes               | App done; broker and Console open                                                                     |
 
 ## 1. Data-use disclosure in the picker
 
@@ -88,8 +88,8 @@ and `isGoogleWorkspaceScopeGrant` accepts any subset of those 21.
 - Add a server test that an authorization request for the unified connection
   carrying any scope outside the 14 is rejected, for both the managed and the
   customer-owned path.
-- Narrow `isGoogleWorkspaceScopeGrant` for the unified connection to the 14.
-  **To check first:** whether saved grants or the broker's sealed envelopes
+- Narrow `isGoogleWorkspaceScopeGrant` for the unified connection to the 14. **To check first:** whether saved grants or
+  the broker's sealed envelopes
   depend on the 21-scope definition (the code comment says the union is kept
   stable for the broker contract). If so, add a separate 14-scope constant and
   leave the legacy definition for old grants.
@@ -132,8 +132,8 @@ through a named gateway, is now screened for every connector. What screening
 does and does not cover is in `doc/prompt-injection-prevention.md`. The plan
 below is kept for reference.
 
-**To check.** Tool-result screening exists
-(`doc/prompt-injection-prevention.md`): built-in detection is always on, and a
+**To check.** Tool-result screening exists (`doc/prompt-injection-prevention.md`): built-in detection is always on, and
+a
 model check is optional per company. Not yet confirmed that every Google
 Workspace tool result passes through it, in particular email bodies and file
 content fetched through the unified connection.
@@ -150,8 +150,8 @@ content fetched through the unified connection.
 
 **Confirmed behavior, likely gap.** Removing a managed Google connection is
 local only, because Google's revoke ends every grant for that user on the
-client and would break their other Google connections
-(`doc/connections/GOOGLE-WORKSPACE.md`). With one unified connection that
+client and would break their other Google connections (`doc/connections/GOOGLE-WORKSPACE.md`). With one unified
+connection that
 reasoning mostly goes away, and reviewers expect disconnect to end access.
 
 - When a user removes their last grant on the Paperclip-managed Google client,
@@ -200,8 +200,8 @@ connection" action.
 
 ## 8. Remove the experimental gate (release step, last)
 
-**Confirmed.** `enableGoogleWorkspaceConnector` defaults to off
-(`packages/shared/src/validators/instance.ts`, set on the app definition in
+**Confirmed.** `enableGoogleWorkspaceConnector` defaults to off (`packages/shared/src/validators/instance.ts`, set on
+the app definition in
 `google-workspace.json`, enforced in `tool-gateway.ts`,
 `connection-intents.ts` and `setup-policy.ts`).
 
@@ -221,14 +221,14 @@ records the dispatch trace and the recommended in-process seam.
 
 Status (Nov 17, night):
 
-| Service | Implemented | Switched on | PRs |
-| --- | --- | --- | --- |
-| Gmail | 9 of 9 | No | [#22000](https://github.com/paperclipai/paperclip/pull/22000), [#22014](https://github.com/paperclipai/paperclip/pull/22014) |
-| Calendar | 9 of 9 | No | [#22017](https://github.com/paperclipai/paperclip/pull/22017) |
-| Drive | 8 of 8 | No | [#22028](https://github.com/paperclipai/paperclip/pull/22028) |
-| Docs | 2 of 2 | No | [#22029](https://github.com/paperclipai/paperclip/pull/22029) |
-| Sheets | 6 of 6 | No | [#22027](https://github.com/paperclipai/paperclip/pull/22027) |
-| Slides | 2 of 2 | No | [#22029](https://github.com/paperclipai/paperclip/pull/22029) |
+| Service  | Implemented | Switched on | PRs                                                                                                                          |
+|----------|-------------|-------------|------------------------------------------------------------------------------------------------------------------------------|
+| Gmail    | 9 of 9      | No          | [#22000](https://github.com/paperclipai/paperclip/pull/22000), [#22014](https://github.com/paperclipai/paperclip/pull/22014) |
+| Calendar | 9 of 9      | No          | [#22017](https://github.com/paperclipai/paperclip/pull/22017)                                                                |
+| Drive    | 8 of 8      | No          | [#22028](https://github.com/paperclipai/paperclip/pull/22028)                                                                |
+| Docs     | 2 of 2      | No          | [#22029](https://github.com/paperclipai/paperclip/pull/22029)                                                                |
+| Sheets   | 6 of 6      | No          | [#22027](https://github.com/paperclipai/paperclip/pull/22027)                                                                |
+| Slides   | 2 of 2      | No          | [#22029](https://github.com/paperclipai/paperclip/pull/22029)                                                                |
 
 The per-service switch and in-process dispatch landed in
 [#22016](https://github.com/paperclipai/paperclip/pull/22016). Every service is
@@ -286,8 +286,8 @@ server/src/google-workspace-rest-tools/
 
 ### Boundary rules
 
-- **One switch.** The registry gains a transport choice per service
-  (`google_mcp` or `paperclip_rest`). That choice, plus registering the
+- **One switch.** The registry gains a transport choice per service (`google_mcp` or `paperclip_rest`). That choice,
+  plus registering the
   folder, is the only Google-REST knowledge outside the folder.
 - **No REST types leave the folder.** Its public surface is MCP tool
   definitions and MCP results. A boundary test limits its imports to its own

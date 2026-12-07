@@ -1,14 +1,14 @@
-import type { ServerAdapterModule } from "../types.js";
-import { execute } from "./execute.js";
-import { testEnvironment } from "./test.js";
+import type {ServerAdapterModule} from "../types.js";
+import {execute} from "./execute.js";
+import {testEnvironment} from "./test.js";
 
 export const httpAdapter: ServerAdapterModule = {
-  type: "http",
-  runtimeToolDelivery: "invocation_context",
-  execute,
-  testEnvironment,
-  models: [],
-  agentConfigurationDoc: `# http agent configuration
+    type: "http",
+    runtimeToolDelivery: "invocation_context",
+    execute,
+    testEnvironment,
+    models: [],
+    agentConfigurationDoc: `# http agent configuration
 
 Adapter: http
 

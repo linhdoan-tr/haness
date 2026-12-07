@@ -46,8 +46,8 @@ review access path.
    succeeded with v2. Its snapshot contained only four delivered immutable
    versions; the newly imported, unassigned skill was absent.
 
-| Execution | Immutable project skill version | Exact output |
-| --- | --- | --- |
+| Execution                              | Immutable project skill version        | Exact output       |
+|----------------------------------------|----------------------------------------|--------------------|
 | `2db73573-eeaf-420e-aad8-898a87377342` | `1ccdfa45-4a82-44ad-96cb-9ffa6e20fc64` | `project-skill-v1` |
 | `ae685356-02a9-4369-9bb3-b76bb112bcce` | `2bd9801c-1b96-417b-b081-2867e65afdcf` | `project-skill-v2` |
 | `f003baa3-37d7-4203-bd4d-a0c4b45171ca` | `2bd9801c-1b96-417b-b081-2867e65afdcf` | `project-skill-v2` |
@@ -86,8 +86,8 @@ was corrected to the supported model before recording successful execution.
   and saving an authorized connection through the real repair dialog recovered
   updates. Reload preserved the result.
 - **Legacy adoption:** an existing workspace was seeded without a binding to
-  represent pre-feature data. Listing it did not import anything. The real
-  **Import skills** action reused the existing repository source and skill IDs.
+  represent pre-feature data. Listing it did not import anything. The real **Import skills** action reused the existing
+  repository source and skill IDs.
 - **Private agent access:** a real bearer key could not list/read the private
   skill before project membership. Membership granted access; removal revoked
   it. Membership in another qualifying private project restored access.
@@ -143,17 +143,17 @@ browser/API cases across two runs.
 
 The standard `pnpm test:run` phases on source d8ab984 were completed across retries:
 
-| Phase | Passed files | Passed cases |
-| --- | ---: | ---: |
-| General server | 900 | 18,429 |
-| UI | 729 | 8,181 |
-| CLI | 66 | 527 |
-| Shared | 89 | 908 |
-| Skills catalog | 5 | 20 |
-| Adapter utilities | 73 | 1,736 |
-| Other workspaces | 130 | 2,079 |
-| Database | 51 | 194 |
-| Serialized server | 158 | 3,113 |
+| Phase             | Passed files | Passed cases |
+|-------------------|-------------:|-------------:|
+| General server    |          900 |       18,429 |
+| UI                |          729 |        8,181 |
+| CLI               |           66 |          527 |
+| Shared            |           89 |          908 |
+| Skills catalog    |            5 |           20 |
+| Adapter utilities |           73 |        1,736 |
+| Other workspaces  |          130 |        2,079 |
+| Database          |           51 |          194 |
+| Serialized server |          158 |        3,113 |
 
 This is complete phase coverage, not a claim that one uninterrupted monolithic
 command exited zero. The serialized run passed 156 files, then hit a 15-second
@@ -181,7 +181,8 @@ existing setup-token route suite. Its 30 cases passed with an explicit 4 GB
 heap. With the 4 GB heap, all 900 server files passed: 18,429 tests passed and
 76 skipped. The UI group then reported 8179 passed and one failure. The reset
 reproduced in isolation; its editor now holds accepted selections until parent
-data refreshes. Both focused UI suites passed all 38 cases. Subsequent phase completion and final focused verification are recorded above.
+data refreshes. Both focused UI suites passed all 38 cases. Subsequent phase completion and final focused verification
+are recorded above.
 The final Linux run uses Node 24, built workspace dependencies, pinned Rust,
 and the standard process, shell, SSH and JSON test tools in an isolated container.
 No host credentials or production data are mounted.
@@ -246,7 +247,8 @@ writes before truncation, resolving a reproduced database teardown deadlock.
 
 The final review identified an oversized-repository refresh that could drop shared
 dependencies. Repository sources retain installed versions when fallback would omit shared
-files; safe self-contained packages can still update. Initial and subsequent project fallback scans reject detected omitted
+files; safe self-contained packages can still update. Initial and subsequent project fallback scans reject detected
+omitted
 dependencies. Project sources automatically restore complete packaging when it fits. All 56 scanner
 and source-service cases passed, including manual and scheduled oversized refresh,
 retained shared/sibling files, unchanged versions, and recovery after size reduction.
@@ -266,7 +268,8 @@ No assertions or timeout thresholds were relaxed to obtain these results.
 Integrated master’s keep/delete choice with project provenance. Removed project
 sources retain an internal access identity, invalidate refresh and attachment leases,
 and stop tracking. Kept copies and forks remain dynamically restricted. Ordinary
-reattachment retains removal; explicit adoption restarts tracking. The rebuilt Storybook passes all 13 interactive project-skill browser cases, including
+reattachment retains removal; explicit adoption restarts tracking. The rebuilt Storybook passes all 13 interactive
+project-skill browser cases, including
 kept-copy access wording and cancelled removal; the Sources UI/API suites pass 21
 cases. The initial Linux pass exposed two harness mismatches: source authorization
 now precedes request validation, and repository skill instructions use a wrapper.
@@ -280,7 +283,8 @@ approved automatic/latest behavior. The response records repository-author trust
 per-refresh credential/access/policy revalidation and the manual-update option.
 The scanner subsequently passed. Greptile then identified two concrete defects:
 legacy adoption without a saved source ID did not restore removed tracking, and
-Codex’s reused home could retain a revoked private skill link. The initial correction resolved the removed repository/ref; the final privacy
+Codex’s reused home could retain a revoked private skill link. The initial correction resolved the removed
+repository/ref; the final privacy
 review superseded reuse with separate active tracking identity, described below. Codex launches against a
 home scoped to its permitted immutable inventory, including an empty inventory,
 with the selected credential source preserved. Three Codex launch/injection/sync
@@ -319,7 +323,6 @@ real app on source `c9a5897bb0843ee5ac89ee0bb9210ca864d6ceca` shows the
 withdrawn request as inactive after reload, alongside the completed CLI result.
 The updated CLI capture records this corrected recovery state. Final head checks
 and merge status remain authoritative on the PR.
-
 
 The final retained-content privacy correction separates tracking from provenance.
 After removal, adoption creates or joins an active source; it never adds readers

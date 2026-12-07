@@ -177,13 +177,13 @@ Runner authority transition. Saved agent configuration cannot grant candidate
 authority. Ordinary installed and hosted qualified setup must work without that
 test authority.
 
-| Required gate | Current evidence | Remaining proof |
-| --- | --- | --- |
-| Merged native behavior | Cold repair RED/GREEN retained; current master union and pending16 deterministic checks reviewed separately | Freeze reconciled source; build and verify both native targets and current pack contract |
-| Local and Daytona acceptance | Pending15 ten local passes; pending14 Plan failure and all original records unchanged | Fresh pending16 twenty-case matrix and full closure; zero carried acceptance credit |
-| Credential isolation | Protected startup and private-stdin SSH checks pass; pending14 zero-model preflight closes | Verify normal qualified setup and Test without candidate authority |
-| Normal distribution | Maintained closure has eighteen public packages and four daemon targets | Exact qualified-source build, full checks and clean installed consumption |
-| Ordinary product setup | Isolated hosted TEST workspace reserved | Installed Mac and hosted Linux setup/Test/save/reopen, assigned skill, download and reconnect |
+| Required gate                | Current evidence                                                                                            | Remaining proof                                                                               |
+|------------------------------|-------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| Merged native behavior       | Cold repair RED/GREEN retained; current master union and pending16 deterministic checks reviewed separately | Freeze reconciled source; build and verify both native targets and current pack contract      |
+| Local and Daytona acceptance | Pending15 ten local passes; pending14 Plan failure and all original records unchanged                       | Fresh pending16 twenty-case matrix and full closure; zero carried acceptance credit           |
+| Credential isolation         | Protected startup and private-stdin SSH checks pass; pending14 zero-model preflight closes                  | Verify normal qualified setup and Test without candidate authority                            |
+| Normal distribution          | Maintained closure has eighteen public packages and four daemon targets                                     | Exact qualified-source build, full checks and clean installed consumption                     |
+| Ordinary product setup       | Isolated hosted TEST workspace reserved                                                                     | Installed Mac and hosted Linux setup/Test/save/reopen, assigned skill, download and reconnect |
 
 Delivery remains a tested, reviewable PR stack and the isolated hosted TEST
 workspace. Production deployment, fleet defaults, stable publication and GitHub
@@ -191,16 +191,16 @@ merge remain outside this handoff.
 
 ## Historical pending11 acceptance ledger
 
-| Required gate | Environment | Observation | Verdict |
-| --- | --- | --- | --- |
-| Exact model and instructions | local and Daytona | Pending11 pinned native create/load/model/instruction controls passed on both platforms; the current authenticated product matrix remains incomplete | partial |
-| Scoped tools and credentials | local and Daytona | Native v6 credential fences passed; the first pending11 Daytona task received its exact full scoped context result and reached the intended unanswered Write | partial |
-| Ordinary setup | installed local and isolated hosted test | Ordinary connect/save/reopen/Test/run/reconnect and assigned-skill behavior remain required | unattempted |
-| Useful task | local and Daytona | Pending11 local and Daytona file editing passed; ordinary installed and hosted downloads remain | partial |
-| Human input and Stop | local and Daytona | All pending11 local human-input and Stop journeys passed; Daytona question, Plan and Write Stop passed; remote Stop/new/resume remains | partial |
-| Continuation and child loss | local and Daytona | All pending11 local continuation journeys and authenticated Daytona native worker loss passed; remote Stop/new/resume remains | partial |
-| Installed distribution | macOS arm64 and Linux x64 | Pending11 native closures, Mac binaries and immutable Linux qualification image verified; final normal public-package installation remains | partial |
-| Regression and repository checks | candidate revision | Prior foundation/product heads passed CI and review; shared recovery and admission controls passed real PostgreSQL owning suites and focused tests; final integrated full checks remain | partial |
+| Required gate                    | Environment                              | Observation                                                                                                                                                                             | Verdict     |
+|----------------------------------|------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|
+| Exact model and instructions     | local and Daytona                        | Pending11 pinned native create/load/model/instruction controls passed on both platforms; the current authenticated product matrix remains incomplete                                    | partial     |
+| Scoped tools and credentials     | local and Daytona                        | Native v6 credential fences passed; the first pending11 Daytona task received its exact full scoped context result and reached the intended unanswered Write                            | partial     |
+| Ordinary setup                   | installed local and isolated hosted test | Ordinary connect/save/reopen/Test/run/reconnect and assigned-skill behavior remain required                                                                                             | unattempted |
+| Useful task                      | local and Daytona                        | Pending11 local and Daytona file editing passed; ordinary installed and hosted downloads remain                                                                                         | partial     |
+| Human input and Stop             | local and Daytona                        | All pending11 local human-input and Stop journeys passed; Daytona question, Plan and Write Stop passed; remote Stop/new/resume remains                                                  | partial     |
+| Continuation and child loss      | local and Daytona                        | All pending11 local continuation journeys and authenticated Daytona native worker loss passed; remote Stop/new/resume remains                                                           | partial     |
+| Installed distribution           | macOS arm64 and Linux x64                | Pending11 native closures, Mac binaries and immutable Linux qualification image verified; final normal public-package installation remains                                              | partial     |
+| Regression and repository checks | candidate revision                       | Prior foundation/product heads passed CI and review; shared recovery and admission controls passed real PostgreSQL owning suites and focused tests; final integrated full checks remain | partial     |
 
 Current pending11 totals remain 0 fully passed, 7 partial, 1 unattempted of 8
 gates. The two-environment matrix has nineteen distinct passing case records:
@@ -384,7 +384,8 @@ historical support. These grouped gates do not replace per-cell evidence.
 The explicit-only `kimi-qualification` Product E2E suite has 20 required cells:
 message-marker, plan-revise-accept, ask-question, structured-question-resume,
 structured-question-restart-resume, file-edit-validate, continuity-restart, and
-stop-new-resume, native pending-permission Stop, and native pending-permission worker loss, each on local and Daytona. Each has one required repetition and
+stop-new-resume, native pending-permission Stop, and native pending-permission worker loss, each on local and Daytona.
+Each has one required repetition and
 zero automatic paid retries. Historically, all ten profile9 local cells passed
 with report packaging and cleanup. Stop retains source `821256d6`, campaign
 `local-2026-10-29T14-46-04-979Z`, run `91557abb-b9c0-422d-af1e-f0e82e948e96`.
@@ -414,9 +415,30 @@ separate requirements, including the requested hosted test workspace.
 
 ### Earlier state before fixture V5
 
-Four current cells passed with independently checked report hashes, native profile/model identity, terminal state, and cleanup. Local Plan acceptance then stopped because the model omitted the required draft marker in its actual `write_document` input; saved bytes, API reads, and the Plan UI matched that input. The strict marker and revision/approval checks remain. A fixture-only successor makes the literal first-line format explicit and increments the Kimi definition to V5; a later passing response does not establish reliability or alter the original failure.
+Four current cells passed with independently checked report hashes, native profile/model identity, terminal state, and
+cleanup. Local Plan acceptance then stopped because the model omitted the required draft marker in its actual
+`write_document` input; saved bytes, API reads, and the Plan UI matched that input. The strict marker and
+revision/approval checks remain. A fixture-only successor makes the literal first-line format explicit and increments
+the Kimi definition to V5; a later passing response does not establish reliability or alter the original failure.
 
-The first current Daytona worker-loss attempt failed inside its one-shot fault observer. Its original diagnostic erased the failing guard and cannot establish whether a signal occurred. A separate no-network Linux x64 control used the immutable image, actual Kimi and compiled ACPX, and a simulated model. Python 3.13.5 process-handle signaling and all fourteen Linux selector controls passed. The real pending Write was reached, then inspection failed with a missing-file error before any fault signal. Normal Stop retired all seven owned processes, and both controllers independently verified the sandbox absent before the temporary key was revoked. This is diagnostic evidence, not authenticated task acceptance. A second inspect-only control located the exact read: the selector resolved the authenticated parent executable to a deleted Linux memfd alias, then tried to reopen that name instead of its held descriptor. It failed before signaling. Its normal Stop retired all seven processes, and sandbox deletion and key revocation were independently verified. The descriptor correction then passed a same-process Linux comparison: the old selector reproduced that exact error, the corrected selector verified the held executable and its kernel seals, and the unchanged process-handle operation killed only the owned native Kimi child. The unanswered permission expired with `provider_process_lost` and replay disabled; a correctly scoped stale approval failed, no file effect or second model request occurred, and all seven owned processes retired. Sandbox deletion and temporary-key revocation passed independently. All model responses in these controls were simulated. Fresh authenticated worker-loss acceptance remains required. The existing TypeScript wrapper still expected fourteen Python tests after the suite grew to twenty-five. It reproduced that count failure, then passed all four checks after its expected count was updated. This correction changes test accounting only.
+The first current Daytona worker-loss attempt failed inside its one-shot fault observer. Its original diagnostic erased
+the failing guard and cannot establish whether a signal occurred. A separate no-network Linux x64 control used the
+immutable image, actual Kimi and compiled ACPX, and a simulated model. Python 3.13.5 process-handle signaling and all
+fourteen Linux selector controls passed. The real pending Write was reached, then inspection failed with a missing-file
+error before any fault signal. Normal Stop retired all seven owned processes, and both controllers independently
+verified the sandbox absent before the temporary key was revoked. This is diagnostic evidence, not authenticated task
+acceptance. A second inspect-only control located the exact read: the selector resolved the authenticated parent
+executable to a deleted Linux memfd alias, then tried to reopen that name instead of its held descriptor. It failed
+before signaling. Its normal Stop retired all seven processes, and sandbox deletion and key revocation were
+independently verified. The descriptor correction then passed a same-process Linux comparison: the old selector
+reproduced that exact error, the corrected selector verified the held executable and its kernel seals, and the unchanged
+process-handle operation killed only the owned native Kimi child. The unanswered permission expired with
+`provider_process_lost` and replay disabled; a correctly scoped stale approval failed, no file effect or second model
+request occurred, and all seven owned processes retired. Sandbox deletion and temporary-key revocation passed
+independently. All model responses in these controls were simulated. Fresh authenticated worker-loss acceptance remains
+required. The existing TypeScript wrapper still expected fourteen Python tests after the suite grew to twenty-five. It
+reproduced that count failure, then passed all four checks after its expected count was updated. This correction changes
+test accounting only.
 
 Pending Kimi11 and Copilot83 are frozen after the actual lock-refresh prerequisite
 was merged. The prerequisite's squash commit has the same complete tree as the
@@ -735,8 +757,8 @@ or inference attempted during those diagnostics.
 says Tier1/2 organization restrictions override sandbox settings. Its essential
 service list includes `*.kimi.com` and `*.moonshot.ai`, but not the selected
 account's official global `api.kimi.ai` endpoint. This is consistent with the
-observations, not a confirmed cause: this key cannot read its organization policy
-(HTTP401). It advertises only the public US target. The user was asked to confirm
+observations, not a confirmed cause: this key cannot read its organization policy (HTTP401). It advertises only the
+public US target. The user was asked to confirm
 full egress or another suitable test credential, while the existing TEST Cloud
 provider setup is being checked. The global account must not be routed to the
 separate CN endpoint as a workaround.
@@ -899,7 +921,8 @@ focused HTTP tests hit import/hook timeouts while host load was 63/120 with 92%
 CPU use; their original failures remain retained, without committed deadline
 increases. CI for the corrected source will provide an independent Linux check.
 
-Review branches are published as draft PRs [Runner foundation #18028](https://github.com/paperclipai/paperclip/pull/18028)
+Review branches are published as draft
+PRs [Runner foundation #18028](https://github.com/paperclipai/paperclip/pull/18028)
 and [product setup #18029](https://github.com/paperclipai/paperclip/pull/18029).
 The first foundation review was 5/5 with no comments on its exact prior head;
 the corrected final head requires a fresh review. Neither PR is ready for merge

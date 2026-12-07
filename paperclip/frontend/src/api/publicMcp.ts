@@ -1,8 +1,8 @@
-import type { McpConnection, McpConnectionSetup } from "@paperclipai/shared";
-import { api } from "./client";
+import type {McpConnection, McpConnectionSetup} from "@paperclipai/shared";
+import {api} from "./client";
 
 export const publicMcpApi = {
-  setup: () => api.get<McpConnectionSetup>("/mcp/setup"),
-  connections: () => api.get<McpConnection[]>("/mcp/connections"),
-  revoke: (id: string) => api.delete(`/mcp/connections/${encodeURIComponent(id)}`),
+    setup: () => api.get<McpConnectionSetup>("/mcp/setup"),
+    connections: () => api.get<McpConnection[]>("/mcp/connections"),
+    revoke: (id: string) => api.delete(`/mcp/connections/${encodeURIComponent(id)}`),
 };

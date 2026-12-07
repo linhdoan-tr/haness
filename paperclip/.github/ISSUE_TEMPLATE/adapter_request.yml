@@ -1,6 +1,6 @@
 name: New agent adapter
 description: Request or propose support for a new AI agent or model provider
-labels: [adapter]
+labels: [ adapter ]
 body:
   - type: markdown
     attributes:

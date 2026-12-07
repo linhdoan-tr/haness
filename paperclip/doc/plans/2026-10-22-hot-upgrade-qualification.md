@@ -25,12 +25,12 @@ Four PRs, reviewed in this order. PR #17097 is reused for the runner slice.
 The full pre-split branch is retained as `codex/hot-upgrades-reference-2026-10-24`
 at `858cfd1fdf621c56a8ce7615bdf5aecc9cf1bb61`.
 
-| Slice | Owns | Acceptance evidence |
-| --- | --- | --- |
-| Runner contract | Optional opaque checkpoints, authenticated cursors, durability barriers, retention and deadlines; one-process scripted executor fixture | Outage progress, waiting, replay, persistence failures and backpressure; consumer compatibility and protocol/dependency checks |
-| Server adoption | Postgres migration/encryption, transactional fencing, startup/expired-owner recovery, tool authority, detach/Stop/finalization and bounded retention | Real Postgres races, empty disk, uncertain mutations with independent effect ledger, admission and SQL gates |
-| Upgrade qualification | Existing supervisor and installed-artifact verification; immutable A/B upgrade and compatible rollback, phase receipts and hosted paths | Natural lease acquisition, original execution identity, exact artifacts, short/full outages, cleanup and admission within 420 seconds |
-| Transcript delivery | Additive WebSocket negotiation and run interests; shared visible browser subscriptions, catch-up and bounded delivery | Native/legacy journeys, subscription races, reconnect, congestion, company/access changes and measured viewer costs |
+| Slice                 | Owns                                                                                                                                                 | Acceptance evidence                                                                                                                   |
+|-----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| Runner contract       | Optional opaque checkpoints, authenticated cursors, durability barriers, retention and deadlines; one-process scripted executor fixture              | Outage progress, waiting, replay, persistence failures and backpressure; consumer compatibility and protocol/dependency checks        |
+| Server adoption       | Postgres migration/encryption, transactional fencing, startup/expired-owner recovery, tool authority, detach/Stop/finalization and bounded retention | Real Postgres races, empty disk, uncertain mutations with independent effect ledger, admission and SQL gates                          |
+| Upgrade qualification | Existing supervisor and installed-artifact verification; immutable A/B upgrade and compatible rollback, phase receipts and hosted paths              | Natural lease acquisition, original execution identity, exact artifacts, short/full outages, cleanup and admission within 420 seconds |
+| Transcript delivery   | Additive WebSocket negotiation and run interests; shared visible browser subscriptions, catch-up and bounded delivery                                | Native/legacy journeys, subscription races, reconnect, congestion, company/access changes and measured viewer costs                   |
 
 Tests and documentation ship with their owning behavior. Qualification defects
 are fixed in the owning earlier slice. Transcript delivery is functionally
@@ -72,7 +72,8 @@ actual runtime and plugin serialization, with synthetic provider resources.
 One warm-handoff case timed out during concurrent server compilation; the isolated
 rerun passed. The first Postgres attempt failed before tests because Docker
 returned an engine startup error and no database was listening; after engine and
-database readiness were confirmed, the integration rerun passed. Runner/server typechecks and protocol/dependency checks pass. Current
+database readiness were confirmed, the integration rerun passed. Runner/server typechecks and protocol/dependency checks
+pass. Current
 CI and review status remain on the linked PRs rather than treating older heads as
 proof of this correction.
 
@@ -163,12 +164,12 @@ and deadline expiry. This strengthens the settlement witness without changing
 production behavior, the workload count or the reconnect deadline. Both failed
 CI shards remain retained; fresh CI is required for the corrected candidate.
 
-| Layer | Latest evidence | Limit / next gate |
-| --- | --- | --- |
-| Runner | Initial split: 191 controller/profile, 96 Rust, 11 parity tests and three one-process fixture cases passed. After refresh onto master, protocol manifest/schema/replay and dependency-boundary checks pass. `2d72e827c991feb0f88d178aaf1ad1e0628f3e83` has Greptile 5/5 and passing unit, Rust, typecheck and build lanes. | The scoped rerun passed after an earlier browser fixture cancellation hit a lock timeout; CI is green for this revision. Synthetic execution does not qualify Codex/Claude. |
-| Server | Refreshed recovery, renewal and plugin-adoption suites: 43 passed, five optional profiles skipped. The subsequent liveness-pool fix passed all 822 native executor/renewal tests with real Postgres. Saturated application-pool, cancelled row-lock wait, expiry-during-lock and natural 60-second claim-lifetime regressions passed. | `57278aa4aa11e3106d645615632571a33764eff5` has passing CI and Greptile 5/5 with no unresolved findings. An earlier unchanged cleanup-page failure is retained. Hosted admission/continuity remains outstanding. |
-| Qualification | 80 focused tests, the separately executed real-Postgres observer and both embedded-database ownership tests in Linux pass. `29606367add9d6bc0fbc5ae86f8b41ac9392cb61` has passing CI and Greptile 5/5. Short and full 300-second immutable A→B→A startup smokes passed, with zero agent turns. | Active A/B/A, real migration change, natural stale-owner partition, representative concurrent admission and hosted proof remain outstanding. Local Linux ownership proof does not qualify a hosted agent. |
-| Transcript delivery | Native notification and per-run catch-up isolation corrections pass 75 focused tests, UI typecheck, token gates and the native two-view/reconnect/reload journey. Earlier native and legacy browser journeys and 37 delivery regressions pass. | An earlier CI attempt failed the unchanged cleanup-pagination timing test; the unchanged suite passes all 14 tests in local Linux and passes the next CI run. Final revision checks and review remain the PR gate. Deterministic browser dependencies are not live-harness evidence. |
+| Layer               | Latest evidence                                                                                                                                                                                                                                                                                                                       | Limit / next gate                                                                                                                                                                                                                                                                    |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Runner              | Initial split: 191 controller/profile, 96 Rust, 11 parity tests and three one-process fixture cases passed. After refresh onto master, protocol manifest/schema/replay and dependency-boundary checks pass. `2d72e827c991feb0f88d178aaf1ad1e0628f3e83` has Greptile 5/5 and passing unit, Rust, typecheck and build lanes.            | The scoped rerun passed after an earlier browser fixture cancellation hit a lock timeout; CI is green for this revision. Synthetic execution does not qualify Codex/Claude.                                                                                                          |
+| Server              | Refreshed recovery, renewal and plugin-adoption suites: 43 passed, five optional profiles skipped. The subsequent liveness-pool fix passed all 822 native executor/renewal tests with real Postgres. Saturated application-pool, cancelled row-lock wait, expiry-during-lock and natural 60-second claim-lifetime regressions passed. | `57278aa4aa11e3106d645615632571a33764eff5` has passing CI and Greptile 5/5 with no unresolved findings. An earlier unchanged cleanup-page failure is retained. Hosted admission/continuity remains outstanding.                                                                      |
+| Qualification       | 80 focused tests, the separately executed real-Postgres observer and both embedded-database ownership tests in Linux pass. `29606367add9d6bc0fbc5ae86f8b41ac9392cb61` has passing CI and Greptile 5/5. Short and full 300-second immutable A→B→A startup smokes passed, with zero agent turns.                                        | Active A/B/A, real migration change, natural stale-owner partition, representative concurrent admission and hosted proof remain outstanding. Local Linux ownership proof does not qualify a hosted agent.                                                                            |
+| Transcript delivery | Native notification and per-run catch-up isolation corrections pass 75 focused tests, UI typecheck, token gates and the native two-view/reconnect/reload journey. Earlier native and legacy browser journeys and 37 delivery regressions pass.                                                                                        | An earlier CI attempt failed the unchanged cleanup-pagination timing test; the unchanged suite passes all 14 tests in local Linux and passes the next CI run. Final revision checks and review remain the PR gate. Deterministic browser dependencies are not live-harness evidence. |
 
 The supervisor observes HTTP readiness, natural ownership acquisition,
 authenticated attachment, resumed canonical ingestion, and backlog settlement
@@ -183,10 +184,10 @@ Each serving artifact applies its own migrations.
 
 The credential-free startup smoke used these **development builds**, both 0.3.1:
 
-| Artifact | Serving revision | Complete installation SHA-256 |
-| --- | --- | --- |
-| A | `f695ca7faac27d055441bb60bf377831bda85622` | `af894bdc71e390f11cfdd9128c828007e94095c0ba7bdab34c0ba1a7ecd01284` |
-| B | `5ff132042f1071fdbc45624f6ab1e4d1bfac6598` | `bc3dd69e2c704a6c7c98804a1653d3b8a4e8fd8b88676c043dad891c0e506d15` |
+| Artifact | Serving revision                           | Complete installation SHA-256                                      |
+|----------|--------------------------------------------|--------------------------------------------------------------------|
+| A        | `f695ca7faac27d055441bb60bf377831bda85622` | `af894bdc71e390f11cfdd9128c828007e94095c0ba7bdab34c0ba1a7ecd01284` |
+| B        | `5ff132042f1071fdbc45624f6ab1e4d1bfac6598` | `bc3dd69e2c704a6c7c98804a1653d3b8a4e8fd8b88676c043dad891c0e506d15` |
 
 The short smoke held the server down for 1,000 ms per replacement. Readiness
 arrived after 25,305.985 and 33,658.933 ms. The full smoke held it down for 300,000 ms
@@ -243,12 +244,12 @@ are measurements of the in-process delivery boundary with simulated sockets.
 They exclude canonical persistence, real network behavior, browser rendering,
 and production capacity. Heap deltas depend on garbage collection.
 
-| Views | Full transcript deliveries | Encoded bytes | Authorization calls | Elapsed ms | CPU ms | Heap delta (bytes) | p95 delivery ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Zero interested views | 0 | 230 | 1 | 2.310 | 3.014 | +1,364,856 | — |
-| One view | 1,024 | 2,259,853 | 1,024 | 8.205 | 18.437 | +2,254,512 | 0.082334 |
-| Three browser connections | 3,072 | 6,779,559 | 3,072 | 12.543 | 12.780 | −2,520,744 | 0.124167 |
-| Congested connection | 464 | 1,023,959 | 465 | 2.954 | 2.903 | −2,499,248 | 0.038083 |
+| Views                     | Full transcript deliveries | Encoded bytes | Authorization calls | Elapsed ms | CPU ms | Heap delta (bytes) | p95 delivery ms |
+|---------------------------|---------------------------:|--------------:|--------------------:|-----------:|-------:|-------------------:|----------------:|
+| Zero interested views     |                          0 |           230 |                   1 |      2.310 |  3.014 |         +1,364,856 |               — |
+| One view                  |                      1,024 |     2,259,853 |               1,024 |      8.205 | 18.437 |         +2,254,512 |        0.082334 |
+| Three browser connections |                      3,072 |     6,779,559 |               3,072 |     12.543 | 12.780 |         −2,520,744 |        0.124167 |
+| Congested connection      |                        464 |     1,023,959 |                 465 |      2.954 |  2.903 |         −2,499,248 |        0.038083 |
 
 The zero-interest case coalesced one lightweight activity notification. The
 normal one-view peak retained queue was 16 items / 35,344 bytes. The congested
@@ -269,13 +270,13 @@ recorded as a passing reconnect check.
 
 ## Evidence layers
 
-| Layer | Execution and owner | What it proves | Cadence |
-| --- | --- | --- | --- |
-| Protocol | Runner tests; controlled ACK/persistence/effect faults | Replay, authenticated sparse cursors, durable barriers, bounded queues | Every relevant PR |
-| Recovery integration | Real Postgres and Rust runner; deterministic provider | Ownership races, encryption, empty cache, side-effect settlement, same turn | Every relevant PR |
-| Server replacement | Product E2E wrapper kills/replaces the actual main server; production HTTP workflow | Startup adoption, natural lease timing, same sandbox/run, finalization and admission | Relevant PR; exact hosted cell before release |
-| Version compatibility | Immutable server A then B, admitted runner digest, real migrations; compatible rollback | Upgrade contract across different artifacts | Before release |
-| Efficiency | Identical scripted workload with and without checkpoints, plus restart burst | Incremental DB work, latency, throughput, backlog and resource bounds | Relevant PR; capacity campaign before release |
+| Layer                 | Execution and owner                                                                     | What it proves                                                                       | Cadence                                       |
+|-----------------------|-----------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|-----------------------------------------------|
+| Protocol              | Runner tests; controlled ACK/persistence/effect faults                                  | Replay, authenticated sparse cursors, durable barriers, bounded queues               | Every relevant PR                             |
+| Recovery integration  | Real Postgres and Rust runner; deterministic provider                                   | Ownership races, encryption, empty cache, side-effect settlement, same turn          | Every relevant PR                             |
+| Server replacement    | Product E2E wrapper kills/replaces the actual main server; production HTTP workflow     | Startup adoption, natural lease timing, same sandbox/run, finalization and admission | Relevant PR; exact hosted cell before release |
+| Version compatibility | Immutable server A then B, admitted runner digest, real migrations; compatible rollback | Upgrade contract across different artifacts                                          | Before release                                |
+| Efficiency            | Identical scripted workload with and without checkpoints, plus restart burst            | Incremental DB work, latency, throughput, backlog and resource bounds                | Relevant PR; capacity campaign before release |
 
 Keep these claims separate. A scripted provider is a reproducible correctness
 instrument, not a qualification of the real provider or Daytona. A same-version
@@ -286,14 +287,14 @@ restart is not an A-to-B upgrade. A wrapper test is not an agent continuity test
 Start with one server replacement and one cost comparison; extend the same harness
 rather than create parallel recovery implementations or production test switches.
 
-| Axis | Required cases |
-| --- | --- |
-| Fault | Graceful stop; SIGKILL; transport partition with old owner alive |
-| Unavailability | Short; around the natural lease expiry; full 300 seconds |
+| Axis             | Required cases                                                                                                 |
+|------------------|----------------------------------------------------------------------------------------------------------------|
+| Fault            | Graceful stop; SIGKILL; transport partition with old owner alive                                               |
+| Unavailability   | Short; around the natural lease expiry; full 300 seconds                                                       |
 | Work at boundary | Streaming; server read waiting; mutation committed with response lost; completion during outage; queued launch |
-| Competition | Two successors; stale owner resumes; Stop/authority change; second restart during recovery |
-| Versions | A to B plus migrations; B to compatible A; unsupported runner fails explicitly |
-| Load | Expected peak; twice peak; synchronized reconnects; idle with retained history |
+| Competition      | Two successors; stale owner resumes; Stop/authority change; second restart during recovery                     |
+| Versions         | A to B plus migrations; B to compatible A; unsupported runner fails explicitly                                 |
+| Load             | Expected peak; twice peak; synchronized reconnects; idle with retained history                                 |
 
 The harness records that the original run was active at injection. An unexercised
 boundary fails, even if a later task succeeds. Use deterministic gates for the
@@ -463,9 +464,9 @@ correlation check):
 Measured control-checkpoint cost for one scripted turn:
 
 | Text chunks | Transactions | SQL writes | Changed rows | Plaintext checkpoint bytes | Cluster WAL bytes | Settled-stream idle SQL |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 7 | 8 | 14 | 13618 | 37224 | 0 |
-| 512 | 7 | 8 | 14 | 13636 | 37632 | 0 |
+|------------:|-------------:|-----------:|-------------:|---------------------------:|------------------:|------------------------:|
+|           8 |            7 |          8 |           14 |                      13618 |             37224 |                       0 |
+|         512 |            7 |          8 |           14 |                      13636 |             37632 |                       0 |
 
 Control operations are included; the output stream adds no checkpoint writes.
 WAL is a diagnostic cluster-level observation, including possible background
@@ -561,8 +562,8 @@ an older read, failed-read recovery and zero recurring reads for complete live
 PRP rows. These tests use the real native transcript projection. Token gates pass.
 Payload-free notifications cause event-driven history reads; this is distinct
 from the zero recurring reads during settled negotiated streaming.
-UI typecheck and the native two-view browser journey also pass after this fix
-(39.1-second journey, 53.4 seconds total). That journey rebuilds the shipped UI,
+UI typecheck and the native two-view browser journey also pass after this fix (39.1-second journey, 53.4 seconds total).
+That journey rebuilds the shipped UI,
 uses the real runner with the deterministic Codex app-server, and verifies socket
 reconnect, company changes, terminal catch-up, reload and one final business
 comment. It does not qualify a live provider or hosted upgrade.
@@ -631,7 +632,6 @@ with real Runner, deterministic Codex app-server and disposable Postgres. Run
 `b7259b33-bdae-402c-aa25-cc2d827ff454` completed once with one final business comment.
 This result remains distinct from hosted upgrade qualification.
 
-
 ### Fresh admission renewal and fixture-key isolation (2026-10-24)
 
 Review found that fresh remote admission acquired its lease before tracing,
@@ -675,7 +675,6 @@ ENOSPC failure. No repeat paid image build was launched against unchanged capaci
 The outstanding hosted upgrade/rollback evidence still requires that infrastructure
 and artifact-input path; local/CI success does not close this acceptance gap.
 
-
 ### Bounded event browsing and stable shared interests (2026-10-24)
 
 The subsequent transcript review found three presentation defects: Agent Detail
@@ -711,7 +710,6 @@ two views, company switching, socket recovery, terminal catch-up, reload and Age
 Detail events pass. A preceding browser run also passed in 58.5 seconds before
 the extra overflow-race correction. These are browser/presentation results, not
 live-provider or hosted-upgrade evidence.
-
 
 ### Supervisor isolation and initial history errors (2026-10-25)
 
@@ -1027,10 +1025,10 @@ application and checkpoint clients; a positive control still trips its write ora
 
 The final campaign reverses order for each repeat (steady ABBA, burst BAAB):
 
-| Profile | Offered requests | Before read p99 | After read p99 | Before/after checkpoint transactions per phase |
-| --- | --- | --- | --- | --- |
-| Steady | 500 reads/s, 100 writes/s | 107.6 / 106.1 ms | 107.8 / 107.2 ms | 3,899 / 3,899 |
-| Aligned burst | 100 reads/s, 20 writes/s | 689.4 / 584.1 ms | 103.3 / 105.4 ms | 3,600 / 3,600 |
+| Profile       | Offered requests          | Before read p99  | After read p99   | Before/after checkpoint transactions per phase |
+|---------------|---------------------------|------------------|------------------|------------------------------------------------|
+| Steady        | 500 reads/s, 100 writes/s | 107.6 / 106.1 ms | 107.8 / 107.2 ms | 3,899 / 3,899                                  |
+| Aligned burst | 100 reads/s, 20 writes/s  | 689.4 / 584.1 ms | 103.3 / 105.4 ms | 3,600 / 3,600                                  |
 
 All four after phases pass the unchanged absolute and relative read-latency gates,
 99% offered-throughput gate, sub-second drain gate, and database CPU/memory gates.
@@ -1380,7 +1378,6 @@ with no clock advance. This remains an unexercised boundary; it does not authori
 a replacement task or claim active continuity after completion. These checks add
 no real harness turns, deployed artifacts, or hosted upgrade acceptance.
 
-
 ### Partial outage receipts survive cleanup (October 27 review)
 
 The shared case-evidence collector now copies sanitized supervisor outage
@@ -1397,7 +1394,6 @@ qualification cases and E2E typecheck pass. The tests also confirm redaction and
 existing log collection. This is evidence-retention proof, not hosted upgrade
 continuity or final performance qualification.
 
-
 ### Current Linux recovery proof and fourth master integration
 
 Server source `9bb9d3417e` executes the previously missing contention case in
@@ -1413,7 +1409,6 @@ checkpoint DDL as 0390. Retained snapshots are 0386–0390. Migration checks and
 server typecheck pass. The local database owner/lifetime batch initially has
 two loopback-listener EPERM failures and 14 passes; with loopback permission
 all 16 cases pass. A new exact-head CI and review gate remains required.
-
 
 ### Ordinary warm admission with external checkpoints
 
@@ -1440,7 +1435,6 @@ current Linux CI execution before merge. No new streaming writes or idle SQL
 are added; reconstruction is limited to warm admission with an external marker
 or an older local projection.
 
-
 ### Delivery read deadlines below the queue bound
 
 Four cases reproduce a live-delivery freeze when a permission or decoration
@@ -1459,7 +1453,6 @@ The workload comparison preserves the existing viewer-interest authorization
 call counts. These unit counts do not measure final hosted SQL or CPU savings,
 and do not complete the active-agent/viewer performance matrix.
 
-
 The late-error regression also fails before correction: a rejected read after
 socket disposal could create a new congestion timer. Closed deliveries now
 ignore that rejection before any recovery work starts. The final combined
@@ -1474,7 +1467,6 @@ every master SQL file and journal entry. The five snapshots are 0387–0391.
 Migration checks, server typecheck and all 13 warm-admission/configuration
 variants pass after integration. Current-head CI and review remain required;
 prior source checks are not carried forward as a new-head pass.
-
 
 ### Plugin recipient redaction and post-recovery application reads
 
@@ -1585,8 +1577,8 @@ Greptile 5/5; its external review is still queued. Qualification `8dc921f773`
 and transcripts `49a8783e9b` pass all checks, have exact-head Greptile 5/5 and
 no open feedback. These heads cannot substitute for the new integrated heads.
 
-At server `1ff7bb44f4`, job 122549307215 passes all 938 native-executor cases
-(65.497 seconds). Job 122549306469 passes the native recovery lane with 115
+At server `1ff7bb44f4`, job 122549307215 passes all 938 native-executor cases (65.497 seconds). Job 122549306469 passes
+the native recovery lane with 115
 passes and five container-only skips. The fresh preparation, claim-lock and
 101-owner cases pass in 63.664, 3.961 and 3.824 seconds. The encrypted restore
 session guard is included in that suite. At transcripts `49a8783e9b`, job
@@ -1647,7 +1639,6 @@ After integration, all 146 cases across 12 qualification support, report-lock
 and workflow suites pass, with E2E typecheck. These use local controlled faults,
 configuration subprocesses, filesystem packaging and inert process fixtures.
 
-
 ### Project receipt recovery review correction
 
 Server source `5de803c2cd` fixes recovery of a committed `create_project` result
@@ -1671,7 +1662,6 @@ was issued before the necessary server fix superseded that source. These are
 retained incomplete/failed attempts, not passing evidence. All new heads require
 fresh CI and review. No new hosted deployment, paid harness turn, active-agent
 comparison, or A/B upgrade qualification was run.
-
 
 ### Server slice merged; qualification retargeted to master
 
@@ -1699,7 +1689,6 @@ receipts; they do not establish production capacity or hosted active-agent and
 A/B upgrade acceptance. All previously retained failures and hosted limits still
 apply. The retargeted qualification head needs fresh CI and reviews.
 
-
 The first post-retarget local batch has four failures and 133 passes across
 12 files. All four are in the inherited report-lock test: master #17811 commits
 the exact already-approved output lock (`c7f230…b798`), while the fixture insists
@@ -1715,14 +1704,12 @@ both preservation suites and passes all 158 cases across 13 files. The earlier
 146-case receipt retains its own source and selection; these counts do not imply
 identical test inventories. E2E typecheck also passes after master integration.
 
-
 After the server squash merge and qualification retarget, the transcript slice
 again passes 50 focused server cases, 91 focused UI cases, both typechecks and
 token gates. Runner vendor preparation rebuilds the current master inputs before
 those tests. No new browser journey or hosted experiment is claimed. The old
 browser receipts remain attributed to their source; new-head CI and reviews are
 still required before the transcript slice can merge.
-
 
 ### Qualification slice merged; transcript slice retargeted to master
 

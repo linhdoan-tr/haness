@@ -1,5 +1,5 @@
-import type { Query, QueryClient, QueryKey } from "@tanstack/react-query";
-import { queryKeys } from "./queryKeys";
+import type {Query, QueryClient, QueryKey} from "@tanstack/react-query";
+import {queryKeys} from "./queryKeys";
 
 /**
  * Instance- and person-level reads that no company live event updates.
@@ -15,32 +15,32 @@ import { queryKeys } from "./queryKeys";
  * detect sign-out, reconnects and company changes, and keep the reconcile.
  */
 export const LIVE_EVENT_FREE_QUERY_KEYS: readonly QueryKey[] = [
-  queryKeys.instance.settings,
-  queryKeys.instance.generalSettings,
-  queryKeys.instance.experimentalSettings,
-  queryKeys.plugins.uiContributions,
-  ["workspace-preferences"],
-  ["sidebar-preferences"],
-  // A setup checklist's prompt token and URLs: created once per setup, never changed by an event
-  // (the checklist's progress has its own key and does reconcile).
-  ["agent-setup-progress-handoff"],
+    queryKeys.instance.settings,
+    queryKeys.instance.generalSettings,
+    queryKeys.instance.experimentalSettings,
+    queryKeys.plugins.uiContributions,
+    ["workspace-preferences"],
+    ["sidebar-preferences"],
+    // A setup checklist's prompt token and URLs: created once per setup, never changed by an event
+    // (the checklist's progress has its own key and does reconcile).
+    ["agent-setup-progress-handoff"],
 ];
 
 /** How long the reads above stay fresh. A window-focus refetch runs at most this often. */
 export const LIVE_EVENT_FREE_STALE_TIME_MS = 5 * 60_000;
 
 function startsWith(key: QueryKey, prefix: QueryKey) {
-  return prefix.length <= key.length && prefix.every((part, index) => part === key[index]);
+    return prefix.length <= key.length && prefix.every((part, index) => part === key[index]);
 }
 
 /** Whether a socket reconcile should refresh this query. */
 export function isLiveReconciledQuery(query: Pick<Query, "queryKey">) {
-  return !LIVE_EVENT_FREE_QUERY_KEYS.some((prefix) => startsWith(query.queryKey, prefix));
+    return !LIVE_EVENT_FREE_QUERY_KEYS.some((prefix) => startsWith(query.queryKey, prefix));
 }
 
 /** Gives the event-free reads a longer stale time, so tab focus does not refetch them each time. */
 export function applyLiveEventFreeQueryDefaults(client: QueryClient) {
-  for (const queryKey of LIVE_EVENT_FREE_QUERY_KEYS) {
-    client.setQueryDefaults(queryKey, { staleTime: LIVE_EVENT_FREE_STALE_TIME_MS });
-  }
+    for (const queryKey of LIVE_EVENT_FREE_QUERY_KEYS) {
+        client.setQueryDefaults(queryKey, {staleTime: LIVE_EVENT_FREE_STALE_TIME_MS});
+    }
 }

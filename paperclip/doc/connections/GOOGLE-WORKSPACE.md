@@ -9,8 +9,8 @@ does not offer Chat, Contacts/directory, or cross-service Search.
 The built-in connector is behind the default-off `enableGoogleWorkspaceConnector`
 experimental setting while Paperclip's Google app verification is pending. When
 the setting is off, the Apps page hides the built-in connector, and the server
-blocks its setup, discovery, and execution. Google apps from MCP aggregators
-(for example Composio Gmail, Google Calendar, and Google Drive) then appear in
+blocks its setup, discovery, and execution. Google apps from MCP aggregators (for example Composio Gmail, Google
+Calendar, and Google Drive) then appear in
 the catalog instead. Saved per-service Google connections stay visible and usable.
 Turn the setting on in **Settings → Experimental** to test the built-in connector.
 
@@ -59,19 +59,20 @@ robot-account method remains separate because it uses explicitly shared files,
 not the user's Google OAuth identity.
 
 Google made its hosted Workspace MCP servers generally available on
-2026-11-24. Its Workspace AI Tools Addendum
-(<https://workspace.google.com/terms/ai-tools>) requires a tool that is, or is
+2026-11-24. Its Workspace AI Tools Addendum (<https://workspace.google.com/terms/ai-tools>) requires a tool that is, or
+is
 driven by, an AI agent to use them instead of the REST APIs, and Google's MCP
 servers reject an OAuth client that is not marked "Use this client for an
-AI-powered agent" in the Google Console. The app endpoints remain separate. Paperclip namespaces actions by service and routes them
+AI-powered agent" in the Google Console. The app endpoints remain separate. Paperclip namespaces actions by service and
+routes them
 to a closed endpoint registry using the combined grant. It does not create child
 connections or send provider tokens through Paperclip ID.
 
 Each service has a tool transport, set in `GOOGLE_WORKSPACE_TOOL_TRANSPORT`
 (`packages/shared/src/google-workspace-connectors.ts`). `google_mcp` sends calls
 to Google's hosted MCP server for that service. `paperclip_rest` runs Paperclip's
-own tools over Google's REST APIs, in the server process
-(`server/src/google-workspace-rest-tools/`), with the same tool names, inputs
+own tools over Google's REST APIs, in the server process (`server/src/google-workspace-rest-tools/`), with the same tool
+names, inputs
 and results. Every service runs on `google_mcp` (since 2026-11-24; Gmail,
 Drive, Docs, Sheets, Slides and Calendar ran on `paperclip_rest` from
 2026-11-23 to 2026-11-24). `paperclip_rest` stays as the fallback. The
@@ -160,8 +161,8 @@ preview enrollment. Do not remove legacy enabled profiles while their grants are
 in use. This code change does not enable the broker profile or deploy any stack.
 
 The signed request and envelope authentication bind the exact selected request.
-Refresh binds the 14 scopes submitted for Google verification
-(`GOOGLE_WORKSPACE_SUBMITTED_SCOPES`), which the broker accepts as a subset of
+Refresh binds the 14 scopes submitted for Google verification (`GOOGLE_WORKSPACE_SUBMITTED_SCOPES`), which the broker
+accepts as a subset of
 its registry. The encrypted credential payload preserves Google's actual
 nonempty subset. An authorization request with any scope outside the 14 is
 rejected. Callback and refresh use one contract on both managed and
@@ -179,7 +180,7 @@ setup even when the broker advertises them, and reconnecting a saved connection
 on one of them is refused. Saved connections keep resolving their method,
 refreshing and running. Customer-owned OAuth methods for those services are
 unchanged.
-For the new `google/workspace.all` profile only, HKDF info is SHA-256(AAD) to
+For the new `google/workspace.all` profile only, HKDF info is SHA-256 (AAD) to
 remain below Node's 1024-byte limit. AES-GCM still authenticates the complete AAD;
 legacy envelope key derivation is unchanged.
 
@@ -240,17 +241,17 @@ Google makes Workspace MCP generally available.
 
 ## Service endpoints and legacy capability choices
 
-| App card | MCP endpoint | Capability choices |
-| --- | --- | --- |
-| Gmail | `https://gmailmcp.googleapis.com/mcp/v1` | Read only; read and create drafts |
-| Google Drive | `https://drivemcp.googleapis.com/mcp/v1` | Read only; read and create files |
-| Google Docs | `https://docsmcp.googleapis.com/mcp/v1` | Read only; read and edit |
-| Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` | Read only; read and edit; share selected sheets with the robot account |
-| Google Slides | `https://slidesmcp.googleapis.com/mcp/v1` | Read only; read and edit |
-| Google Calendar | `https://calendarmcp.googleapis.com/mcp/v1` | Read only; read and manage events |
-| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` | Read only; read and send messages |
-| Google People | `https://people.googleapis.com/mcp/v1` | Read contacts |
-| Google Workspace Search | `https://workspacemcp.googleapis.com/mcp/v1` | Search Workspace |
+| App card                | MCP endpoint                                 | Capability choices                                                     |
+|-------------------------|----------------------------------------------|------------------------------------------------------------------------|
+| Gmail                   | `https://gmailmcp.googleapis.com/mcp/v1`     | Read only; read and create drafts                                      |
+| Google Drive            | `https://drivemcp.googleapis.com/mcp/v1`     | Read only; read and create files                                       |
+| Google Docs             | `https://docsmcp.googleapis.com/mcp/v1`      | Read only; read and edit                                               |
+| Google Sheets           | `https://sheetsmcp.googleapis.com/mcp/v1`    | Read only; read and edit; share selected sheets with the robot account |
+| Google Slides           | `https://slidesmcp.googleapis.com/mcp/v1`    | Read only; read and edit                                               |
+| Google Calendar         | `https://calendarmcp.googleapis.com/mcp/v1`  | Read only; read and manage events                                      |
+| Google Chat             | `https://chatmcp.googleapis.com/mcp/v1`      | Read only; read and send messages                                      |
+| Google People           | `https://people.googleapis.com/mcp/v1`       | Read contacts                                                          |
+| Google Workspace Search | `https://workspacemcp.googleapis.com/mcp/v1` | Search Workspace                                                       |
 
 Legacy product setup exposes capability choices under Change. The combined
 Workspace setup has one capability and asks for service groups before Google
@@ -333,8 +334,8 @@ deletion and row removal. No caller transaction or row lock is held, and the
 broker call never runs inside a transaction. A managed Google sign-in that finishes
 during the call always writes a new version of the refresh token, so the new
 sign-in's token is never deleted, and a later removal sends that new token. A
-sign-in that returns no refresh token is refused before anything is written
-(`oauth_refresh_missing`), so it cannot reactivate the grant with the old
+sign-in that returns no refresh token is refused before anything is written (`oauth_refresh_missing`), so it cannot
+reactivate the grant with the old
 token. During a whole-
 connection removal a sign-in cannot complete after the teardown: the teardown
 deletes the connection's OAuth states, and the callback must consume its state
@@ -361,13 +362,13 @@ retry. If that write fails, the removal still succeeds and the failure is
 logged. The result is judged over the
 distinct tokens sent:
 
-| Outcomes | `result` | Message |
-| --- | --- | --- |
-| Every token `revoked` | `ended` | Access was ended at Google |
-| Any retryable code (`provider_revocation_failed`, `revocation_in_progress`, `broker_unavailable`, `broker_error`, `unexpected_error`) and the token was kept for a retry | `retrying` | Google has not confirmed yet; Paperclip keeps trying automatically. No link, no action. |
-| Any other code (`binding_not_known`, `provider_revocation_disabled`, `revocation_not_available`, `credential_unavailable`), or a retryable code whose token could not be kept | `not_ended` | Could not end access; link to https://myaccount.google.com/connections |
-| Only `other_connections_remain` | `other_connections_remain` | Other connections keep access |
-| At least one `revoked`, the rest `other_connections_remain` | `ended_unconfirmed` | Access was ended; check Google if more than one account was connected; link to the same page |
+| Outcomes                                                                                                                                                                      | `result`                   | Message                                                                                      |
+|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------|----------------------------------------------------------------------------------------------|
+| Every token `revoked`                                                                                                                                                         | `ended`                    | Access was ended at Google                                                                   |
+| Any retryable code (`provider_revocation_failed`, `revocation_in_progress`, `broker_unavailable`, `broker_error`, `unexpected_error`) and the token was kept for a retry      | `retrying`                 | Google has not confirmed yet; Paperclip keeps trying automatically. No link, no action.      |
+| Any other code (`binding_not_known`, `provider_revocation_disabled`, `revocation_not_available`, `credential_unavailable`), or a retryable code whose token could not be kept | `not_ended`                | Could not end access; link to https://myaccount.google.com/connections                       |
+| Only `other_connections_remain`                                                                                                                                               | `other_connections_remain` | Other connections keep access                                                                |
+| At least one `revoked`, the rest `other_connections_remain`                                                                                                                   | `ended_unconfirmed`        | Access was ended; check Google if more than one account was connected; link to the same page |
 
 ### Pending revocation (retry until Google answers)
 
@@ -429,17 +430,17 @@ so the app cannot report `ended` for it.
 
 Connections on a customer-owned Google OAuth client are removed locally only.
 
-| App | Read profile | Write profile |
-| --- | --- | --- |
-| Gmail | `gmail.read` | `gmail.draft` |
-| Drive | `drive.read` | `drive.write` |
-| Docs | `docs.read` | `docs.write` |
-| Sheets | `sheets.read` | `sheets.write` |
-| Slides | `slides.read` | `slides.write` |
-| Calendar | `calendar.read` | `calendar.write` |
-| Chat | `chat.read` | `chat.write` |
-| People | `people.read` | — |
-| Workspace Search | `workspace-search.read` | — |
+| App              | Read profile            | Write profile    |
+|------------------|-------------------------|------------------|
+| Gmail            | `gmail.read`            | `gmail.draft`    |
+| Drive            | `drive.read`            | `drive.write`    |
+| Docs             | `docs.read`             | `docs.write`     |
+| Sheets           | `sheets.read`           | `sheets.write`   |
+| Slides           | `slides.read`           | `slides.write`   |
+| Calendar         | `calendar.read`         | `calendar.write` |
+| Chat             | `chat.read`             | `chat.write`     |
+| People           | `people.read`           | —                |
+| Workspace Search | `workspace-search.read` | —                |
 
 Every new signed request includes a profile. The Cloud broker rejects a request
 whose provider, profile, or exact scope set does not match its closed registry.

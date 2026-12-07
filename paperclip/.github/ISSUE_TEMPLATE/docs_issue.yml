@@ -1,6 +1,6 @@
 name: Documentation issue
 description: Report incorrect, missing, or unclear documentation
-labels: [documentation]
+labels: [ documentation ]
 body:
   - type: markdown
     attributes:

@@ -6,37 +6,74 @@
       "kind": "event",
       "event_type": "item.started",
       "item_id": "item_local_runner_command",
-      "payload": { "kind": "command", "text": "pnpm test --filter fake" }
+      "payload": {
+        "kind": "command",
+        "text": "pnpm test --filter fake"
+      }
     },
-    { "kind": "delay", "milliseconds": 15 },
-    { "kind": "log", "stream": "stdout", "text": "prepare workspace" },
-    { "kind": "log", "stream": "stdout", "text": "load scripted driver" },
-    { "kind": "log", "stream": "stdout", "text": "run deterministic check" },
-    { "kind": "log", "stream": "stdout", "text": "write fixture output" },
-    { "kind": "log", "stream": "stdout", "text": "verification passed" },
+    {
+      "kind": "delay",
+      "milliseconds": 15
+    },
+    {
+      "kind": "log",
+      "stream": "stdout",
+      "text": "prepare workspace"
+    },
+    {
+      "kind": "log",
+      "stream": "stdout",
+      "text": "load scripted driver"
+    },
+    {
+      "kind": "log",
+      "stream": "stdout",
+      "text": "run deterministic check"
+    },
+    {
+      "kind": "log",
+      "stream": "stdout",
+      "text": "write fixture output"
+    },
+    {
+      "kind": "log",
+      "stream": "stdout",
+      "text": "verification passed"
+    },
     {
       "kind": "event",
       "event_type": "item.delta",
       "item_id": "item_local_runner_command",
-      "payload": { "text": "Fake driver output is live. " }
+      "payload": {
+        "text": "Fake driver output is live. "
+      }
     },
     {
       "kind": "event",
       "event_type": "item.completed",
       "item_id": "item_local_runner_command",
-      "payload": { "kind": "command", "text": "Fake driver check passed." }
+      "payload": {
+        "kind": "command",
+        "text": "Fake driver check passed."
+      }
     },
     {
       "kind": "event",
       "event_type": "item.started",
       "item_id": "item_local_runner_file",
-      "payload": { "kind": "file_change", "text": "local-runner-output.json" }
+      "payload": {
+        "kind": "file_change",
+        "text": "local-runner-output.json"
+      }
     },
     {
       "kind": "event",
       "event_type": "item.completed",
       "item_id": "item_local_runner_file",
-      "payload": { "kind": "file_change", "text": "Wrote local-runner-output.json" }
+      "payload": {
+        "kind": "file_change",
+        "text": "Wrote local-runner-output.json"
+      }
     },
     {
       "kind": "result",
@@ -51,18 +88,32 @@
             {
               "criterionId": "local-runner",
               "status": "satisfied",
-              "evidenceRefs": ["event:item_local_runner_command"]
+              "evidenceRefs": [
+                "event:item_local_runner_command"
+              ]
             }
           ],
           "remainingWork": []
         },
-        "evidence": [{ "kind": "event", "ref": "item_local_runner_command" }],
+        "evidence": [
+          {
+            "kind": "event",
+            "ref": "item_local_runner_command"
+          }
+        ],
         "verification": [
-          { "commandOrCheck": "fake driver conformance", "status": "passed" }
+          {
+            "commandOrCheck": "fake driver conformance",
+            "status": "passed"
+          }
         ],
         "attentionRequests": [],
         "artifacts": [
-          { "kind": "fixture", "ref": "local-runner-output.json", "title": "Live trace" }
+          {
+            "kind": "fixture",
+            "ref": "local-runner-output.json",
+            "title": "Live trace"
+          }
         ]
       }
     },
@@ -74,7 +125,9 @@
     {
       "kind": "event",
       "event_type": "session.closed",
-      "payload": { "reason": "script_complete" }
+      "payload": {
+        "reason": "script_complete"
+      }
     },
     {
       "kind": "terminal",
@@ -85,6 +138,9 @@
         "reportedWorkDisposition": "done"
       }
     },
-    { "kind": "exit", "code": 0 }
+    {
+      "kind": "exit",
+      "code": 0
+    }
   ]
 }

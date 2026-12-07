@@ -1,11 +1,11 @@
 import {
-  connectionMethodAcceptsCustomerOAuthClient,
-  connectionMethodRequiresConfiguration,
-  connectionMethodSupportsAutomaticOAuth,
-  getAvailableConnectionMethods,
-  getRecommendedConnectionMethod,
+    connectionMethodAcceptsCustomerOAuthClient,
+    connectionMethodRequiresConfiguration,
+    connectionMethodSupportsAutomaticOAuth,
+    getAvailableConnectionMethods,
+    getRecommendedConnectionMethod,
 } from "./app-definitions.js";
-import type { AppDefinition, ConnectionMethodDef } from "./types/app-definition.js";
+import type {AppDefinition, ConnectionMethodDef} from "./types/app-definition.js";
 
 /**
  * The four states every connect screen lands in (PAP-659, "one shell, four
@@ -31,32 +31,32 @@ export type ConnectionSetupState = "instant" | "authorize" | "paste" | "register
  * not count: its placeholders are the operator's to fill, which is a paste.
  */
 function hasResolvedEndpoint(method: ConnectionMethodDef): boolean {
-  if (method.transport !== "mcp_remote") return true;
-  if (method.defaults?.serverUrlTemplate) return false;
-  return Boolean(method.defaults?.serverUrl);
+    if (method.transport !== "mcp_remote") return true;
+    if (method.defaults?.serverUrlTemplate) return false;
+    return Boolean(method.defaults?.serverUrl);
 }
 
 export function connectionSetupStateForMethod(
-  method: ConnectionMethodDef | null | undefined,
+    method: ConnectionMethodDef | null | undefined,
 ): ConnectionSetupState | null {
-  if (!method) return null;
-  if (method.auth === "oauth") {
-    // An AI subscription signs in through the adapter's own device/OAuth flow.
-    // No client is ever registered, so `register` would be a false detour.
-    if (method.transport === "runtime_auth") return "authorize";
-    if (connectionMethodSupportsAutomaticOAuth(method)) return "authorize";
-    // A customer-owned client is only a *register* state when the provider
-    // offers nothing better. Live discovery can still overrule the catalog at
-    // connect time, which is why the flow re-resolves rather than trusting this.
-    if (connectionMethodAcceptsCustomerOAuthClient(method)) return "register";
-    return "authorize";
-  }
-  if (method.auth === "none") {
-    return connectionMethodRequiresConfiguration(method) || !hasResolvedEndpoint(method)
-      ? "paste"
-      : "instant";
-  }
-  return "paste";
+    if (!method) return null;
+    if (method.auth === "oauth") {
+        // An AI subscription signs in through the adapter's own device/OAuth flow.
+        // No client is ever registered, so `register` would be a false detour.
+        if (method.transport === "runtime_auth") return "authorize";
+        if (connectionMethodSupportsAutomaticOAuth(method)) return "authorize";
+        // A customer-owned client is only a *register* state when the provider
+        // offers nothing better. Live discovery can still overrule the catalog at
+        // connect time, which is why the flow re-resolves rather than trusting this.
+        if (connectionMethodAcceptsCustomerOAuthClient(method)) return "register";
+        return "authorize";
+    }
+    if (method.auth === "none") {
+        return connectionMethodRequiresConfiguration(method) || !hasResolvedEndpoint(method)
+            ? "paste"
+            : "instant";
+    }
+    return "paste";
 }
 
 /**
@@ -69,23 +69,23 @@ export function connectionSetupStateForMethod(
  * a blank connectors page.
  */
 function defaultToolMethod(
-  app: AppDefinition | null | undefined,
-  methodKey?: string | null,
+    app: AppDefinition | null | undefined,
+    methodKey?: string | null,
 ): ConnectionMethodDef | null {
-  if (!app || !Array.isArray(app.methods)) return null;
-  const methods = getAvailableConnectionMethods(app).filter(
-    (method) => (method.purpose ?? "tool") !== "channel",
-  );
-  return methodKey
-    ? methods.find((candidate) => candidate.key === methodKey) ?? null
-    : getRecommendedConnectionMethod(methods);
+    if (!app || !Array.isArray(app.methods)) return null;
+    const methods = getAvailableConnectionMethods(app).filter(
+        (method) => (method.purpose ?? "tool") !== "channel",
+    );
+    return methodKey
+        ? methods.find((candidate) => candidate.key === methodKey) ?? null
+        : getRecommendedConnectionMethod(methods);
 }
 
 export function connectionSetupStateForApp(
-  app: AppDefinition | null | undefined,
-  methodKey?: string | null,
+    app: AppDefinition | null | undefined,
+    methodKey?: string | null,
 ): ConnectionSetupState | null {
-  return connectionSetupStateForMethod(defaultToolMethod(app, methodKey));
+    return connectionSetupStateForMethod(defaultToolMethod(app, methodKey));
 }
 
 /**
@@ -97,16 +97,16 @@ export function connectionSetupStateForApp(
  * lands on one screen with one field, which the verb does not need to restate.
  */
 export function connectionSetupVerbForMethod(
-  method: ConnectionMethodDef | null | undefined,
+    method: ConnectionMethodDef | null | undefined,
 ): "Connect" | "Add key" {
-  if (!method) return "Connect";
-  const wantsSecret = (method.credentialFields?.length ?? 0) > 0;
-  return connectionSetupStateForMethod(method) === "paste" && wantsSecret ? "Add key" : "Connect";
+    if (!method) return "Connect";
+    const wantsSecret = (method.credentialFields?.length ?? 0) > 0;
+    return connectionSetupStateForMethod(method) === "paste" && wantsSecret ? "Add key" : "Connect";
 }
 
 export function connectionSetupVerbForApp(
-  app: AppDefinition | null | undefined,
-  methodKey?: string | null,
+    app: AppDefinition | null | undefined,
+    methodKey?: string | null,
 ): "Connect" | "Add key" {
-  return connectionSetupVerbForMethod(defaultToolMethod(app, methodKey));
+    return connectionSetupVerbForMethod(defaultToolMethod(app, methodKey));
 }

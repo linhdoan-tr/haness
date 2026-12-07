@@ -1,1 +1,1 @@
-export { printKimiStreamEvent } from "./format-event.js";
+export {printKimiStreamEvent} from "./format-event.js";

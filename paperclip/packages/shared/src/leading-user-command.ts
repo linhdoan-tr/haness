@@ -16,9 +16,9 @@
  * not), so this never accepts a command boundary the server would not.
  */
 export interface LeadingUserCommand<Name extends string = string> {
-  command: Name;
-  /** The rest of the message, trimmed. Empty when only the command was sent. */
-  argument: string;
+    command: Name;
+    /** The rest of the message, trimmed. Empty when only the command was sent. */
+    argument: string;
 }
 
 const WHITESPACE = "\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
@@ -26,12 +26,12 @@ const LEADING = new RegExp(`^[${WHITESPACE}]*\\/([a-z]+)(?=[${WHITESPACE}]|$)`);
 const TRIM = new RegExp(`^[${WHITESPACE}]+|[${WHITESPACE}]+$`, "g");
 
 export function parseLeadingUserCommand<Name extends string>(
-  userAuthoredText: string,
-  allowlist: readonly Name[],
+    userAuthoredText: string,
+    allowlist: readonly Name[],
 ): LeadingUserCommand<Name> | null {
-  const match = LEADING.exec(userAuthoredText);
-  if (!match || !(allowlist as readonly string[]).includes(match[1]!)) return null;
-  return { command: match[1] as Name, argument: userAuthoredText.slice(match[0].length).replace(TRIM, "") };
+    const match = LEADING.exec(userAuthoredText);
+    if (!match || !(allowlist as readonly string[]).includes(match[1]!)) return null;
+    return {command: match[1] as Name, argument: userAuthoredText.slice(match[0].length).replace(TRIM, "")};
 }
 
 /**
@@ -43,14 +43,14 @@ export const SWARM_REQUEST_MAX_CHARS = 16_000;
 
 /** A Google Antigravity agent: the only kind of agent that runs a /swarm. */
 export function isAntigravityAgent(agent: { adapterType: string; adapterConfig: unknown } | null | undefined): boolean {
-  const config = agent?.adapterConfig !== null && typeof agent?.adapterConfig === "object" && !Array.isArray(agent.adapterConfig)
-    ? agent.adapterConfig as Record<string, unknown> : {};
-  return agent?.adapterType === "paperclip_runner" && config.provider === "acpx" && config.acpxAgent === "antigravity";
+    const config = agent?.adapterConfig !== null && typeof agent?.adapterConfig === "object" && !Array.isArray(agent.adapterConfig)
+        ? agent.adapterConfig as Record<string, unknown> : {};
+    return agent?.adapterType === "paperclip_runner" && config.provider === "acpx" && config.acpxAgent === "antigravity";
 }
 
 /** Helpers change files, so only a standard task runs a swarm (an allow-list; Plan, Ask and others never do). */
 export function antigravitySwarmWorkModeAllows(workMode: string | null | undefined): boolean {
-  return workMode === "standard";
+    return workMode === "standard";
 }
 
 /**
@@ -60,9 +60,9 @@ export function antigravitySwarmWorkModeAllows(workMode: string | null | undefin
  * (and more, such as a remote environment) on send.
  */
 export function antigravitySwarmAvailable(
-  agent: { adapterType: string; adapterConfig: unknown } | null | undefined,
-  experimental: { enableAntigravitySwarm?: boolean } | null | undefined,
-  workMode: string | null | undefined,
+    agent: { adapterType: string; adapterConfig: unknown } | null | undefined,
+    experimental: { enableAntigravitySwarm?: boolean } | null | undefined,
+    workMode: string | null | undefined,
 ): boolean {
-  return experimental?.enableAntigravitySwarm === true && isAntigravityAgent(agent) && antigravitySwarmWorkModeAllows(workMode);
+    return experimental?.enableAntigravitySwarm === true && isAntigravityAgent(agent) && antigravitySwarmWorkModeAllows(workMode);
 }

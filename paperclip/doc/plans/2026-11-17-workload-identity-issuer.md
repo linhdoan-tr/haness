@@ -25,13 +25,13 @@ schema migration that ships with the release and creates an empty table.
 
 ## Existing keys, and why none can be reused
 
-| Key | Where | Algorithm | Why not |
-|---|---|---|---|
-| Agent identity keys | `agent_identity_keys`, [agent-identity.ts](../../server/src/services/agent-identity.ts) | Ed25519, one per agent | AWS accepts only RS256/384/512 and ES256/384/512, not Ed25519. **The private key is also handed to the agent's run** (that's why the run-output redactor exists), so an agent could mint AWS access itself and skip gateway policy. Disqualifying. |
-| Agent run JWTs | [agent-auth-jwt.ts](../../server/src/agent-auth-jwt.ts) | HS256, derived from `PAPERCLIP_AGENT_JWT_SECRET` | Symmetric: publishing the verification key would publish the ability to sign. |
-| Machine sign-in keys (MCP client credentials) | vault, per connection, `generateClientKeyPair` | RS256 / ES256 | Right algorithm, wrong purpose: each authenticates one connection to one provider's token endpoint. Using one key for two purposes invites token confusion. **The code is reusable**: key generation, JWK export, key IDs. |
-| Cloud runtime identity, Cloud connector keys | Cloud Harness | Ed25519 | Held by Paperclip Cloud, not the instance, and absent on self-hosted. |
-| Vault master key | `PAPERCLIP_SECRETS_MASTER_KEY` or key file | 32-byte symmetric | Not publishable. **It is the root that protects the new key.** Cloud already keeps it stable per stack across release rolls. |
+| Key                                           | Where                                                                                   | Algorithm                                        | Why not                                                                                                                                                                                                                                            |
+|-----------------------------------------------|-----------------------------------------------------------------------------------------|--------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Agent identity keys                           | `agent_identity_keys`, [agent-identity.ts](../../server/src/services/agent-identity.ts) | Ed25519, one per agent                           | AWS accepts only RS256/384/512 and ES256/384/512, not Ed25519. **The private key is also handed to the agent's run** (that's why the run-output redactor exists), so an agent could mint AWS access itself and skip gateway policy. Disqualifying. |
+| Agent run JWTs                                | [agent-auth-jwt.ts](../../server/src/agent-auth-jwt.ts)                                 | HS256, derived from `PAPERCLIP_AGENT_JWT_SECRET` | Symmetric: publishing the verification key would publish the ability to sign.                                                                                                                                                                      |
+| Machine sign-in keys (MCP client credentials) | vault, per connection, `generateClientKeyPair`                                          | RS256 / ES256                                    | Right algorithm, wrong purpose: each authenticates one connection to one provider's token endpoint. Using one key for two purposes invites token confusion. **The code is reusable**: key generation, JWK export, key IDs.                         |
+| Cloud runtime identity, Cloud connector keys  | Cloud Harness                                                                           | Ed25519                                          | Held by Paperclip Cloud, not the instance, and absent on self-hosted.                                                                                                                                                                              |
+| Vault master key                              | `PAPERCLIP_SECRETS_MASTER_KEY` or key file                                              | 32-byte symmetric                                | Not publishable. **It is the root that protects the new key.** Cloud already keeps it stable per stack across release rolls.                                                                                                                       |
 
 ## Design
 
@@ -67,8 +67,8 @@ every customer trust, so it has to be decided before the first release.
   `next` key per company. A `retiring` key stays published for 24 hours after
   it stops signing. This is computed when keys are read, so no background job
   is needed.
-- **Lazy creation.** The first time a connection in the company needs a token
-  (in practice, at AWS role setup), the server creates the key with
+- **Lazy creation.** The first time a connection in the company needs a token (in practice, at AWS role setup), the
+  server creates the key with
   insert-on-conflict-do-nothing, then reads it back. Two processes racing end
   up with the same key. Companies that never use federation never get a key.
 - **No backfill and no script.** A new release only adds the empty table.
@@ -77,10 +77,10 @@ every customer trust, so it has to be decided before the first release.
 
 ### 3. Public endpoints
 
-| Route | Returns |
-|---|---|
+| Route                                                             | Returns                                                                                                                                                                       |
+|-------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `GET /oidc/companies/:companyId/.well-known/openid-configuration` | `issuer`, `jwks_uri`, `id_token_signing_alg_values_supported: ["ES256"]`, `response_types_supported: ["id_token"]`, `subject_types_supported: ["public"]`, `claims_supported` |
-| `GET /oidc/companies/:companyId/jwks.json` | Public keys with status `active` or `next` |
+| `GET /oidc/companies/:companyId/jwks.json`                        | Public keys with status `active` or `next`                                                                                                                                    |
 
 - Both routes are unauthenticated, because AWS must fetch them anonymously.
 - Both return **404 until the company has a key**, so they reveal nothing
@@ -177,13 +177,13 @@ Each needs its own check before we claim support.
 3. Routes: discovery and JWKS (public), plus admin rotate actions (board
    only, written to the activity log).
 4. Red/green tests:
-   - 404 before a key exists.
-   - Racing lazy creation produces one key.
-   - The JWKS has no private parameters.
-   - A token verifies against the published key.
-   - Signing is refused when the origin doesn't match.
-   - Rotation publishes two keys, then one.
-   - No token appears in audit records or logs.
+    - 404 before a key exists.
+    - Racing lazy creation produces one key.
+    - The JWKS has no private parameters.
+    - A token verifies against the published key.
+    - Signing is refused when the origin doesn't match.
+    - Rotation publishes two keys, then one.
+    - No token appears in audit records or logs.
 5. Real proof: from a staging instance, AWS
    `AssumeRoleWithWebIdentity` succeeds for a role that trusts the company
    issuer and connection subject. It fails for a different connection's

@@ -51,10 +51,10 @@ reads per version and nine alternating pairs of 100 sequential reads each.
 CPU measures the Node process; it excludes PostgreSQL process CPU. It includes
 SQL construction, driver work, row decoding and the rest of the service.
 
-| Median per complete service read | Baseline | Treatment | Reduction |
-| --- | ---: | ---: | ---: |
-| Process CPU | 1.00336 ms | 0.75908 ms | 24.35% |
-| Wall time | 2.87089 ms | 2.38731 ms | 16.84% |
+| Median per complete service read |   Baseline |  Treatment | Reduction |
+|----------------------------------|-----------:|-----------:|----------:|
+| Process CPU                      | 1.00336 ms | 0.75908 ms |    24.35% |
+| Wall time                        | 2.87089 ms | 2.38731 ms |    16.84% |
 
 Main-selector compilations per ten warm service reads: **10 → 0**. All service
 results, generated SQL, bound parameters and query counts matched. Connection
@@ -64,16 +64,16 @@ Each sample below totals 100 service reads; odd pairs run baseline first and eve
 pairs run treatment first. No samples were discarded.
 
 | Pair | Baseline CPU ms | Treatment CPU ms | Baseline wall ms | Treatment wall ms |
-| --- | ---: | ---: | ---: | ---: |
-| 1 | 109.301 | 82.314 | 301.860 | 326.252 |
-| 2 | 110.681 | 98.892 | 310.177 | 248.191 |
-| 3 | 102.627 | 94.743 | 314.427 | 317.478 |
-| 4 | 98.198 | 78.979 | 287.089 | 323.037 |
-| 5 | 100.336 | 75.908 | 288.454 | 232.344 |
-| 6 | 91.043 | 63.248 | 247.297 | 238.731 |
-| 7 | 72.471 | 59.875 | 223.578 | 206.735 |
-| 8 | 93.542 | 54.337 | 252.195 | 219.263 |
-| 9 | 119.050 | 65.356 | 265.733 | 220.582 |
+|------|----------------:|-----------------:|-----------------:|------------------:|
+| 1    |         109.301 |           82.314 |          301.860 |           326.252 |
+| 2    |         110.681 |           98.892 |          310.177 |           248.191 |
+| 3    |         102.627 |           94.743 |          314.427 |           317.478 |
+| 4    |          98.198 |           78.979 |          287.089 |           323.037 |
+| 5    |         100.336 |           75.908 |          288.454 |           232.344 |
+| 6    |          91.043 |           63.248 |          247.297 |           238.731 |
+| 7    |          72.471 |           59.875 |          223.578 |           206.735 |
+| 8    |          93.542 |           54.337 |          252.195 |           219.263 |
+| 9    |         119.050 |           65.356 |          265.733 |           220.582 |
 
 The smallest and largest CPU samples per read were
 0.72471–1.19050 ms for baseline and

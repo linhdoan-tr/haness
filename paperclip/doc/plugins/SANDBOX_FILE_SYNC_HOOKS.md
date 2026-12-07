@@ -68,8 +68,8 @@ interface PluginEnvironmentSyncResult {
 }
 ```
 
-For `onEnvironmentSyncIn`, `sourcePath` is a **host** path and `targetPath` a
-**sandbox** path. For `onEnvironmentSyncOut` the direction is reversed. All
+For `onEnvironmentSyncIn`, `sourcePath` is a **host** path and `targetPath` a **sandbox** path. For
+`onEnvironmentSyncOut` the direction is reversed. All
 sandbox paths are POSIX. Return per-operation `filesTransferred` /
 `bytesTransferred` for observability.
 
@@ -119,11 +119,11 @@ floor, so opting in never weakens integrity and never over-promises.
   onto `targetPath`, so an interrupted transfer never leaves a truncated file at
   `targetPath`. This mirrors the fallback, which stages to
   `<path>.paperclip-upload` and then `mv -f`.
-  - The temp file MUST live in the **same directory (same filesystem)** as
-    `targetPath`. A cross-device rename degrades to copy-then-unlink and
-    reintroduces the truncation window it is meant to close.
-  - Reserve the `.paperclip-upload*` scratch names: a provider-chosen temp must
-    not collide with the fallback scratch name or with a real target.
+    - The temp file MUST live in the **same directory (same filesystem)** as
+      `targetPath`. A cross-device rename degrades to copy-then-unlink and
+      reintroduces the truncation window it is meant to close.
+    - Reserve the `.paperclip-upload*` scratch names: a provider-chosen temp must
+      not collide with the fallback scratch name or with a real target.
 
 - **Directory mappings and the sync as a whole are NOT atomic / NOT
   transactional.** A directory transfer is destroy-then-replace: a crash

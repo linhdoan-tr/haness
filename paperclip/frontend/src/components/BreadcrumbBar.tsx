@@ -1,5 +1,5 @@
 import { Link } from "@/lib/router";
-import { Menu, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { Menu, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
 import { useBreadcrumbs } from "../context/BreadcrumbContext";
 import { useSidebar } from "../context/SidebarContext";
 import { useCompany } from "../context/CompanyContext";
@@ -61,10 +61,11 @@ function GlobalToolbar({
   );
 }
 
-export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle = taskDetailLayout, toolbarAction }: {
+export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle = taskDetailLayout, toolbarAction, hasIconRail = false }: {
   taskDetailLayout?: boolean;
   showPropertiesToggle?: boolean;
   toolbarAction?: ReactNode;
+  hasIconRail?: boolean;
 }) {
   const coordinatorEnabled = useCoordinatorPresentation();
   const {
@@ -73,7 +74,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
     breadcrumbPanelControl,
     mobileToolbar,
   } = useBreadcrumbs();
-  const { toggleSidebar, isMobile } = useSidebar();
+  const { toggleSidebar, sidebarOpen, isMobile } = useSidebar();
   const { panelVisible, togglePanelVisible } = usePanel();
   const { selectedCompanyId, selectedCompany } = useCompany();
   const taskPanelOpen = breadcrumbPanelControl?.open ?? panelVisible;
@@ -115,25 +116,28 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
     );
   }
 
-  if (breadcrumbs.length === 0) {
-    return (
-      <div className="h-(--sz-60px) shrink-0 flex items-center justify-end border-b border-border px-4 md:px-6">
-        {globalToolbarSlots}
-      </div>
-    );
-  }
-
-  const menuButton = isMobile && (
+  const menuButton = (isMobile || (!sidebarOpen && !hasIconRail)) && (
     <Button
       variant="ghost"
       size="icon-sm"
       className="mr-2 shrink-0"
       onClick={toggleSidebar}
-      aria-label="Open sidebar"
+      aria-label={isMobile ? "Open sidebar" : "Expand sidebar"}
+      title={isMobile ? "Open sidebar" : "Expand sidebar"}
+      aria-expanded={sidebarOpen}
     >
-      <Menu className="h-5 w-5" />
+      {isMobile ? <Menu className="h-5 w-5" /> : <PanelLeftOpen className="h-4 w-4" />}
     </Button>
   );
+
+  if (breadcrumbs.length === 0) {
+    return (
+      <div className="h-(--sz-60px) shrink-0 flex items-center justify-between border-b border-border px-4">
+        {menuButton}
+        {globalToolbarSlots}
+      </div>
+    );
+  }
 
   const currentCrumb = breadcrumbs[breadcrumbs.length - 1];
   const isTaskTrail = Boolean(currentCrumb.identifier);
@@ -201,7 +205,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
                           className={cn(
                             "flex min-w-0 items-baseline gap-1.5",
                             isTask && "flex-1",
-                            i === 0 && !isTask && "font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground",
+                            i === 0 && !isTask && "font-medium text-muted-foreground hover:text-foreground",
                           )}
                         >
                           {crumb.leading && (
@@ -216,7 +220,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
                           title={crumb.label} aria-label={accessibleLabel}
                           className={cn(
                             "min-w-0 truncate",
-                            i === 0 && !isTask && "font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground",
+                            i === 0 && !isTask && "font-medium text-muted-foreground hover:text-foreground",
                           )}
                         >
                           {label}
@@ -238,13 +242,13 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
   // Other single-crumb pages keep their existing page-title presentation.
   if (breadcrumbs.length === 1 && !taskDetailLayout) {
     return (
-      <div className="h-(--sz-60px) shrink-0 flex items-center border-b border-border px-4 md:px-6">
+      <div className="h-(--sz-60px) shrink-0 flex items-center border-b border-border px-4">
         {menuButton}
         <div className="min-w-0 overflow-hidden flex-1">
           {breadcrumbs[0].control ? (
-            <h1 className="min-w-0 text-sm font-semibold uppercase tracking-wider">{breadcrumbs[0].control}</h1>
+            <h1 className="min-w-0 text-sm font-medium">{breadcrumbs[0].control}</h1>
           ) : breadcrumbs[0].leading || breadcrumbs[0].identifier ? (
-            <h1 className="flex items-baseline gap-1.5 text-sm font-semibold uppercase tracking-wider">
+            <h1 className="flex items-baseline gap-1.5 text-sm font-medium">
               {breadcrumbs[0].leading && (
                 <span className="flex shrink-0 items-center self-center">{breadcrumbs[0].leading}</span>
               )}
@@ -252,7 +256,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
               <span className="truncate" title={breadcrumbs[0].label}>{isTaskTrail ? taskTitleLabel(breadcrumbs[0].label) : breadcrumbs[0].label}</span>
             </h1>
           ) : (
-            <h1 className="text-sm font-semibold uppercase tracking-wider truncate">
+            <h1 className="text-sm font-medium truncate">
               {breadcrumbs[0].label}
             </h1>
           )}
@@ -271,7 +275,7 @@ export function BreadcrumbBar({ taskDetailLayout = false, showPropertiesToggle =
     <div
       className={cn(
         "relative h-(--sz-60px) shrink-0 flex items-center border-b border-border",
-        "px-4 md:px-6",
+        "px-4",
       )}
     >
       {menuButton}

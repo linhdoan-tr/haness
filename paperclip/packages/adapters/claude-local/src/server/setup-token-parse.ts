@@ -25,11 +25,11 @@
 // error. Both parsers are pure functions.
 
 export interface SetupTokenPrompt {
-  // The validated authorization URL, exactly as the terminal emitted it.
-  url: string;
-  // The canonical browser-code prompt. The parser returns the constant
-  // {@link SETUP_TOKEN_PROMPT}, so the output is never a caller-controlled value.
-  prompt: string;
+    // The validated authorization URL, exactly as the terminal emitted it.
+    url: string;
+    // The canonical browser-code prompt. The parser returns the constant
+    // {@link SETUP_TOKEN_PROMPT}, so the output is never a caller-controlled value.
+    prompt: string;
 }
 
 // The canonical browser-code prompt text. The Claude login UI prints this line
@@ -43,8 +43,8 @@ export const SETUP_TOKEN_PROMPT = "Paste code here if prompted";
 // paths. `claude` 2.1.19 emits the first URL; `claude` 2.1.205 and 2.1.226 emit
 // the second URL.
 export const SETUP_TOKEN_AUTH_URLS = [
-  "https://claude.ai/oauth/authorize",
-  "https://claude.com/cai/oauth/authorize",
+    "https://claude.ai/oauth/authorize",
+    "https://claude.com/cai/oauth/authorize",
 ] as const;
 
 // The lowercase host prefix of each accepted authorization URL. The parser
@@ -53,8 +53,8 @@ export const SETUP_TOKEN_AUTH_URLS = [
 // punycode host, and an explicit default `:443` port, because none of them start
 // with the exact lowercase `https://<host>/` prefix.
 const SETUP_TOKEN_AUTH_URL_PREFIXES = [
-  "https://claude.ai/",
-  "https://claude.com/",
+    "https://claude.ai/",
+    "https://claude.com/",
 ] as const;
 
 // The one accepted `redirect_uri` value. The parser parses the decoded
@@ -68,14 +68,14 @@ export const SETUP_TOKEN_REDIRECT_URI = "https://platform.claude.com/oauth/code/
 // one time with a valid decoded value. It rejects a missing key, a duplicate
 // key, and an invalid value.
 export const SETUP_TOKEN_URL_QUERY_KEYS = [
-  "client_id",
-  "code",
-  "code_challenge",
-  "code_challenge_method",
-  "redirect_uri",
-  "response_type",
-  "scope",
-  "state",
+    "client_id",
+    "code",
+    "code_challenge",
+    "code_challenge_method",
+    "redirect_uri",
+    "response_type",
+    "scope",
+    "state",
 ] as const;
 
 // The set form of the required query keys. The parser uses it to sort a key into
@@ -160,7 +160,7 @@ const CSI_HORIZONTAL_MOVE_RE = /\x1b\[[0-9;]*[GC]/g;
 // Terminator (ESC `\`) or the BEL byte.
 // eslint-disable-next-line no-control-regex
 const OSC8_HYPERLINK_RE =
-  /\x1b\]8;[^;\x1b\x07]*;([^\x1b\x07]*)(?:\x1b\\|\x07)[\s\S]*?\x1b\]8;[^;\x1b\x07]*;(?:\x1b\\|\x07)/g;
+    /\x1b\]8;[^;\x1b\x07]*;([^\x1b\x07]*)(?:\x1b\\|\x07)[\s\S]*?\x1b\]8;[^;\x1b\x07]*;(?:\x1b\\|\x07)/g;
 
 // Any remaining OSC sequence. A partial output chunk can hold an OSC 8 open
 // sequence without its close sequence. The parser removes each leftover OSC
@@ -209,8 +209,8 @@ const MAX_URL_LINES = 16;
 // The result of a URL search: the validated URL and the index of the physical
 // line that holds the last fragment of the URL.
 interface SetupTokenUrlMatch {
-  url: string;
-  endLine: number;
+    url: string;
+    endLine: number;
 }
 
 /**
@@ -223,22 +223,22 @@ interface SetupTokenUrlMatch {
  * the input; the URL and the prompt still pass the shape validation below.
  */
 function stripTerminalControls(text: string): string {
-  return text
-    .replace(OSC8_HYPERLINK_RE, "$1")
-    .replace(OSC_ANY_RE, "")
-    .replace(CSI_HORIZONTAL_MOVE_RE, " ")
-    .replace(ANSI_CSI_RE, "");
+    return text
+        .replace(OSC8_HYPERLINK_RE, "$1")
+        .replace(OSC_ANY_RE, "")
+        .replace(CSI_HORIZONTAL_MOVE_RE, " ")
+        .replace(ANSI_CSI_RE, "");
 }
 
 /** The CLI waits for another Enter after rejecting a code instead of exiting. */
 export function hasSetupTokenOAuthError(text: string): boolean {
-  return /OAuth\s+error\s*:/.test(stripTerminalControls(text));
+    return /OAuth\s+error\s*:/.test(stripTerminalControls(text));
 }
 
 export function hasSetupTokenPromptLine(text: string): boolean {
-  return stripTerminalControls(text)
-    .split("\n")
-    .some((line) => PROMPT_LINE_RE.test(line.trim()));
+    return stripTerminalControls(text)
+        .split("\n")
+        .some((line) => PROMPT_LINE_RE.test(line.trim()));
 }
 
 /**
@@ -248,10 +248,10 @@ export function hasSetupTokenPromptLine(text: string): boolean {
  * token, which fails the token pattern, so a malformed value fails closed.
  */
 function isValidScope(value: string): boolean {
-  if (value.length < 1 || value.length > MAX_SCOPE_LENGTH) return false;
-  const tokens = value.split(" ");
-  if (tokens.length < 1 || tokens.length > MAX_SCOPE_TOKENS) return false;
-  return tokens.every((token) => SCOPE_TOKEN_RE.test(token));
+    if (value.length < 1 || value.length > MAX_SCOPE_LENGTH) return false;
+    const tokens = value.split(" ");
+    if (tokens.length < 1 || tokens.length > MAX_SCOPE_TOKENS) return false;
+    return tokens.every((token) => SCOPE_TOKEN_RE.test(token));
 }
 
 /**
@@ -261,17 +261,17 @@ function isValidScope(value: string): boolean {
  * no query, and no fragment. It never broadens to an arbitrary HTTPS URL.
  */
 function isValidRedirectUri(value: string): boolean {
-  let parsed: URL;
-  try {
-    parsed = new URL(value);
-  } catch {
-    return false;
-  }
-  if (parsed.protocol !== "https:") return false;
-  if (parsed.username !== "" || parsed.password !== "") return false;
-  if (parsed.port !== "") return false;
-  if (parsed.search !== "" || parsed.hash !== "") return false;
-  return `${parsed.origin}${parsed.pathname}` === SETUP_TOKEN_REDIRECT_URI;
+    let parsed: URL;
+    try {
+        parsed = new URL(value);
+    } catch {
+        return false;
+    }
+    if (parsed.protocol !== "https:") return false;
+    if (parsed.username !== "" || parsed.password !== "") return false;
+    if (parsed.port !== "") return false;
+    if (parsed.search !== "" || parsed.hash !== "") return false;
+    return `${parsed.origin}${parsed.pathname}` === SETUP_TOKEN_REDIRECT_URI;
 }
 
 /**
@@ -282,59 +282,59 @@ function isValidRedirectUri(value: string): boolean {
  * characters. It rejects an API-key prefix in any decoded value.
  */
 function hasValidQuery(parsed: URL): boolean {
-  const rawQuery = parsed.search.startsWith("?") ? parsed.search.slice(1) : "";
-  if (OPAQUE_AUTH_QUERY_RE.test(rawQuery) && !API_KEY_RE.test(rawQuery)) {
+    const rawQuery = parsed.search.startsWith("?") ? parsed.search.slice(1) : "";
+    if (OPAQUE_AUTH_QUERY_RE.test(rawQuery) && !API_KEY_RE.test(rawQuery)) {
+        return true;
+    }
+
+    // Collect the values of each key, so the parser can reject a duplicate key and
+    // read the one decoded value of each key.
+    const byKey = new Map<string, string[]>();
+    for (const [key, value] of parsed.searchParams) {
+        const values = byKey.get(key);
+        if (values) values.push(value);
+        else byKey.set(key, [value]);
+    }
+
+    // Reject a duplicate for any key. After this test each key holds one value.
+    for (const values of byKey.values()) {
+        if (values.length !== 1) return false;
+    }
+
+    // Reject an API-key prefix in any decoded key and any decoded value. The
+    // `URLSearchParams` decoder turns a percent-encoded name into its literal
+    // form, so a secret-shaped value can hide in a query name (for example,
+    // `sk%2Dant%2Dredacted` decodes to `sk-ant-redacted`). The parser rejects the
+    // prefix in the name and in the value, before it classifies an added key. The
+    // raw-candidate check stays in place as defense in depth.
+    for (const [key, values] of byKey) {
+        if (API_KEY_RE.test(key)) return false;
+        if (API_KEY_RE.test(values[0])) return false;
+    }
+
+    // Require each required key.
+    for (const key of SETUP_TOKEN_URL_QUERY_KEYS) {
+        if (!byKey.has(key)) return false;
+    }
+
+    // Bound the added keys and validate each one.
+    const addedKeys = [...byKey.keys()].filter((key) => !SETUP_TOKEN_CORE_KEY_SET.has(key));
+    if (addedKeys.length > MAX_ADDED_KEYS) return false;
+    for (const key of addedKeys) {
+        if (!ADDED_KEY_NAME_RE.test(key)) return false;
+        if (!ADDED_VALUE_RE.test(byKey.get(key)![0])) return false;
+    }
+
+    // Validate each required value.
+    if (!CLIENT_ID_RE.test(byKey.get("client_id")![0])) return false;
+    if (!CODE_RE.test(byKey.get("code")![0])) return false;
+    if (!CODE_CHALLENGE_RE.test(byKey.get("code_challenge")![0])) return false;
+    if (byKey.get("code_challenge_method")![0] !== "S256") return false;
+    if (byKey.get("response_type")![0] !== "code") return false;
+    if (!STATE_RE.test(byKey.get("state")![0])) return false;
+    if (!isValidScope(byKey.get("scope")![0])) return false;
+    if (!isValidRedirectUri(byKey.get("redirect_uri")![0])) return false;
     return true;
-  }
-
-  // Collect the values of each key, so the parser can reject a duplicate key and
-  // read the one decoded value of each key.
-  const byKey = new Map<string, string[]>();
-  for (const [key, value] of parsed.searchParams) {
-    const values = byKey.get(key);
-    if (values) values.push(value);
-    else byKey.set(key, [value]);
-  }
-
-  // Reject a duplicate for any key. After this test each key holds one value.
-  for (const values of byKey.values()) {
-    if (values.length !== 1) return false;
-  }
-
-  // Reject an API-key prefix in any decoded key and any decoded value. The
-  // `URLSearchParams` decoder turns a percent-encoded name into its literal
-  // form, so a secret-shaped value can hide in a query name (for example,
-  // `sk%2Dant%2Dredacted` decodes to `sk-ant-redacted`). The parser rejects the
-  // prefix in the name and in the value, before it classifies an added key. The
-  // raw-candidate check stays in place as defense in depth.
-  for (const [key, values] of byKey) {
-    if (API_KEY_RE.test(key)) return false;
-    if (API_KEY_RE.test(values[0])) return false;
-  }
-
-  // Require each required key.
-  for (const key of SETUP_TOKEN_URL_QUERY_KEYS) {
-    if (!byKey.has(key)) return false;
-  }
-
-  // Bound the added keys and validate each one.
-  const addedKeys = [...byKey.keys()].filter((key) => !SETUP_TOKEN_CORE_KEY_SET.has(key));
-  if (addedKeys.length > MAX_ADDED_KEYS) return false;
-  for (const key of addedKeys) {
-    if (!ADDED_KEY_NAME_RE.test(key)) return false;
-    if (!ADDED_VALUE_RE.test(byKey.get(key)![0])) return false;
-  }
-
-  // Validate each required value.
-  if (!CLIENT_ID_RE.test(byKey.get("client_id")![0])) return false;
-  if (!CODE_RE.test(byKey.get("code")![0])) return false;
-  if (!CODE_CHALLENGE_RE.test(byKey.get("code_challenge")![0])) return false;
-  if (byKey.get("code_challenge_method")![0] !== "S256") return false;
-  if (byKey.get("response_type")![0] !== "code") return false;
-  if (!STATE_RE.test(byKey.get("state")![0])) return false;
-  if (!isValidScope(byKey.get("scope")![0])) return false;
-  if (!isValidRedirectUri(byKey.get("redirect_uri")![0])) return false;
-  return true;
 }
 
 /**
@@ -346,22 +346,22 @@ function hasValidQuery(parsed: URL): boolean {
  * origin-and-path pairs, and a valid query.
  */
 function validateAuthUrl(candidate: string): string | null {
-  if (candidate.length > MAX_URL_LENGTH) return null;
-  if (!SETUP_TOKEN_AUTH_URL_PREFIXES.some((prefix) => candidate.startsWith(prefix))) return null;
-  if (API_KEY_RE.test(candidate)) return null;
-  let parsed: URL;
-  try {
-    parsed = new URL(candidate);
-  } catch {
-    return null;
-  }
-  if (parsed.protocol !== "https:") return null;
-  if (parsed.username !== "" || parsed.password !== "") return null;
-  if (parsed.port !== "" || parsed.hash !== "") return null;
-  const pair = `${parsed.origin}${parsed.pathname}`;
-  if (!SETUP_TOKEN_AUTH_URLS.includes(pair as (typeof SETUP_TOKEN_AUTH_URLS)[number])) return null;
-  if (!hasValidQuery(parsed)) return null;
-  return candidate;
+    if (candidate.length > MAX_URL_LENGTH) return null;
+    if (!SETUP_TOKEN_AUTH_URL_PREFIXES.some((prefix) => candidate.startsWith(prefix))) return null;
+    if (API_KEY_RE.test(candidate)) return null;
+    let parsed: URL;
+    try {
+        parsed = new URL(candidate);
+    } catch {
+        return null;
+    }
+    if (parsed.protocol !== "https:") return null;
+    if (parsed.username !== "" || parsed.password !== "") return null;
+    if (parsed.port !== "" || parsed.hash !== "") return null;
+    const pair = `${parsed.origin}${parsed.pathname}`;
+    if (!SETUP_TOKEN_AUTH_URLS.includes(pair as (typeof SETUP_TOKEN_AUTH_URLS)[number])) return null;
+    if (!hasValidQuery(parsed)) return null;
+    return candidate;
 }
 
 /**
@@ -375,20 +375,20 @@ function validateAuthUrl(candidate: string): string | null {
  * parser joins the last fragment. Returns null when no bounded join validates.
  */
 function reassembleUrl(lines: string[], startLine: number): SetupTokenUrlMatch | null {
-  let joined = "";
-  let firstWidth = 0;
-  let match: SetupTokenUrlMatch | null = null;
-  for (let offset = 0; offset < MAX_URL_LINES && startLine + offset < lines.length; offset += 1) {
-    const trimmed = lines[startLine + offset].trim();
-    if (trimmed.length === 0 || !URL_CHARS_ONLY_RE.test(trimmed)) break;
-    if (offset === 0) firstWidth = trimmed.length;
-    joined += trimmed;
-    if (joined.length > MAX_URL_LENGTH) break;
-    const url = validateAuthUrl(joined);
-    if (url) match = { url, endLine: startLine + offset };
-    if (offset === 0 ? match !== null : trimmed.length < firstWidth) break;
-  }
-  return match;
+    let joined = "";
+    let firstWidth = 0;
+    let match: SetupTokenUrlMatch | null = null;
+    for (let offset = 0; offset < MAX_URL_LINES && startLine + offset < lines.length; offset += 1) {
+        const trimmed = lines[startLine + offset].trim();
+        if (trimmed.length === 0 || !URL_CHARS_ONLY_RE.test(trimmed)) break;
+        if (offset === 0) firstWidth = trimmed.length;
+        joined += trimmed;
+        if (joined.length > MAX_URL_LENGTH) break;
+        const url = validateAuthUrl(joined);
+        if (url) match = {url, endLine: startLine + offset};
+        if (offset === 0 ? match !== null : trimmed.length < firstWidth) break;
+    }
+    return match;
 }
 
 /**
@@ -406,35 +406,35 @@ function reassembleUrl(lines: string[], startLine: number): SetupTokenUrlMatch |
  * exact prompt shape. Returns null when that line is not the prompt.
  */
 function findBrowserCodePrompt(lines: string[], endLine: number, url: string): string | null {
-  for (let i = endLine + 1; i < lines.length; i += 1) {
-    const trimmed = lines[i].trim();
-    if (trimmed.length === 0) continue;
-    // Skip a line that repeats the full URL. Strip the trailing prose
-    // punctuation first, the same way the repeated-URL comparison needs, so a
-    // repeated URL with a trailing punctuation mark still matches.
-    if (trimmed.replace(TRAILING_PUNCTUATION_RE, "") === url) continue;
-    if (LOGIN_METHOD_LINE_RE.test(trimmed)) continue;
-    const hintEnd = copyHintEndLine(lines, i);
-    if (hintEnd !== null) {
-      i = hintEnd;
-      continue;
+    for (let i = endLine + 1; i < lines.length; i += 1) {
+        const trimmed = lines[i].trim();
+        if (trimmed.length === 0) continue;
+        // Skip a line that repeats the full URL. Strip the trailing prose
+        // punctuation first, the same way the repeated-URL comparison needs, so a
+        // repeated URL with a trailing punctuation mark still matches.
+        if (trimmed.replace(TRAILING_PUNCTUATION_RE, "") === url) continue;
+        if (LOGIN_METHOD_LINE_RE.test(trimmed)) continue;
+        const hintEnd = copyHintEndLine(lines, i);
+        if (hintEnd !== null) {
+            i = hintEnd;
+            continue;
+        }
+        return PROMPT_LINE_RE.test(trimmed) ? SETUP_TOKEN_PROMPT : null;
     }
-    return PROMPT_LINE_RE.test(trimmed) ? SETUP_TOKEN_PROMPT : null;
-  }
-  return null;
+    return null;
 }
 
 function copyHintEndLine(lines: string[], start: number): number | null {
-  let joined = "";
-  let rows = 0;
-  for (let i = start; i < lines.length && rows < MAX_COPY_HINT_LINES; i += 1) {
-    const trimmed = lines[i].trim();
-    if (trimmed.length === 0) continue;
-    joined = rows === 0 ? trimmed : `${joined} ${trimmed}`;
-    rows += 1;
-    if (COPY_HINT_LINE_RE.test(joined)) return i;
-  }
-  return null;
+    let joined = "";
+    let rows = 0;
+    for (let i = start; i < lines.length && rows < MAX_COPY_HINT_LINES; i += 1) {
+        const trimmed = lines[i].trim();
+        if (trimmed.length === 0) continue;
+        joined = rows === 0 ? trimmed : `${joined} ${trimmed}`;
+        rows += 1;
+        if (COPY_HINT_LINE_RE.test(joined)) return i;
+    }
+    return null;
 }
 
 /**
@@ -452,30 +452,30 @@ function copyHintEndLine(lines: string[], start: number): number | null {
  * any input byte into a log or an error. This phase returns no token.
  */
 export function parseSetupTokenPrompt(text: string): SetupTokenPrompt | null {
-  if (typeof text !== "string" || text.length === 0) return null;
-  const clean = stripTerminalControls(text);
-  const preamble = URL_PREAMBLE_RE.exec(clean);
-  if (!preamble) return null;
-  const afterPreamble = preamble.index + preamble[0].length;
-  // The region after the preamble. The URL must start inside the start window.
-  const region = clean.slice(afterPreamble);
-  const lines = region.split("\n");
+    if (typeof text !== "string" || text.length === 0) return null;
+    const clean = stripTerminalControls(text);
+    const preamble = URL_PREAMBLE_RE.exec(clean);
+    if (!preamble) return null;
+    const afterPreamble = preamble.index + preamble[0].length;
+    // The region after the preamble. The URL must start inside the start window.
+    const region = clean.slice(afterPreamble);
+    const lines = region.split("\n");
 
-  // Walk the physical lines and track the character offset of each line start.
-  // The URL must start within MAX_PREAMBLE_TO_URL_GAP characters of the preamble.
-  let offset = 0;
-  for (let i = 0; i < lines.length; i += 1) {
-    const lineStart = offset;
-    offset += lines[i].length + 1;
-    if (lineStart > MAX_PREAMBLE_TO_URL_GAP) break;
-    const trimmed = lines[i].trim();
-    if (!SETUP_TOKEN_AUTH_URL_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) continue;
-    const match = reassembleUrl(lines, i);
-    if (!match) continue;
-    const prompt = findBrowserCodePrompt(lines, match.endLine, match.url);
-    if (prompt) return { url: match.url, prompt };
-  }
-  return null;
+    // Walk the physical lines and track the character offset of each line start.
+    // The URL must start within MAX_PREAMBLE_TO_URL_GAP characters of the preamble.
+    let offset = 0;
+    for (let i = 0; i < lines.length; i += 1) {
+        const lineStart = offset;
+        offset += lines[i].length + 1;
+        if (lineStart > MAX_PREAMBLE_TO_URL_GAP) break;
+        const trimmed = lines[i].trim();
+        if (!SETUP_TOKEN_AUTH_URL_PREFIXES.some((prefix) => trimmed.startsWith(prefix))) continue;
+        const match = reassembleUrl(lines, i);
+        if (!match) continue;
+        const prompt = findBrowserCodePrompt(lines, match.endLine, match.url);
+        if (prompt) return {url: match.url, prompt};
+    }
+    return null;
 }
 
 // --- The success token parser ------------------------------------------------
@@ -491,7 +491,7 @@ export const SETUP_TOKEN_BEFORE_ANCHOR = "Your OAuth token (valid for 1 year):";
 // The line that follows the token. The success screen prints this exact line
 // right after the token block. The token parser binds the token to this anchor.
 export const SETUP_TOKEN_AFTER_ANCHOR =
-  "Store this token securely. You won't be able to see it again.";
+    "Store this token securely. You won't be able to see it again.";
 
 // One physical line of the token. The terminal wraps the token at the
 // pseudo-terminal width, so one physical line holds one fragment of the token
@@ -511,13 +511,13 @@ const FULL_TOKEN_RE = /^sk-ant-oat01-[A-Za-z0-9_-]{20,}$/;
  * duplicate success block fails closed.
  */
 function singleAnchorIndex(lines: string[], anchor: string): number | null {
-  let found: number | null = null;
-  for (let i = 0; i < lines.length; i += 1) {
-    if (lines[i].trim() !== anchor) continue;
-    if (found !== null) return null;
-    found = i;
-  }
-  return found;
+    let found: number | null = null;
+    for (let i = 0; i < lines.length; i += 1) {
+        if (lines[i].trim() !== anchor) continue;
+        if (found !== null) return null;
+        found = i;
+    }
+    return found;
 }
 
 /**
@@ -540,36 +540,36 @@ function singleAnchorIndex(lines: string[], anchor: string): number | null {
  * thrown error. The parser is a pure function.
  */
 export function parseSetupTokenCredential(text: string): string | null {
-  if (typeof text !== "string" || text.length === 0) return null;
-  const clean = stripTerminalControls(text);
-  // Canonicalize the record delimiter. The real terminal redraw joins the
-  // before-anchor line, the token, and the after-anchor line with a bare
-  // carriage return, or a CRLF pair, instead of a line feed. Map each CRLF and
-  // each bare carriage return to one line feed, so each anchor line and each
-  // token fragment lands on its own line. This step changes the record
-  // delimiter only. It cannot add a token byte, and the interval validation
-  // below still rejects partial, extra, or prose data.
-  const normalized = clean.replace(/\r\n|\r/g, "\n");
-  const lines = normalized.split("\n");
+    if (typeof text !== "string" || text.length === 0) return null;
+    const clean = stripTerminalControls(text);
+    // Canonicalize the record delimiter. The real terminal redraw joins the
+    // before-anchor line, the token, and the after-anchor line with a bare
+    // carriage return, or a CRLF pair, instead of a line feed. Map each CRLF and
+    // each bare carriage return to one line feed, so each anchor line and each
+    // token fragment lands on its own line. This step changes the record
+    // delimiter only. It cannot add a token byte, and the interval validation
+    // below still rejects partial, extra, or prose data.
+    const normalized = clean.replace(/\r\n|\r/g, "\n");
+    const lines = normalized.split("\n");
 
-  const beforeIndex = singleAnchorIndex(lines, SETUP_TOKEN_BEFORE_ANCHOR);
-  const afterIndex = singleAnchorIndex(lines, SETUP_TOKEN_AFTER_ANCHOR);
-  if (beforeIndex === null || afterIndex === null) return null;
-  if (afterIndex <= beforeIndex) return null;
+    const beforeIndex = singleAnchorIndex(lines, SETUP_TOKEN_BEFORE_ANCHOR);
+    const afterIndex = singleAnchorIndex(lines, SETUP_TOKEN_AFTER_ANCHOR);
+    if (beforeIndex === null || afterIndex === null) return null;
+    if (afterIndex <= beforeIndex) return null;
 
-  // Read only the non-blank lines strictly between the two anchors. Each line
-  // must be one token fragment. A stray prose line, or extra text on a token
-  // line, fails the fragment test and the parser returns null.
-  const fragments: string[] = [];
-  for (let i = beforeIndex + 1; i < afterIndex; i += 1) {
-    const trimmed = lines[i].trim();
-    if (trimmed.length === 0) continue;
-    if (!TOKEN_FRAGMENT_RE.test(trimmed)) return null;
-    fragments.push(trimmed);
-  }
-  if (fragments.length === 0) return null;
+    // Read only the non-blank lines strictly between the two anchors. Each line
+    // must be one token fragment. A stray prose line, or extra text on a token
+    // line, fails the fragment test and the parser returns null.
+    const fragments: string[] = [];
+    for (let i = beforeIndex + 1; i < afterIndex; i += 1) {
+        const trimmed = lines[i].trim();
+        if (trimmed.length === 0) continue;
+        if (!TOKEN_FRAGMENT_RE.test(trimmed)) return null;
+        fragments.push(trimmed);
+    }
+    if (fragments.length === 0) return null;
 
-  const token = fragments.join("");
-  if (!FULL_TOKEN_RE.test(token)) return null;
-  return token;
+    const token = fragments.join("");
+    if (!FULL_TOKEN_RE.test(token)) return null;
+    return token;
 }

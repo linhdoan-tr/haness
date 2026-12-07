@@ -100,7 +100,8 @@ external id, source URL hash, or parent-derived request key.
 ## Start And Hand Off Work
 
 Native `create_case` always creates a case and starts its first ordinary task.
-`kickoff` and either `workflowId` or `workflow_document_text` are required; missing kickoff or both instruction sources is rejected
+`kickoff` and either `workflowId` or `workflow_document_text` are required; missing kickoff or both instruction sources
+is rejected
 before any records are created. Provide the first agent, phase, instructions,
 the full workflow description, and optional initial task documents:
 
@@ -146,14 +147,14 @@ stateDiagram-v2
 
 Follow the map with prose that defines its named outcomes:
 
-| Transition | Prose definition |
-| --- | --- |
-| `triage → specification` (`needs_spec`) | Scope or acceptance criteria need a specification. Save findings and unresolved questions, then assign the named specification agent. |
-| `triage → implementation` (`ready`) | Scope, inputs and acceptance criteria are clear. Save the research and give the named implementation agent its evidence and constraints. |
-| `specification → implementation` (`spec_approved`) | The required approval for the saved spec revision is accepted. While pending, use the normal review wait; resume only after approval. |
-| `implementation → verification` (`candidate_ready`) | Save the candidate, artifacts and actual check results. Give the named verification agent the read paths and acceptance criteria. |
+| Transition                                            | Prose definition                                                                                                                                               |
+|-------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `triage → specification` (`needs_spec`)               | Scope or acceptance criteria need a specification. Save findings and unresolved questions, then assign the named specification agent.                          |
+| `triage → implementation` (`ready`)                   | Scope, inputs and acceptance criteria are clear. Save the research and give the named implementation agent its evidence and constraints.                       |
+| `specification → implementation` (`spec_approved`)    | The required approval for the saved spec revision is accepted. While pending, use the normal review wait; resume only after approval.                          |
+| `implementation → verification` (`candidate_ready`)   | Save the candidate, artifacts and actual check results. Give the named verification agent the read paths and acceptance criteria.                              |
 | `verification → implementation` (`changes_requested`) | Persist concrete defects and failing evidence before returning to the implementation agent. Allow at most two correction rounds, then ask for human direction. |
-| `verification → done` (`verified_and_approved`) | Evidence satisfies acceptance criteria and required reviews/approvals are accepted. Request `to: "done"` and complete the same task through its normal gates. |
+| `verification → done` (`verified_and_approved`)       | Evidence satisfies acceptance criteria and required reviews/approvals are accepted. Request `to: "done"` and complete the same task through its normal gates.  |
 
 Use stable state IDs matching agent phase names and map every active phase to its
 actual agent ID. Define each transition's trigger, evidence, destination and any
@@ -191,7 +192,8 @@ ordinary task with `bindIssueId` and its observed status version.
 New-case API creation also requires top-level `workflowId` or `workflow_document_text`. Starting
 the first new task of an older passive case requires it too. New-case binding
 creates the bound task's `workflow` document only if that key is absent; an
-existing workflow key conflicts for inline text. An explicit workflowId adopts the selected prompt as a new revision instead. Later primary-task
+existing workflow key conflicts for inline text. An explicit workflowId adopts the selected prompt as a new revision
+instead. Later primary-task
 handoffs omit workflow text. The agent-handoff input accepts `initialDocuments` only when
 it creates the first primary task, including for an existing passive case.
 Existing-task handoffs, task binding and `to: "done"` reject initial documents;
@@ -274,11 +276,11 @@ preconfigured phase graph to execute them.
 Native runner agents have production case tools in standard work mode
 when cases are enabled:
 
-| Tool | Use |
-| --- | --- |
+| Tool          | Use                                                                                                                                                   |
+|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `create_case` | Create a case and start its first task with required `kickoff` and either `workflowId` or `workflow_document_text`, plus optional `initialDocuments`. |
-| `read_case` | Read current case facts, fields, versions, document references, or a selected document body. |
-| `update_case` | Change title, summary or fields; fields replaces the entire object. |
+| `read_case`   | Read current case facts, fields, versions, document references, or a selected document body.                                                          |
+| `update_case` | Change title, summary or fields; fields replaces the entire object.                                                                                   |
 
 Omit `caseId` to use the current task's primary workflow case, or pass an
 authorized standalone case UUID. These tools do not operate on pipeline cases.

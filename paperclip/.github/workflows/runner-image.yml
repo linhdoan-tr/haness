@@ -56,7 +56,7 @@ on:
 
 # Least privilege: nothing at the workflow level. Only the publish job, which
 # runs no build, can write images to the registry or sign.
-permissions: {}
+permissions: { }
 
 # A newer push to a pull request replaces its older run. A master run has a
 # group of its own, so no other run cancels it here. The publish job has a
@@ -496,7 +496,7 @@ jobs:
   # its own, and writes the full tag. It never keeps another run's slim image.
   publish:
     name: Publish and attest
-    needs: [identity, build]
+    needs: [ identity, build ]
     if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.event_name == 'push' && github.ref == 'refs/heads/master' && needs.identity.outputs.lock == 'current' && needs.identity.outputs.exists != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -717,7 +717,7 @@ jobs:
 
   cache:
     name: Write the build cache (${{ matrix.arch }})
-    needs: [identity, publish]
+    needs: [ identity, publish ]
     if: github.repository == 'paperclipai/paperclip' && github.repository_id == '1170821064' && github.event_name == 'push' && github.ref == 'refs/heads/master' && needs.identity.outputs.lock == 'current' && needs.identity.outputs.exists != 'true'
     strategy:
       fail-fast: false

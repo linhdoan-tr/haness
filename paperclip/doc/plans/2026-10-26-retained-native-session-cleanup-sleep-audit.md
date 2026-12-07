@@ -52,18 +52,18 @@ admission rules. No provider protocol belongs in index.ts or the generic schedul
 
 ## Reactivation and outcome audit still required
 
-| Condition or producer | Existing owner / evidence | Required handling before periodic removal |
-| --- | --- | --- |
-| Accepted result, committed decision, terminal projection or recovered close failure | Finalizer, status committer, executor; existing native-finalization notification fanout | Audit every writer, register cleanup intent in the owning transaction, and test real commit/rollback |
-| Coordinator claim expires or clears | Native finalization row | Reconstruct its actual lease deadline; recheck claim ownership at execution; wake on early release |
-| Active/pending-cleanup environment lease releases | Environment runtime, workspace settlement and cleanup writers | Audit release/deletion writers, not only pending-cleanup notifications; wake affected runs after commit |
-| Process identity is cleared after verified stop | `native-local-process-stop.ts`, recovery and executor | Retain server-authored stop evidence and same-transaction notification; absence alone never authorizes replay |
-| Same session is active, initializing or warm | Executor-owned maps and release/close paths | Use local completion/release signals with company/agent or narrower scope; a different run can own the same session |
-| Prior retained callback is still running | Runner maintenance operation registry and drain function | Preserve original promise ownership and reactivate after settlement; a timeout is not proof the callback stopped |
-| Relevant PID is still live without a controllable local owner | Exact cleanup's process check | Decide the explicit scoped probe contract; if needed, retain only a concrete unresolved obligation, with stop condition and documented sleep impact |
-| Database failure or NOWAIT contention before claim | Executor now propagates operational failures; real lock regression passes | Shared worker must retain recovery and reconstruct durable state, especially after an unknown commit; it must not blindly replay physical effects |
-| Invalid/foreign/changed journal, contract, provider state or artifacts | Existing exact-state verifier | Preserve refusal and original evidence; no automatic provider launch or broad retry of unknown outcomes |
-| Cleanup already attempted with unknown outcome | Durable epoch/maintenance/archive history | Keep quarantine and existing operator-required policy, with no new automatic retry |
+| Condition or producer                                                               | Existing owner / evidence                                                               | Required handling before periodic removal                                                                                                           |
+|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| Accepted result, committed decision, terminal projection or recovered close failure | Finalizer, status committer, executor; existing native-finalization notification fanout | Audit every writer, register cleanup intent in the owning transaction, and test real commit/rollback                                                |
+| Coordinator claim expires or clears                                                 | Native finalization row                                                                 | Reconstruct its actual lease deadline; recheck claim ownership at execution; wake on early release                                                  |
+| Active/pending-cleanup environment lease releases                                   | Environment runtime, workspace settlement and cleanup writers                           | Audit release/deletion writers, not only pending-cleanup notifications; wake affected runs after commit                                             |
+| Process identity is cleared after verified stop                                     | `native-local-process-stop.ts`, recovery and executor                                   | Retain server-authored stop evidence and same-transaction notification; absence alone never authorizes replay                                       |
+| Same session is active, initializing or warm                                        | Executor-owned maps and release/close paths                                             | Use local completion/release signals with company/agent or narrower scope; a different run can own the same session                                 |
+| Prior retained callback is still running                                            | Runner maintenance operation registry and drain function                                | Preserve original promise ownership and reactivate after settlement; a timeout is not proof the callback stopped                                    |
+| Relevant PID is still live without a controllable local owner                       | Exact cleanup's process check                                                           | Decide the explicit scoped probe contract; if needed, retain only a concrete unresolved obligation, with stop condition and documented sleep impact |
+| Database failure or NOWAIT contention before claim                                  | Executor now propagates operational failures; real lock regression passes               | Shared worker must retain recovery and reconstruct durable state, especially after an unknown commit; it must not blindly replay physical effects   |
+| Invalid/foreign/changed journal, contract, provider state or artifacts              | Existing exact-state verifier                                                           | Preserve refusal and original evidence; no automatic provider launch or broad retry of unknown outcomes                                             |
+| Cleanup already attempted with unknown outcome                                      | Durable epoch/maintenance/archive history                                               | Keep quarantine and existing operator-required policy, with no new automatic retry                                                                  |
 
 The original `not_eligible` outcome conflated transient local ownership, database
 errors and permanent physical refusal. The operation now returns a typed deferred
@@ -131,14 +131,13 @@ worker lifecycle proof, deployed sleep proof or PR readiness.
 - [x] Producer audit and real commit/rollback/reactivation tests for the supported in-process writers.
 - [x] Local session-release and retained-callback completion ownership.
 - [x] Shared worker startup, first producer, retry, changes during sweep, drain,
-      resume and shutdown; prove SQL/network quiet with retained history.
+  resume and shutdown; prove SQL/network quiet with retained history.
 - [x] Discovery/backlog cost and fairness under the measured 10,000-history fixture.
 - [x] Startup/periodic wiring and removal of this duty from the orphan pass.
 - [ ] Applicable broader verification, complete PR template, CI and 5/5 review.
 
 All other duties in the recurring-server stack remain in scope. No merge is
 requested or authorized by this migration checkpoint.
-
 
 ## Outcome contract checkpoint
 
@@ -188,7 +187,6 @@ Regression evidence:
 No source edits occurred during the cited local acceptance processes. No Cloud
 alarm coverage, sleep eligibility, quarantine policy or provider protocol changed.
 All other stack duties and older acceptance gaps remain open.
-
 
 ## Shared worker checkpoint
 
@@ -253,7 +251,6 @@ Remaining work includes every actual producer/release path, operational ownershi
 through retained callbacks, startup integration, periodic removal, full PR checks
 and the rest of the recurring-server stack. No new PR or merge is claimed.
 
-
 ## Durable owner release checkpoint
 
 The environment service owns lease release and its existing transaction wrapper.
@@ -314,7 +311,6 @@ owner release, maintenance completion, full run/finalization producer coverage,
 physical callback ownership, startup wiring, large-history cost, periodic removal,
 publication and full PR acceptance are still open. No polling removal is claimed.
 
-
 ## Local session-owner release checkpoint
 
 The executor now signals company/agent scope after its execution scope and
@@ -366,7 +362,6 @@ Remaining finalization writer audit, maintenance ownership, initialization-path
 reactivation proof, startup integration, large-history cost, periodic removal,
 publication, and complete PR gates still stand. This slice remains unpublished;
 periodic cleanup remains enabled and the full stack remains unmerged.
-
 
 ## Original maintenance ownership and terminal projection checkpoint
 
@@ -425,7 +420,6 @@ Remaining: final producer/initialization audit, startup integration, history/que
 cost, periodic removal, broader acceptance and PR gates. Nothing is published or
 merged for slice 51; periodic cleanup is still enabled at this checkpoint.
 
-
 ## Startup integration and full executor verification
 
 The enabled server path now registers the scoped worker with the shared delivery
@@ -447,8 +441,8 @@ concurrent hints and saved lease deadlines.
 The user explicitly approved removal of 11 named orphaned PostgreSQL semaphore
 sets. Each exact ID/key and its recorded dead PIDs was rechecked; the corresponding
 shared-memory segment was absent. Only those 11 approved sets were removed.
-The complete executor suite then passed all 814 tests, with no exclusions
-(/tmp/sleep51-executor-full.log and .status). This supersedes the earlier 15-case
+The complete executor suite then passed all 814 tests, with no exclusions (/tmp/sleep51-executor-full.log and .status).
+This supersedes the earlier 15-case
 host limitation for this suite; it does not erase the earlier failed setup evidence.
 The four overlapping initialization cases now also prove no cleanup release hint
 until both original preparation operations settle, on success and failure.
@@ -463,8 +457,8 @@ fleet latency guarantee. It runs on startup or a relevant scope change, not on a
 recurring idle scan. The separate 103-candidate test covers paging and settlement.
 No new index is claimed necessary or added from this bounded measurement.
 
-Probe source: /tmp/sleep51-cost-probe.mts. Plans: /tmp/sleep51-cost-final.log
-(status 0). Initial root invocation failed because tsx is package-local; the
+Probe source: /tmp/sleep51-cost-probe.mts. Plans: /tmp/sleep51-cost-final.log (status 0). Initial root invocation failed
+because tsx is package-local; the
 corrected invocation then exposed a copied supersedes-assessment FK from the
 fixture. The seed transaction rolled back. Clearing that copied predecessor link
 produced the successful realistic-history fixture; no constraint was disabled.
@@ -473,7 +467,6 @@ Broader workspace verification, publication and all remote CI/review gates remai
 The four older stack gates were refreshed and still need repair: #17490/#17572
 E2E shard 3, #17576 security/review findings, and #17580 review findings.
 Nothing in this stack is merged or authorized for merge.
-
 
 ## Published PR and CI repair checkpoint
 
@@ -518,7 +511,6 @@ same host load. This rerun does not erase the original full-suite failure or
 establish that its whole command passed. The original checkout remains unchanged
 while that command runs. Latest-head remote gates, complete suite disposition,
 and repaired-head review remain required before acceptance.
-
 
 ## Master integration
 

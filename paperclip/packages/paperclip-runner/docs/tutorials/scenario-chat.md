@@ -47,8 +47,8 @@ Type into the composer and press Enter:
 Where does the MCP tool approval for this task stand?
 ```
 
-The turn appends: your message as a right-aligned bubble, two semantic calls
-(`get_task_context`, `list_approvals`) as tool cards with their disposition
+The turn appends: your message as a right-aligned bubble, two semantic calls (`get_task_context`, `list_approvals`) as
+tool cards with their disposition
 badges, the agent's reply, and a **Turn 1 activity** strip:
 
 ```
@@ -73,8 +73,8 @@ segment carries a `· 1 deny` chip so you can see it without opening the segment
 
 The session status still reads **Scripted · deterministic** and the session
 parity still passes. A denial is a correct outcome, not a broken session — this
-run simply does not hold `governance:approvals:request`. Open the turn's
-**Authorization** section to see the claims considered and the missing one.
+run simply does not hold `governance:approvals:request`. Open the turn's **Authorization** section to see the claims
+considered and the missing one.
 
 ## 4. See control-plane-owned work with no agent tool
 
@@ -90,8 +90,8 @@ that answer is performed by the control plane, not by a tool:
 ```
 
 Open turn 3's **State diff** section. The `interactions` domain shows
-`status: pending → answered`, the unchanged domains collapse to one line, and a
-**Control plane** badged row records `wake.scheduled`. The wake is scheduled by
+`status: pending → answered`, the unchanged domains collapse to one line, and a **Control plane** badged row records
+`wake.scheduled`. The wake is scheduled by
 reconciliation; the agent never asked for it.
 
 ## 5. Reset and replay
@@ -121,8 +121,8 @@ route scrolls horizontally.
 
 - No ACPX implementation and no real control-plane integration.
 - No provider credential in the browser. **Codex (bounded)** stays disabled with
-  a named reason unless the local provider relay is running; **Scripted
-  (deterministic)** drives the same mock core offline.
+  a named reason unless the local provider relay is running; **Scripted (deterministic)** drives the same mock core
+  offline.
 - Nothing you type is persisted. A reload drops an unsent draft, which is the
   accepted trade against storing conversation content.
 

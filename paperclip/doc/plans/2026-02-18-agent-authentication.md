@@ -2,8 +2,8 @@
 
 ## Problem
 
-Agents need API keys to authenticate with Paperclip. The current approach
-(generate key in app, manually configure it as an environment variable) is
+Agents need API keys to authenticate with Paperclip. The current approach (generate key in app, manually configure it as
+an environment variable) is
 laborious and doesn't scale. Different adapter types have different trust
 models, and we want to support a spectrum from "zero-config local" to
 "agent-driven self-registration."
@@ -80,11 +80,11 @@ agent receives an onboarding URL and negotiates its own registration.
    description, a webhook payload, etc.).
 3. The agent fetches the URL, which returns an **onboarding document**
    containing:
-   - Company identity and context
-   - The Paperclip SKILL.md (or a link to it)
-   - What information Paperclip needs from the agent (e.g. webhook URL, adapter
-     type, capabilities, preferred name/role)
-   - A registration endpoint to POST the response to
+    - Company identity and context
+    - The Paperclip SKILL.md (or a link to it)
+    - What information Paperclip needs from the agent (e.g. webhook URL, adapter
+      type, capabilities, preferred name/role)
+    - A registration endpoint to POST the response to
 4. The agent responds with its configuration (e.g. "here's my webhook URL,
    here's my name, here are my capabilities").
 5. Paperclip stores the pending registration.
@@ -198,16 +198,17 @@ On approval, the approver sets:
 ## Implementation Priorities
 
 | Priority | Item                              | Notes                                                                                            |
-| -------- | --------------------------------- | ------------------------------------------------------------------------------------------------ |
+|----------|-----------------------------------|--------------------------------------------------------------------------------------------------|
 | **P0**   | Local adapter JWT injection       | Unblocks zero-config local auth. Mint a JWT per heartbeat, pass as `PAPERCLIP_API_KEY`.          |
 | **P1**   | Invite link + onboarding endpoint | `POST /api/companies/:id/invites`, `GET /api/invite/:token`, `POST /api/invite/:token/register`. |
 | **P1**   | Approval flow                     | UI + API for reviewing and approving pending agent registrations.                                |
 | **P2**   | OpenClaw integration              | First real external agent onboarding via invite link.                                            |
-| **P3**   | CLI auth flow                     | `paperclipai auth login` for developer-managed remote agents.                                      |
+| **P3**   | CLI auth flow                     | `paperclipai auth login` for developer-managed remote agents.                                    |
 
 ## P0 Implementation Plan
 
-See [`doc/plans/agent-authentication-implementation.md`](./agent-authentication-implementation.md) for the P0 local JWT execution plan.
+See [`doc/plans/agent-authentication-implementation.md`](./agent-authentication-implementation.md) for the P0 local JWT
+execution plan.
 
 ---
 

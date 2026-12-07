@@ -18,24 +18,25 @@ const pluginKeysByModuleUrl = new Map<string, string>();
 
 /** Record that `url` holds the UI module of plugin `pluginKey`. Never throws. */
 export function rememberPluginModuleUrl(url: string, pluginKey: string): void {
-  try {
-    pluginKeysByModuleUrl.delete(url);
-    pluginKeysByModuleUrl.set(url, pluginKey);
-    while (pluginKeysByModuleUrl.size > MAX_REMEMBERED_MODULES) {
-      const oldest = pluginKeysByModuleUrl.keys().next().value;
-      if (oldest === undefined) break;
-      pluginKeysByModuleUrl.delete(oldest);
+    try {
+        pluginKeysByModuleUrl.delete(url);
+        pluginKeysByModuleUrl.set(url, pluginKey);
+        while (pluginKeysByModuleUrl.size > MAX_REMEMBERED_MODULES) {
+            const oldest = pluginKeysByModuleUrl.keys().next().value;
+            if (oldest === undefined) break;
+            pluginKeysByModuleUrl.delete(oldest);
+        }
+    } catch { /* diagnostic unavailable */
     }
-  } catch { /* diagnostic unavailable */ }
 }
 
 interface StackFrameLike {
-  filename?: string;
-  abs_path?: string;
+    filename?: string;
+    abs_path?: string;
 }
 
 interface ExceptionLike {
-  stacktrace?: { frames?: readonly StackFrameLike[] };
+    stacktrace?: { frames?: readonly StackFrameLike[] };
 }
 
 /**
@@ -45,27 +46,28 @@ interface ExceptionLike {
  * outermost to innermost.
  */
 export function readPluginModuleOrigin(
-  exceptions: readonly ExceptionLike[] | undefined,
+    exceptions: readonly ExceptionLike[] | undefined,
 ): string | undefined {
-  try {
-    if (!exceptions) return undefined;
-    for (const exception of exceptions) {
-      const frames = exception.stacktrace?.frames ?? [];
-      for (let index = frames.length - 1; index >= 0; index -= 1) {
-        const frame = frames[index];
-        const url = [frame.abs_path, frame.filename].find(
-          (value): value is string => typeof value === "string" && value.startsWith("blob:"),
-        );
-        if (!url) continue;
-        const pluginKey = pluginKeysByModuleUrl.get(url);
-        return pluginKey ? pluginKey.slice(0, MAX_TAG_LENGTH) : "unmapped";
-      }
+    try {
+        if (!exceptions) return undefined;
+        for (const exception of exceptions) {
+            const frames = exception.stacktrace?.frames ?? [];
+            for (let index = frames.length - 1; index >= 0; index -= 1) {
+                const frame = frames[index];
+                const url = [frame.abs_path, frame.filename].find(
+                    (value): value is string => typeof value === "string" && value.startsWith("blob:"),
+                );
+                if (!url) continue;
+                const pluginKey = pluginKeysByModuleUrl.get(url);
+                return pluginKey ? pluginKey.slice(0, MAX_TAG_LENGTH) : "unmapped";
+            }
+        }
+    } catch { /* diagnostic unavailable */
     }
-  } catch { /* diagnostic unavailable */ }
-  return undefined;
+    return undefined;
 }
 
 /** Test-only: forget every recorded module URL. */
 export function __resetPluginModuleOrigins(): void {
-  pluginKeysByModuleUrl.clear();
+    pluginKeysByModuleUrl.clear();
 }

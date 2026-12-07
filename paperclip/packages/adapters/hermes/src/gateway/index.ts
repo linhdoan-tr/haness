@@ -1,20 +1,20 @@
-import type { AdapterSessionManagement, ServerAdapterModule } from "@paperclipai/adapter-utils";
-import { ADAPTER_LABEL, ADAPTER_TYPE } from "./shared/constants.js";
-import { execute, getConfigSchema, sessionCodec, testEnvironment } from "./server/index.js";
+import type {AdapterSessionManagement, ServerAdapterModule} from "@paperclipai/adapter-utils";
+import {ADAPTER_LABEL, ADAPTER_TYPE} from "./shared/constants.js";
+import {execute, getConfigSchema, sessionCodec, testEnvironment} from "./server/index.js";
 
 export const type = ADAPTER_TYPE;
 export const label = ADAPTER_LABEL;
 export const models: { id: string; label: string }[] = [];
 
 const sessionManagement: AdapterSessionManagement = {
-  supportsSessionResume: true,
-  nativeContextManagement: "confirmed",
-  defaultSessionCompaction: {
-    enabled: true,
-    maxSessionRuns: 0,
-    maxRawInputTokens: 0,
-    maxSessionAgeHours: 0,
-  },
+    supportsSessionResume: true,
+    nativeContextManagement: "confirmed",
+    defaultSessionCompaction: {
+        enabled: true,
+        maxSessionRuns: 0,
+        maxRawInputTokens: 0,
+        maxSessionAgeHours: 0,
+    },
 };
 
 export const agentConfigurationDoc = `# hermes_gateway agent configuration
@@ -57,17 +57,17 @@ Security guidance:
 `;
 
 export function createServerAdapter(): ServerAdapterModule {
-  return {
-    type,
-    execute,
-    testEnvironment,
-    sessionCodec,
-    sessionManagement,
-    models,
-    supportsLocalAgentJwt: false,
-    supportsInstructionsBundle: false,
-    requiresMaterializedRuntimeSkills: false,
-    agentConfigurationDoc,
-    getConfigSchema,
-  };
+    return {
+        type,
+        execute,
+        testEnvironment,
+        sessionCodec,
+        sessionManagement,
+        models,
+        supportsLocalAgentJwt: false,
+        supportsInstructionsBundle: false,
+        requiresMaterializedRuntimeSkills: false,
+        agentConfigurationDoc,
+        getConfigSchema,
+    };
 }

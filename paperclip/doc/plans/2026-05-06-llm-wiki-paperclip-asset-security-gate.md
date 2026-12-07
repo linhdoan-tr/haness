@@ -9,22 +9,25 @@ Scope: Paperclip-derived ingestion into the LLM Wiki before any asset or work-pr
 
 Phase 5 remains **fail-closed** for Paperclip assets and work products.
 
-- Paperclip-derived **text extraction is allowed only** for issue titles/descriptions, issue comments, and issue documents.
+- Paperclip-derived **text extraction is allowed only** for issue titles/descriptions, issue comments, and issue
+  documents.
 - Paperclip **assets/attachments** and **issue work products** are **metadata-only** in Phase 5.
 - **Linked summaries** and **content extraction** for assets/work products are **not approved** in Phase 5.
-- No implementation may fetch `/api/assets/:id/content`, dereference a work-product `url`, scrape preview pages, or embed binary/blob content into source bundles or source snapshots.
+- No implementation may fetch `/api/assets/:id/content`, dereference a work-product `url`, scrape preview pages, or
+  embed binary/blob content into source bundles or source snapshots.
 
-This keeps the secure path easier than the insecure one and avoids broadening the wiki into a second content-distribution channel.
+This keeps the secure path easier than the insecure one and avoids broadening the wiki into a second
+content-distribution channel.
 
 ## Allowed Source Kinds
 
 These source kinds may contribute body text to Paperclip-derived source bundles:
 
-| Source kind | Allowed body fields | Reason |
-| --- | --- | --- |
-| Issue | `title`, `description`, identifier/status metadata | First-party Paperclip text under company ACL |
-| Comment | `body` | First-party Paperclip text under company ACL |
-| Document | `body`, `title`, `key`, revision metadata | First-party Paperclip text under company ACL |
+| Source kind | Allowed body fields                                | Reason                                       |
+|-------------|----------------------------------------------------|----------------------------------------------|
+| Issue       | `title`, `description`, identifier/status metadata | First-party Paperclip text under company ACL |
+| Comment     | `body`                                             | First-party Paperclip text under company ACL |
+| Document    | `body`, `title`, `key`, revision metadata          | First-party Paperclip text under company ACL |
 
 ## Assets And Work Products
 
@@ -33,12 +36,14 @@ These source kinds may contribute body text to Paperclip-derived source bundles:
 Allowed in Phase 5:
 
 - metadata-only references built from allowlisted structured fields already stored in Paperclip
-- recommended fields: `issueId`, `issueCommentId`, `attachmentId`, `assetId`, `originalFilename`, `contentType`, `byteSize`, `sha256`, `createdAt`, `createdByAgentId`, `createdByUserId`
+- recommended fields: `issueId`, `issueCommentId`, `attachmentId`, `assetId`, `originalFilename`, `contentType`,
+  `byteSize`, `sha256`, `createdAt`, `createdByAgentId`, `createdByUserId`
 
 Disallowed in Phase 5:
 
 - fetching asset bytes from `/api/assets/:id/content`
-- parsing any blob body, including `text/plain`, `text/markdown`, `application/json`, images, SVG, PDFs, archives, or office formats
+- parsing any blob body, including `text/plain`, `text/markdown`, `application/json`, images, SVG, PDFs, archives, or
+  office formats
 - storing `contentPath` in wiki source bundles or source snapshots
 - model summarization of attachment bodies
 
@@ -47,19 +52,22 @@ Disallowed in Phase 5:
 Allowed in Phase 5:
 
 - metadata-only references built from allowlisted structured fields already stored in Paperclip
-- recommended fields: `issueId`, `workProductId`, `type`, `provider`, `title`, `status`, `reviewState`, `healthStatus`, `externalId`, `isPrimary`, `createdAt`, `updatedAt`
+- recommended fields: `issueId`, `workProductId`, `type`, `provider`, `title`, `status`, `reviewState`, `healthStatus`,
+  `externalId`, `isPrimary`, `createdAt`, `updatedAt`
 - optional boolean/derived metadata such as `hasUrl: true`
 
 Disallowed in Phase 5:
 
 - fetching or crawling the work-product `url`
-- scraping preview pages, artifacts, pull requests, branches, commits, or custom provider targets through the wiki ingestion path
+- scraping preview pages, artifacts, pull requests, branches, commits, or custom provider targets through the wiki
+  ingestion path
 - storing raw `url` values in wiki source bundles or source snapshots
 - model-authored linked summaries derived from off-record content
 
 ## MIME Allowlists And Size Caps
 
-No MIME allowlist is approved for asset content extraction in Phase 5 because **no asset body extraction is approved at all**.
+No MIME allowlist is approved for asset content extraction in Phase 5 because **no asset body extraction is approved at
+all**.
 
 - Every asset MIME type is treated as opaque for Paperclip-derived indexing.
 - Existing upload limits remain storage concerns, not ingestion approvals.
@@ -87,7 +95,8 @@ This addresses Sensitive Information Disclosure, Unsafe Consumption of APIs, and
 
 ## Provenance Rules
 
-Every metadata-only reference must preserve enough provenance to explain where it came from without reading the underlying content:
+Every metadata-only reference must preserve enough provenance to explain where it came from without reading the
+underlying content:
 
 - `companyId`
 - `issueId`
@@ -112,9 +121,12 @@ Human review **is required**, with a separate security sign-off issue, before en
 
 This gate exists because the current host surfaces have different trust properties:
 
-- issue/comment/document text is first-party Paperclip content already exposed through company-scoped issue/document APIs
-- asset content is a blob download surface (`/api/assets/:id/content`) and can carry prompt-injection or parser-risk payloads
-- work products can point at arbitrary destinations through `url`, which reintroduces SSRF, token leakage, and prompt-injection risk if dereferenced automatically
+- issue/comment/document text is first-party Paperclip content already exposed through company-scoped issue/document
+  APIs
+- asset content is a blob download surface (`/api/assets/:id/content`) and can carry prompt-injection or parser-risk
+  payloads
+- work products can point at arbitrary destinations through `url`, which reintroduces SSRF, token leakage, and
+  prompt-injection risk if dereferenced automatically
 
 Relevant threat classes:
 

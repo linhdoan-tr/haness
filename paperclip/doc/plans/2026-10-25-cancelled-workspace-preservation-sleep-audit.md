@@ -71,16 +71,16 @@ Cancellation acknowledgement, terminal status and workspace preparation can be
 separate transactions. All three must reactivate the worker. Signals register
 before the relevant write and settle with the existing outer transaction.
 
-| Producer | Boundary |
-| --- | --- |
-| Heartbeat run lifecycle | Existing run-status transaction, scoped to company/run |
-| Heartbeat queue, run dispatch, queued-comment and watchdog adapters | Existing terminal-write transaction, scoped to the affected run |
-| Native finalizer, restart, finalization reconciliation, session failure and status-decision committer | Existing terminal projection transaction |
-| Native cancellation acknowledgement | Existing audit/acknowledgement transaction before resultJson is updated |
-| Native workspace reference | Existing locked reference transaction; includes preparation and finalization |
-| Execution-control and task recovery | Existing eligible-run terminal-write transaction |
-| Agent/company deletion | Company-scoped invalidation before cascades |
-| Worktree execution settings | Global invalidation in the existing settings transaction |
+| Producer                                                                                              | Boundary                                                                     |
+|-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| Heartbeat run lifecycle                                                                               | Existing run-status transaction, scoped to company/run                       |
+| Heartbeat queue, run dispatch, queued-comment and watchdog adapters                                   | Existing terminal-write transaction, scoped to the affected run              |
+| Native finalizer, restart, finalization reconciliation, session failure and status-decision committer | Existing terminal projection transaction                                     |
+| Native cancellation acknowledgement                                                                   | Existing audit/acknowledgement transaction before resultJson is updated      |
+| Native workspace reference                                                                            | Existing locked reference transaction; includes preparation and finalization |
+| Execution-control and task recovery                                                                   | Existing eligible-run terminal-write transaction                             |
+| Agent/company deletion                                                                                | Company-scoped invalidation before cascades                                  |
+| Worktree execution settings                                                                           | Global invalidation in the existing settings transaction                     |
 
 The status signals can cause a scoped inspection even if that run has no relevant
 workspace. They add no recurring work. The existing transaction identity is
@@ -117,7 +117,8 @@ migration runner, and accompanied by the five newest generated snapshots.
 The unchanged owner baseline passed 48 tests before implementation. The first
 worker/startup selection passed 114 tests. Adding stale-acknowledgement, phase,
 status and pagination cases raised that selection to 118 passing tests. Final
-negative binding selection passed all 120 owner/startup tests (64 owner and 56 startup). Together with the 209 consumer cases, this gives 329 passing tests with no skips.
+negative binding selection passed all 120 owner/startup tests (64 owner and 56 startup). Together with the 209 consumer
+cases, this gives 329 passing tests with no skips.
 
 Seven affected consumer suites passed 209 tests: Stop/run control, run dispatch,
 queued comments, heartbeat queue/recovery, native finalizer and workspace sync.
@@ -140,13 +141,16 @@ one row with two shared buffer hits plus one local seed-table hit, and took
 
 One test typecheck failed because an invokability mock widened literal true to
 boolean. The mock now retains its literal type; the subsequent workspace check
-passed. The first negative binding selection had 119 passing tests and one fixture failure: it attempted to clear a run issue binding while a coordinator still referenced it. PostgreSQL correctly rejected that state with 23503. The fixture now deletes its coordinator before clearing the binding, preserving the foreign key. The fresh final selection passed all 120 tests. Logs are retained at `/tmp/sleep43-owners-v4.log` and `/tmp/sleep43-owners-v5.log`. No failed selection was discarded. All test databases are disposable PostgreSQL 17 instances on this host;
+passed. The first negative binding selection had 119 passing tests and one fixture failure: it attempted to clear a run
+issue binding while a coordinator still referenced it. PostgreSQL correctly rejected that state with 23503. The fixture
+now deletes its coordinator before clearing the binding, preserving the foreign key. The fresh final selection passed
+all 120 tests. Logs are retained at `/tmp/sleep43-owners-v4.log` and `/tmp/sleep43-owners-v5.log`. No failed selection
+was discarded. All test databases are disposable PostgreSQL 17 instances on this host;
 this host's embedded harness was already proven unavailable in the parent slice.
 
 Exact-head remote CI and review remain required. This slice does not establish
 Cloud alarm coverage, host/database suspension or fleet savings, and it does
 not finish other native finalization/recovery duties.
-
 
 ## Current parent integration and acceptance (2026-10-29)
 
@@ -165,24 +169,24 @@ with no skips**. The owner passes 84 cases, including the preserved superseded-
 retry coverage. Fifteen consumer files pass 1388 cases, including the complete
 968-case native session executor. Per-file counts follow:
 
-| Complete file | Passing cases |
-| --- | ---: |
-| src/services/native-runtime/native-failed-workspace-recovery.test.ts | 84 |
-| src/services/native-runtime/native-session-executor.test.ts | 968 |
-| src/services/heartbeat/run-control.test.ts | 51 |
-| src/services/heartbeat/run-lifecycle.test.ts | 31 |
-| src/services/heartbeat/queue.test.ts | 32 |
-| src/modules/run-dispatch/adapters/postgres.test.ts | 69 |
-| src/services/heartbeat/recovery.test.ts | 45 |
-| src/services/native-runtime/native-run-finalizer-telemetry.test.ts | 29 |
-| src/__tests__/server-startup-feedback-export.test.ts | 59 |
-| src/__tests__/native-finalization-recovery.test.ts | 32 |
-| src/services/execution-control-reconciliation.test.ts | 10 |
-| src/modules/wake-queue/adapters/queued-comment-postgres.test.ts | 5 |
-| src/__tests__/native-workspace-sync.test.ts | 10 |
-| src/services/heartbeat/upgrade-readiness.test.ts | 7 |
-| src/services/native-runtime/native-restart-recovery.test.ts | 25 |
-| src/services/legacy-execution-recovery.test.ts | 15 |
+| Complete file                                                        | Passing cases |
+|----------------------------------------------------------------------|--------------:|
+| src/services/native-runtime/native-failed-workspace-recovery.test.ts |            84 |
+| src/services/native-runtime/native-session-executor.test.ts          |           968 |
+| src/services/heartbeat/run-control.test.ts                           |            51 |
+| src/services/heartbeat/run-lifecycle.test.ts                         |            31 |
+| src/services/heartbeat/queue.test.ts                                 |            32 |
+| src/modules/run-dispatch/adapters/postgres.test.ts                   |            69 |
+| src/services/heartbeat/recovery.test.ts                              |            45 |
+| src/services/native-runtime/native-run-finalizer-telemetry.test.ts   |            29 |
+| src/__tests__/server-startup-feedback-export.test.ts                 |            59 |
+| src/__tests__/native-finalization-recovery.test.ts                   |            32 |
+| src/services/execution-control-reconciliation.test.ts                |            10 |
+| src/modules/wake-queue/adapters/queued-comment-postgres.test.ts      |             5 |
+| src/__tests__/native-workspace-sync.test.ts                          |            10 |
+| src/services/heartbeat/upgrade-readiness.test.ts                     |             7 |
+| src/services/native-runtime/native-restart-recovery.test.ts          |            25 |
+| src/services/legacy-execution-recovery.test.ts                       |            15 |
 
 Eleven distinct fresh PostgreSQL databases were created and migrated before
 the fixtures. The preservation owner and native-session suite have different
@@ -204,7 +208,6 @@ and ready on both fresh and upgraded databases. These checks establish combined
 worker, ownership and migration behavior, not deployed host/database suspension
 or external wake delivery. Actual landed parent ancestry and fresh published-head
 review and CI remain required. Prior failures above retain their original scope.
-
 
 ## Current stopped-collection parent and migration409 acceptance
 
@@ -246,7 +249,6 @@ The actual landed-parent ancestry must be reconciled and complete owned and
 unrelated upstream changes proved again before publication. Fresh current-head
 CI and reviews remain required. Earlier failures and qualifications stay recorded.
 These tests do not establish deployed host/database suspension or Cloud wakes.
-
 
 ## Actual stopped-collection squash ancestry
 

@@ -14,16 +14,16 @@ update the affected record for a changed form. An unaudited row means this index
 has no qualification record for it, not that the provider lacks controls or that
 its existing implementation is broken.
 
-| Provider | Q01–Q11 record | Scope and status |
-| --- | --- | --- |
-| Slack | [October 24, 2026 baseline](#slack-october-24-2026) | All eleven core experiences observed in real Slack against a local candidate; limited scope below. Later changes require affected-case remeasurement. |
-| GitHub | Not yet indexed | Audit all applicable question paths, including comment replies and authenticated handoffs; no qualification claim here. |
-| Discord | Not yet indexed | Audit all applicable question paths; no qualification claim here. |
-| Microsoft Teams | Not yet indexed | Audit all applicable question paths; no qualification claim here. |
-| Telegram | Not yet indexed | Audit all applicable question paths; no qualification claim here. |
-| Speko | Not yet indexed | Establish applicable conversational paths and equivalents for controls; no qualification claim here. |
-| AgentMail | Not yet indexed | Include email reply and authenticated handoff behavior; no qualification claim here. |
-| iMessage Photon | Not yet indexed | Audit all applicable question paths; no qualification claim here. |
+| Provider        | Q01–Q11 record                                      | Scope and status                                                                                                                                      |
+|-----------------|-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Slack           | [October 24, 2026 baseline](#slack-october-24-2026) | All eleven core experiences observed in real Slack against a local candidate; limited scope below. Later changes require affected-case remeasurement. |
+| GitHub          | Not yet indexed                                     | Audit all applicable question paths, including comment replies and authenticated handoffs; no qualification claim here.                               |
+| Discord         | Not yet indexed                                     | Audit all applicable question paths; no qualification claim here.                                                                                     |
+| Microsoft Teams | Not yet indexed                                     | Audit all applicable question paths; no qualification claim here.                                                                                     |
+| Telegram        | Not yet indexed                                     | Audit all applicable question paths; no qualification claim here.                                                                                     |
+| Speko           | Not yet indexed                                     | Establish applicable conversational paths and equivalents for controls; no qualification claim here.                                                  |
+| AgentMail       | Not yet indexed                                     | Include email reply and authenticated handoff behavior; no qualification claim here.                                                                  |
+| iMessage Photon | Not yet indexed                                     | Audit all applicable question paths; no qualification claim here.                                                                                     |
 
 Do not turn an untested native path into “unsupported” or “not applicable.”
 Research provider capabilities before choosing a response path. A text/reply-only
@@ -50,15 +50,15 @@ Record metadata once per campaign:
 
 Use this row schema:
 
-| Field | Required content |
-| --- | --- |
-| Inventory ID and variant | Q01–Q11 or a newly added ID, exact payload/source entry point, and required/optional/default/size variations. |
-| Provider capability and treatment | Native control, structured reply, or Paperclip handoff; official capability/limit reference and installed adapter behavior. Explain why this is the best feasible path. |
-| Canonical mapping and authority | How the response maps to the saved question/decision, actor and conversation, including validation and current authorization. A review-link click is navigation, not a response or grant. |
-| Functional status | Pass, fail, not run, or not applicable with reason; expected versus actual saved result, canonical continuation policy/count, artifacts, and delivery receipts. |
-| Experience grades | Separate ✓/✕ for good experience and best feasible experience, with a short rationale after inspecting unanswered, answering, and settled states. Missing inspection is not run. |
-| Evidence and history | Actual provider captures and link-click outcomes, durable-state correlation, failed attempts, repair/retest, and exact candidate for each attempt. |
-| Remaining coverage | Untested variants, boundary/negative-test coverage, provider constraints, and any live-model or deployment gap. Name the next required check. |
+| Field                             | Required content                                                                                                                                                                          |
+|-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Inventory ID and variant          | Q01–Q11 or a newly added ID, exact payload/source entry point, and required/optional/default/size variations.                                                                             |
+| Provider capability and treatment | Native control, structured reply, or Paperclip handoff; official capability/limit reference and installed adapter behavior. Explain why this is the best feasible path.                   |
+| Canonical mapping and authority   | How the response maps to the saved question/decision, actor and conversation, including validation and current authorization. A review-link click is navigation, not a response or grant. |
+| Functional status                 | Pass, fail, not run, or not applicable with reason; expected versus actual saved result, canonical continuation policy/count, artifacts, and delivery receipts.                           |
+| Experience grades                 | Separate ✓/✕ for good experience and best feasible experience, with a short rationale after inspecting unanswered, answering, and settled states. Missing inspection is not run.        |
+| Evidence and history              | Actual provider captures and link-click outcomes, durable-state correlation, failed attempts, repair/retest, and exact candidate for each attempt.                                        |
+| Remaining coverage                | Untested variants, boundary/negative-test coverage, provider constraints, and any live-model or deployment gap. Name the next required check.                                             |
 
 Prefer a browsable per-format gallery. Keep the conclusions and coverage gaps in
 this durable record or the PR even if its temporary preview expires. Sensitive
@@ -89,19 +89,19 @@ evidence is unavailable to the reviewer.
 The table describes exercised paths, not every possible payload within a kind.
 The playbook defines the preferred behavior and broader variant requirements.
 
-| ID | Path exercised in Slack | Observed functional result | Good / best feasible | Scope notes |
-| --- | --- | --- | --- | --- |
-| Q01 | Native multiline text modal | Pass | ✓ / ✓ | Full prompt/context, editable starting text, saved answer retained. |
-| Q02 | Direct choice buttons | Pass | ✓ / ✓ | Descriptions and recommendation visible; selected label retained. |
-| Q03 | Inline searchable single-select | Pass | ✓ / ✓ | Selected the thirteenth option by searching; saved label remained visible. |
-| Q04 | Checkboxes and explicit submit | Pass after repair | ✓ / ✓ | Empty submission feedback, two selected labels retained, and one continuation after fixing multi-selection authorization. Original failure retained. |
-| Q05 | Choice buttons plus **Other…** text modal | Pass | ✓ / ✓ | Both listed and custom answers exercised; descriptions and recommendation retained. |
-| Q06 | Native text modal with inline validation | Pass | ✓ / ✓ | Invalid pattern kept the draft open; corrected answer saved and continued. Not every numeric/length variant was tested live. |
-| Q07 | Accept/Reject buttons | Pass | ✓ / ✓ | Ordinary acceptance exercised. Governed and required-reason variants retain the canonical review path; not all were tested live. |
-| Q08 | Checklist with Save and Reject | Pass | ✓ / ✓ | Defaults and bounds visible; over-selection rejected, correction saved, exact selection retained. |
-| Q09 | Native per-item radio choices and reason fields | Pass | ✓ / ✓ | Required-reason validation and atomic submission exercised; decisions and reasons readable afterward. |
-| Q10 | Create task, multi-proposal selection/Create selected, and Dismiss | Pass | ✓ / ✓ | Reviewed created task title/description/parent independently; clicked review and created-task links to their correct destinations. |
-| Q11 | Authenticated **Review connection** handoff and native **Not now** | Pass after repair | ✓ / ✓ | Clicked the exact review destination and exercised decline without a grant; removed a spurious error caused by the passive link callback. No OAuth/access grant attempted. |
+| ID  | Path exercised in Slack                                            | Observed functional result | Good / best feasible | Scope notes                                                                                                                                                                |
+|-----|--------------------------------------------------------------------|----------------------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Q01 | Native multiline text modal                                        | Pass                       | ✓ / ✓              | Full prompt/context, editable starting text, saved answer retained.                                                                                                        |
+| Q02 | Direct choice buttons                                              | Pass                       | ✓ / ✓              | Descriptions and recommendation visible; selected label retained.                                                                                                          |
+| Q03 | Inline searchable single-select                                    | Pass                       | ✓ / ✓              | Selected the thirteenth option by searching; saved label remained visible.                                                                                                 |
+| Q04 | Checkboxes and explicit submit                                     | Pass after repair          | ✓ / ✓              | Empty submission feedback, two selected labels retained, and one continuation after fixing multi-selection authorization. Original failure retained.                       |
+| Q05 | Choice buttons plus **Other…** text modal                          | Pass                       | ✓ / ✓              | Both listed and custom answers exercised; descriptions and recommendation retained.                                                                                        |
+| Q06 | Native text modal with inline validation                           | Pass                       | ✓ / ✓              | Invalid pattern kept the draft open; corrected answer saved and continued. Not every numeric/length variant was tested live.                                               |
+| Q07 | Accept/Reject buttons                                              | Pass                       | ✓ / ✓              | Ordinary acceptance exercised. Governed and required-reason variants retain the canonical review path; not all were tested live.                                           |
+| Q08 | Checklist with Save and Reject                                     | Pass                       | ✓ / ✓              | Defaults and bounds visible; over-selection rejected, correction saved, exact selection retained.                                                                          |
+| Q09 | Native per-item radio choices and reason fields                    | Pass                       | ✓ / ✓              | Required-reason validation and atomic submission exercised; decisions and reasons readable afterward.                                                                      |
+| Q10 | Create task, multi-proposal selection/Create selected, and Dismiss | Pass                       | ✓ / ✓              | Reviewed created task title/description/parent independently; clicked review and created-task links to their correct destinations.                                         |
+| Q11 | Authenticated **Review connection** handoff and native **Not now** | Pass after repair          | ✓ / ✓              | Clicked the exact review destination and exercised decline without a grant; removed a spurious error caused by the passive link callback. No OAuth/access grant attempted. |
 
 **Remaining scope:** these eleven cases do not establish all large/mixed-form
 boundaries, every terminal state, mobile behavior, other providers, live-model

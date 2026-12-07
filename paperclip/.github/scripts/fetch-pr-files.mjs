@@ -5,17 +5,17 @@
  */
 
 export async function fetchAllPullRequestFiles(ghFetchFn, repo, prNumber, token) {
-  const files = [];
+    const files = [];
 
-  for (let page = 1; ; page += 1) {
-    const batch = await ghFetchFn(
-      `/repos/${repo}/pulls/${prNumber}/files?per_page=100&page=${page}`,
-      token
-    );
-    files.push(...batch);
+    for (let page = 1; ; page += 1) {
+        const batch = await ghFetchFn(
+            `/repos/${repo}/pulls/${prNumber}/files?per_page=100&page=${page}`,
+            token
+        );
+        files.push(...batch);
 
-    if (batch.length < 100) {
-      return files;
+        if (batch.length < 100) {
+            return files;
+        }
     }
-  }
 }
