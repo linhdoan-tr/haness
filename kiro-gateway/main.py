@@ -83,6 +83,7 @@ from kiro.config import (
 from kiro.auth import KiroAuthManager
 from kiro.cache import ModelInfoCache
 from kiro.model_resolver import ModelResolver
+from kiro import paperclip_tenant
 from kiro.account_manager import AccountManager
 from kiro.routes_openai import router as openai_router
 from kiro.routes_anthropic import router as anthropic_router
@@ -221,6 +222,9 @@ def validate_configuration() -> None:
     Raises:
         SystemExit: If critical configuration is missing
     """
+    if paperclip_tenant.multi_tenant_enabled():
+        return
+
     # Priority 1: Check if credentials.json exists (Account System)
     # If it exists, legacy .env validation is skipped
     from kiro.config import ACCOUNTS_CONFIG_FILE
@@ -354,6 +358,16 @@ async def lifespan(app: FastAPI):
         follow_redirects=True
     )
     logger.info("Shared HTTP client created with connection pooling")
+
+    if paperclip_tenant.multi_tenant_enabled():
+        app.state.account_system = True
+        logger.info("Paperclip tenant mode: credentials resolved per user; shared accounts disabled")
+        try:
+            yield
+        finally:
+            await app.state.http_client.aclose()
+        return
+
     
     # ==============================================================================
     # Legacy Fallback: .env → credentials.json

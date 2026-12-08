@@ -89,22 +89,17 @@ export async function refreshAwsSsoToken(
 }
 
 /**
- * Verify a credential set by performing a real token refresh. Prefers the Kiro
- * IDE refresh token; falls back to AWS SSO OIDC when only clientId/clientSecret
- * are available. Returns the region used.
+ * Verify a credential set using AWS SSO OIDC when a client pair is present,
+ * otherwise use the Kiro desktop refresh endpoint. Returns the region used.
  */
 export async function verifyKiroCredentials(auth: KiroAuthToken, sso: KiroSsoToken | null): Promise<string> {
   const region = auth.region ?? sso?.region ?? DEFAULT_REGION;
-  if (auth.refreshToken) {
-    await refreshKiroToken(region, auth.refreshToken);
-    return region;
-  }
   const clientId = sso?.clientId ?? auth.clientId;
   const clientSecret = sso?.clientSecret ?? auth.clientSecret;
-  const refreshToken = sso?.refreshToken;
-  if (clientId && clientSecret && refreshToken) {
-    await refreshAwsSsoToken(region, clientId, clientSecret, refreshToken);
+  if (clientId && clientSecret) {
+    await refreshAwsSsoToken(region, clientId, clientSecret, auth.refreshToken);
     return region;
   }
-  throw new KiroApiError("No usable refresh credentials were found in the uploaded files.", 400);
+  await refreshKiroToken(region, auth.refreshToken);
+  return region;
 }

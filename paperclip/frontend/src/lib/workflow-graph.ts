@@ -18,6 +18,7 @@ export const WORKFLOW_NODE_TYPE_META: WorkflowNodeTypeMeta[] = [
   { type: "approval", label: "Human Approval", description: "Pause for a decision" },
   { type: "integration", label: "Integration", description: "External system action" },
   { type: "subflow", label: "Sub-workflow", description: "Invoke a published version" },
+  { type: "debate", label: "Debate", description: "Two roles argue to one decision" },
   { type: "end", label: "End", description: "Finish execution" },
 ];
 
@@ -69,6 +70,7 @@ export function createNode(
     runtimes: ["Kiro", "Codex", "Claude Code", "Local Agent"],
     command: "",
     condition: type === "condition" ? "verification.passed == true" : "",
+    debate: type === "debate" ? { opponentRole: "Architect", rounds: 2 } : undefined,
     timeout: 60,
     retries: 2,
     x,
@@ -149,6 +151,9 @@ export function validateGraph(graph: WorkflowGraph): GraphValidation {
       errors.push(`${node.name}: role, runtime and output key required.`);
     }
     if (node.type === "command" && !node.command.trim()) errors.push(`${node.name}: command is required.`);
+    if (node.type === "debate" && (!node.role?.trim() || !node.debate?.opponentRole?.trim())) {
+      errors.push(`${node.name}: debate needs a primary role and an opponent role.`);
+    }
     if (node.type === "condition") {
       const branches = edges.filter(edge => edge.from === node.id);
       if (branches.length < 2 || branches.some(edge => !edge.label.trim())) {

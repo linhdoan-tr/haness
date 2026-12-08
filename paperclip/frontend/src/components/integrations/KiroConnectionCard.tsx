@@ -8,7 +8,7 @@ export const kiroConnectionKey = ["kiro", "connection"] as const;
 
 function StatusPill({ status }: { status: string }) {
   const map: Record<string, string> = {
-    verified: "text-emerald-600 dark:text-emerald-400",
+    verified: "text-foreground",
     error: "text-destructive",
     unverified: "text-muted-foreground",
   };
@@ -91,18 +91,27 @@ export function KiroConnectionCard() {
     onError: (err) => { setNotice(null); setError(describeError(err).body); void invalidate(); },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: () => kiroApi.deleteConnection(),
+    onSuccess: () => { setError(null); setNotice("Kiro profile disconnected."); void invalidate(); },
+    onError: err => { setNotice(null); setError(describeError(err).body); },
+  });
+  const busy = saveMutation.isPending || testMutation.isPending || deleteMutation.isPending;
+
   return (
     <section className="rounded-lg border border-border bg-card p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-base font-medium">Kiro (your account)</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Upload your two Kiro credential files to connect your own Kiro profile. This is personal to you.
+            Each user has one Kiro profile. Upload auth and credential JSON files; saving replaces your current profile.
           </p>
         </div>
         {connected ? <StatusPill status={connection?.status ?? "unverified"} /> : <span className="text-xs text-muted-foreground">Not connected</span>}
       </div>
 
+      {connectionQuery.isPending && <p className="text-sm text-muted-foreground">Loading your profile...</p>}
+      {connectionQuery.isError && <div role="alert" className="text-sm text-destructive">{describeError(connectionQuery.error).body}</div>}
       {notice && <div className="rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground">{notice}</div>}
       {error && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">{error}</div>}
 
@@ -123,27 +132,27 @@ export function KiroConnectionCard() {
           file={authFile}
           existing={connection?.hasAuthToken ?? false}
           onPick={setAuthFile}
-          disabled={saveMutation.isPending}
+          disabled={busy}
         />
         <FilePick
-          label="AWS SSO token file"
+          label="Kiro credential file (AWS SSO)"
           hint="AWS SSO cache JSON (clientId, clientSecret, refreshToken). Optional for Builder ID."
           file={ssoFile}
           existing={connection?.hasSsoToken ?? false}
           onPick={setSsoFile}
-          disabled={saveMutation.isPending}
+          disabled={busy}
         />
       </div>
 
       <div className="flex gap-2">
-        <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !authFile}>
+        <Button onClick={() => saveMutation.mutate()} disabled={busy || !authFile}>
           {saveMutation.isPending ? "Saving…" : connected ? "Replace credentials" : "Save credentials"}
         </Button>
-        <Button variant="outline" onClick={() => testMutation.mutate()} disabled={!connected || testMutation.isPending}>
+        <Button variant="outline" onClick={() => testMutation.mutate()} disabled={!connected || busy}>
           {testMutation.isPending ? "Testing…" : "Test"}
         </Button>
         {connected && (
-          <Button variant="ghost" onClick={() => { kiroApi.deleteConnection().then(() => invalidate()); }}>
+          <Button variant="ghost" disabled={busy} onClick={() => deleteMutation.mutate()}>
             Disconnect
           </Button>
         )}

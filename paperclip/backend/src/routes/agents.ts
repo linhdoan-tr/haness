@@ -1,3 +1,6 @@
+import type { AgentBmadInfo } from "@paperclipai/shared";
+import { mintGatewayToken } from "../services/kiro/token.js";
+import { discoverDshGatewayModels } from "../adapters/deepseek-harness/models.js";
 import {resolveLoginEnvironmentTarget} from "../services/login-environment.js";
 import {supportsUnscopedHeartbeat} from "../services/heartbeat-policy.js";
 import {checkAgentProtectedEnvironmentKeys} from "../services/protected-environment-keys.js";
@@ -3410,6 +3413,14 @@ export function agentRoutes(
             res.json(requireServerAdapter(modelAdapterType).models ?? []);
             return;
         }
+        if (modelAdapterType === "deepseek_harness") {
+            const userId = req.actor.type === "board" ? req.actor.userId : null;
+            if (!userId) throw forbidden("Sign in to list models for your Kiro profile.");
+            const baseUrl = process.env.PAPERCLIP_DSH_GATEWAY_URL?.trim();
+            if (!baseUrl) throw unprocessable("Set PAPERCLIP_DSH_GATEWAY_URL to your Kiro gateway.");
+            res.json(await discoverDshGatewayModels(baseUrl, mintGatewayToken(userId)));
+            return;
+        }
         const models = refresh
             ? await refreshAdapterModels(modelAdapterType)
             : await listAdapterModels(modelAdapterType);
@@ -4249,6 +4260,19 @@ export function agentRoutes(
             res.json(cancelled ?? owner);
         },
     );
+
+    router.get("/agents/:id/bmad", async (req, res) => {
+        const agent = await svc.getById(req.params.id as string);
+        if (!agent) throw notFound("Agent not found");
+        await assertCanReadAgent(req, agent);
+        const role = getBmadRole(agent.role);
+        res.json({
+            version: bmadManifest.bmadVersion,
+            supported: agent.adapterType === "deepseek_harness",
+            role: role ? { id: role.id, name: role.name, title: role.title, whenToUse: role.whenToUse, agentPath: role.agentPath, persona: role.persona } : null,
+            files: role ? bmadManifest.files.map(file => file.path) : [],
+        } satisfies AgentBmadInfo);
+    });
 
     router.get("/agents/:id/skills", async (req, res) => {
         const id = req.params.id as string;
@@ -8548,3 +8572,4 @@ export function agentRoutes(
     return router;
 }
 
+import { bmadManifest, getBmadRole } from "@paperclipai/bmad-catalog";

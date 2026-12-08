@@ -28,6 +28,7 @@ export const AGENT_DETAIL_NAVIGATION: ReadonlyArray<{
         items: [
             {value: "overview", label: "Overview"},
             {value: "instructions", label: "Identity"},
+            {value: "skills", label: "Skills"},
             {value: "runtime", label: "Harness / Runtime"},
             {value: "secrets", label: "Secrets & variables"},
             {value: "permissions", label: "Permissions / Trust"},

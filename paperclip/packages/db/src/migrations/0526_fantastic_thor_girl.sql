@@ -1,0 +1,1 @@
+ALTER TABLE "agent_task_run_steps" ADD COLUMN "verification" jsonb;

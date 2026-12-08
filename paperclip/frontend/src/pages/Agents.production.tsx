@@ -1,3 +1,4 @@
+import {BmadAgentBadge} from "../components/BmadAgentBadge";
 import {PrimaryAgentIndicator} from "@/components/primary-agent/PrimaryAgentPresentation";
 import {AgentBulkRoster} from "@/components/agents/AgentBulkRoster";
 import {AgentRosterFilters, useAgentRosterFilters} from "@/components/agents/AgentRosterFilters";
@@ -29,6 +30,12 @@ import {type Agent, AGENT_ROLE_LABELS, type Environment, type EnvironmentCapabil
 import {usePublishSharedQueryData, useSharedPollingQuery} from "../hooks/useSharedPolling";
 
 import {getAdapterLabel} from "../adapters/adapter-display-registry";
+
+import { AgentProfileTabs } from "../components/AgentProfileTabs";
+
+export function Agents() {
+    return <AgentProfileTabs><AgentDirectory/></AgentProfileTabs>;
+}
 
 const roleLabels = AGENT_ROLE_LABELS as Record<string, string>;
 
@@ -174,7 +181,7 @@ function filterOrgTree(nodes: OrgNode[], tab: FilterTab, builtInAgentIds: Set<st
         .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function Agents() {
+function AgentDirectory() {
     const {selectedCompanyId} = useCompany();
     const {openNewAgent} = useDialogActions();
     const {setBreadcrumbs} = useBreadcrumbs();
@@ -373,7 +380,7 @@ export function Agents() {
             <EntityRow
                 key={agent.id}
                 title={agent.name}
-                titleAccessory={<PrimaryAgentIndicator agentId={agent.id} companyId={agent.companyId}/>}
+                titleAccessory={<><PrimaryAgentIndicator agentId={agent.id} companyId={agent.companyId}/><BmadAgentBadge agent={agent}/></>}
                 // Fixed (truncating) title width at xl so the `meta` group starts at a
                 // constant x on every row — that's what makes the model + timestamp
                 // columns line up vertically. Below xl the meta columns are hidden, so

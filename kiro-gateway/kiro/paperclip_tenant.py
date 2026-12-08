@@ -10,6 +10,8 @@
 # gateway behaves exactly as before.
 
 import asyncio
+import hashlib
+import json
 import os
 import time
 from typing import Dict, List, Optional, Tuple
@@ -36,7 +38,10 @@ def _callback_secret() -> str:
 
 def multi_tenant_enabled() -> bool:
     """Tenant mode is on only when both the resolve URL and callback secret are set."""
-    return bool(_resolve_url() and _callback_secret())
+    url, secret = _resolve_url(), _callback_secret()
+    if bool(url) != bool(secret):
+        raise RuntimeError("Set both PAPERCLIP_KIRO_RESOLVE_URL and PAPERCLIP_KIRO_GATEWAY_CALLBACK_SECRET")
+    return bool(url and secret)
 
 
 _CACHE_TTL = int(os.getenv("KIRO_TENANT_CACHE_TTL", "300"))  # seconds
@@ -98,7 +103,10 @@ async def _fetch_credentials(token: str) -> dict:
     creds = body.get("credentials") or {}
     if not creds.get("refreshToken"):
         raise RuntimeError("Paperclip returned no refreshToken for this user")
-    return creds
+    user_id = body.get("userId")
+    if not isinstance(user_id, str) or not user_id:
+        raise RuntimeError("Paperclip returned no user identity")
+    return {"userId": user_id, "credentials": creds}
 
 
 async def _build_account(account_id: str, creds: dict) -> Account:
@@ -148,26 +156,39 @@ async def _build_account(account_id: str, creds: dict) -> Account:
     )
 
 
-# token -> (manager, expires_at)
+# Cache keys contain no bearer tokens or plaintext credentials. Paperclip validates
+# every request, so expired tokens and disconnected/replaced profiles cannot use
+# a previously cached account.
 _cache: Dict[str, Tuple[SingleAccountManager, float]] = {}
-_locks: Dict[str, asyncio.Lock] = {}
+_cache_lock = asyncio.Lock()
 
 
 async def resolve_tenant_manager(token: str) -> SingleAccountManager:
-    """Resolve a per-user token into a cached single-account manager."""
-    now = time.time()
-    hit = _cache.get(token)
-    if hit and hit[1] > now:
-        return hit[0]
+    """Validate a token with Paperclip and reuse only the same user's credentials.
 
-    lock = _locks.setdefault(token, asyncio.Lock())
-    async with lock:
-        hit = _cache.get(token)
-        if hit and hit[1] > now:
+    Args:
+        token: Signed per-user bearer token.
+
+    Returns:
+        A manager containing exactly the resolved user's account.
+
+    Raises:
+        PermissionError: Paperclip rejects the token.
+        LookupError: The user has disconnected their profile.
+    """
+    resolved = await _fetch_credentials(token)
+    user_id, creds = resolved["userId"], resolved["credentials"]
+    digest = hashlib.sha256(json.dumps(resolved, sort_keys=True).encode()).hexdigest()
+    async with _cache_lock:
+        now = time.time()
+        for key in list(_cache):
+            if _cache[key][1] <= now:
+                del _cache[key]
+        hit = _cache.get(digest)
+        if hit:
             return hit[0]
-        creds = await _fetch_credentials(token)
-        account_id = f"tenant_{token[:16]}"
+        account_id = "tenant_" + hashlib.sha256(user_id.encode()).hexdigest()
         account = await _build_account(account_id, creds)
         manager = SingleAccountManager(account)
-        _cache[token] = (manager, now + _CACHE_TTL)
+        _cache[digest] = (manager, time.time() + _CACHE_TTL)
         return manager

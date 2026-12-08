@@ -1,0 +1,3 @@
+-- paperclip:migration-compat online_compatible: adds nullable agent_tasks.assignee_agent_id with a set-null FK to agents; the previous release ignores the new column, and the FK validates instantly over the all-NULL new column with only a brief lock.
+ALTER TABLE "agent_tasks" ADD COLUMN "assignee_agent_id" uuid;--> statement-breakpoint
+ALTER TABLE "agent_tasks" ADD CONSTRAINT "agent_tasks_assignee_agent_id_agents_id_fk" FOREIGN KEY ("assignee_agent_id") REFERENCES "public"."agents"("id") ON DELETE set null ON UPDATE no action;

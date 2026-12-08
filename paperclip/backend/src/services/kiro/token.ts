@@ -65,7 +65,7 @@ export function verifyGatewayToken(token: string): GatewayTokenClaims | null {
   } catch {
     return null;
   }
-  if (typeof claims.userId !== "string" || typeof claims.exp !== "number") return null;
-  if (claims.exp < Math.floor(Date.now() / 1000)) return null;
+  if (!claims || typeof claims.userId !== "string" || !claims.userId.trim() || !Number.isFinite(claims.exp)) return null;
+  if (claims.exp <= Math.floor(Date.now() / 1000)) return null;
   return claims;
 }

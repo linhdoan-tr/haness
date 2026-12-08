@@ -27,6 +27,7 @@ import { AgentSkillRow, type AgentSkillRowData } from "./AgentSkillRow";
 import { filterAgentSkills } from "./agent-skill-filter";
 import { buildAgentSkillSourceMeta } from "./agent-skill-source";
 import { AgentSkillReleasePicker, releaseShortLabel } from "./AgentSkillReleasePicker";
+import { BmadRoleSkills } from "./BmadRoleSkills";
 
 const MATERIALIZATION_NOTE =
   "Enabled skills are materialized into the stable Paperclip-managed prompt bundle on the agent's next run.";
@@ -397,6 +398,8 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
 
   return (
     <div className="max-w-4xl space-y-4">
+      <BmadRoleSkills agent={agent} companyId={companyId}/>
+      <div className="space-y-1"><h2 className="text-base font-semibold">Additional library skills</h2><p className="text-sm text-muted-foreground">Assign organization skills to this agent where supported by its runtime. Runtime support and materialization status are shown below.</p></div>
       {/* Header */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">

@@ -19,6 +19,7 @@ import { describeError } from "@/api/errors";
 import { agentTasksApi } from "@/api/agent-tasks";
 import { issuesApi } from "@/api/issues";
 import { workflowDefinitionsApi } from "@/api/workflow-definitions";
+import { agentsApi } from "@/api/agents";
 import { AGENT_TASK_STATUS_LABEL, agentTaskStatusVariant } from "@/lib/agent-task-meta";
 
 type TaskKind = "agent" | "issue";
@@ -88,6 +89,11 @@ export function Tasks() {
   const { data: workflows } = useQuery({
     queryKey: ["workflowDefinitions", "list", selectedCompanyId],
     queryFn: () => workflowDefinitionsApi.list(selectedCompanyId!),
+    enabled: !!selectedCompanyId,
+  });
+  const { data: agents } = useQuery({
+    queryKey: ["agents", "list", selectedCompanyId],
+    queryFn: () => agentsApi.list(selectedCompanyId!),
     enabled: !!selectedCompanyId,
   });
 
@@ -244,6 +250,7 @@ export function Tasks() {
         <CreateAgentTaskDialog
           projects={(projects ?? []).map(project => ({ id: project.id, name: project.name }))}
           workflows={(workflows ?? []).map(workflow => ({ id: workflow.id, name: workflow.name, taskType: workflow.taskType }))}
+          agents={(agents ?? []).map(agent => ({ id: agent.id, name: agent.name, role: agent.role }))}
           pending={createMutation.isPending}
           onClose={() => setCreateOpen(false)}
           onSubmit={payload => createMutation.mutate(payload)}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { WorkflowImportDialog } from "@/components/WorkflowImportDialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Check, ChevronRight, Copy, Plus, Trash2, Workflow as WorkflowIcon } from "lucide-react";
 import { DEFAULT_WORKFLOW_TASK_TYPE, WORKFLOW_AGENT_ROLES, WORKFLOW_DEFINITION_STATUSES, type WorkflowDefinitionStatus } from "@paperclipai/shared";
@@ -97,6 +98,7 @@ export function Workflows() {
   const queryClient = useQueryClient();
 
   const [tab, setTab] = useState("library");
+  const [importOpen, setImportOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<WorkflowDefinitionStatus | "all">("all");
   const [declareTarget, setDeclareTarget] = useState<WorkflowDefinition | "new" | null>(null);
@@ -162,6 +164,7 @@ export function Workflows() {
 
   return (
     <div className="min-w-0 max-w-full space-y-6">
+      {importOpen && <WorkflowImportDialog key={selectedCompanyId} companyId={selectedCompanyId} existing={workflows} onClose={() => setImportOpen(false)}/>}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Workflow Management</h1>
@@ -170,6 +173,7 @@ export function Workflows() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => setImportOpen(true)}>Import workflows</Button>
           <Button variant="outline" onClick={() => setDeclareTarget("new")}>
             <Plus className="mr-1 h-4 w-4" />
             Declare workflow

@@ -269,8 +269,8 @@ export function knowledgeService(db: Db) {
       return { updated };
     },
 
-    search: async (companyId: string, query: string, topK?: number, filter?: Record<string, unknown>): Promise<SearchHit[]> => {
-      const r = await ragClient.search(companyId, { query, topK, filter });
+    search: async (companyId: string, query: string, topK?: number, filter?: Record<string, unknown>, timeoutMs?: number): Promise<SearchHit[]> => {
+      const r = await ragClient.search(companyId, { query, topK, filter }, timeoutMs);
       return r.results;
     },
   };

@@ -1,3 +1,4 @@
+import type { AgentTaskExecution, AgentTaskStepEvidence } from "@paperclipai/shared";
 import { type AnyPgColumn, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { companies } from "./companies.js";
 import { agents } from "./agents.js";
@@ -18,6 +19,9 @@ export const agentTaskRuns = pgTable(
     taskId: uuid("task_id").notNull().references(() => agentTasks.id, { onDelete: "cascade" }),
     workflowDefinitionId: uuid("workflow_definition_id").references(() => workflowDefinitions.id, { onDelete: "set null" }),
     status: text("status").notNull().default("queued"),
+    execution: jsonb("execution").$type<AgentTaskExecution>(),
+    leaseOwner: text("lease_owner"),
+    leaseExpiresAt: timestamp("lease_expires_at", { withTimezone: true }),
     model: text("model"),
     error: text("error"),
     startedAt: timestamp("started_at", { withTimezone: true }),
@@ -59,6 +63,7 @@ export const agentTaskRunSteps = pgTable(
     prompt: text("prompt"),
     output: text("output"),
     error: text("error"),
+    evidence: jsonb("evidence").$type<AgentTaskStepEvidence>(),
     usage: jsonb("usage").$type<{ promptTokens?: number; completionTokens?: number }>(),
     /**
      * Follow-up tasks this step PROPOSED. During a run an agent may decide its
@@ -91,6 +96,18 @@ export const agentTaskRunSteps = pgTable(
      * Null until approval creates them.
      */
     spawnedTasks: jsonb("spawned_tasks").$type<{ id: string; title: string }[]>(),
+    /**
+     * Verdict from a `verification` node: the QA/review step judged the work so
+     * far against the task's acceptance criteria. `pass:false` surfaces the run
+     * for human review and its `feedback` is injected into the next run so the
+     * agents can fix it (the verify/feedback loop). Null for non-verification steps.
+     */
+    verification: jsonb("verification").$type<{
+      pass: boolean;
+      score: number | null;
+      feedback: string;
+      issues: string[];
+    }>(),
     startedAt: timestamp("started_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

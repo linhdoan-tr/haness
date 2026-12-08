@@ -1,3 +1,4 @@
+import {BmadAgentBadge} from "../components/BmadAgentBadge";
 import {PrimaryAgentIndicator} from "@/components/primary-agent/PrimaryAgentPresentation";
 import {AgentBulkRoster} from "@/components/agents/AgentBulkRoster";
 import {AgentRosterOverview} from "@/components/agents/AgentRosterOverview";
@@ -39,6 +40,12 @@ import {usePublishSharedQueryData, useSharedPollingQuery} from "../hooks/useShar
 
 import {agentDisplayAdapterType, getAdapterLabel} from "../adapters/adapter-display-registry";
 import {AGENT_FILTER_TABS} from "../lib/agent-filter-tabs";
+
+import { AgentProfileTabs } from "../components/AgentProfileTabs";
+
+export function Agents(props: { initialView?: AgentsView } = {}) {
+    return <AgentProfileTabs><AgentDirectory {...props}/></AgentProfileTabs>;
+}
 
 const roleLabels = AGENT_ROLE_LABELS as Record<string, string>;
 
@@ -192,7 +199,7 @@ export function filterOrgTree(nodes: OrgNode[], tab: FilterTab, builtInAgentIds:
 
 export type AgentsView = "list" | "org";
 
-export function Agents({initialView = "list"}: { initialView?: AgentsView } = {}) {
+function AgentDirectory({initialView = "list"}: { initialView?: AgentsView } = {}) {
     const agentChatPins = useAgentChatPins();
     const [query, setQuery] = useState("");
     const chartActionsRef = useRef<OrgChartActions | null>(null);
@@ -404,7 +411,7 @@ export function Agents({initialView = "list"}: { initialView?: AgentsView } = {}
             <div key={agent.id} className="agent-pin-row agent-roster-pin-row group/agent-pin relative">
                 <EntityRow
                     title={agent.name}
-                    titleAccessory={<PrimaryAgentIndicator agentId={agent.id} companyId={agent.companyId}/>}
+                    titleAccessory={<><PrimaryAgentIndicator agentId={agent.id} companyId={agent.companyId}/><BmadAgentBadge agent={agent}/></>}
                     titleClassName="agent-pin-text flex-1"
                     titleTextClassName="truncate"
                     subtitleClassName="truncate"

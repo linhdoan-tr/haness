@@ -1,4 +1,6 @@
+import { ExecutionCenter } from "@/components/ExecutionCenter";
 import { useEffect, useMemo, useState } from "react";
+import { AgentTaskAttachments } from "@/components/AgentTaskAttachments";
 import { WorkflowTaskTypePicker } from "@/components/WorkflowTaskTypePicker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronRight, Play, Plus, Trash2 } from "lucide-react";
@@ -36,6 +38,7 @@ import { agentTasksApi } from "@/api/agent-tasks";
 import { agentTaskRunsApi } from "@/api/agent-task-runs";
 import { workflowDefinitionsApi } from "@/api/workflow-definitions";
 import { agentNodes } from "@/lib/workflow-graph";
+import { projectUrl } from "@/lib/utils";
 import {
   AGENT_TASK_DELIVERABLES,
   AGENT_TASK_STATUS_LABEL,
@@ -95,11 +98,21 @@ export function TaskDetail() {
 
   const [form, setForm] = useState<TaskForm | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [tab, setTab] = useState("overview");
+  const [editing, setEditing] = useState(false);
+
+  const parentProject = projects?.find(project => project.id === task?.projectId);
+  const parentProjectHref = task?.projectId ? projectUrl(parentProject ?? { id: task.projectId }) : null;
+  const taskListHref = parentProjectHref ? `${parentProjectHref}/issues` : "/agent-tasks";
 
   useEffect(() => {
-    if (task) setBreadcrumbs([{ label: "Tasks", href: "/agent-tasks" }, { label: task.title }]);
-  }, [setBreadcrumbs, task]);
+    if (task) setBreadcrumbs([
+      ...(parentProjectHref ? [{ label: "Projects", href: "/projects" }, { label: parentProject?.name ?? "Project", href: `${parentProjectHref}/overview` }] : []),
+      { label: "Tasks", href: taskListHref },
+      { label: task.title },
+    ]);
+  }, [setBreadcrumbs, task, parentProjectHref, parentProject?.name, taskListHref]);
 
   useEffect(() => {
     if (task && !dirty) {
@@ -123,6 +136,7 @@ export function TaskDetail() {
     mutationFn: (payload: UpdateAgentTaskInput) => agentTasksApi.update(id!, payload),
     onSuccess: async () => {
       setDirty(false);
+      setEditing(false);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["agentTasks", "detail", id] }),
         queryClient.invalidateQueries({ queryKey: ["agentTasks", "list", selectedCompanyId] }),
@@ -153,7 +167,7 @@ export function TaskDetail() {
     enabled: !!activeRunId,
     refetchInterval: query => {
       const status = query.state.data?.status;
-      return status && agentTaskRunTerminal(status) ? false : 1500;
+      return status === "running" || status === "queued" ? 1500 : false;
     },
   });
   const activeRun = activeRunQuery.data;
@@ -213,9 +227,13 @@ export function TaskDetail() {
   if (!task || !form) return <EmptyState placement="upper" message="Task not found." />;
 
   const editable = agentTaskEditable(task.status);
+  const fieldsEditable = editing && editable;
   const effectiveType = linkedWorkflow?.taskType ?? form.type;
   const update = (patch: Partial<TaskForm>) => { setForm(current => (current ? { ...current, ...patch } : current)); setDirty(true); };
-  const updateSpec = (patch: Partial<AgentTaskSpecV1>) => update({ spec: { ...form.spec, ...patch } });
+  const updateSpec = (patch: Partial<AgentTaskSpecV1>) => {
+    setForm(current => current ? { ...current, spec: { ...current.spec, ...patch } } : current);
+    setDirty(true);
+  };
 
   function save() {
     if (!form) return;
@@ -237,9 +255,9 @@ export function TaskDetail() {
 
   return (
     <div className="min-w-0 max-w-full space-y-4">
-      <Button variant="ghost" size="sm" className="w-fit" onClick={() => navigate("/agent-tasks")}>
+      <Button variant="ghost" size="sm" className="w-fit" onClick={() => navigate(taskListHref)}>
         <ArrowLeft className="mr-1 h-4 w-4" />
-        Back to tasks
+        {parentProjectHref ? "Back to project tasks" : "Back to tasks"}
       </Button>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -255,33 +273,47 @@ export function TaskDetail() {
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
-            disabled={!task.workflowDefinitionId || dirty || runMutation.isPending}
-            title={!task.workflowDefinitionId ? "Link a workflow first" : dirty ? "Save changes before running" : undefined}
+            disabled={(!task.workflowDefinitionId && !task.assigneeAgentId) || dirty || uploading || runMutation.isPending}
+            title={(!task.workflowDefinitionId && !task.assigneeAgentId) ? "Link a workflow or assign an agent first" : dirty ? "Save changes before running" : undefined}
             onClick={() => runMutation.mutate()}
           >
             <Play className="mr-1 h-4 w-4" />
             {runMutation.isPending ? "Starting…" : "Run task"}
           </Button>
-          <Button disabled={!dirty || saveMutation.isPending} onClick={save}>Save changes</Button>
+          {editing ? (
+            <>
+              <Button variant="outline" disabled={saveMutation.isPending || uploading} onClick={() => {
+                setForm({
+                  title: task.title, type: task.type, priority: task.priority, status: task.status,
+                  jiraKey: task.jiraKey ?? "", repo: task.repo ?? "", branch: task.branch ?? "",
+                  ownerUserId: task.ownerUserId ?? "", projectId: task.projectId ?? "",
+                  workflowDefinitionId: task.workflowDefinitionId ?? "", spec: structuredClone(task.spec),
+                });
+                setDirty(false);
+                setEditing(false);
+              }}>Cancel</Button>
+              <Button disabled={!dirty || saveMutation.isPending || uploading} onClick={save}>Save changes</Button>
+            </>
+          ) : <Button variant="outline" onClick={() => setEditing(true)}>Edit task</Button>}
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className={tab === "run" ? "grid gap-4" : "grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]"}>
         <div className="min-w-0">
           <Tabs value={tab} onValueChange={setTab}>
-            <TabsList variant="line">
+            <div className="overflow-x-auto"><TabsList variant="line">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="spec">Specification</TabsTrigger>
               <TabsTrigger value="io">Inputs &amp; Outputs</TabsTrigger>
               <TabsTrigger value="tests">Tests</TabsTrigger>
               <TabsTrigger value="run">Execution</TabsTrigger>
-            </TabsList>
+            </TabsList></div>
 
             <TabsContent value="overview" className="space-y-4 pt-4">
               <Card>
                 <CardContent className="space-y-3 py-4">
-                  <SpecField label="Objective" value={form.spec.objective} disabled={!editable} onChange={value => updateSpec({ objective: value })} />
-                  <SpecField label="Expected behavior" value={form.spec.expect} disabled={!editable} onChange={value => updateSpec({ expect: value })} />
+                  <SpecField label="Objective" value={form.spec.objective} editing={fieldsEditable} onChange={value => updateSpec({ objective: value })} />
+                  <SpecField label="Expected behavior" value={form.spec.expect} editing={fieldsEditable} onChange={value => updateSpec({ expect: value })} />
                   <div>
                     <div className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Workflow flow</div>
                     {linkedWorkflow ? (
@@ -305,15 +337,15 @@ export function TaskDetail() {
             <TabsContent value="spec" className="space-y-4 pt-4">
               <Card>
                 <CardContent className="space-y-3 py-4">
-                  <SpecField label="Objective" value={form.spec.objective} disabled={!editable} onChange={value => updateSpec({ objective: value })} />
-                  <SpecField label="In scope" value={form.spec.scope} disabled={!editable} onChange={value => updateSpec({ scope: value })} />
-                  <SpecField label="Out of scope / restrictions" value={form.spec.exclude} disabled={!editable} onChange={value => updateSpec({ exclude: value })} />
-                  <SpecField label="Expected behavior" value={form.spec.expect} disabled={!editable} onChange={value => updateSpec({ expect: value })} />
-                  <SpecField label="Acceptance criteria (one per line)" value={form.spec.criteria} disabled={!editable} onChange={value => updateSpec({ criteria: value })} />
-                  <div className="space-y-1.5">
+                  <SpecField label="Objective" value={form.spec.objective} editing={fieldsEditable} onChange={value => updateSpec({ objective: value })} />
+                  <SpecField label="In scope" value={form.spec.scope} editing={fieldsEditable} onChange={value => updateSpec({ scope: value })} />
+                  <SpecField label="Out of scope / restrictions" value={form.spec.exclude} editing={fieldsEditable} onChange={value => updateSpec({ exclude: value })} />
+                  <SpecField label="Expected behavior" value={form.spec.expect} editing={fieldsEditable} onChange={value => updateSpec({ expect: value })} />
+                  <SpecField label="Acceptance criteria (one per line)" value={form.spec.criteria} editing={fieldsEditable} onChange={value => updateSpec({ criteria: value })} />
+                  {fieldsEditable ? <div className="space-y-1.5">
                     <Label>Verification command</Label>
-                    <Input value={form.spec.command} disabled={!editable} onChange={event => updateSpec({ command: event.target.value })} placeholder="e.g. mvn clean verify" />
-                  </div>
+                    <Input value={form.spec.command} onChange={event => updateSpec({ command: event.target.value })} placeholder="e.g. mvn clean verify" />
+                  </div> : <ReadOnlyField label="Verification command" value={form.spec.command} />}
                 </CardContent>
               </Card>
             </TabsContent>
@@ -323,15 +355,24 @@ export function TaskDetail() {
                 <CardContent className="space-y-3 py-4">
                   <div className="flex items-center justify-between">
                     <div className="text-sm font-semibold">Input references</div>
-                    {editable ? (
+                    {editing && editable ? (
                       <Button size="sm" variant="outline" onClick={() => updateSpec({ inputs: [...form.spec.inputs, { kind: "Knowledge", ref: "" }] })}>
                         <Plus className="mr-1 h-4 w-4" />
                         Add input
                       </Button>
                     ) : null}
                   </div>
+                  {editing ? <AgentTaskAttachments companyId={task.companyId} taskId={task.id} inputs={form.spec.inputs} disabled={!editable || saveMutation.isPending} onChange={inputs => updateSpec({ inputs })} onUploadingChange={setUploading} /> : null}
                   {form.spec.inputs.length === 0 ? <p className="text-sm text-muted-foreground">No inputs referenced.</p> : null}
-                  {form.spec.inputs.map((input, index) => (
+                  {!editing ? form.spec.inputs.map((input, index) => (
+                    <div key={`${input.ref}-${index}`} className="flex min-w-0 items-start gap-3 py-1 text-sm">
+                      <span className="shrink-0 text-muted-foreground">{input.kind}</span>
+                      {input.kind === "Attachment" && input.ref.startsWith("/api/assets/")
+                        ? <a href={input.ref} target="_blank" rel="noreferrer" className="min-w-0 truncate text-primary underline underline-offset-2">{input.name || "Attached file"}</a>
+                        : <span className="min-w-0 break-all text-foreground">{input.ref}</span>}
+                    </div>
+                  )) : null}
+                  {editing ? form.spec.inputs.map((input, index) => input.kind === "Attachment" && input.ref.startsWith("/api/assets/") ? null : (
                     <div key={index} className="flex items-center gap-2">
                       <NativeSelect
                         className="w-40 shrink-0"
@@ -354,13 +395,14 @@ export function TaskDetail() {
                         </Button>
                       ) : null}
                     </div>
-                  ))}
+                  )) : null}
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="space-y-3 py-4">
                   <div className="text-sm font-semibold">Required deliverables</div>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <p className="text-sm text-muted-foreground">Select each output, then describe the content, format and acceptance expectations for the agent.</p>
+                  {editing ? <div className="grid gap-2 sm:grid-cols-2">
                     {AGENT_TASK_DELIVERABLES.map(deliverable => (
                       <label key={deliverable} className="flex items-center gap-2 text-sm">
                         <input
@@ -379,7 +421,18 @@ export function TaskDetail() {
                         {deliverable}
                       </label>
                     ))}
-                  </div>
+                  </div> : <div className="flex flex-wrap gap-2">
+                    {form.spec.outputs.length ? form.spec.outputs.map(output => <Badge key={output} variant="outline">{output}</Badge>) : <span className="text-sm text-muted-foreground">No deliverables selected.</span>}
+                  </div>}
+                  {form.spec.outputs.map(output => (
+                    <div key={output} className="space-y-1.5">
+                      <Label htmlFor={`output-${output}`}>{output} — requirements</Label>
+                      {editing ? <Textarea id={`output-${output}`} maxLength={4000} disabled={!editable} value={form.spec.outputDescriptions?.[output] ?? ""}
+                        placeholder="Describe what to deliver, the format or location, and how it will be accepted."
+                        onChange={event => updateSpec({ outputDescriptions: { ...form.spec.outputDescriptions, [output]: event.target.value } })} />
+                        : <ReadOnlyField label="Requirements" value={form.spec.outputDescriptions?.[output] ?? ""} />}
+                    </div>
+                  ))}
                 </CardContent>
               </Card>
             </TabsContent>
@@ -389,7 +442,7 @@ export function TaskDetail() {
                 <CardContent className="space-y-3 py-4">
                   <div className="flex items-center justify-between">
                     <div className="text-sm font-semibold">Test cases</div>
-                    {editable ? (
+                    {editing && editable ? (
                       <Button size="sm" variant="outline" onClick={() => updateSpec({ tests: [...form.spec.tests, { name: "", ac: "", given: "", when: "", then: "", status: "Pending" }] })}>
                         <Plus className="mr-1 h-4 w-4" />
                         Add test case
@@ -401,19 +454,27 @@ export function TaskDetail() {
                     <div key={index} className="space-y-2 rounded-lg border border-border p-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium text-muted-foreground">TC-{String(index + 1).padStart(3, "0")}</span>
-                        {editable ? (
+                        {editing && editable ? (
                           <Button size="icon-sm" variant="ghost" aria-label="Remove test" onClick={() => updateSpec({ tests: form.spec.tests.filter((_, position) => position !== index) })}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         ) : null}
                       </div>
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        <Input value={test.name} disabled={!editable} placeholder="Name" onChange={event => updateTest(form, updateSpec, index, { name: event.target.value })} />
-                        <Input value={test.ac} disabled={!editable} placeholder="Acceptance criterion ID" onChange={event => updateTest(form, updateSpec, index, { ac: event.target.value })} />
-                      </div>
-                      <Textarea value={test.given} disabled={!editable} placeholder="Given" onChange={event => updateTest(form, updateSpec, index, { given: event.target.value })} />
-                      <Textarea value={test.when} disabled={!editable} placeholder="When" onChange={event => updateTest(form, updateSpec, index, { when: event.target.value })} />
-                      <Textarea value={test.then} disabled={!editable} placeholder="Then" onChange={event => updateTest(form, updateSpec, index, { then: event.target.value })} />
+                      {editing ? <>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <Input value={test.name} disabled={!editable} placeholder="Name" onChange={event => updateTest(form, updateSpec, index, { name: event.target.value })} />
+                          <Input value={test.ac} disabled={!editable} placeholder="Acceptance criterion ID" onChange={event => updateTest(form, updateSpec, index, { ac: event.target.value })} />
+                        </div>
+                        <Textarea value={test.given} disabled={!editable} placeholder="Given" onChange={event => updateTest(form, updateSpec, index, { given: event.target.value })} />
+                        <Textarea value={test.when} disabled={!editable} placeholder="When" onChange={event => updateTest(form, updateSpec, index, { when: event.target.value })} />
+                        <Textarea value={test.then} disabled={!editable} placeholder="Then" onChange={event => updateTest(form, updateSpec, index, { then: event.target.value })} />
+                      </> : <div className="grid gap-2 sm:grid-cols-2">
+                        <ReadOnlyField label="Test case" value={test.name} />
+                        <ReadOnlyField label="Acceptance criterion" value={test.ac} />
+                        <ReadOnlyField label="Given" value={test.given} />
+                        <ReadOnlyField label="When" value={test.when} />
+                        <ReadOnlyField label="Then" value={test.then} />
+                      </div>}
                     </div>
                   ))}
                 </CardContent>
@@ -421,68 +482,57 @@ export function TaskDetail() {
             </TabsContent>
 
             <TabsContent value="run" className="space-y-4 pt-4">
-              <RunPanel
-                hasWorkflow={!!task.workflowDefinitionId}
-                runs={runsQuery.data ?? []}
-                activeRunId={activeRunId}
-                onSelectRun={setActiveRunId}
-                run={activeRun ?? null}
-                steps={activeRun?.steps ?? []}
-                onRun={() => runMutation.mutate()}
-                running={runMutation.isPending}
-                dirty={dirty}
-                onApprove={() => approveMutation.mutate()}
-                onReject={() => rejectMutation.mutate()}
-                approving={approveMutation.isPending}
-                rejecting={rejectMutation.isPending}
-                blocked={blockedByDeps}
-              />
+              {activeRunQuery.isError ? <QueryErrorState error={activeRunQuery.error} action="load execution evidence" onRetry={() => {void activeRunQuery.refetch();}} retrying={activeRunQuery.isFetching}/> : null}
+              <ExecutionCenter run={activeRun ?? null} runs={runsQuery.data ?? []} activeRunId={activeRunId} onSelectRun={setActiveRunId} onRun={() => runMutation.mutate()} starting={runMutation.isPending} runDisabled={(!task.workflowDefinitionId && !task.assigneeAgentId) || dirty || uploading || blockedByDeps} workflows={(workflows ?? []).map(workflow=>({id:workflow.id,name:workflow.name}))} onChanged={refreshRun}/>
+
             </TabsContent>
           </Tabs>
         </div>
 
-        <aside className="space-y-4">
+        {tab !== "run" ? <aside className="space-y-4">
           <Card>
             <CardContent className="space-y-3 py-4">
               <div className="text-sm font-semibold">Links &amp; context</div>
               <div className="space-y-1.5">
                 <Label htmlFor="link-project">Project</Label>
-                <NativeSelect id="link-project" value={form.projectId} disabled={!editable} onChange={event => update({ projectId: event.target.value })}>
+                {editing ? <NativeSelect id="link-project" value={form.projectId} disabled={!fieldsEditable || !!task.projectId} onChange={event => update({ projectId: event.target.value })}>
                   <option value="">No project</option>
                   {(projects ?? []).map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
-                </NativeSelect>
+                </NativeSelect> : <ReadOnlyValue value={parentProject?.name ?? (form.projectId ? "Loading project…" : "No project")} />}
+                {task.projectId ? <p className="text-xs text-muted-foreground">Project is fixed for tasks created in a project.</p> : null}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="link-workflow">Workflow</Label>
-                <NativeSelect id="link-workflow" value={form.workflowDefinitionId} disabled={!editable} onChange={event => update({ workflowDefinitionId: event.target.value, type: effectiveType })}>
+                {editing ? <NativeSelect id="link-workflow" value={form.workflowDefinitionId} disabled={!fieldsEditable} onChange={event => update({ workflowDefinitionId: event.target.value, type: effectiveType })}>
                   <option value="">No workflow</option>
                   {(workflows ?? []).map(workflow => <option key={workflow.id} value={workflow.id}>{workflow.name} · {workflow.taskType}</option>)}
-                </NativeSelect>
+                </NativeSelect> : <ReadOnlyValue value={linkedWorkflow?.name ?? "No workflow"} />}
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="meta-type">Task type</Label>
-                  <WorkflowTaskTypePicker id="meta-type" value={effectiveType} onChange={type => update({ type })} existingTypes={(workflows ?? []).map(workflow => workflow.taskType)} disabled={!editable || !!form.workflowDefinitionId}
+                  {editing ? <WorkflowTaskTypePicker id="meta-type" value={effectiveType} onChange={type => update({ type })} existingTypes={(workflows ?? []).map(workflow => workflow.taskType)} disabled={!fieldsEditable || !!form.workflowDefinitionId}
                     helpText={form.workflowDefinitionId ? "Task type follows the selected workflow." : undefined} />
+                    : <ReadOnlyValue value={effectiveType} />}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="meta-priority">Priority</Label>
-                  <NativeSelect id="meta-priority" value={form.priority} disabled={!editable} onChange={event => update({ priority: event.target.value as AgentTaskPriority })}>
+                  {editing ? <NativeSelect id="meta-priority" value={form.priority} disabled={!fieldsEditable} onChange={event => update({ priority: event.target.value as AgentTaskPriority })}>
                     {AGENT_TASK_PRIORITIES.map(value => <option key={value} value={value}>{value}</option>)}
-                  </NativeSelect>
+                  </NativeSelect> : <ReadOnlyValue value={form.priority} />}
                 </div>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="meta-repo">Repository</Label>
-                <Input id="meta-repo" value={form.repo} disabled={!editable} onChange={event => update({ repo: event.target.value })} />
+                {editing ? <Input id="meta-repo" value={form.repo} disabled={!fieldsEditable} onChange={event => update({ repo: event.target.value })} /> : <ReadOnlyValue value={form.repo} />}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="meta-branch">Base branch</Label>
-                <Input id="meta-branch" value={form.branch} disabled={!editable} onChange={event => update({ branch: event.target.value })} />
+                {editing ? <Input id="meta-branch" value={form.branch} disabled={!fieldsEditable} onChange={event => update({ branch: event.target.value })} /> : <ReadOnlyValue value={form.branch} />}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="meta-jira">Jira key</Label>
-                <Input id="meta-jira" value={form.jiraKey} disabled={!editable} onChange={event => update({ jiraKey: event.target.value })} />
+                {editing ? <Input id="meta-jira" value={form.jiraKey} disabled={!fieldsEditable} onChange={event => update({ jiraKey: event.target.value })} /> : <ReadOnlyValue value={form.jiraKey} />}
               </div>
             </CardContent>
           </Card>
@@ -490,9 +540,9 @@ export function TaskDetail() {
           <Card>
             <CardContent className="space-y-2 py-4">
               <div className="text-sm font-semibold">Status</div>
-              <NativeSelect aria-label="Task status" value={form.status} onChange={event => update({ status: event.target.value as AgentTaskStatus })}>
+              {editing ? <NativeSelect aria-label="Task status" value={form.status} onChange={event => update({ status: event.target.value as AgentTaskStatus })}>
                 {AGENT_TASK_STATUSES.map(status => <option key={status} value={status}>{AGENT_TASK_STATUS_LABEL[status]}</option>)}
-              </NativeSelect>
+              </NativeSelect> : <ReadOnlyValue value={AGENT_TASK_STATUS_LABEL[task.status]} />}
               <p className="text-xs text-muted-foreground">
                 {editable ? "Specification is editable while the task is being prepared." : "Specification is locked in this status; change status to edit."}
               </p>
@@ -519,7 +569,7 @@ export function TaskDetail() {
               </CardContent>
             </Card>
           ) : null}
-        </aside>
+        </aside> : null}
       </div>
     </div>
   );
@@ -527,6 +577,7 @@ export function TaskDetail() {
 
 const RUN_STEP_TONE: Record<AgentTaskRunStepStatus, string> = {
   pending: "text-muted-foreground",
+  waiting: "text-muted-foreground",
   running: "text-primary",
   completed: "text-primary",
   failed: "text-destructive",
@@ -630,6 +681,35 @@ function RunStepRow({ step }: { step: AgentTaskRunStep }) {
               </ul>
             </div>
           ) : null}
+          {step.verification ? (
+            <div
+              className={`rounded-md border p-2 text-xs ${
+                step.verification.pass
+                  ? "border-emerald-500/40 bg-emerald-500/5"
+                  : "border-destructive/40 bg-destructive/5"
+              }`}
+            >
+              <div className="flex items-center gap-2 font-medium">
+                <span className={step.verification.pass ? "text-emerald-700 dark:text-emerald-400" : "text-destructive"}>
+                  {step.verification.pass ? "Verification passed" : "Verification failed"}
+                </span>
+                {step.verification.score !== null ? (
+                  <Badge variant="outline" className="text-[10px]">score {step.verification.score}/100</Badge>
+                ) : null}
+              </div>
+              {step.verification.feedback ? (
+                <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{step.verification.feedback}</p>
+              ) : null}
+              {step.verification.issues.length > 0 ? (
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
+                  {step.verification.issues.map((issue, index) => <li key={index}>{issue}</li>)}
+                </ul>
+              ) : null}
+              {!step.verification.pass ? (
+                <p className="mt-1.5 text-muted-foreground">This feedback is carried into the next run so the agents can fix it.</p>
+              ) : null}
+            </div>
+          ) : null}
           {step.error ? <p className="text-xs text-destructive whitespace-pre-wrap">{step.error}</p> : null}
           {step.output ? (
             <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded bg-muted/50 p-2 text-xs leading-relaxed">{step.output}</pre>
@@ -646,134 +726,30 @@ function RunStepRow({ step }: { step: AgentTaskRunStep }) {
   );
 }
 
-function RunPanel({
-  hasWorkflow,
-  runs,
-  activeRunId,
-  onSelectRun,
-  run,
-  steps,
-  onRun,
-  running,
-  dirty,
-  onApprove,
-  onReject,
-  approving,
-  rejecting,
-  blocked,
-}: {
-  hasWorkflow: boolean;
-  runs: AgentTaskRun[];
-  activeRunId: string | null;
-  onSelectRun: (id: string) => void;
-  run: AgentTaskRunWithSteps | null;
-  steps: AgentTaskRunStep[];
-  onRun: () => void;
-  running: boolean;
-  dirty: boolean;
-  onApprove: () => void;
-  onReject: () => void;
-  approving: boolean;
-  rejecting: boolean;
-  blocked: boolean;
-}) {
-  if (!hasWorkflow) {
-    return (
-      <Card>
-        <CardContent className="py-8">
-          <EmptyState placement="center" message="Link a workflow to this task, then run it to have agents execute each step for real." />
-        </CardContent>
-      </Card>
-    );
-  }
-  const done = steps.filter(step => step.status === "completed" || step.status === "skipped").length;
-  const pendingProposalCount = steps.reduce(
-    (sum, step) => sum + (!step.spawnedTasks && step.proposedTasks ? step.proposedTasks.length : 0),
-    0,
-  );
-  const runSettled = !!run && run.status !== "queued" && run.status !== "running";
-  const awaitingApproval = runSettled && pendingProposalCount > 0;
+
+function SpecField({ label, value, editing, onChange }: { label: string; value: string; editing: boolean; onChange: (value: string) => void }) {
+  if (!editing) return <ReadOnlyField label={label} value={value} />;
   return (
-    <div className="space-y-4">
-      {awaitingApproval ? (
-        <Card className="border-primary/40">
-          <CardContent className="flex flex-wrap items-center gap-3 py-4">
-            <div className="mr-auto text-sm">
-              <div className="font-semibold">Approval required</div>
-              <div className="text-muted-foreground">
-                The agents proposed {pendingProposalCount} new task{pendingProposalCount > 1 ? "s" : ""}. They are created only after you approve.
-              </div>
-            </div>
-            <Button variant="outline" disabled={approving || rejecting} onClick={onReject}>
-              {rejecting ? "Rejecting…" : "Reject"}
-            </Button>
-            <Button disabled={approving || rejecting} onClick={onApprove}>
-              {approving ? "Creating…" : `Approve & create ${pendingProposalCount} task${pendingProposalCount > 1 ? "s" : ""}`}
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
-      <Card>
-        <CardContent className="flex flex-wrap items-center gap-3 py-4">
-          <Button variant="outline" disabled={dirty || running || blocked} onClick={onRun}>
-            <Play className="mr-1 h-4 w-4" />
-            {running ? "Starting…" : runs.length ? "Run again" : "Run task"}
-          </Button>
-          {blocked ? (
-            <span className="text-xs text-amber-600 dark:text-amber-500">Blocked by unfinished dependencies — complete those tasks first.</span>
-          ) : null}
-          {run ? (
-            <>
-              <Badge variant={runStatusVariant(run.status)}>{run.status}</Badge>
-              <span className="text-sm text-muted-foreground">{done}/{steps.length} steps</span>
-              {run.model ? <span className="text-xs text-muted-foreground">model: {run.model}</span> : null}
-            </>
-          ) : (
-            <span className="text-sm text-muted-foreground">No runs yet — start one to execute the workflow.</span>
-          )}
-          {runs.length > 1 ? (
-            <NativeSelect
-              aria-label="Run history"
-              className="ml-auto w-56"
-              value={activeRunId ?? ""}
-              onChange={event => onSelectRun(event.target.value)}
-            >
-              {runs.map(item => (
-                <option key={item.id} value={item.id}>
-                  {new Date(item.createdAt).toLocaleString()} · {item.status}
-                </option>
-              ))}
-            </NativeSelect>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      {run?.error ? (
-        <Card>
-          <CardContent className="py-3">
-            <p className="text-sm text-destructive whitespace-pre-wrap">{run.error}</p>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {steps.length === 0 ? (
-        run ? <p className="text-sm text-muted-foreground">Preparing steps…</p> : null
-      ) : (
-        <div className="space-y-2">
-          {steps.map(step => <RunStepRow key={step.id} step={step} />)}
-        </div>
-      )}
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      <Textarea value={value} onChange={event => onChange(event.target.value)} />
     </div>
   );
 }
 
-function SpecField({ label, value, disabled, onChange }: { label: string; value: string; disabled: boolean; onChange: (value: string) => void }) {
+function ReadOnlyField({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <Textarea value={value} disabled={disabled} onChange={event => onChange(event.target.value)} />
+      <div className="min-h-10 whitespace-pre-wrap break-words rounded-md border border-transparent px-3 py-2 text-sm leading-6 text-foreground">
+        {value.trim() ? value : <span className="text-muted-foreground">Not specified</span>}
+      </div>
     </div>
   );
+}
+
+function ReadOnlyValue({ value }: { value: string }) {
+  return <div className="min-h-9 rounded-md px-3 py-2 text-sm text-foreground">{value || <span className="text-muted-foreground">Not specified</span>}</div>;
 }
 
 function updateInput(

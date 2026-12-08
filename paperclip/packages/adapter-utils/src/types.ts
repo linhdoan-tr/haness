@@ -11,6 +11,8 @@ export interface AdapterAgent {
     id: string;
     companyId: string;
     name: string;
+    /** The agent's assigned role (e.g. a BMAD role id like "dev"); null/undefined when unset. */
+    role?: string | null;
     adapterType: string | null;
     adapterConfig: unknown;
 }

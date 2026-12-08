@@ -1026,6 +1026,7 @@ async function startServerWithDatabaseTeardown(
     // provider-limit Retry workers read it.
     const budgetResumeDelivery: BudgetResumeDelivery = {};
     const app = await createApp(db as any, {
+        agentTaskCheckpointUrl: process.env.PAPERCLIP_AGENT_TASK_CHECKPOINT_URL || activeDatabaseConnectionString,
         idleDeadlineOwners,
         budgetResumeDelivery,
         prepareIdleDatabaseBackup: idleDatabaseBackupEnabled

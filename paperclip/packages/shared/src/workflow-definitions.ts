@@ -24,6 +24,7 @@ export const WORKFLOW_NODE_TYPES = [
   "approval",
   "integration",
   "subflow",
+  "debate",
   "end",
 ] as const;
 export type WorkflowNodeType = (typeof WORKFLOW_NODE_TYPES)[number];
@@ -76,6 +77,10 @@ export const workflowNodeSchema = z
     assignment: z.string().max(120).optional().default(""),
     runtimes: z.array(z.string().max(60)).max(20).optional().default([]),
     command: z.string().max(2000).optional().default(""),
+    subflowId: z.string().uuid().optional(),
+    integration: z.object({ url: z.string().url().max(2000), method: z.enum(["GET", "POST"]).default("POST") }).strict().optional(),
+    /** Config for a `debate` node: a bounded proponent⇄opponent exchange that resolves to one decision. */
+    debate: z.object({ opponentRole: z.string().trim().max(64), rounds: z.number().int().min(1).max(6).default(2) }).strict().optional(),
     condition: z.string().max(2000).optional().default(""),
     timeout: z.number().int().min(0).max(100_000).optional().default(60),
     retries: z.number().int().min(0).max(100).optional().default(2),

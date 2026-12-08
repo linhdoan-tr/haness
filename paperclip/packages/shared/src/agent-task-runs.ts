@@ -1,3 +1,4 @@
+import type { WorkflowGraph } from "./workflow-definitions.js";
 import { z } from "zod";
 import type { AgentTaskPriority } from "./agent-tasks.js";
 
@@ -17,12 +18,25 @@ export interface ProposedAgentTask {
   key: string;
   /** Keys of sibling proposals that must finish before this one can run. */
   dependsOn: string[];
+  workflowDefinitionId?: string;
 }
 
 /** Blocking questions + minor-gap assumptions an agent surfaced during a step (hybrid mode). */
 export interface StepClarifications {
   questions: string[];
   assumptions: string[];
+}
+
+/**
+ * Verdict produced by a `verification` node: a QA/review agent judged the work so
+ * far against the task's acceptance criteria. `pass:false` surfaces the run for
+ * human review and the `feedback` is carried into the next run (verify/feedback loop).
+ */
+export interface StepVerification {
+  pass: boolean;
+  score: number | null;
+  feedback: string;
+  issues: string[];
 }
 
 /**
@@ -50,6 +64,7 @@ export type AgentTaskRunStatus = (typeof AGENT_TASK_RUN_STATUSES)[number];
 
 export const AGENT_TASK_RUN_STEP_STATUSES = [
   "pending",
+  "waiting",
   "running",
   "completed",
   "failed",
@@ -97,6 +112,8 @@ export interface AgentTaskRunStep {
   spawnedTasks: { id: string; title: string }[] | null;
   /** Blocking questions / assumptions the agent raised on this step (hybrid missing-info mode). */
   clarifications: StepClarifications | null;
+  /** Verdict when this step is a `verification` node; null otherwise. */
+  verification: StepVerification | null;
   model: string | null;
   status: AgentTaskRunStepStatus;
   stepOrder: number;
@@ -108,6 +125,7 @@ export interface AgentTaskRunStep {
   startedAt: string | null;
   finishedAt: string | null;
   createdAt: string;
+  evidence?: AgentTaskStepEvidence | null;
 }
 
 export interface AgentTaskRun {
@@ -115,6 +133,7 @@ export interface AgentTaskRun {
   companyId: string;
   taskId: string;
   workflowDefinitionId: string | null;
+  execution?: AgentTaskExecution | null;
   status: AgentTaskRunStatus;
   model: string | null;
   error: string | null;
@@ -127,3 +146,28 @@ export interface AgentTaskRun {
 export interface AgentTaskRunWithSteps extends AgentTaskRun {
   steps: AgentTaskRunStep[];
 }
+
+/** Versioned, frozen run contract; never reconstruct an active run from mutable definitions. */
+export interface AgentTaskExecution {
+  version: 1;
+  graph: WorkflowGraph;
+  task: { title: string; type: string; spec: Record<string, unknown>; projectId: string | null; repo: string | null; branch: string | null };
+  workspace?: { cwd: string; repository: string; branch: string; baseCommit: string; machine: string; bundleKey?: string; bundleSha256?: string; bundleStorage?: string };
+  checkpoint: { mode: "postgres" | "memory"; durable: boolean; error?: string };
+  events: Array<{ at: string; kind: string; message: string; stepId?: string }>;
+}
+export interface AgentTaskStepEvidence {
+  machine?: string;
+  cwd?: string;
+  runtime?: string;
+  attempts?: number;
+  baseCommit?: string;
+  command?: { value: string; exitCode: number | null; stdout: string; stderr: string; startedAt: string; finishedAt: string };
+  changes?: { diff: string; files: string[]; head: string; capturedAt: string };
+  artifacts?: Array<{ name: string; path: string; sha256: string; byteSize: number; capturedAt: string; objectKey?: string }>;
+  review?: { kind: "approval" | "questions" | "command" | "recovery"; questions?: string[]; answers?: string[]; decision?: "approved" | "rejected"; actorId?: string; decidedAt?: string };
+  runtimeEvents?: Array<{ type: string; message: string; at: string }>;
+  toolCalls?: Array<{ name: string; input?: string; output?: string; at: string }>;
+}
+export const approveAgentTaskRunSchema = z.object({ workflowDefinitionId: z.string().uuid().optional() }).strict();
+export const resumeAgentTaskRunSchema = z.object({ stepId: z.string().uuid(), answers: z.array(z.string().trim().min(1).max(4000)).max(50).optional(), confirmRecovery: z.boolean().optional() }).strict();

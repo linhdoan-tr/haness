@@ -4,7 +4,8 @@ import { useAgentAppearanceDraft } from "@/hooks/useAgentAppearanceDraft";
 import { AdapterMark } from "../AdapterMark";
 import { AgentCharacter } from "../AgentCharacter";
 import { useEffect, useId, useRef, useState } from "react";
-import type { Agent } from "@paperclipai/shared";
+import type { Agent, AgentRole } from "@paperclipai/shared";
+import { AGENT_ROLES, AGENT_ROLE_LABELS, BMAD_ROLE_IDS, BMAD_ROLES } from "@paperclipai/shared";
 import { agentsApi } from "@/api/agents";
 import { buildNewAgentRuntimeConfig } from "@/lib/new-agent-runtime-config";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -78,6 +79,12 @@ export function AgentBasicsDialog({
     enabled: open,
   });
   const [name, setName] = useState(initialName);
+  // Role assigned at creation. BMAD roles (hard-coded) make the agent a BMAD
+  // agent: the dsh harness injects the persona and the .bmad-core bundle at run
+  // time. Defaults to "general"; the first agent in an org still becomes CEO
+  // unless an explicit role is chosen.
+  const [role, setRole] = useState<AgentRole>("general");
+  const selectedBmadRole = BMAD_ROLES.find(item => item.id === role);
   const [adapterType, setAdapterType] = useState(initialAdapter);
   const [step, setStep] = useState<"name" | "adapter">(setupAgentId ? "adapter" : "name");
   const adaptersQuery = useQuery({
@@ -132,7 +139,7 @@ export function AgentBasicsDialog({
         // This adapter is provisional; the setup hold prevents execution.
         agent = await agentsApi.create(companyId, {
           setupId: setupId.current, name: name.trim(), appearance: appearanceDraft.appearance,
-          role: existing.length ? "general" : "ceo", ...(leader ? { reportsTo: leader.id } : {}),
+          role: existing.length === 0 && role === "general" ? "ceo" : role, ...(leader ? { reportsTo: leader.id } : {}),
           adapterType: ["copilot_runtime", "antigravity_runtime", "kimi_runtime"].includes(provisionalAdapter) ? "paperclip_runner" : provisionalAdapter,
           ...(["copilot_runtime", "antigravity_runtime", "kimi_runtime"].includes(provisionalAdapter) ? { adapterConfig: { provider: "acpx", acpxAgent: provisionalAdapter === "copilot_runtime" ? "copilot" : provisionalAdapter === "kimi_runtime" ? "kimi" : "antigravity" } } : {}),
           metadata: { setupAdapterPending: true },
@@ -256,6 +263,37 @@ export function AgentBasicsDialog({
                     Invite an external agent
                   </Button>
                 )}
+                <div className="space-y-2 pt-2 text-left">
+                  <label htmlFor={`${id}-role`} className="text-sm font-medium">
+                    Role
+                  </label>
+                  <select
+                    id={`${id}-role`}
+                    disabled={saving}
+                    value={role}
+                    onChange={(event) => {
+                      const next = AGENT_ROLES.find((value) => value === event.target.value);
+                      if (next) setRole(next);
+                    }}
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <optgroup label="BMAD-METHOD">
+                      {BMAD_ROLE_IDS.map((r) => (
+                        <option key={r} value={r}>{AGENT_ROLE_LABELS[r]}</option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="General & org">
+                      {AGENT_ROLES.filter((r) => !(BMAD_ROLE_IDS as readonly string[]).includes(r)).map((r) => (
+                        <option key={r} value={r}>{AGENT_ROLE_LABELS[r]}</option>
+                      ))}
+                    </optgroup>
+                  </select>
+                  <p className="text-xs text-muted-foreground">
+                    {selectedBmadRole
+                      ? `${selectedBmadRole.name}: ${selectedBmadRole.whenToUse} DeepSeek Harness attaches this persona and method assets at execution time.`
+                      : "Choose a BMAD role to attach its persona through DeepSeek Harness. The agent name does not determine its role."}
+                  </p>
+                </div>
               </div>
             ) : (
               <fieldset className="space-y-4">

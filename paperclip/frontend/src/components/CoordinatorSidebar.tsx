@@ -39,8 +39,8 @@ const taskPinKey = (companyId: string, id: string) => `task:${companyId}:${id}`;
 
 const workspaceDestinations = [
   // Agent Tasks is the single task concept (the legacy /issues board is retired from nav).
-  { label: "Tasks", to: "/agent-tasks", icon: ListChecks },
   { label: "Projects", to: "/projects", icon: Folder },
+  { label: "Tasks", to: "/agent-tasks", icon: ListChecks },
   { label: "Routines", to: "/routines", icon: Repeat },
   { label: "Workflows", to: "/workflows", icon: Workflow },
   { label: "Artifacts", to: "/artifacts", icon: Boxes },

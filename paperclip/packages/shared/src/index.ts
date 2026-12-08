@@ -470,6 +470,9 @@ export {
     AGENT_ADAPTER_TYPES,
     AGENT_ROLES,
     AGENT_ROLE_LABELS,
+    BMAD_ROLE_IDS,
+    BMAD_ROLES,
+    isBmadRole,
     AGENT_DEFAULT_MAX_CONCURRENT_RUNS,
     WORKSPACE_BRANCH_ROUTINE_VARIABLE,
     ADAPTER_AGNOSTIC_KEYS,
@@ -705,6 +708,8 @@ export {
     type AgentStatus,
     type AgentAdapterType,
     type AgentRole,
+    type BmadRoleId,
+    type BmadRoleMeta,
     type AdapterAgnosticKey,
     type AgentIconName,
     type ProjectIconName,
@@ -3319,3 +3324,8 @@ export * from "./cloud-inference.js";
 export * from "./onboarding-telemetry.js";
 export * from "./upstream-failure-codes.js";
 export * from "./headless/index.js";
+export type { AgentBmadInfo } from "./bmad-agent.js";
+export { workflowImportBundleSchema, workflowImportEntrySchema, importWorkflowsSchema, workflowImportGraphErrors } from "./workflow-import.js";
+export type { WorkflowImportBundle, ImportWorkflowsInput } from "./workflow-import.js";
+export { agentImportBundleSchema, agentImportEntrySchema, agentImportHirePayload } from "./agent-import.js";
+export type { AgentImportBundle, AgentImportEntry } from "./agent-import.js";

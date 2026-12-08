@@ -78,5 +78,6 @@ export const ragClient = {
   search: (
     companyId: string,
     input: { query: string; topK?: number; filter?: Record<string, unknown> },
-  ) => call<{ query: string; count: number; results: SearchHit[] }>(companyId, "/v1/search", input),
+    timeoutMs?: number,
+  ) => call<{ query: string; count: number; results: SearchHit[] }>(companyId, "/v1/search", input, timeoutMs),
 };

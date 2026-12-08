@@ -1,3 +1,4 @@
+import {ProjectTaskCollection} from "../components/ProjectTaskCollection";
 import {useShowAgentCreatedTasks} from "../hooks/useShowAgentCreatedTasks";
 import {AddProjectRepositoryButton} from "../components/AddProjectRepositoryDialog";
 import {configurationWarningMessages} from "../lib/configuration-warnings";
@@ -65,7 +66,6 @@ import {Card, CardContent} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
 import {EmptyState} from "../components/EmptyState";
 import {CreateAgentTaskDialog} from "../components/CreateAgentTaskDialog";
-import {AGENT_TASK_STATUS_LABEL, agentTaskStatusVariant} from "../lib/agent-task-meta";
 import {StatusBadge} from "../components/StatusBadge";
 import {ProjectAccessMembers} from "../components/ProjectAccessMembers";
 import {formatNumber, formatProjectBudget} from "../lib/utils";
@@ -234,28 +234,6 @@ function ProjectTilePicker({
 
 /* ── Tasks tab content (agent tasks for this project) ── */
 
-function projectTaskRelativeTime(iso: string | null | undefined): string {
-    if (!iso) return "—";
-    const then = new Date(iso).getTime();
-    if (Number.isNaN(then)) return "—";
-    const diff = Date.now() - then;
-    const min = Math.round(diff / 60000);
-    if (min < 1) return "just now";
-    if (min < 60) return `${min}m ago`;
-    const hr = Math.round(min / 60);
-    if (hr < 24) return `${hr}h ago`;
-    const day = Math.round(hr / 24);
-    if (day < 30) return `${day}d ago`;
-    return new Date(iso).toLocaleDateString();
-}
-
-function projectRunStatusVariant(status: string): "default" | "outline" | "secondary" | "destructive" {
-    if (status === "completed") return "default";
-    if (status === "failed") return "destructive";
-    if (status === "running" || status === "queued") return "secondary";
-    return "outline";
-}
-
 function ProjectIssuesList({projectId, companyId}: { projectId: string; companyId: string }) {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
@@ -264,8 +242,9 @@ function ProjectIssuesList({projectId, companyId}: { projectId: string; companyI
 
     const tasksQuery = useQuery({
         queryKey: ["agentTasks", "list", companyId, projectId],
-        queryFn: () => agentTasksApi.list(companyId, {projectId}),
+        queryFn: () => agentTasksApi.listAll(companyId, {projectId}),
         enabled: !!companyId,
+        refetchInterval: query => query.state.data?.some(task => task.lastRunStatus === "running" || task.lastRunStatus === "queued") ? 3000 : false,
     });
     const tasks = tasksQuery.data ?? [];
     const tasksView = useQueryView(tasksQuery);
@@ -277,6 +256,11 @@ function ProjectIssuesList({projectId, companyId}: { projectId: string; companyI
     const {data: workflows} = useQuery({
         queryKey: ["workflowDefinitions", "list", companyId],
         queryFn: () => workflowDefinitionsApi.list(companyId),
+        enabled: !!companyId,
+    });
+    const {data: taskAgents} = useQuery({
+        queryKey: ["agents", "list", companyId],
+        queryFn: () => agentsApi.list(companyId),
         enabled: !!companyId,
     });
 
@@ -296,6 +280,7 @@ function ProjectIssuesList({projectId, companyId}: { projectId: string; companyI
         }),
     });
 
+    if (tasksQuery.isLoading) return <PageSkeleton variant="issues-list"/>;
     if (tasksView.kind === "error") return <QueryErrorState error={tasksView.error} action="load project tasks"
                                                             onRetry={tasksView.retry}
                                                             retrying={tasksView.isFetching}/>;
@@ -304,6 +289,7 @@ function ProjectIssuesList({projectId, companyId}: { projectId: string; companyI
         <CreateAgentTaskDialog
             projects={(projects ?? []).map(project => ({id: project.id, name: project.name}))}
             workflows={(workflows ?? []).map(workflow => ({id: workflow.id, name: workflow.name, taskType: workflow.taskType}))}
+            agents={(taskAgents ?? []).map(agent => ({id: agent.id, name: agent.name, role: agent.role}))}
             pending={createMutation.isPending}
             lockedProjectId={projectId}
             onClose={() => setCreateOpen(false)}
@@ -324,48 +310,7 @@ function ProjectIssuesList({projectId, companyId}: { projectId: string; companyI
                 <EmptyState placement="upper" message="No tasks in this project yet." action="New Task"
                             onAction={() => setCreateOpen(true)}/>
             ) : (
-                <Card>
-                    <CardContent className="px-0 py-0">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead>
-                                <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                                    <th className="px-4 py-2 font-medium">Task</th>
-                                    <th className="px-4 py-2 font-medium">Status</th>
-                                    <th className="px-4 py-2 font-medium">Last run</th>
-                                    <th className="px-4 py-2 font-medium">Updated</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {tasks.map(task => (
-                                    <tr key={task.id}
-                                        className="cursor-pointer border-b border-border last:border-0 hover:bg-accent/40"
-                                        onClick={() => navigate(`/agent-tasks/${task.id}`)}>
-                                        <td className="px-4 py-2.5">
-                                            <div className="text-xs font-medium text-primary">{task.jiraKey ? task.jiraKey : `Spec v${task.version}`}</div>
-                                            <div className="font-medium">{task.title}</div>
-                                        </td>
-                                        <td className="px-4 py-2.5">
-                                            <Badge variant={agentTaskStatusVariant(task.status)}>{AGENT_TASK_STATUS_LABEL[task.status]}</Badge>
-                                        </td>
-                                        <td className="px-4 py-2.5">
-                                            {task.lastRunStatus ? (
-                                                <div className="flex flex-col">
-                                                    <Badge variant={projectRunStatusVariant(task.lastRunStatus)}>{task.lastRunStatus.replace(/_/g, " ")}</Badge>
-                                                    {task.lastRunAt ? <span className="mt-0.5 text-xs text-muted-foreground">{projectTaskRelativeTime(task.lastRunAt)}</span> : null}
-                                                </div>
-                                            ) : (
-                                                <span className="text-xs text-muted-foreground">Not run</span>
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-2.5 text-xs text-muted-foreground">{projectTaskRelativeTime(task.updatedAt)}</td>
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </CardContent>
-                </Card>
+                <ProjectTaskCollection tasks={tasks} />
             )}
 
             {createDialog}

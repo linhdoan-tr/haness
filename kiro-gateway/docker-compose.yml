@@ -30,6 +30,11 @@ services:
       # Option 4: kiro-cli SQLite database (mounted as volume below)
       - KIRO_CLI_DB_FILE=${KIRO_CLI_DB_FILE:-}
       
+      # Paperclip per-user profiles (set both to enable tenant mode)
+      - PAPERCLIP_KIRO_RESOLVE_URL=${PAPERCLIP_KIRO_RESOLVE_URL:-}
+      - PAPERCLIP_KIRO_GATEWAY_CALLBACK_SECRET=${PAPERCLIP_KIRO_GATEWAY_CALLBACK_SECRET:-}
+      - KIRO_TENANT_CACHE_TTL=${KIRO_TENANT_CACHE_TTL:-300}
+
       # Optional settings
       - KIRO_REGION=${KIRO_REGION:-us-east-1}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
@@ -43,14 +48,15 @@ services:
       - .env
     
     volumes:
-      # Mount credentials file (if using KIRO_CREDS_FILE)
-      # Uncomment and adjust path as needed:
-      # - ~/.aws/sso/cache:/home/kiro/.aws/sso/cache:ro
-      
-      # Mount kiro-cli database (if using KIRO_CLI_DB_FILE)
-      # Uncomment and adjust path as needed:
-      # - ~/.local/share/kiro-cli:/home/kiro/.local/share/kiro-cli  # Linux/macOS
-      
+      # Mount the Kiro IDE credentials dir so the container sees KIRO_CREDS_FILE.
+      # Host dir comes from KIRO_CREDS_HOST_DIR in .env (default: ~/.aws/sso/cache).
+      # Read-write so the gateway can persist refreshed tokens back to the profile.
+      - "${KIRO_CREDS_HOST_DIR:-~/.aws/sso/cache}:/home/kiro/.aws/sso/cache"
+
+      # Mount kiro-cli database (if using KIRO_CLI_DB_FILE instead of a JSON profile).
+      # Uncomment and point KIRO_CLI_DB_HOST_DIR at the host dir:
+      # - "${KIRO_CLI_DB_HOST_DIR:-~/.local/share/kiro-cli}:/home/kiro/.local/share/kiro-cli"
+
       # Mount debug logs directory (optional, for debugging)
       - ./debug_logs:/app/debug_logs
     
