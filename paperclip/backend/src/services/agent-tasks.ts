@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
-import { agentTasks, agentTaskRuns, projects, workflowDefinitions, type Db } from "@paperclipai/db";
+import { agents, agentTasks, agentTaskRuns, agentTaskRunSteps, projects, workflowDefinitions, type Db } from "@paperclipai/db";
 import type { AgentTaskStatus, CreateAgentTaskInput, UpdateAgentTaskInput } from "@paperclipai/shared";
 import { emptyAgentTaskSpec } from "@paperclipai/shared";
 import { badRequest, notFound } from "../errors.js";
@@ -20,7 +20,7 @@ async function loadTask(db: Db, companyId: string, id: string) {
 async function assertLinksInCompany(
   db: Db,
   companyId: string,
-  links: { projectId?: string | null; workflowDefinitionId?: string | null },
+  links: { projectId?: string | null; workflowDefinitionId?: string | null; assigneeAgentId?: string | null },
 ) {
   let workflowType: string | undefined;
   if (links.projectId) {
@@ -30,6 +30,10 @@ async function assertLinksInCompany(
       .where(and(eq(projects.id, links.projectId), eq(projects.companyId, companyId)));
     if (!project) throw badRequest("Project not found in this company");
   }
+  // A task runs EITHER a multi-agent workflow OR a single assigned agent, never both.
+  if (links.workflowDefinitionId && links.assigneeAgentId) {
+    throw badRequest("A task runs either a workflow or a single agent, not both.");
+  }
   if (links.workflowDefinitionId) {
     const [workflow] = await db
       .select({ id: workflowDefinitions.id, taskType: workflowDefinitions.taskType })
@@ -37,6 +41,13 @@ async function assertLinksInCompany(
       .where(and(eq(workflowDefinitions.id, links.workflowDefinitionId), eq(workflowDefinitions.companyId, companyId)));
     if (!workflow) throw badRequest("Workflow not found in this company");
     workflowType = workflow.taskType;
+  }
+  if (links.assigneeAgentId) {
+    const [agent] = await db
+      .select({ id: agents.id })
+      .from(agents)
+      .where(and(eq(agents.id, links.assigneeAgentId), eq(agents.companyId, companyId)));
+    if (!agent) throw badRequest("Assigned agent not found in this company");
   }
   return workflowType;
 }
@@ -102,11 +113,12 @@ export function agentTaskService(db: Db) {
         .limit(options.limit)
         .offset(options.offset);
       const rows = records.map(({ task, workflowType }) => ({ ...task, type: workflowType ?? task.type }));
-      if (rows.length === 0) return rows;
+      if (rows.length === 0) return [];
       // Attach each task's latest run (status + time) so the task screen shows
       // execution at a glance — one extra query, latest-per-task resolved in JS.
       const runRows = await db
         .select({
+          id: agentTaskRuns.id,
           taskId: agentTaskRuns.taskId,
           status: agentTaskRuns.status,
           createdAt: agentTaskRuns.createdAt,
@@ -115,12 +127,23 @@ export function agentTaskService(db: Db) {
         .from(agentTaskRuns)
         .where(and(eq(agentTaskRuns.companyId, companyId), inArray(agentTaskRuns.taskId, rows.map(r => r.id))))
         .orderBy(desc(agentTaskRuns.createdAt));
-      const latest = new Map<string, { status: string; createdAt: Date; finishedAt: Date | null }>();
+      const latest = new Map<string, { id: string; status: string; createdAt: Date; finishedAt: Date | null }>();
       for (const run of runRows) if (!latest.has(run.taskId)) latest.set(run.taskId, run);
+      const runIds = [...latest.values()].map(run => run.id);
+      const steps = runIds.length ? await db.select({ runId: agentTaskRunSteps.runId, status: agentTaskRunSteps.status })
+        .from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.companyId, companyId), inArray(agentTaskRunSteps.runId, runIds))) : [];
+      const progress = new Map<string, { completed: number; total: number }>();
+      for (const step of steps) {
+        const count = progress.get(step.runId) ?? { completed: 0, total: 0 };
+        count.total++;
+        if (step.status === "completed" || step.status === "skipped") count.completed++;
+        progress.set(step.runId, count);
+      }
       return rows.map(row => {
         const run = latest.get(row.id);
         return {
           ...row,
+          lastRunProgress: run ? progress.get(run.id) ?? { completed: 0, total: 0 } : null,
           lastRunStatus: run?.status ?? null,
           lastRunAt: (run?.finishedAt ?? run?.createdAt) ?? null,
         };
@@ -135,7 +158,7 @@ export function agentTaskService(db: Db) {
       const who = actorColumns(actor);
       const result = await db.transaction(async transaction => {
         const tx = transaction as unknown as Db;
-        const workflowType = await assertLinksInCompany(tx, companyId, { projectId: input.projectId, workflowDefinitionId: input.workflowDefinitionId });
+        const workflowType = await assertLinksInCompany(tx, companyId, { projectId: input.projectId, workflowDefinitionId: input.workflowDefinitionId, assigneeAgentId: input.assigneeAgentId });
         const [row] = await tx
           .insert(agentTasks)
           .values({
@@ -146,6 +169,7 @@ export function agentTaskService(db: Db) {
             status: "draft",
             projectId: input.projectId ?? null,
             workflowDefinitionId: input.workflowDefinitionId ?? null,
+            assigneeAgentId: input.assigneeAgentId ?? null,
             jiraKey: input.jiraKey ?? null,
             repo: input.repo ?? null,
             branch: input.branch ?? null,
@@ -181,6 +205,7 @@ export function agentTaskService(db: Db) {
         const workflowType = await assertLinksInCompany(tx, companyId, {
           projectId: input.projectId ?? undefined,
           workflowDefinitionId: input.workflowDefinitionId === undefined ? existing.workflowDefinitionId : input.workflowDefinitionId,
+          assigneeAgentId: input.assigneeAgentId === undefined ? existing.assigneeAgentId : input.assigneeAgentId,
         });
         const [row] = await tx
           .update(agentTasks)
@@ -191,6 +216,7 @@ export function agentTaskService(db: Db) {
             ...(input.status !== undefined ? { status: input.status } : {}),
             ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
             ...(input.workflowDefinitionId !== undefined ? { workflowDefinitionId: input.workflowDefinitionId } : {}),
+            ...(input.assigneeAgentId !== undefined ? { assigneeAgentId: input.assigneeAgentId } : {}),
             ...(input.jiraKey !== undefined ? { jiraKey: input.jiraKey } : {}),
             ...(input.repo !== undefined ? { repo: input.repo } : {}),
             ...(input.branch !== undefined ? { branch: input.branch } : {}),

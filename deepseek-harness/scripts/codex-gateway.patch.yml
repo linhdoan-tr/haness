@@ -1,0 +1,49 @@
+# dsh patch: route the agent's model through the Codex OpenAI-compatible gateway.
+#
+# This mirrors the kiro-gateway route: it inserts a pi-ai provider that speaks
+# `openai-completions` against the local codex-openai-gateway, and makes it the
+# agent's default model — so dsh calls Codex "like GPT".
+#
+# DOES NOT AFFECT THE EXISTING KIRO GATEWAY. It is fully isolated:
+#   - distinct provider id:  codex-gateway   (kiro uses kiro-gateway)
+#   - distinct api-key env:  CODEX_GATEWAY_API_KEY   (kiro: KIRO_GATEWAY_API_KEY)
+#   - distinct baseURL/port: 127.0.0.1:8787  (kiro gateway: :8000)
+#   - applied PER RUN: this patch only affects a run started with
+#     `dsh --patch scripts/codex-gateway.patch.yml`. The kiro route is injected
+#     at runtime by Paperclip's runViaDsh into its own temp DSH_HOME and is never
+#     touched by this file.
+# The `agent-default-model` override below therefore changes the default ONLY for
+# runs that load THIS patch. Use kiro OR codex per run — do not load both patches
+# in the same run (dsh patch order would make the last-applied default win).
+#
+# Usage:
+#   1) Start the gateway:   node scripts/codex-openai-gateway.mjs
+#   2) Run dsh with:        dsh --patch scripts/codex-gateway.patch.yml -
+#
+# Set CODEX_GATEWAY_API_KEY to the SAME value in both the gateway's environment
+# and dsh's environment (pi-ai reads it from the env named by apiKeyEnv). If the
+# gateway runs open (no CODEX_GATEWAY_API_KEY), set any non-empty placeholder in
+# both so pi-ai has a token to send.
+#
+# Change `baseURL` if you run the gateway on another host/port, and `model` to a
+# model id your `codex` login actually supports (e.g. gpt-5-codex). The gateway
+# passes it to `codex exec -m <model>`; omit CODEX_GATEWAY_MODEL on the gateway
+# to let codex pick its own default when dsh does not force one.
+
+- insert:
+    - id: llm-pi-ai-codex-gateway
+      name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+      config:
+        provider: codex-gateway
+        displayName: Codex (OpenAI-compatible gateway)
+        apiKeyEnv: CODEX_GATEWAY_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:8787/v1
+        models:
+          - id: gpt-5-codex
+            contextWindow: 200000
+
+- id: agent-default-model
+  config:
+    provider: codex-gateway
+    model: gpt-5-codex

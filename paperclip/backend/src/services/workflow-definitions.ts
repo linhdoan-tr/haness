@@ -1,13 +1,14 @@
 import { and, asc, desc, eq } from "drizzle-orm";
-import { type Db, workflowDefinitions, workflowDefinitionVersions } from "@paperclipai/db";
+import { type Db, workflowDefinitions, workflowDefinitionVersions, companies, agents } from "@paperclipai/db";
 import type {
   CreateWorkflowDefinitionInput,
   PublishWorkflowDefinitionInput,
   UpdateWorkflowDefinitionInput,
   WorkflowDefinitionSnapshotV1,
   WorkflowDefinitionStatus,
+  ImportWorkflowsInput,
 } from "@paperclipai/shared";
-import { conflict, notFound } from "../errors.js";
+import { conflict, notFound, unprocessable } from "../errors.js";
 import type { AuthorizationActor } from "./authorization.js";
 import { persistActivity, publishActivity } from "./activity-log.js";
 
@@ -42,6 +43,33 @@ function activityActor(actor: AuthorizationActor) {
 
 export function workflowDefinitionService(db: Db) {
   return {
+    async importBundle(companyId: string, actor: AuthorizationActor, input: ImportWorkflowsInput) {
+      const who = actorColumns(actor);
+      const roles = new Set(input.bundle.workflows.flatMap(workflow => workflow.graph.nodes.map(node => node.role).filter(Boolean)));
+      for (const role of Object.keys(input.bindings)) if (!roles.has(role)) throw unprocessable(`Unknown role binding: ${role}`);
+      const result = await db.transaction(async transaction => {
+        const tx = transaction as unknown as Db;
+        const [company] = await tx.select({ id: companies.id }).from(companies).where(eq(companies.id, companyId)).for("update");
+        if (!company) throw notFound("Company not found");
+        const existing = await tx.select({ name: workflowDefinitions.name }).from(workflowDefinitions).where(eq(workflowDefinitions.companyId, companyId));
+        const names = new Set(existing.map(workflow => workflow.name.trim().toLowerCase()));
+        for (const workflow of input.bundle.workflows) if (names.has(workflow.name.toLowerCase())) throw conflict(`Workflow already exists: ${workflow.name}. Rename it in the import preview or deselect it.`);
+        const companyAgents = await tx.select({ id: agents.id, status: agents.status }).from(agents).where(eq(agents.companyId, companyId));
+        for (const id of Object.values(input.bindings)) if (!companyAgents.some(agent => agent.id === id && !["terminated", "pending_approval"].includes(agent.status))) throw unprocessable("An assigned agent is unavailable in this company.");
+        const imported: Array<{ row: typeof workflowDefinitions.$inferSelect; publication: Awaited<ReturnType<typeof persistActivity>>["publication"] }> = [];
+        for (const workflow of input.bundle.workflows) {
+          const graph = { ...workflow.graph, nodes: workflow.graph.nodes.map(node => ({ ...node, agentId: input.bindings[node.role] ?? null })) };
+          const [row] = await tx.insert(workflowDefinitions).values({ companyId, name: workflow.name, taskType: workflow.taskType, description: workflow.description ?? null, graph, status: "draft", version: "1.0", createdByAgentId: who.agentId, createdByUserId: who.userId, updatedByAgentId: who.agentId, updatedByUserId: who.userId }).returning();
+          if (!row) throw notFound("Imported workflow not found");
+          const { publication } = await persistActivity(tx, { companyId, ...activityActor(actor), runId: actor.runId ?? null, action: "workflow_definition.imported", entityType: "workflow_definition", entityId: row.id, details: { key: workflow.key, name: row.name, taskType: row.taskType, formatVersion: input.bundle.version } });
+          imported.push({ row, publication });
+        }
+        return imported;
+      });
+      for (const entry of result) publishActivity(entry.publication);
+      return { workflows: result.map(entry => entry.row), warnings: [...roles].filter(role => !input.bindings[role]).map(role => `Role ${role} is unbound. Assign an agent in the designer before core-engine execution; BMAD injection requires the bound agent's BMAD role.`) };
+    },
+
     list(
       companyId: string,
       options: { limit: number; offset: number; status?: WorkflowDefinitionStatus },

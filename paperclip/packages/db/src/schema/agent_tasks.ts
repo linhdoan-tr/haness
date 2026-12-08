@@ -29,6 +29,12 @@ export const agentTasks = pgTable(
     companyId: uuid("company_id").notNull().references(() => companies.id, { onDelete: "cascade" }),
     projectId: uuid("project_id").references(() => projects.id, { onDelete: "set null" }),
     workflowDefinitionId: uuid("workflow_definition_id").references(() => workflowDefinitions.id, { onDelete: "set null" }),
+    /**
+     * Single-agent execution mode (mutually exclusive with workflowDefinitionId):
+     * when set and no workflow is bound, the run synthesizes a one-node graph
+     * (start → this agent → end) instead of requiring a full workflow definition.
+     */
+    assigneeAgentId: uuid("assignee_agent_id").references(() => agents.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     type: text("type").notNull(),
     status: text("status").notNull().default("draft"),

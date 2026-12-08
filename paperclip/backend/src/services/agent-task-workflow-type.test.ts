@@ -83,6 +83,18 @@ describe("agent task and workflow type consistency", () => {
     expect(result[0].lastRunStatus).toBeNull();
   });
 
+  it("reports only the latest run's completed and skipped steps", async () => {
+    const { db } = database([[{ task, workflowType: "Deployment" }], [
+      { id: "latest", taskId: task.id, status: "failed", createdAt: new Date(), finishedAt: null },
+      { id: "older", taskId: task.id, status: "completed", createdAt: new Date(0), finishedAt: new Date(0) },
+    ], [
+      { runId: "latest", status: "completed" }, { runId: "latest", status: "skipped" },
+      { runId: "latest", status: "failed" }, { runId: "latest", status: "pending" },
+    ]]);
+    const result = await agentTaskService(db).list("company", { limit: 100, offset: 0 });
+    expect(result[0]).toMatchObject({ lastRunStatus: "failed", lastRunProgress: { completed: 2, total: 4 } });
+  });
+
   it("preserves the manual type of an unlinked task", async () => {
     const { db } = database([[{ task: { ...task, workflowDefinitionId: null, type: "Team-specific validation" }, workflowType: null }]]);
     expect((await agentTaskService(db).read("company", task.id)).type).toBe("Team-specific validation");

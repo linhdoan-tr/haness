@@ -22,6 +22,7 @@ import {
 import {AgentConnectionInstructions} from "@/features/connections/ConnectionInstructions";
 import {InstructionHistory} from "../components/InstructionHistory";
 import {AgentCharacter} from "../components/AgentCharacter";
+import {BmadAgentPanel} from "../components/BmadAgentPanel";
 import {lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {Link, Navigate, useBeforeUnload, useLocation, useNavigate, useParams} from "@/lib/router";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
@@ -959,6 +960,7 @@ export function AgentDetail() {
                     )}
                 </AgentActionButtons>
             </header>
+            <BmadAgentPanel key={agent.id} agent={agent} disabled={configDirty || configSaving}/>
             <AgentHistoryDialog agent={agent} companyId={resolvedCompanyId ?? undefined} open={historyOpen}
                                 onOpenChange={setHistoryOpen}/>
             <AlertDialog open={pendingLeave !== null}

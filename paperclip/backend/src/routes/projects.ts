@@ -50,6 +50,7 @@ import {externalObjectService} from "../services/external-objects.js";
 import {instanceSettingsService} from "../services/instance-settings.js";
 import {assertBoard, assertCompanyAccess, getAccessibleResource, getActorInfo} from "./authz.js";
 import {ensureProjectAccessMember} from "../services/projects.js";
+import {provisionProjectWorkspaces, removeManagedWorkspaceDir} from "../services/project-workspace-provision.js";
 import {
     buildWorkspaceRuntimeDesiredStatePatch,
     listConfiguredRuntimeServiceEntries,
@@ -618,6 +619,10 @@ export function projectRoutes(db: Db) {
             res.status(200).json(result.project);
             return;
         }
+        // Auto-provision a local Git workspace (empty repo for a bare project; clone
+        // for any attached remote repo) so tasks can run without manual setup. Best-effort.
+        const provisionUserId = req.actor.type === "board" ? req.actor.userId ?? null : req.actor.type === "agent" ? req.actor.onBehalfOfUserId ?? null : null;
+        await provisionProjectWorkspaces(db, companyId, result.project.id, { responsibleUserId: provisionUserId });
         const telemetryClient = getTelemetryClient();
         if (telemetryClient) {
             trackProjectCreated(telemetryClient);
@@ -805,6 +810,11 @@ export function projectRoutes(db: Db) {
             res.status(422).json({error: "Invalid project workspace payload"});
             return;
         }
+
+        // Ensure the just-added workspace has a usable local Git repo (init a local
+        // path, or clone a remote repo in the background). Best-effort.
+        const workspaceUserId = req.actor.type === "board" ? req.actor.userId ?? null : req.actor.type === "agent" ? req.actor.onBehalfOfUserId ?? null : null;
+        await provisionProjectWorkspaces(db, existing.companyId, id, { responsibleUserId: workspaceUserId, only: workspace.id });
 
         const actor = getActorInfo(req);
         await logActivity(db, {
@@ -1168,6 +1178,8 @@ export function projectRoutes(db: Db) {
             res.status(404).json({error: "Project workspace not found"});
             return;
         }
+        // Clean up the on-disk repo only when it is one we created under the managed root.
+        await removeManagedWorkspaceDir(workspace.cwd);
 
         const actor = getActorInfo(req);
         await logActivity(db, {

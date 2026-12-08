@@ -5,6 +5,7 @@ import type {
   WorkflowDefinitionSnapshotV1,
   WorkflowDefinitionStatus,
   WorkflowGraph,
+  ImportWorkflowsInput,
 } from "@paperclipai/shared";
 import { api } from "./client";
 
@@ -43,6 +44,7 @@ export interface PublishWorkflowResponse {
 }
 
 export const workflowDefinitionsApi = {
+  importBundle: (companyId: string, input: ImportWorkflowsInput) => api.post<{ workflows: WorkflowDefinition[]; warnings: string[] }>(`/companies/${companyId}/workflow-definitions/import`, input),
   list: (companyId: string, status?: WorkflowDefinitionStatus) => {
     const query = status ? `?status=${encodeURIComponent(status)}` : "";
     return api.get<WorkflowDefinition[]>(`/companies/${companyId}/workflow-definitions${query}`);

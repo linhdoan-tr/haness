@@ -2,6 +2,7 @@ import type {ServerAdapterModule} from "../types.js";
 import {execute} from "./execute.js";
 import {testEnvironment} from "./test.js";
 import {listDeepseekHarnessModels} from "./models.js";
+import {resolveDshLaunch} from "./launch.js";
 
 export const DEEPSEEK_HARNESS_ADAPTER_TYPE = "deepseek_harness";
 
@@ -27,7 +28,7 @@ export const deepseekHarnessAdapter: ServerAdapterModule = {
     instructionsPathKey: "instructionsFilePath",
     requiresMaterializedRuntimeSkills: false,
     getRuntimeCommandSpec: (config) => {
-        const command = typeof config.command === "string" && config.command.trim() ? config.command.trim() : "dsh";
+        const {command} = resolveDshLaunch(config);
         return {command, detectCommand: command, installCommand: null};
     },
     agentConfigurationDoc: `# deepseek_harness agent configuration
@@ -39,16 +40,16 @@ Use when:
 - dsh should route model calls to a kiro-gateway (→ Kiro), with models discovered from the gateway
 
 Don't use when:
-- dsh is not installed on the machine that runs Paperclip
+- Neither a DSH checkout nor an installed dsh command is available on the Paperclip host
 - You need remote/sandbox execution (M1 is local-only)
 
 Core fields:
-- command (string, optional): dsh executable. Default "dsh".
+- command (string, optional): explicit dsh executable. Empty or "dsh" auto-detects the sibling checkout before using PATH.
+- dshDir (string, optional): DSH checkout directory, overriding DSH_DIR. Runs through Node and the checkout's own tsx loader.
 - promptTemplate (string, optional): task prompt template. Default "{{context.paperclipTaskMarkdown}}" (the run's task rendered by Paperclip).
 - model (string, optional): recorded on the run; the effective catalog is discovered from the gateway.
 - gatewayBaseUrl (string, optional): OpenAI-compatible base URL of the kiro-gateway (e.g. http://127.0.0.1:8000/v1). Falls back to env PAPERCLIP_DSH_GATEWAY_URL.
-- kiroUserId (string, optional): the Paperclip user whose Kiro profile this agent runs as. When set (or when the run carries a responsible user), a per-user tenant token is minted and sent to the gateway, which resolves that user's Kiro credentials. Many agents can run different users' profiles against one always-on gateway.
-- gatewayApiKey (string, optional): a static shared gateway key, used only when no kiroUserId is resolved. Falls back to env PAPERCLIP_DSH_GATEWAY_API_KEY.
+- Profile selection is automatic from the persisted run owner; configure credentials in Agents > Profile.
 - gatewayApiKeyEnv (string, optional): env var name dsh's pi-ai route reads the key from. Default "KIRO_GATEWAY_API_KEY".
 - json (boolean, optional): pass --json to stream newline-delimited events.
 - knowledge (boolean, optional): when true, retrieve company knowledge relevant to the task from the rag-service and prepend it to the prompt (RAG). Best-effort; a retrieval failure never breaks the run.
@@ -69,6 +70,7 @@ Notes:
     getConfigSchema: () => ({
         fields: [
             {key: "command", label: "dsh command", type: "text", default: "dsh"},
+            {key: "dshDir", label: "DSH checkout directory (optional)", type: "text", default: ""},
             {
                 key: "cwd",
                 label: "Working directory (override)",
@@ -83,8 +85,6 @@ Notes:
                 default: "",
                 placeholder: "http://127.0.0.1:8000/v1"
             },
-            {key: "kiroUserId", label: "Kiro user (profile)", type: "text", default: ""},
-            {key: "gatewayApiKey", label: "Gateway API key (static fallback)", type: "text", default: ""},
             {key: "model", label: "Model", type: "text", default: ""},
             {key: "promptTemplate", label: "Prompt template", type: "text", default: "{{context.paperclipTaskMarkdown}}"},
             {key: "json", label: "Stream JSON events", type: "toggle", default: false},

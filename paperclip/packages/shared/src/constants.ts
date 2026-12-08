@@ -65,6 +65,16 @@ export const AGENT_ROLES = [
   "devops",
   "researcher",
   "general",
+  // BMAD-METHOD roles (hard-coded). `pm` and `qa` above double as the BMAD
+  // Product Manager and QA roles, so only the remaining eight are appended here.
+  "analyst",
+  "architect",
+  "po",
+  "sm",
+  "dev",
+  "ux-expert",
+  "bmad-orchestrator",
+  "bmad-master",
 ] as const;
 export type AgentRole = (typeof AGENT_ROLES)[number];
 
@@ -76,12 +86,73 @@ export const AGENT_ROLE_LABELS: Record<AgentRole, string> = {
   security: "Security",
   engineer: "Engineer",
   designer: "Designer",
-  pm: "PM",
-  qa: "QA",
+  pm: "Product Manager",
+  qa: "Test Architect (QA)",
   devops: "DevOps",
   researcher: "Researcher",
   general: "General",
+  analyst: "Business Analyst",
+  architect: "Architect",
+  po: "Product Owner",
+  sm: "Scrum Master",
+  dev: "Full Stack Developer",
+  "ux-expert": "UX Expert",
+  "bmad-orchestrator": "BMAD Orchestrator",
+  "bmad-master": "BMAD Master",
 };
+
+/**
+ * The 10 canonical BMAD-METHOD agents, hard-coded as fixed roles. An agent whose
+ * `role` is one of these is a BMAD agent: at execution the dsh harness injects
+ * the role's persona and materializes the `.bmad-core` asset bundle into the
+ * workspace (see @paperclipai/bmad-catalog, consumed by the deepseek-harness
+ * adapter). This is lightweight display metadata only — the full personas and
+ * asset files live in the catalog package so they never bloat the UI bundle.
+ */
+export const BMAD_ROLE_IDS = [
+  "analyst",
+  "pm",
+  "architect",
+  "po",
+  "sm",
+  "dev",
+  "qa",
+  "ux-expert",
+  "bmad-orchestrator",
+  "bmad-master",
+] as const;
+export type BmadRoleId = (typeof BMAD_ROLE_IDS)[number];
+
+export interface BmadRoleMeta {
+  id: BmadRoleId;
+  /** BMAD persona name, e.g. "James". */
+  name: string;
+  title: string;
+  /** Emoji icon from the BMAD agent definition. */
+  icon: string;
+  whenToUse: string;
+}
+
+/** Display metadata for the BMAD role picker (kept in sync with the catalog). */
+export const BMAD_ROLES: readonly BmadRoleMeta[] = [
+  { id: "analyst", name: "Mary", title: "Business Analyst", icon: "📊", whenToUse: "Market research, brainstorming, competitive analysis, project briefs, initial discovery." },
+  { id: "pm", name: "John", title: "Product Manager", icon: "📋", whenToUse: "PRDs, product strategy, feature prioritization, roadmap planning." },
+  { id: "architect", name: "Winston", title: "Architect", icon: "🏗️", whenToUse: "System design, architecture documents, technology selection, API design." },
+  { id: "po", name: "Sarah", title: "Product Owner", icon: "📝", whenToUse: "Backlog management, story refinement, acceptance criteria, sprint planning." },
+  { id: "sm", name: "Bob", title: "Scrum Master", icon: "🏃", whenToUse: "Story creation, epic management, retrospectives, agile process guidance." },
+  { id: "dev", name: "James", title: "Full Stack Developer", icon: "💻", whenToUse: "Code implementation, debugging, refactoring, development best practices." },
+  { id: "qa", name: "Quinn", title: "Test Architect & Quality Advisor", icon: "🧪", whenToUse: "Test architecture review, quality gate decisions, code quality." },
+  { id: "ux-expert", name: "Sally", title: "UX Expert", icon: "🎨", whenToUse: "UI/UX design, wireframes, prototypes, front-end specs, user experience." },
+  { id: "bmad-orchestrator", name: "BMad Orchestrator", title: "BMad Master Orchestrator", icon: "🎭", whenToUse: "Workflow coordination, multi-agent tasks, role-switching guidance." },
+  { id: "bmad-master", name: "BMad Master", title: "BMad Master Task Executor", icon: "🧙", whenToUse: "Comprehensive cross-domain expertise and one-off tasks." },
+] as const;
+
+const BMAD_ROLE_ID_SET: ReadonlySet<string> = new Set(BMAD_ROLE_IDS);
+
+/** True if an agent role id is one of the hard-coded BMAD roles. */
+export function isBmadRole(role: string | null | undefined): role is BmadRoleId {
+  return !!role && BMAD_ROLE_ID_SET.has(role);
+}
 
 export const AGENT_DEFAULT_MAX_CONCURRENT_RUNS = 20;
 export const WORKSPACE_BRANCH_ROUTINE_VARIABLE = "workspaceBranch";

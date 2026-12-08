@@ -1,3 +1,4 @@
+import {BmadAgentPanel} from "../components/BmadAgentPanel";
 import {companyProjectsQuery} from "@/lib/company-projects-query";
 import {useSelectedHeartbeatRun} from "../hooks/useSelectedHeartbeatRun";
 import {AgentCharacter} from "../components/AgentCharacter";
@@ -915,6 +916,8 @@ export function AgentDetail() {
                     </AgentActionButtons>
                 </div>
             </div>
+
+            <BmadAgentPanel key={agent.id} agent={agent} disabled={configDirty || configSaving}/>
 
             {builtInState && (
                 <InlineBanner

@@ -1,0 +1,253 @@
+{
+  "format": "paperclip-workflows",
+  "version": 1,
+  "workflows": [
+    {
+      "key": "04-testing",
+      "name": "SDLC · Test Strategy and Execution",
+      "taskType": "Test Execution",
+      "description": "Build and execute a risk-based test plan with traceability, fixtures, automation and a defect report.",
+      "graph": {
+        "nodes": [
+          {
+            "id": "n1",
+            "name": "Start",
+            "type": "start",
+            "role": "",
+            "agentId": null,
+            "runtime": "",
+            "instructions": "",
+            "outputs": "",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 80
+          },
+          {
+            "id": "n2",
+            "name": "Test strategy and requirement traceability",
+            "type": "agent",
+            "role": "QA",
+            "agentId": null,
+            "runtime": "DeepSeek Harness",
+            "instructions": "Read the frozen task objective, scope, acceptance criteria and upstream artifacts. Inspect the real repository and follow its instructions. Work only in the provided isolated workspace. Do not commit secrets, fabricate test results, push, publish, deploy, or change production. If required requirements, targets, credentials or tools are missing, emit a paperclip:questions fenced JSON array of blocking question strings (and a separate paperclip:assumptions array for non-blocking assumptions) and stop dependent work. Write role outputs under docs/workflows/04-testing/ using distinct filenames; hand off exact paths and evidence. BMAD activation must continue with the concrete task rather than stopping at a greeting.\n\nInventory requirements, risks, unit/integration/E2E/API test layers, environments, test data, entry/exit criteria and a coverage matrix. Define what cannot be tested and why.",
+            "outputs": "Versioned role artifacts and evidence under docs/workflows/04-testing/; exact handoff paths",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 240
+          },
+          {
+            "id": "n3",
+            "name": "Approve test environment and scope",
+            "type": "approval",
+            "role": "",
+            "agentId": null,
+            "runtime": "",
+            "instructions": "",
+            "outputs": "",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 400
+          },
+          {
+            "id": "n4",
+            "name": "Implement reproducible automated suite",
+            "type": "agent",
+            "role": "QA",
+            "agentId": null,
+            "runtime": "DeepSeek Harness",
+            "instructions": "Read the frozen task objective, scope, acceptance criteria and upstream artifacts. Inspect the real repository and follow its instructions. Work only in the provided isolated workspace. Do not commit secrets, fabricate test results, push, publish, deploy, or change production. If required requirements, targets, credentials or tools are missing, emit a paperclip:questions fenced JSON array of blocking question strings (and a separate paperclip:assumptions array for non-blocking assumptions) and stop dependent work. Write role outputs under docs/workflows/04-testing/ using distinct filenames; hand off exact paths and evidence. BMAD activation must continue with the concrete task rather than stopping at a greeting.\n\nImplement tests, isolated fixtures and environment setup/cleanup. Cover happy, negative, boundary, permission and regression scenarios. Do not weaken assertions to make results pass. Record real defects and reproduction steps.",
+            "outputs": "Versioned role artifacts and evidence under docs/workflows/04-testing/; exact handoff paths",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 560
+          },
+          {
+            "id": "n5",
+            "name": "Review test quality",
+            "type": "agent",
+            "role": "Reviewer",
+            "agentId": null,
+            "runtime": "DeepSeek Harness",
+            "instructions": "Read the frozen task objective, scope, acceptance criteria and upstream artifacts. Inspect the real repository and follow its instructions. Work only in the provided isolated workspace. Do not commit secrets, fabricate test results, push, publish, deploy, or change production. If required requirements, targets, credentials or tools are missing, emit a paperclip:questions fenced JSON array of blocking question strings (and a separate paperclip:assumptions array for non-blocking assumptions) and stop dependent work. Write role outputs under docs/workflows/04-testing/ using distinct filenames; hand off exact paths and evidence. BMAD activation must continue with the concrete task rather than stopping at a greeting.\n\nCheck assertions, isolation, flakiness, requirement coverage and whether mocks hide integration failures. Distinguish skipped tests from passed tests; report tool and environment limitations.",
+            "outputs": "Versioned role artifacts and evidence under docs/workflows/04-testing/; exact handoff paths",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 720
+          },
+          {
+            "id": "n6",
+            "name": "Prepare fail-closed verification runner",
+            "type": "agent",
+            "role": "DEV",
+            "agentId": null,
+            "runtime": "DeepSeek Harness",
+            "instructions": "Read the frozen task objective, scope, acceptance criteria and upstream artifacts. Inspect the real repository and follow its instructions. Work only in the provided isolated workspace. Do not commit secrets, fabricate test results, push, publish, deploy, or change production. If required requirements, targets, credentials or tools are missing, emit a paperclip:questions fenced JSON array of blocking question strings (and a separate paperclip:assumptions array for non-blocking assumptions) and stop dependent work. Write role outputs under docs/workflows/04-testing/ using distinct filenames; hand off exact paths and evidence. BMAD activation must continue with the concrete task rather than stopping at a greeting.\n\nCreate .paperclip-workflow/04-testing-verify.mjs as a Node ESM wrapper that executes the project's actual required verification commands using child_process with shell:false where possible. Derive commands from repository tooling and the approved task specification; do not guess missing SLOs or scan targets. Missing tools/configuration, skipped required checks, failed assertions or unknown results must produce a nonzero exit code. Save actual stdout/stderr, tool versions, exit codes and summaries under docs/workflows/04-testing/verification/. For security include agreed available SAST/dependency/security regression checks. For performance run the same baseline workload against the same isolated environment and compare numerical latency/throughput/error/resource thresholds, preserving raw outputs. For migration use only a disposable database. For release/CI only local build/package checks; do not publish or deploy. Never create an always-success stub or suppress failures.",
+            "outputs": "Versioned role artifacts and evidence under docs/workflows/04-testing/; exact handoff paths",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 880
+          },
+          {
+            "id": "n7",
+            "name": "Review implementation and verification runner before execution",
+            "type": "approval",
+            "role": "",
+            "agentId": null,
+            "runtime": "",
+            "instructions": "",
+            "outputs": "",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 1040
+          },
+          {
+            "id": "n8",
+            "name": "Execute real verification and collect evidence",
+            "type": "command",
+            "role": "",
+            "agentId": null,
+            "runtime": "",
+            "instructions": "",
+            "outputs": "",
+            "timeout": 30,
+            "retries": 0,
+            "x": 360,
+            "y": 1200,
+            "command": "node .paperclip-workflow/04-testing-verify.mjs"
+          },
+          {
+            "id": "n9",
+            "name": "Independent acceptance and evidence verdict",
+            "type": "verification",
+            "role": "QA",
+            "agentId": null,
+            "runtime": "DeepSeek Harness",
+            "instructions": "Read the frozen task objective, scope, acceptance criteria and upstream artifacts. Inspect the real repository and follow its instructions. Work only in the provided isolated workspace. Do not commit secrets, fabricate test results, push, publish, deploy, or change production. If required requirements, targets, credentials or tools are missing, emit a paperclip:questions fenced JSON array of blocking question strings (and a separate paperclip:assumptions array for non-blocking assumptions) and stop dependent work. Write role outputs under docs/workflows/04-testing/ using distinct filenames; hand off exact paths and evidence. BMAD activation must continue with the concrete task rather than stopping at a greeting.\n\nInspect actual source changes, acceptance traceability and command evidence. Confirm required checks ran and passed, with no missing or skipped required coverage. Distinguish model judgment from command output. Reject absent tools, missing raw measurements, missing security checks or unverified acceptance. For performance compare baseline vs candidate with identical workload and environment; no invented numbers. Emit exactly one paperclip:verdict JSON block with pass, score, feedback and issues; pass=false if any required evidence is absent.",
+            "outputs": "Versioned role artifacts and evidence under docs/workflows/04-testing/; exact handoff paths",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 1360
+          },
+          {
+            "id": "n10",
+            "name": "Handover and residual risks",
+            "type": "agent",
+            "role": "Writer",
+            "agentId": null,
+            "runtime": "DeepSeek Harness",
+            "instructions": "Read the frozen task objective, scope, acceptance criteria and upstream artifacts. Inspect the real repository and follow its instructions. Work only in the provided isolated workspace. Do not commit secrets, fabricate test results, push, publish, deploy, or change production. If required requirements, targets, credentials or tools are missing, emit a paperclip:questions fenced JSON array of blocking question strings (and a separate paperclip:assumptions array for non-blocking assumptions) and stop dependent work. Write role outputs under docs/workflows/04-testing/ using distinct filenames; hand off exact paths and evidence. BMAD activation must continue with the concrete task rather than stopping at a greeting.\n\nProduce handover.md with implemented scope, changed files, setup/use instructions, evidence paths, limitations, residual risks and rollback notes. Reference actual results without claiming CI, deployment or external tests that were not performed.",
+            "outputs": "Versioned role artifacts and evidence under docs/workflows/04-testing/; exact handoff paths",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 1520
+          },
+          {
+            "id": "n11",
+            "name": "Human acceptance and delivery decision",
+            "type": "approval",
+            "role": "",
+            "agentId": null,
+            "runtime": "",
+            "instructions": "",
+            "outputs": "",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 1680
+          },
+          {
+            "id": "n12",
+            "name": "Done",
+            "type": "end",
+            "role": "",
+            "agentId": null,
+            "runtime": "",
+            "instructions": "",
+            "outputs": "",
+            "timeout": 60,
+            "retries": 0,
+            "x": 360,
+            "y": 1840
+          }
+        ],
+        "edges": [
+          {
+            "id": "e1",
+            "from": "n1",
+            "to": "n2",
+            "label": ""
+          },
+          {
+            "id": "e2",
+            "from": "n2",
+            "to": "n3",
+            "label": ""
+          },
+          {
+            "id": "e3",
+            "from": "n3",
+            "to": "n4",
+            "label": ""
+          },
+          {
+            "id": "e4",
+            "from": "n4",
+            "to": "n5",
+            "label": ""
+          },
+          {
+            "id": "e5",
+            "from": "n5",
+            "to": "n6",
+            "label": ""
+          },
+          {
+            "id": "e6",
+            "from": "n6",
+            "to": "n7",
+            "label": ""
+          },
+          {
+            "id": "e7",
+            "from": "n7",
+            "to": "n8",
+            "label": ""
+          },
+          {
+            "id": "e8",
+            "from": "n8",
+            "to": "n9",
+            "label": ""
+          },
+          {
+            "id": "e9",
+            "from": "n9",
+            "to": "n10",
+            "label": ""
+          },
+          {
+            "id": "e10",
+            "from": "n10",
+            "to": "n11",
+            "label": ""
+          },
+          {
+            "id": "e11",
+            "from": "n11",
+            "to": "n12",
+            "label": ""
+          }
+        ]
+      }
+    }
+  ]
+}

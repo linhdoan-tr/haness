@@ -166,7 +166,7 @@ export function WorkflowDesigner() {
     const meta = WORKFLOW_NODE_TYPE_META.find(entry => entry.type === type);
     if (!meta || !graph) return;
     const index = graph.nodes.length;
-    const node = createNode(`n_${uid()}`, meta.label, type, type === "agent" ? "DEV" : "", 28 + (index % 4) * 220, 48 + Math.floor(index / 4) * 178);
+    const node = createNode(`n_${uid()}`, meta.label, type, type === "agent" || type === "debate" ? "DEV" : "", 28 + (index % 4) * 220, 48 + Math.floor(index / 4) * 178);
     mutateGraph(draft => draft.nodes.push(node));
     setSelectedId(node.id);
   }
@@ -437,6 +437,8 @@ function NodeInspector({
   onChange: (patch: Partial<WorkflowNode>) => void;
   onDelete: () => void;
 }) {
+  const {selectedCompanyId}=useCompany();
+  const {data:availableWorkflows}=useQuery({queryKey:["workflowDefinitions","list",selectedCompanyId],queryFn:()=>workflowDefinitionsApi.list(selectedCompanyId!),enabled:!!selectedCompanyId});
   if (!node) {
     return (
       <Card>
@@ -457,12 +459,36 @@ function NodeInspector({
           <Label htmlFor="node-name">Node name</Label>
           <Input id="node-name" value={node.name} disabled={disabled} onChange={event => onChange({ name: event.target.value })} />
         </div>
-        {node.type === "agent" ? (
+        {node.type === "agent" || node.type === "debate" ? (
           <div className="space-y-1.5">
-            <Label htmlFor="node-role">Required role</Label>
+            <Label htmlFor="node-role">{node.type === "debate" ? "Primary role" : "Required role"}</Label>
             <NativeSelect id="node-role" value={node.role} disabled={disabled} onChange={event => onChange({ role: event.target.value })}>
               {WORKFLOW_AGENT_ROLES.map(role => <option key={role} value={role}>{role}</option>)}
             </NativeSelect>
+          </div>
+        ) : null}
+        {node.type === "debate" ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="node-debate-opponent">Opponent role</Label>
+            <NativeSelect
+              id="node-debate-opponent"
+              value={node.debate?.opponentRole ?? ""}
+              disabled={disabled}
+              onChange={event => onChange({ debate: { opponentRole: event.target.value, rounds: node.debate?.rounds ?? 2 } })}
+            >
+              {WORKFLOW_AGENT_ROLES.map(role => <option key={role} value={role}>{role}</option>)}
+            </NativeSelect>
+            <Label htmlFor="node-debate-rounds">Debate rounds</Label>
+            <Input
+              id="node-debate-rounds"
+              type="number"
+              min={1}
+              max={6}
+              value={node.debate?.rounds ?? 2}
+              disabled={disabled}
+              onChange={event => onChange({ debate: { opponentRole: node.debate?.opponentRole ?? "", rounds: Math.min(6, Math.max(1, Number(event.target.value) || 1)) } })}
+            />
+            <p className="text-xs text-muted-foreground">The two roles exchange arguments for this many rounds, then the primary role resolves one decision as the handoff.</p>
           </div>
         ) : null}
         {node.type === "agent" ? (
@@ -510,12 +536,14 @@ function NodeInspector({
             <Textarea id="node-condition" value={node.condition} disabled={disabled} onChange={event => onChange({ condition: event.target.value })} />
           </div>
         ) : null}
-        {node.type === "command" ? (
+        {node.type === "command" || node.type === "integration" ? (
           <div className="space-y-1.5">
             <Label htmlFor="node-command">Approved command</Label>
             <Textarea id="node-command" value={node.command} disabled={disabled} onChange={event => onChange({ command: event.target.value })} />
           </div>
         ) : null}
+        {node.type === "subflow" ? <div className="space-y-1.5"><Label htmlFor="node-subflow">Nested workflow</Label><NativeSelect id="node-subflow" disabled={disabled} value={node.subflowId??""} onChange={event=>onChange({subflowId:event.target.value||undefined})}><option value="">Choose a workflow</option>{availableWorkflows?.map(workflow=><option key={workflow.id} value={workflow.id}>{workflow.name}</option>)}</NativeSelect><p className="text-xs text-muted-foreground">Expanded and frozen when execution starts. Recursive subflows are rejected.</p></div> : null}
+        {node.type === "integration" ? <div className="space-y-2"><Label htmlFor="node-integration-url">HTTP endpoint (optional)</Label><Input id="node-integration-url" disabled={disabled} value={node.integration?.url??""} placeholder="https://service.example/webhook" onChange={event=>onChange({integration:event.target.value?{url:event.target.value,method:node.integration?.method??"POST"}:undefined})}/><NativeSelect aria-label="Integration HTTP method" disabled={disabled} value={node.integration?.method??"POST"} onChange={event=>onChange({integration:{url:node.integration?.url??"",method:event.target.value as "GET"|"POST"}})}><option value="POST">POST run context</option><option value="GET">GET endpoint</option></NativeSelect><p className="text-xs text-muted-foreground">Uses the HTTP endpoint when configured, otherwise the approved command. Requires human approval before making a request.</p></div> : null}
         <div className="space-y-1.5">
           <Label htmlFor="node-instructions">Instructions</Label>
           <Textarea id="node-instructions" value={node.instructions} disabled={disabled} onChange={event => onChange({ instructions: event.target.value })} />
@@ -526,8 +554,8 @@ function NodeInspector({
             <Input id="node-timeout" type="number" min={0} value={node.timeout} disabled={disabled} onChange={event => onChange({ timeout: Math.max(0, Number(event.target.value) || 0) })} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="node-retries">Max retries</Label>
-            <Input id="node-retries" type="number" min={0} value={node.retries} disabled={disabled} onChange={event => onChange({ retries: Math.max(0, Number(event.target.value) || 0) })} />
+            <Label htmlFor="node-retries">Automatic retries</Label>
+            <Input id="node-retries" type="number" min={0} value={0} disabled onChange={event => onChange({ retries: Math.max(0, Number(event.target.value) || 0) })} />
           </div>
         </div>
         {editable && node.type !== "start" && node.type !== "end" ? (

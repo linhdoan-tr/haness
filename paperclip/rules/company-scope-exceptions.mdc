@@ -37,6 +37,12 @@ company scope here.
   set, and it returns numbers and a build revision only: no SQL, names, IDs or
   hostnames. It persists nothing and changes nothing.
 
+- **Kiro profiles** in `kiro_user_connections` belong to the signed-in user
+  across companies, with a unique user key. Only that user can manage the
+  encrypted files. Execution selects the persisted responsible user and the
+  gateway callback requires both a service secret and a signed user token.
+  A profile supplies provider credentials; it grants no company permissions.
+
 ## Requirements
 
 - Do not add another instance-wide entity unless you add it to this list in the

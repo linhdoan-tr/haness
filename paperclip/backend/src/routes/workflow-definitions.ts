@@ -7,15 +7,23 @@ import {
   listWorkflowDefinitionsSchema,
   publishWorkflowDefinitionSchema,
   updateWorkflowDefinitionSchema,
+  importWorkflowsSchema,
 } from "@paperclipai/shared";
 import { validate } from "../middleware/validate.js";
 import { notFound } from "../errors.js";
-import { assertCompanyAccess, hasCompanyAccess } from "./authz.js";
+import { assertBoard, assertCompanyAccess, hasCompanyAccess } from "./authz.js";
 import { workflowDefinitionService } from "../services/workflow-definitions.js";
 
 export function workflowDefinitionRoutes(db: Db) {
   const router = Router();
   const service = workflowDefinitionService(db);
+
+  router.post("/companies/:companyId/workflow-definitions/import", validate(importWorkflowsSchema), async (req, res) => {
+    const companyId = z.string().guid().parse(req.params.companyId);
+    assertCompanyAccess(req, companyId);
+    assertBoard(req);
+    res.status(201).json(await service.importBundle(companyId, req.actor, req.body));
+  });
 
   router.get("/companies/:companyId/workflow-definitions", async (req, res) => {
     const companyId = z.string().guid().parse(req.params.companyId);

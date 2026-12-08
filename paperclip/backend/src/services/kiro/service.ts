@@ -80,6 +80,7 @@ export function kiroService(db: Db) {
         region: meta.region,
         accountLabel: meta.accountLabel,
         status: "unverified",
+        lastVerifiedAt: null,
         lastError: null,
         updatedAt: now,
       };

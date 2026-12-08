@@ -213,7 +213,6 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
           {/* Agent Chat: Chat leads the Work group as a single row — the
               agents you talk to live in the Chat surface's own secondary rail
               (ChatContextualSidebar), not in the primary nav. */}
-          {tasksItem}
           {responsibilitiesHome ? null : (
             <>
               {chatRail ? chatItem : null}
@@ -225,6 +224,7 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
               <SidebarStarredProjects />
             </>
           ) : null}
+          {tasksItem}
           <SidebarNavItem to="/routines" label="Routines" icon={Repeat} />
           <SidebarNavItem to="/workflows" label="Workflows" icon={Workflow} />
           <SidebarNavItem to="/artifacts" label="Artifacts" icon={Package} />

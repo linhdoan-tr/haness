@@ -3,7 +3,6 @@ import {useCompany} from "@/context/CompanyContext";
 import {useBreadcrumbs} from "@/context/BreadcrumbContext";
 import {GitlabConnectionCard} from "@/components/integrations/GitlabConnectionCard";
 import {JiraConnectionCard} from "@/components/integrations/JiraConnectionCard";
-import {KiroConnectionCard} from "@/components/integrations/KiroConnectionCard";
 
 /**
  * Dedicated page for org-level integration connections (GitLab, Jira). These
@@ -39,10 +38,6 @@ export function IntegrationsPage() {
                 <JiraConnectionCard companyId={selectedCompanyId}/>
             </div>
 
-            <div className="space-y-4">
-                <h2 className="text-sm font-semibold text-muted-foreground">Personal</h2>
-                <KiroConnectionCard/>
-            </div>
         </div>
     );
 }

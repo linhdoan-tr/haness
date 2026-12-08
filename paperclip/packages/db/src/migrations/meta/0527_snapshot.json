@@ -1,6 +1,6 @@
 {
-  "id": "330dcca1-0a20-412b-ae38-56dac920c68b",
-  "prevId": "bd2d9b54-d77e-4f88-bb46-d71fbcf675db",
+  "id": "ed87b078-b63c-4d20-b982-4119d7c1b233",
+  "prevId": "f676b239-58fb-4026-b35b-be87edcd2d2b",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -3569,8 +3569,38 @@
           "primaryKey": false,
           "notNull": false
         },
+        "evidence": {
+          "name": "evidence",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "usage": {
           "name": "usage",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "proposed_tasks": {
+          "name": "proposed_tasks",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "clarifications": {
+          "name": "clarifications",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spawned_tasks": {
+          "name": "spawned_tasks",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verification": {
+          "name": "verification",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
@@ -3734,6 +3764,24 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'queued'"
+        },
+        "execution": {
+          "name": "execution",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lease_owner": {
+          "name": "lease_owner",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lease_expires_at": {
+          "name": "lease_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "model": {
           "name": "model",
@@ -4417,6 +4465,18 @@
         "owner_user_id": {
           "name": "owner_user_id",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spawned_by_run_id": {
+          "name": "spawned_by_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "depends_on_task_ids": {
+          "name": "depends_on_task_ids",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },

@@ -41,6 +41,7 @@ export const agentTaskInputRefSchema = z
   .object({
     kind: z.string().trim().min(1).max(60),
     ref: z.string().trim().max(500).default(""),
+    name: z.string().max(300).optional(),
   })
   .strict();
 export type AgentTaskInputRef = z.infer<typeof agentTaskInputRefSchema>;
@@ -75,6 +76,7 @@ export const agentTaskSpecSchema = z
     command: z.string().max(1000).default(""),
     inputs: z.array(agentTaskInputRefSchema).max(50).default([]),
     outputs: z.array(z.string().max(200)).max(50).default([]),
+    outputDescriptions: z.record(z.string().max(200), z.string().max(4000)).optional(),
     tests: z.array(agentTaskTestCaseSchema).max(100).default([]),
     questions: z.array(agentTaskQuestionSchema).max(50).default([]),
   })
@@ -96,6 +98,8 @@ export const createAgentTaskSchema = z
     priority: z.enum(AGENT_TASK_PRIORITIES).default("medium"),
     projectId: uuidField.nullable().optional(),
     workflowDefinitionId: uuidField.nullable().optional(),
+    /** Single-agent execution (mutually exclusive with workflowDefinitionId). */
+    assigneeAgentId: uuidField.nullable().optional(),
     jiraKey: z.string().trim().max(60).optional(),
     repo: z.string().trim().max(200).optional(),
     branch: z.string().trim().max(200).optional(),
@@ -113,6 +117,7 @@ export const updateAgentTaskSchema = z
     status: z.enum(AGENT_TASK_STATUSES).optional(),
     projectId: uuidField.nullable().optional(),
     workflowDefinitionId: uuidField.nullable().optional(),
+    assigneeAgentId: uuidField.nullable().optional(),
     jiraKey: z.string().trim().max(60).nullable().optional(),
     repo: z.string().trim().max(200).nullable().optional(),
     branch: z.string().trim().max(200).nullable().optional(),

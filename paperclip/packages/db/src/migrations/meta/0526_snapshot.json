@@ -1,6 +1,6 @@
 {
-  "id": "a42c294c-6243-4bcc-9c11-bd1539754df8",
-  "prevId": "330dcca1-0a20-412b-ae38-56dac920c68b",
+  "id": "f676b239-58fb-4026-b35b-be87edcd2d2b",
+  "prevId": "861b27c7-666e-4933-a104-dff635c80f1a",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -3575,8 +3575,26 @@
           "primaryKey": false,
           "notNull": false
         },
+        "proposed_tasks": {
+          "name": "proposed_tasks",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "clarifications": {
+          "name": "clarifications",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "spawned_tasks": {
           "name": "spawned_tasks",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verification": {
+          "name": "verification",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
@@ -4429,6 +4447,12 @@
         "spawned_by_run_id": {
           "name": "spawned_by_run_id",
           "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "depends_on_task_ids": {
+          "name": "depends_on_task_ids",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },

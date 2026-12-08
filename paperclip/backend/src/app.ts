@@ -1,3 +1,4 @@
+import {closeTaskExecutions} from "./services/agent-task-runtime.js";
 import {authorizationReadScope} from "./services/authorization-read-scope.js";
 import type {IdleDeadlineOwners} from "./services/idle-deadline-types.js";
 import {startMcpClientMirrorSync} from "./services/public-mcp/client-mirror-sync.js";
@@ -130,6 +131,7 @@ import {caseHandoffRoutes} from "./routes/case-handoffs.js";
 import {workflowRoutes} from "./routes/workflows.js";
 import {workflowDefinitionRoutes} from "./routes/workflow-definitions.js";
 import {agentTaskRoutes} from "./routes/agent-tasks.js";
+import {createAgentTaskOrchestrator} from "./services/agent-task-orchestrator.js";
 import {fileResourceRoutes} from "./routes/file-resources.js";
 import {createRemoteWorkspaceFiles} from "./services/remote-workspace-files.js";
 import {createSavedWorkspaceLoader} from "./services/remote-workspaces.js";
@@ -455,6 +457,7 @@ export async function createApp(
     opts: {
         cloudWarmStandby?: CloudWarmStandby;
         uiMode: UiMode;
+        agentTaskCheckpointUrl?: string;
         serverPort: number;
         storageService: StorageService;
         feedbackExportService?: {
@@ -878,7 +881,7 @@ export async function createApp(
     api.use(caseHandoffRoutes(db));
     api.use(workflowRoutes(db));
     api.use(workflowDefinitionRoutes(db));
-    api.use(agentTaskRoutes(db, {heartbeat: headlessHeartbeat}));
+    api.use(agentTaskRoutes(db, {heartbeat: headlessHeartbeat, checkpointUrl: opts.agentTaskCheckpointUrl, storage: opts.storageService}));
     api.use(issueTreeControlRoutes(db, {pluginWorkerManager: workerManager}));
     api.use(fileResourceRoutes(db, {
         remoteFiles: createRemoteWorkspaceFiles(db, {
@@ -1452,6 +1455,14 @@ export async function createApp(
         createManagedChannelPoolWorker(db, heartbeatService(db)).deliveryTask,
     );
 
+    // Feature (2): auto-orchestrator. Polls for `ready` agent tasks and runs them
+    // automatically (parallel, per-company capped). OFF unless PAPERCLIP_AGENT_TASK_AUTO_RUN.
+    const agentTaskOrchestrator = createAgentTaskOrchestrator(db, {heartbeat: headlessHeartbeat, checkpointUrl: opts.agentTaskCheckpointUrl, storage: opts.storageService});
+    agentTaskOrchestrator.start();
+    // Resume any agent-task runs a crash/restart left mid-flight (durable Postgres
+    // checkpointer continues them from the last completed node). One-shot at boot.
+    void agentTaskOrchestrator.recover(() => !isWarmStandby()).catch(() => undefined);
+
 
     void companyTransferRunService
         .recoverStrandedApplyingRuns(db)
@@ -1567,6 +1578,8 @@ export async function createApp(
                 hostServiceCleanup.disposeAll();
                 hostServiceCleanup.teardown();
                 await stopMuseMaintenance();
+                agentTaskOrchestrator.stop();
+                await closeTaskExecutions(opts.agentTaskCheckpointUrl);
                 await emailChannels.shutdown();
                 await chatChannels.shutdown();
                 // End the avatar worker pool, if a request ever started one, so no

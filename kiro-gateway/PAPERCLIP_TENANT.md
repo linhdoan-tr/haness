@@ -39,12 +39,27 @@ PAPERCLIP_KIRO_GATEWAY_CALLBACK_SECRET="<same shared secret>"   # authenticates 
 PAPERCLIP_KIRO_GATEWAY_SECRET="<secret>"                        # signs per-user tokens (falls back to the signing secret)
 ```
 
-In the `deepseek_harness` agent adapter config:
+Open **Agents > Profile** in Paperclip and upload the Kiro auth JSON and optional
+AWS SSO credential JSON. Each user has exactly one Kiro profile. Saving replaces
+that user's profile; credentials stay encrypted and are never returned to the UI.
 
-```
-gatewayBaseUrl = http://<gateway-host>:8000/v1
-kiroUserId     = <paperclip user id>      # the user whose Kiro profile this agent runs as
-```
+Set `PAPERCLIP_DSH_GATEWAY_URL=http://<gateway-host>:8000/v1` on Paperclip, or
+set `gatewayBaseUrl` on the `deepseek_harness` adapter. The persisted run owner
+selects the profile automatically. `kiroUserId` and static fallback keys no longer
+select profiles. Runs without a user, gateway URL, or signing secret fail before
+launching dsh. Direct Agent Task execution also signs a token for the run creator.
+
+Tenant mode starts without a shared Kiro account. Both tenant settings must be
+present; partial configuration fails. Every model request revalidates its token
+and resolves current credentials with Paperclip, so disconnects and replacements
+apply to the next request. Already running upstream requests may finish. The
+account cache is keyed by a digest of user identity and credential contents;
+common token prefixes cannot cause users to share account IDs.
+
+For Docker Desktop, the callback URL can use
+`http://host.docker.internal:3100/api/internal/kiro/resolve` when Paperclip runs on
+the Windows host. Keep the callback secret identical on both services and restart
+them after updating environment configuration.
 
 ## What changed
 
@@ -54,9 +69,9 @@ kiroUserId     = <paperclip user id>      # the user whose Kiro profile this age
 
 ## Paperclip side (already implemented)
 
-- `server/src/services/kiro/token.ts` — mint/verify per-user gateway tokens.
-- `server/src/services/kiro/service.ts` — `resolveCredentials(userId)`.
-- `server/src/routes/kiro-gateway.ts` — `POST /internal/kiro/resolve`.
+- `backend/src/services/kiro/token.ts` — mint/verify per-user gateway tokens.
+- `backend/src/services/kiro/service.ts` — `resolveCredentials(userId)`.
+- `backend/src/routes/kiro-gateway.ts` — `POST /internal/kiro/resolve`.
 
 ## License note
 
@@ -64,9 +79,22 @@ kiro-gateway is AGPL-3.0. This patch keeps it a **separate service** (not linked
 into Paperclip), and this directory stays AGPL — its source must be offered to
 users of the running service.
 
-## Not yet verified
+## Verification
 
-The Kiro-facing path (real token refresh + `generateAssistantResponse`) needs a
-real Kiro credential and a Python runtime to run end to end; this machine has
-neither, so the patch is written to the existing code's contract but not yet
-executed live.
+Paperclip's focused profile suite runs with:
+
+```powershell
+node node_modules/vitest/vitest.mjs run --config backend/vitest.kiro.config.ts
+```
+
+The suite covers token identity, expiry, tampering, missing signing settings,
+run-owner selection, environment override rejection and credential refresh mode.
+Gateway isolation and replacement tests are in
+`tests/unit/test_paperclip_tenant.py`; run them after installing requirements:
+
+```powershell
+python -m pytest tests/unit/test_paperclip_tenant.py
+```
+
+A real Kiro refresh and model request remain unverified. On this checkout the
+Python dependencies could not be installed because PyPI DNS resolution failed.

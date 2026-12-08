@@ -121,7 +121,7 @@ components:
     padding: "0.375rem 0.75rem"
     height: "2.25rem"
   input-field:
-    backgroundColor: "{colors.muted}"
+    backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
     rounded: "{rounded.md}"
     padding: "0.375rem 0.75rem"
@@ -223,13 +223,13 @@ Use the shared EmptyState compact appearance inside charts and small panels: lef
 
 ### Inputs / Fields
 
-Input and Textarea use the shared field-background (muted surface), transparent resting field-border and 8px control-radius, with no decorative shadow or separate dark-mode fill. Input height matches default buttons at 36px. Hover adds the subtle input-border role only while unfocused; focus uses the ring border and a 2px neutral halo. Invalid fields keep destructive border/ring through hover and focus; disabled fields reduce opacity. Textarea retains content growth and its minimum height. Desktop field text uses the compact 13px role; mobile text remains at least 16px to prevent focus zoom. ToolbarSearch uses the same field surface and focus treatment on its wrapper, with a transparent, borderless inner input to avoid duplicate outlines. Use these shared tokens rather than styling field instances independently.
+Input and Textarea use the shared field-background (background surface), visible resting field-border (input role) and 8px control-radius, with no decorative shadow or separate dark-mode fill. Input height matches default buttons at 36px. Hover adds the subtle input-border role only while unfocused; focus uses the ring border and a 2px neutral halo. Invalid fields keep destructive border/ring through hover and focus; disabled fields reduce opacity. Textarea retains content growth and its minimum height. Desktop field text uses the compact 13px role; mobile text remains at least 16px to prevent focus zoom. ToolbarSearch uses the same field surface and focus treatment on its wrapper, with a transparent, borderless inner input to avoid duplicate outlines. Use these shared tokens rather than styling field instances independently.
 
 ### Navigation
 
 Sidebar rows use compact medium text, aligned icon slots, consistent insets and large corners. Hover/selection use sidebar-accent; keyboard focus uses sidebar-ring. Section titles use compact semibold text. Keep badge/live-state meaning and mobile dismissal. Tabs retain filled segmented and transparent line variants: background active surfaces and neutral primary text for segmented tabs, primary indicator for line tabs.
 
-The coordinator sidebar exposes all workspace destinations directly, without a More flyout. Order the primary links as Dashboard, Inbox, Chat and Search; omit the standalone New task action from this sidebar. Group Tasks first, followed by Projects, Routines, Artifacts and enabled Cases under Workspace; Agents, Skills and Plugins under Organization; Audit and Settings under Administration. Show only one Dashboard, selected by the existing responsibilities flag. Saved task, agent and project shortcuts follow in Pinned and Recents; fixed route pins remain stored but do not duplicate visible destinations. The navigation scrolls independently on short screens, preserving access to Settings and the account footer.
+The coordinator sidebar exposes all workspace destinations directly, without a More flyout. Order the primary links as Dashboard, Inbox, Chat and Search; omit the standalone New task action from this sidebar. Group Projects first, followed by Tasks, Routines, Artifacts and enabled Cases under Workspace; Agents, Skills and Plugins under Organization; Audit and Settings under Administration. Show only one Dashboard, selected by the existing responsibilities flag. Saved task, agent and project shortcuts follow in Pinned and Recents; fixed route pins remain stored but do not duplicate visible destinations. The navigation scrolls independently on short screens, preserving access to Settings and the account footer.
 
 The coordinator sidebar header uses a Collapse sidebar button in place of the search icon. Search remains a navigation destination. On desktop, collapsing replaces the expanded navigation with a persistent 64px icon rail, using `--sidebar-rail-width`. The rail retains all fixed destinations, active state, conditional Cases, Inbox/Chat attention indicators, accessible names and tooltips, plus an expand control and compact account menu. Expanding restores the stored sidebar width. Expanded controls are unmounted while the rail is shown, avoiding invisible duplicate tab stops. Other shell contexts without rail content retain their hidden/inert behavior and breadcrumb recovery. Mobile retains its drawer-opening control and can close the drawer through the header button; it does not reserve icon-rail width.
 
@@ -1518,3 +1518,16 @@ identity row, file management chips sit below filenames, runner upgrade actions
 sit below full-width copy, and runtime/trust panels stack. Task toolbar square
 controls occupy a second row. Connector Browse/Review links become top segments
 on their mobile collection surfaces; desktop navigation and layouts stay unchanged.
+
+
+### Execution Center
+
+The task Execution tab uses the full available content width. Its live workflow
+shows selectable nodes and dependency arrows, with a fit/actual-size control and
+horizontal scrolling on narrow screens. Status, progress and human decisions
+precede the graph; the activity timeline and selected-step evidence follow it.
+Use shared neutral controls, status badges and semantic error treatment. Evidence
+tabs distinguish actual command results from model-written review verdicts.
+Waiting decisions show the command or integration target before approval; missing
+metrics or evidence are stated explicitly. File downloads retain their recorded
+version/hash. The layout stacks its activity/evidence panes on narrow screens.
