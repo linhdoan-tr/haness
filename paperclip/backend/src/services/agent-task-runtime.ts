@@ -1,3 +1,4 @@
+import { fingerprintWorkspaceDirectory } from "./project-workspace-fingerprint.js";
 import { randomUUID } from "node:crypto";
 import os from "node:os";
 import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
@@ -8,7 +9,7 @@ import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
 import { assertExecutionCompletion, buildExecutionGraph, Command, type GateDecision } from "./agent-task-graph.js";
 import { compactTranscript, parseHandoffArtifacts, renderHandoffArtifacts, transcriptCompactionOptions } from "./agent-task-context.js";
 import { drainDshPool } from "./dsh/pool.js";
-import { prepareTaskWorkspace, prepareNodeWorkspace, runWorkspaceCommand, captureNodeChanges, git, mergeNodeChanges, snapshotWorkspace, collectArtifacts } from "./agent-task-workspace.js";
+import { prepareTaskWorkspace, prepareNodeWorkspace, runWorkspaceCommand, captureNodeChanges, mergeNodeChanges, snapshotWorkspace, collectArtifacts } from "./agent-task-workspace.js";
 import type { StorageService } from "../storage/types.js";
 
 const checkpointers=new Map<string,Promise<{saver:MemorySaver|PostgresSaver;mode:"memory"|"postgres"}>>();
@@ -58,11 +59,13 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
     .where(and(eq(agentTaskRuns.id,runId),eq(agentTaskRuns.companyId,companyId),inArray(agentTaskRuns.status,["queued","running"]),or(isNull(agentTaskRuns.leaseExpiresAt),lt(agentTaskRuns.leaseExpiresAt,sql`now()`)))).returning();
   if(!claim) return;
   let leaseLost=false;
+  let admissionFailure: Error | null = null;
   const cancellation=new AbortController();
   let signalDone!:()=>void;
   const done=new Promise<void>(resolve=>{signalDone=resolve;});
   activeExecutions.set(runId,{url:hooks.checkpointUrl,stop:()=>{leaseLost=true;cancellation.abort();},done});
-  const heartbeat=setInterval(()=>{void db.update(agentTaskRuns).set({leaseExpiresAt:sql`now() + interval '60 seconds'`}).where(and(eq(agentTaskRuns.id,runId),eq(agentTaskRuns.leaseOwner,owner))).returning({id:agentTaskRuns.id}).then(rows=>{if(!rows.length){leaseLost=true;cancellation.abort();}}).catch(()=>{leaseLost=true;cancellation.abort();});},15_000);
+  const heartbeat=setInterval(()=>{void db.update(agentTaskRuns).set({leaseExpiresAt:sql`now() + interval '60 seconds'`}).where(and(eq(agentTaskRuns.id,runId),eq(agentTaskRuns.leaseOwner,owner))).returning({id:agentTaskRuns.id}).then(rows=>{if(!rows.length){leaseLost=true;cancellation.abort();}
+      else if(claim.execution?.workspaceContext) {void hooks.checkAdmission?.().catch(error=>{admissionFailure=error instanceof Error?error:new Error(String(error));cancellation.abort();});}}).catch(()=>{leaseLost=true;cancellation.abort();});},15_000);
   heartbeat.unref?.();
   let execution=claim.execution as AgentTaskExecution|null;
   const stepScope=(id:string)=>and(eq(agentTaskRunSteps.id,id),eq(agentTaskRunSteps.companyId,companyId),eq(agentTaskRunSteps.runId,runId),sql`exists (select 1 from ${agentTaskRuns} where ${agentTaskRuns.id} = ${runId} and ${agentTaskRuns.leaseOwner} = ${owner})`);
@@ -70,8 +73,8 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
   const finish=async(status:string,error:string|null)=>{
     if(leaseLost) return;
     await db.update(agentTaskRuns).set({status,error,finishedAt:status==="needs_review"?null:new Date(),updatedAt:new Date()}).where(and(eq(agentTaskRuns.id,runId),eq(agentTaskRuns.leaseOwner,owner)));
-    await db.update(agentTasks).set({status:status==="completed"?"completed":status==="needs_review"?"needs_review":"blocked",updatedAt:new Date()}).where(and(eq(agentTasks.id,claim.taskId),eq(agentTasks.companyId,companyId)));
-    if(status==="completed") await hooks.unblock(claim.taskId);
+    await db.update(agentTasks).set({revision:sql`${agentTasks.revision} + 1`,status:status==="completed"?(execution?.workspaceContext?"needs_review":"completed"):status==="needs_review"?"needs_review":"blocked",updatedAt:new Date()}).where(and(eq(agentTasks.id,claim.taskId),eq(agentTasks.companyId,companyId)));
+    if(status==="completed"&&!execution?.workspaceContext) await hooks.unblock(claim.taskId);
     const {requestAgentTaskScheduling}=await import("./agent-task-signals.js");requestAgentTaskScheduling(companyId);
   };
   try {
@@ -80,18 +83,29 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
     execution.checkpoint={mode:checkpoint.mode,durable:checkpoint.mode==="postgres"};
     const restored=!!execution.workspace&&execution.workspace.machine!==os.hostname();
     const needsWorkspace=execution.graph.nodes.some(n=>["agent","command","integration","verification"].includes(n.type)&&n.runtime!=="Direct DeepSeek");
+    await hooks.checkAdmission?.();
     if(needsWorkspace) execution.workspace=await prepareTaskWorkspace(db,companyId,runId,execution.task,execution.workspace,hooks.storage);
+    if(execution.workspaceContext && execution.workspace && !claim.startedAt) {
+      const expected=execution.workspaceContext.manifest.repositories[0]?.directoryHash;
+      if(expected && await fingerprintWorkspaceDirectory(execution.workspace.cwd)!==expected) throw new Error("CONTEXT_CHANGED: copied source differs from the confirmed content fingerprint");
+    }
     await db.update(agentTaskRuns).set({execution,status:"running",startedAt:claim.startedAt??new Date(),finishedAt:null,updatedAt:new Date()}).where(and(eq(agentTaskRuns.id,runId),eq(agentTaskRuns.leaseOwner,owner)));
     await executionEvent(db,companyId,runId,claim.status==="running"?"recovery":claim.startedAt?"continued":"started",restored?"Restored workspace from verified portable Git bundle":claim.startedAt?"Resuming durable workflow checkpoint":"Execution started");
-    await db.update(agentTasks).set({status:"running",updatedAt:new Date()}).where(and(eq(agentTasks.id,claim.taskId),eq(agentTasks.companyId,companyId)));
+    await db.update(agentTasks).set({revision:sql`${agentTasks.revision} + 1`,status:"running",updatedAt:new Date()}).where(and(eq(agentTasks.id,claim.taskId),eq(agentTasks.companyId,companyId)));
     await hooks.checkAdmission?.();
     const enrichment=await hooks.context();
     const graph=buildExecutionGraph(execution.graph,async(node,prior,artifacts)=>{
       if(leaseLost) throw new Error("EXECUTION_LEASE_LOST");
       const [step]=await db.select().from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.runId,runId),eq(agentTaskRunSteps.nodeId,node.id),eq(agentTaskRunSteps.companyId,companyId)));
       if(!step) throw new Error("EXECUTION_STEP_MISSING");
-      if(step.status==="completed" || (step.output!==null && step.clarifications?.questions.length)) return {text:step.output||"",questions:step.clarifications?.questions,choice:node.type==="condition"?step.output||undefined:undefined};
+      if(step.status==="completed") return {text:step.output||"",questions:step.clarifications?.questions,choice:node.type==="condition"?step.output||undefined:undefined};
       let evidence:AgentTaskStepEvidence={...step.evidence,machine:os.hostname(),runtime:node.type==="command"?"Shell":node.type==="integration"?"Integration":node.runtime||"DeepSeek Harness"};
+      // Clarification: when the last round has a recorded output but no answers yet, re-surface
+      // its questions from cache (no model call) so resume re-interrupts for the same answers.
+      {
+        const pending=evidence.clarification?.[evidence.clarification.length-1];
+        if(pending&&pending.answers===undefined) return {text:pending.output,questions:pending.questions};
+      }
       if(step.status==="running" || step.evidence?.review?.kind==="recovery") {
         if(step.evidence?.review?.decision!=="approved") await db.update(agentTaskRunSteps).set({status:"waiting",evidence:{...evidence,review:{kind:"recovery"}}}).where(stepScope(step.id));
         const decision=interrupt({nodeId:node.id,kind:"recovery",message:"The worker stopped during a side effect. Inspect its retained workspace before authorizing another attempt."}) as GateDecision;
@@ -103,7 +117,7 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
       }
       await hooks.checkAdmission?.(node);
       const cwd=execution!.workspace?await prepareNodeWorkspace(execution!.workspace,step.id):"";
-      evidence={...evidence,cwd,baseCommit:evidence.baseCommit||(cwd?await git(cwd,["rev-parse","HEAD"]):undefined),attempts:(evidence.attempts??0)+1};
+      evidence={...evidence,cwd,attempts:(evidence.attempts??0)+1};
       await db.update(agentTaskRunSteps).set({status:"running",evidence,startedAt:step.startedAt??new Date()}).where(stepScope(step.id));
       await executionEvent(db,companyId,runId,"step_started",node.name,step.id);
       try {
@@ -113,7 +127,7 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
           if(node.type==="integration"&&node.integration) {
             const target=new URL(node.integration.url);if(!["http:","https:"].includes(target.protocol)||target.username||target.password) throw new Error("INTEGRATION_URL_INVALID");
             const start=new Date().toISOString();
-            const response=await fetch(target,{method:node.integration.method,redirect:"error",signal:AbortSignal.timeout(Math.min(node.timeout||10,60)*60_000),headers:{"content-type":"application/json","idempotency-key":`${runId}:${step.id}`},...(node.integration.method==="POST"?{body:JSON.stringify({runId,stepId:step.id,task:execution!.task,prior})}:{})});
+            const response=await fetch(target,{method:node.integration.method,redirect:"error",signal:AbortSignal.any([cancellation.signal,AbortSignal.timeout(Math.min(node.timeout||10,60)*60_000)]),headers:{"content-type":"application/json","idempotency-key":`${runId}:${step.id}`},...(node.integration.method==="POST"?{body:JSON.stringify({runId,stepId:step.id,task:execution!.task,prior})}:{})});
             const reader=response.body?.getReader();let output="";
             if(reader) {for(;;){const part=await reader.read();if(part.done)break;output+=new TextDecoder().decode(part.value);if(output.length>128_000){await reader.cancel();output=output.slice(0,128_000);break;}}}
             evidence.command={value:`${node.integration.method} ${target.origin}${target.pathname}`,exitCode:response.ok?0:response.status,stdout:output,stderr:"",startedAt:start,finishedAt:new Date().toISOString()};
@@ -130,7 +144,10 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
           // handoff artifacts (both kept verbatim, never summarised).
           const compacted=compactTranscript(prior,transcriptCompactionOptions());
           const handoffBlock=renderHandoffArtifacts(artifacts);
-          const priorForInvoke=[...compacted,...(enrichment?[enrichment]:[]),...(handoffBlock?[handoffBlock]:[])];
+          // Feed back the clarification questions this node asked and the human's answers so
+          // the agent continues the work with them (instead of finishing on the question output).
+          const clarificationBlock=(evidence.clarification??[]).filter(r=>r.answers?.length).map(r=>`# Clarifications you asked and the human's answers — use them to continue the task\n${r.questions.map((q,i)=>`Q: ${q}\nA: ${r.answers![i]??""}`).join("\n\n")}`).join("\n\n");
+          const priorForInvoke=[...compacted,...(enrichment?[enrichment]:[]),...(handoffBlock?[handoffBlock]:[]),...(clarificationBlock?[clarificationBlock]:[])];
           result=await hooks.invoke(node,priorForInvoke,cwd,step,cancellation.signal);
         }
         if(leaseLost) throw new Error("EXECUTION_LEASE_LOST");
@@ -140,12 +157,24 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
           throw new Error(verdict?"VERIFICATION_FAILED":"VERIFICATION_EVIDENCE_MISSING");
         }
         const questions=hooks.parseQuestions(result.content);
+        // Clarification round: pause for human answers instead of finishing. The node is
+        // re-invoked with the Q&A injected once answers arrive (capture/merge runs only on the
+        // final round). Bounded by a cap so the agent cannot loop on questions forever.
+        const priorRounds=evidence.clarification??[];
+        if(questions?.questions.length && node.type!=="condition" && priorRounds.length<5) {
+          evidence={...evidence,runtimeEvents:result.runtimeEvents,toolCalls:[...(evidence.toolCalls??[]),...(result.toolCalls??[])],clarification:[...priorRounds,{questions:questions.questions,output:result.content}]};
+          await db.update(agentTaskRunSteps).set({status:"waiting",output:null,prompt:result.prompt??step.prompt,clarifications:questions,evidence,usage:{promptTokens:result.promptTokens,completionTokens:result.completionTokens}}).where(stepScope(step.id));
+          return {text:result.content,questions:questions.questions};
+        }
+        await hooks.checkAdmission?.(node);
+        if(admissionFailure) throw admissionFailure;
         if(cwd&&execution!.workspace) {
-          const changes=await captureNodeChanges(cwd,evidence.baseCommit||execution!.workspace.baseCommit);evidence.changes=changes;evidence.artifacts=await collectArtifacts(cwd,changes.files,hooks.storage?{storage:hooks.storage,companyId,runId}:undefined);
+          const changes=await captureNodeChanges(cwd);evidence.changes=changes;evidence.artifacts=await collectArtifacts(cwd,changes.files,hooks.storage?{storage:hooks.storage,companyId,runId}:undefined);
           // A single merge owner integrates completed branches; conflicts retain both branches.
           mergeQueue=mergeQueue.then(async()=>{
             if(leaseLost) throw new Error("EXECUTION_LEASE_LOST");
-            await mergeNodeChanges(execution!.workspace!,changes.head);
+            await hooks.checkAdmission?.(node);
+            await mergeNodeChanges(execution!.workspace!,cwd);
             execution!.workspace=await snapshotWorkspace(execution!.workspace!,companyId,runId,hooks.storage);
             await db.update(agentTaskRuns).set({execution:sql`jsonb_set(${agentTaskRuns.execution},'{workspace}',${JSON.stringify(execution!.workspace)}::jsonb)`}).where(and(eq(agentTaskRuns.id,runId),eq(agentTaskRuns.leaseOwner,owner)));
           });await mergeQueue;
@@ -172,7 +201,14 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
       if(kind==="command"&&step.output!==null) return;
       if(!decision&&step.evidence?.review?.kind===kind&&step.evidence.review.decision==="approved") return;
       const review=step.evidence?.review?.kind===kind?step.evidence.review:{kind};
-      await db.update(agentTaskRunSteps).set({status:decision?(kind==="questions"||kind==="approval"?"completed":"pending"):"waiting",evidence:{...step.evidence,review:{...review,kind,questions,...(decision?{decision:"approved",answers:decision.answers}: {})}},...(decision&&kind==="approval"?{finishedAt:new Date(),output:"Human approved workflow continuation"}:{})}).where(stepScope(step.id));
+      // Answering a clarification records the answers on the last round and leaves the step
+      // runnable ("waiting") so the node is re-invoked with them — it must NOT complete here
+      // (that was the bug that ended the run the moment questions were answered). Approval
+      // still completes; command still goes pending.
+      const clarification=(kind==="questions"&&decision&&step.evidence?.clarification?.length)
+        ? step.evidence.clarification.map((round,index)=>index===step.evidence!.clarification!.length-1?{...round,answers:decision.answers}:round)
+        : step.evidence?.clarification;
+      await db.update(agentTaskRunSteps).set({status:decision?(kind==="approval"?"completed":kind==="command"?"pending":"waiting"):"waiting",evidence:{...step.evidence,review:{...review,kind,questions,...(decision?{decision:"approved",answers:decision.answers}: {})},...(clarification?{clarification}:{})},...(decision&&kind==="approval"?{finishedAt:new Date(),output:"Human approved workflow continuation"}:{})}).where(stepScope(step.id));
       if(!decision) await executionEvent(db,companyId,runId,"waiting",`${node.name}: ${kind}`,step.id);
     });
     const config={configurable:{thread_id:runId},recursionLimit:Math.max(25,execution.graph.nodes.length*3)};
@@ -188,7 +224,7 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
     if(Array.isArray(waiting)&&waiting.length) {
       await finish("needs_review",null);
       const waitingSteps=await db.select().from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.runId,runId),eq(agentTaskRunSteps.status,"waiting")));
-      if(waitingSteps.some(s=>s.evidence?.review?.kind==="questions")) await db.update(agentTasks).set({status:"needs_input"}).where(and(eq(agentTasks.id,claim.taskId),eq(agentTasks.companyId,companyId)));
+      if(waitingSteps.some(s=>s.evidence?.review?.kind==="questions")) await db.update(agentTasks).set({revision:sql`${agentTasks.revision} + 1`,status:"needs_input"}).where(and(eq(agentTasks.id,claim.taskId),eq(agentTasks.companyId,companyId)));
     } else {
       const finalSteps=await db.select().from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.runId,runId),eq(agentTaskRunSteps.companyId,companyId)));
       const inactive=assertExecutionCompletion(execution.graph,finalSteps);
@@ -196,7 +232,7 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
       await executionEvent(db,companyId,runId,"completed","All executed workflow paths passed");await finish("completed",null);
     }
   } catch(error) {
-    const message=error instanceof Error?error.message:String(error);
+    const message=admissionFailure?.message ?? (error instanceof Error?error.message:String(error));
     if(leaseLost) return;
     await finish("failed",message);
     await executionEvent(db,companyId,runId,"failed",message);

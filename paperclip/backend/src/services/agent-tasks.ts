@@ -1,5 +1,8 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
-import { agents, agentTasks, agentTaskRuns, agentTaskRunSteps, projects, workflowDefinitions, type Db } from "@paperclipai/db";
+import { forbidden } from "../errors.js";
+import { HttpError } from "../errors.js";
+import type { SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { agents, agentTasks, agentTaskRuns, agentTaskRunSteps, projects, workflowDefinitions, projectWorkspaceProfiles, projectWorkspaceProfileVersions, type Db } from "@paperclipai/db";
 import type { AgentTaskStatus, CreateAgentTaskInput, UpdateAgentTaskInput } from "@paperclipai/shared";
 import { emptyAgentTaskSpec } from "@paperclipai/shared";
 import { badRequest, notFound } from "../errors.js";
@@ -98,9 +101,10 @@ export function agentTaskService(db: Db) {
   return {
     async list(
       companyId: string,
-      options: { limit: number; offset: number; status?: AgentTaskStatus; projectId?: string; workflowDefinitionId?: string },
+      options: { visibility?: SQL; limit: number; offset: number; status?: AgentTaskStatus; projectId?: string; workflowDefinitionId?: string },
     ) {
       const filters = [eq(agentTasks.companyId, companyId)];
+      if(options.visibility) filters.push(options.visibility);
       if (options.status) filters.push(eq(agentTasks.status, options.status));
       if (options.projectId) filters.push(eq(agentTasks.projectId, options.projectId));
       if (options.workflowDefinitionId) filters.push(eq(agentTasks.workflowDefinitionId, options.workflowDefinitionId));
@@ -202,6 +206,15 @@ export function agentTaskService(db: Db) {
       const result = await db.transaction(async transaction => {
         const tx = transaction as unknown as Db;
         const existing = await loadTask(tx, companyId, id);
+        if(input.status==="completed") {
+          const [latest]=await tx.select().from(agentTaskRuns).where(and(eq(agentTaskRuns.companyId,companyId),eq(agentTaskRuns.taskId,id))).orderBy(desc(agentTaskRuns.createdAt)).limit(1);
+          if(latest?.execution?.workspaceContext&&!latest.execution.completionReview)throw forbidden("EVIDENCE_REVIEW_REQUIRED: a maintainer must accept the latest execution evidence");
+          if(!latest?.execution?.completionReview&&existing.projectId) {
+            const primary=await tx.select({config:projectWorkspaceProfileVersions.config}).from(projectWorkspaceProfiles).innerJoin(projectWorkspaceProfileVersions,and(eq(projectWorkspaceProfileVersions.profileId,projectWorkspaceProfiles.id),eq(projectWorkspaceProfileVersions.version,projectWorkspaceProfiles.currentPublishedVersion))).where(and(eq(projectWorkspaceProfiles.companyId,companyId),eq(projectWorkspaceProfiles.projectId,existing.projectId),eq(projectWorkspaceProfiles.isPrimary,true)));
+            if(primary[0]?.config.hub)throw forbidden("EVIDENCE_REVIEW_REQUIRED: complete a context-bound execution and obtain maintainer review");
+          }
+        }
+        if(input.expectedRevision!==undefined && input.expectedRevision!==existing.revision) throw new HttpError(412,"REVISION_MISMATCH: reload or merge your draft before saving",{revision:existing.revision});
         const workflowType = await assertLinksInCompany(tx, companyId, {
           projectId: input.projectId ?? undefined,
           workflowDefinitionId: input.workflowDefinitionId === undefined ? existing.workflowDefinitionId : input.workflowDefinitionId,
@@ -210,6 +223,7 @@ export function agentTaskService(db: Db) {
         const [row] = await tx
           .update(agentTasks)
           .set({
+            revision: existing.revision + 1,
             ...(input.title !== undefined ? { title: input.title } : {}),
             type: workflowType ?? input.type ?? existing.type,
             ...(input.priority !== undefined ? { priority: input.priority } : {}),
@@ -226,9 +240,9 @@ export function agentTaskService(db: Db) {
             updatedByUserId: who.userId,
             updatedAt: new Date(),
           })
-          .where(and(eq(agentTasks.id, id), eq(agentTasks.companyId, companyId)))
+          .where(and(eq(agentTasks.id, id), eq(agentTasks.companyId, companyId),eq(agentTasks.revision,existing.revision)))
           .returning();
-        if (!row) throw notFound("Task not found");
+        if (!row) throw new HttpError(412,"REVISION_MISMATCH: another edit won; your draft was not saved");
         const { publication } = await persistActivity(tx, {
           companyId,
           ...activityActor(actor),

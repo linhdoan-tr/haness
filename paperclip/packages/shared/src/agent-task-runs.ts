@@ -1,6 +1,8 @@
+import type { WorkspaceContextPreview } from "./project-workspace-hub.js";
 import type { WorkflowGraph } from "./workflow-definitions.js";
 import { z } from "zod";
 import type { AgentTaskPriority } from "./agent-tasks.js";
+import type { ProjectWorkspaceProfileConfig } from "./types/project.js";
 
 /**
  * A task an agent proposed during a run. It is NOT created until a human approves
@@ -81,8 +83,14 @@ export const startAgentTaskRunSchema = z
   .object({
     /** Optional override of the provider model for every node that has none of its own. */
     model: z.string().trim().max(120).optional(),
+    workspaceProfileVersionId: z.string().uuid().optional(),
+    contextPreviewId: z.string().uuid().optional(),
+    idempotencyKey: z.string().min(1).max(128).regex(/^[a-zA-Z0-9._:-]+$/).optional(),
+    contextPreviewHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+    repositoryWorkspaceId: z.string().uuid().optional(),
   })
-  .strict();
+  .strict()
+  .refine(value => !value.repositoryWorkspaceId || !!value.workspaceProfileVersionId, "Select a published workspace profile before selecting a repository");
 export type StartAgentTaskRunInput = z.infer<typeof startAgentTaskRunSchema>;
 
 export const listAgentTaskRunsSchema = z
@@ -144,6 +152,7 @@ export interface AgentTaskRun {
 }
 
 export interface AgentTaskRunWithSteps extends AgentTaskRun {
+  evidenceHash?: string;
   steps: AgentTaskRunStep[];
 }
 
@@ -151,8 +160,35 @@ export interface AgentTaskRunWithSteps extends AgentTaskRun {
 export interface AgentTaskExecution {
   version: 1;
   graph: WorkflowGraph;
-  task: { title: string; type: string; spec: Record<string, unknown>; projectId: string | null; repo: string | null; branch: string | null };
-  workspace?: { cwd: string; repository: string; branch: string; baseCommit: string; machine: string; bundleKey?: string; bundleSha256?: string; bundleStorage?: string };
+  task: { title: string; type: string; spec: Record<string, unknown>; projectId: string | null; repo: string | null; branch: string | null; workspaceSource?: { id: string; name: string; cwd: string; repoUrl: string | null } };
+  workspaceContext?: WorkspaceContextPreview;
+  completionReview?: {evidenceHash: string; reviewedBy: string; reviewedAt: string; reason: string};
+  workspaceProfile?: {
+    versionId: string;
+    profileId: string;
+    version: number;
+    config: ProjectWorkspaceProfileConfig;
+    sha256: string;
+  };
+  // A workspace is a DIRECTORY (`cwd`) on `machine`, not necessarily a Git repo; it
+  // may contain zero or many nested Git repos. Per-run isolation is a directory copy,
+  // so parallel tasks never share files. Portable restore uses a tar snapshot
+  // (`snapshot*`). The git fields (`repository`/`branch`/`baseCommit`/`bundle*`) are
+  // retained only so runs started under the old git-worktree contract still parse; the
+  // current runtime never reads them.
+  workspace?: {
+    cwd: string;
+    machine: string;
+    snapshotKey?: string;
+    snapshotSha256?: string;
+    snapshotStorage?: string;
+    repository?: string;
+    branch?: string;
+    baseCommit?: string;
+    bundleKey?: string;
+    bundleSha256?: string;
+    bundleStorage?: string;
+  };
   checkpoint: { mode: "postgres" | "memory"; durable: boolean; error?: string };
   events: Array<{ at: string; kind: string; message: string; stepId?: string }>;
 }
@@ -166,6 +202,14 @@ export interface AgentTaskStepEvidence {
   changes?: { diff: string; files: string[]; head: string; capturedAt: string };
   artifacts?: Array<{ name: string; path: string; sha256: string; byteSize: number; capturedAt: string; objectKey?: string }>;
   review?: { kind: "approval" | "questions" | "command" | "recovery"; questions?: string[]; answers?: string[]; decision?: "approved" | "rejected"; actorId?: string; decidedAt?: string };
+  /**
+   * Clarification rounds for an agent node: each entry is one question/answer exchange.
+   * The agent asks `questions` (with its `output` at that point); the human supplies
+   * `answers`; the agent is then re-invoked with the Q&A injected, producing the next
+   * round or the final result. Persisted so re-entry on resume is deterministic (the
+   * node is not re-run against the model for a round whose output is already recorded).
+   */
+  clarification?: Array<{ questions: string[]; answers?: string[]; output: string }>;
   runtimeEvents?: Array<{ type: string; message: string; at: string }>;
   toolCalls?: Array<{ name: string; input?: string; output?: string; at: string }>;
 }

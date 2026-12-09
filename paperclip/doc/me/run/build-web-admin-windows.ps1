@@ -47,17 +47,28 @@
         ui-only   Only the Vite UI dev server ('pnpm dev:ui'), no backend.
         preview   Serve the built ui/dist with 'vite preview' (needs 'web' first).
 
+    The project-root paperclip/.env is loaded into the environment FIRST (see
+    Import-DotEnv); values below are resolved as: explicit flag > the matching key
+    in .env / the environment > built-in default.
+
 .PARAMETER Port
-    Port for the dev stack. Default: 3100.
+    Port for the dev stack. Resolved: -Port > PORT in .env > 3100.
 
 .PARAMETER DatabaseUrl
     External Postgres connection string used for the run stage.
-    Default: postgres://paperclip:paperclip@localhost:5433/paperclip
+    Resolved: -DatabaseUrl > DATABASE_URL in .env >
+    postgres://paperclip:paperclip@localhost:5433/paperclip
 
 .PARAMETER RunnerBinary
     Path to the paperclip-runnerd binary (or placeholder) set as
-    PAPERCLIP_RUNNER_BINARY. Default: C:\pv\paperclip-runnerd.placeholder.exe
-    (created empty if missing).
+    PAPERCLIP_RUNNER_BINARY. Resolved: -RunnerBinary > PAPERCLIP_RUNNER_BINARY in
+    .env > C:\pv\paperclip-runnerd.placeholder.exe (created empty if missing).
+
+.PARAMETER CorepackNpmRegistry
+    npm registry Corepack uses to download the pinned pnpm. Exported as
+    COREPACK_NPM_REGISTRY before any pnpm/corepack call so a fresh machine (or one
+    behind a mirror/proxy) can fetch pnpm. Resolved: -CorepackNpmRegistry >
+    COREPACK_NPM_REGISTRY in .env > https://registry.npmjs.org
 
 .PARAMETER NoFrozenLockfile
     Run 'pnpm install' without --frozen-lockfile (allows lockfile updates).
@@ -91,11 +102,20 @@ param(
     [ValidateSet('dev', 'ui-only', 'preview')]
     [string]$RunMode = 'dev',
 
-    [int]$Port = 3100,
+    # 0 means "not passed": the effective port is resolved after the .env is
+    # loaded (explicit -Port > PORT in .env/environment > 3100).
+    [int]$Port = 0,
 
-    [string]$DatabaseUrl = 'postgres://paperclip:paperclip@localhost:5433/paperclip',
+    # Empty means "not passed": resolved after the .env is loaded
+    # (explicit flag > the key in .env/environment > built-in default).
+    [string]$DatabaseUrl = '',
 
-    [string]$RunnerBinary = 'C:\pv\paperclip-runnerd.placeholder.exe',
+    [string]$RunnerBinary = '',
+
+    # Corepack's npm registry for fetching the pinned pnpm. Set so a fresh machine
+    # (or one behind a proxy/mirror) can download pnpm; resolved after the .env is
+    # loaded (explicit flag > COREPACK_NPM_REGISTRY in .env/environment > npmjs).
+    [string]$CorepackNpmRegistry = '',
 
     # RAG / Knowledge "Second Brain": where the rag-service runs and the shared
     # secret paperclip uses to mint per-company tokens for it.
@@ -144,6 +164,49 @@ function Get-DotEnvValue([string]$EnvPath, [string]$Key) {
     }
     return $null
 }
+
+# Load EVERY KEY=value from the project-root .env into this process's environment so
+# the whole build/run inherits it (the backend runs with cwd=backend/ and never loads
+# the repo-root paperclip/.env on its own). A variable already present in the real
+# environment wins (so an explicit `$env:X=...` or a CI value is never clobbered); a
+# key only in .env fills the gap; anything in neither falls back to a built-in default
+# below. Returns the list of keys it applied, for the summary.
+function Import-DotEnv([string]$EnvPath) {
+    $applied = @()
+    if (-not (Test-Path -LiteralPath $EnvPath)) { return $applied }
+    foreach ($line in Get-Content -LiteralPath $EnvPath) {
+        $trimmed = $line.Trim()
+        if ($trimmed -eq '' -or $trimmed.StartsWith('#')) { continue }
+        $eq = $trimmed.IndexOf('=')
+        if ($eq -lt 1) { continue }
+        $key = $trimmed.Substring(0, $eq).Trim()
+        $value = $trimmed.Substring($eq + 1).Trim()
+        if ($value.Length -ge 2 -and (($value.StartsWith('"') -and $value.EndsWith('"')) -or ($value.StartsWith("'") -and $value.EndsWith("'")))) {
+            $value = $value.Substring(1, $value.Length - 2)
+        }
+        # Real-environment value wins; .env only fills what is unset.
+        if ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($key, 'Process'))) {
+            Set-Item -Path "Env:$key" -Value $value
+            $applied += $key
+        }
+    }
+    return $applied
+}
+
+# Always look at .env FIRST, then fall back to defaults for anything it does not set.
+$EnvFile = Join-Path $RepoRoot '.env'
+$script:DotEnvApplied = @(Import-DotEnv $EnvFile)
+
+# Resolve the config the script drives. Precedence for each: explicit flag > the key
+# loaded from .env / the real environment > built-in default.
+if (-not $DatabaseUrl) { $DatabaseUrl = if ($env:DATABASE_URL) { $env:DATABASE_URL } else { 'postgres://paperclip:paperclip@localhost:5433/paperclip' } }
+if ($Port -le 0) { $Port = if ($env:PORT) { [int]$env:PORT } else { 3100 } }
+if (-not $RunnerBinary) { $RunnerBinary = if ($env:PAPERCLIP_RUNNER_BINARY) { $env:PAPERCLIP_RUNNER_BINARY } else { 'C:\pv\paperclip-runnerd.placeholder.exe' } }
+if (-not $CorepackNpmRegistry) { $CorepackNpmRegistry = if ($env:COREPACK_NPM_REGISTRY) { $env:COREPACK_NPM_REGISTRY } else { 'https://registry.npmjs.org' } }
+# Export the Corepack registry BEFORE any pnpm/corepack call so a fresh machine can
+# download the pinned pnpm (this is what makes `corepack ... pnpm` resolve instead of
+# failing to fetch it). Child processes inherit it.
+$env:COREPACK_NPM_REGISTRY = $CorepackNpmRegistry
 
 # Nested pnpm invocations in the repo's scripts run through the Git Bash
 # script-shell (.npmrc) and call bare `pnpm`; that child shell only finds pnpm if
@@ -207,6 +270,18 @@ function Invoke-Pnpm {
 
 function Test-Prerequisites {
     Write-Stage 'Checking prerequisites and Windows environment'
+
+    # Report the .env load (keys only, never values) and the Corepack registry.
+    if (Test-Path -LiteralPath $EnvFile) {
+        if ($script:DotEnvApplied.Count -gt 0) {
+            Write-Ok ".env loaded ($($script:DotEnvApplied.Count) keys): $($script:DotEnvApplied -join ', ')"
+        } else {
+            Write-Ok ".env present; all its keys were already set in the environment."
+        }
+    } else {
+        Write-Warn "No .env at $EnvFile; using built-in defaults for DATABASE_URL/PORT/runner/registry."
+    }
+    Write-Ok "COREPACK_NPM_REGISTRY  = $env:COREPACK_NPM_REGISTRY"
 
     # Node (repo pins .nvmrc = 24).
     $node = Get-Command node -ErrorAction SilentlyContinue

@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AGENT_TASK_PRIORITIES, AGENT_TASK_STATUSES } from "@paperclipai/shared";
 import type { AgentTask } from "@/api/agent-tasks";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AGENT_TASK_STATUS_LABEL, agentTaskStatusVariant } from "@/lib/agent-task-meta";
 
-export function ProjectTaskCollection({ tasks }: { tasks: AgentTask[] }) {
+export function ProjectTaskCollection({ tasks, onOpenTask, onCreateTask }: { tasks: AgentTask[]; onOpenTask?: (id: string) => void; onCreateTask?: () => void }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
@@ -29,12 +30,13 @@ export function ProjectTaskCollection({ tasks }: { tasks: AgentTask[] }) {
   const groups = grouped ? AGENT_TASK_STATUSES.map(value => ({ label: AGENT_TASK_STATUS_LABEL[value], tasks: filtered.filter(task => task.status === value) })).filter(group => group.tasks.length)
     : [{ label: "All tasks", tasks: filtered }];
   return <div className="space-y-4">
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span className="font-medium">Project completion</span>
-        <span className="font-mono text-xs text-muted-foreground">{completed}/{tasks.length} tasks completed · {Math.round(completed / tasks.length * 100)}%</span>
+        <progress className="h-1.5 w-28 accent-primary sm:w-40" aria-label="Project task completion" value={completed} max={Math.max(1, tasks.length)} />
+        <span className="text-xs tabular-nums text-muted-foreground">{completed}/{tasks.length} completed · {tasks.length ? Math.round(completed / tasks.length * 100) : 0}%</span>
       </div>
-      <progress className="h-2 w-full accent-primary" aria-label="Project task completion" value={completed} max={tasks.length} />
+      {onCreateTask && <Button size="sm" onClick={onCreateTask}><Plus className="mr-1 h-4 w-4"/>New Task</Button>}
     </div>
     <div className="flex flex-wrap gap-2" aria-label="Task status filters">
       <Button size="sm" variant={status === "all" ? "secondary" : "outline"} aria-pressed={status === "all"} onClick={() => setStatus("all")}>All tasks <span className="font-mono">{tasks.length}</span></Button>
@@ -63,7 +65,7 @@ export function ProjectTaskCollection({ tasks }: { tasks: AgentTask[] }) {
             {["Task", "Status", "Priority", "Execution progress", "Updated"].map(label => <th key={label} scope="col" className="px-4 py-3 font-medium">{label}</th>)}
           </tr></thead>
           <tbody>{group.tasks.map(task => <tr key={task.id} className="border-b border-border last:border-0 hover:bg-accent/40">
-            <td className="min-w-48 px-4 py-3"><Link className="font-medium hover:underline focus-visible:underline" to={`/agent-tasks/${task.id}`}>
+            <td className="min-w-48 px-4 py-3"><Link className="font-medium hover:underline focus-visible:underline" to={`/agent-tasks/${task.id}`} onClick={event => { if (onOpenTask && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); onOpenTask(task.id); } }}>
               {task.title}</Link><div className="mt-1 text-xs text-muted-foreground">{task.jiraKey || `Spec v${task.version}`} · {task.type}</div></td>
             <td className="px-4 py-3"><Badge variant={agentTaskStatusVariant(task.status)}>{AGENT_TASK_STATUS_LABEL[task.status]}</Badge></td>
             <td className="px-4 py-3 capitalize">{task.priority}</td>

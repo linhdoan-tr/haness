@@ -13,8 +13,12 @@ export type LoggerMethod = (format: any, ...param: any[]) => void
 /** Formatter used to resolve a printf-style placeholder. */
 export type Formatter = (value: any, exporter: Exporter, message: Message) => any
 
-/** Numeric severity used when exporters decide whether to emit a message. */
-export const enum LoggerLevel {
+/**
+ * Numeric severity used when exporters decide whether to emit a message. A regular
+ * `enum` (not `const enum`) so it has a runtime object in the built `lib` bundle and can
+ * be imported as a VALUE by source/tsx consumers; see the note on `FiberState`.
+ */
+export enum LoggerLevel {
   ERROR = 0,
   WARN = 1,
   INFO = 2,

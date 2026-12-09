@@ -1,0 +1,22 @@
+/* Project Workspace handoff palette. Scoped so company administration keeps its theme. */
+:root {
+  --workspace-hub-canvas: #f6f6f1;
+  --workspace-hub-green: #17664d;
+  --workspace-hub-green-foreground: #ffffff;
+  --workspace-hub-soft: #e8f1eb;
+  --workspace-hub-nav: #173b31;
+  --workspace-hub-nav-foreground: #ecf4ef;
+  --workspace-hub-nav-active: #31594a;
+}
+.project-hub {
+  --primary: var(--workspace-hub-green);
+  --primary-foreground: var(--workspace-hub-green-foreground);
+  --accent: var(--workspace-hub-soft);
+  --ring: var(--workspace-hub-green);
+  background: var(--workspace-hub-canvas);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-4, 1rem);
+}
+.hub-subnav { background: var(--workspace-hub-nav); color: var(--workspace-hub-nav-foreground); }
+.hub-subnav button:hover, .hub-subnav button[aria-current="page"] { background: var(--workspace-hub-nav-active); }
+.dark .project-hub { --workspace-hub-canvas: var(--background); --workspace-hub-soft: var(--secondary); --workspace-hub-green: var(--foreground); --workspace-hub-green-foreground: var(--background); }

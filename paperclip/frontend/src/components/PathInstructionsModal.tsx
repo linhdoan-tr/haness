@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Apple, Monitor, Terminal } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Apple, FolderSearch, Loader2, Monitor, Terminal } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -7,6 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { hostApi } from "@/api/host";
 import { cn } from "@/lib/utils";
 
 type Platform = "mac" | "windows" | "linux";
@@ -119,9 +121,12 @@ export function PathInstructionsModal({
   );
 }
 
+const PICK_BUTTON_CLASS =
+  "inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/50 transition-colors shrink-0 disabled:opacity-60";
+
 /**
- * Small "Choose" button that opens the PathInstructionsModal.
- * Drop-in replacement for the old showDirectoryPicker buttons.
+ * Small "Choose" button that opens the PathInstructionsModal (paste-a-path help).
+ * Used as the fallback when a native folder dialog is not available on the host.
  */
 export function ChoosePathButton({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
@@ -129,15 +134,75 @@ export function ChoosePathButton({ className }: { className?: string }) {
     <>
       <button
         type="button"
-        className={cn(
-          "inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/50 transition-colors shrink-0",
-          className,
-        )}
+        className={cn(PICK_BUTTON_CLASS, className)}
         onClick={() => setOpen(true)}
       >
         Choose
       </button>
       <PathInstructionsModal open={open} onOpenChange={setOpen} />
     </>
+  );
+}
+
+/**
+ * Folder picker button. On a local desktop deployment the host can show a native
+ * "choose folder" dialog, so this renders a "Browse…" button that opens it and
+ * calls `onPicked` with the absolute path the user selects. When no native dialog
+ * is available (headless/remote host, or the dialog fails at runtime), it falls
+ * back to {@link ChoosePathButton}'s paste-a-path instructions.
+ */
+export function ChooseFolderButton({
+  onPicked,
+  initialPath,
+  className,
+}: {
+  onPicked: (path: string) => void;
+  initialPath?: string;
+  className?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [fallback, setFallback] = useState(false);
+
+  const availability = useQuery({
+    queryKey: ["host", "directory-picker", "available"],
+    queryFn: () => hostApi.directoryPickerAvailable(),
+    staleTime: 5 * 60_000,
+  });
+
+  // Until we know the host can open a native dialog — or if it can't, or a pick
+  // failed at runtime — offer the paste-a-path instructions instead.
+  if (fallback || !availability.data?.available) {
+    return <ChoosePathButton className={className} />;
+  }
+
+  const handleClick = async () => {
+    setBusy(true);
+    try {
+      const result = await hostApi.pickDirectory(initialPath);
+      if (result.path) onPicked(result.path);
+      // A cancel just closes the dialog; nothing to do.
+    } catch {
+      // Dialog became unavailable (e.g. no desktop session). Drop to the
+      // paste-a-path fallback so the user is never stuck.
+      setFallback(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      className={cn(PICK_BUTTON_CLASS, className)}
+      onClick={handleClick}
+      disabled={busy}
+    >
+      {busy ? (
+        <Loader2 className="h-3 w-3 animate-spin" />
+      ) : (
+        <FolderSearch className="h-3 w-3" />
+      )}
+      {busy ? "Opening…" : "Browse…"}
+    </button>
   );
 }

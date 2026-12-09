@@ -1104,12 +1104,18 @@ export type {
     ProjectRepositoryOptions,
     ProjectEnvironmentOptions,
     ProjectGitAuthorization,
+    ProjectGitRepoCount,
     ProjectCodebase,
     ProjectCodebaseOrigin,
     ProjectGoalRef,
     ProjectManagedByPlugin,
     ProjectVisibility,
     ProjectWorkspace,
+    ProjectWorkspaceTaskType,
+    ProjectWorkspaceProfileConfig,
+    ProjectWorkspaceProfile,
+    ProjectWorkspaceProfileVersion,
+    ProjectWorkspaceProfileView,
     ProjectWorkspaceProviderConfiguration,
     CompanySearchCountType,
     CompanySearchExtractIssueResult,
@@ -2163,11 +2169,18 @@ export {
     addProjectAccessMemberSchema,
     createProjectWorkspaceSchema,
     updateProjectWorkspaceSchema,
+    projectWorkspaceProfileConfigSchema,
+    createProjectWorkspaceProfileSchema,
+    updateProjectWorkspaceProfileDraftSchema,
+    publishProjectWorkspaceProfileSchema,
     type CreateProject,
     type UpdateProject,
     type AddProjectAccessMember,
     type CreateProjectWorkspace,
     type UpdateProjectWorkspace,
+    type CreateProjectWorkspaceProfile,
+    type UpdateProjectWorkspaceProfileDraft,
+    type PublishProjectWorkspaceProfile,
     projectExecutionWorkspacePolicySchema,
     createDocumentAnnotationCommentSchema,
     documentAnnotationCommentReactionSchema,
@@ -3329,3 +3342,5 @@ export { workflowImportBundleSchema, workflowImportEntrySchema, importWorkflowsS
 export type { WorkflowImportBundle, ImportWorkflowsInput } from "./workflow-import.js";
 export { agentImportBundleSchema, agentImportEntrySchema, agentImportHirePayload } from "./agent-import.js";
 export type { AgentImportBundle, AgentImportEntry } from "./agent-import.js";
+
+export * from "./project-workspace-hub.js";

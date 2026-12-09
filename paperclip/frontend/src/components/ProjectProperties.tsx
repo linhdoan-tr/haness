@@ -20,7 +20,7 @@ import { NativeSelect } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertCircle, Archive, ArchiveRestore, Check, ExternalLink, Loader2, Trash2 } from "lucide-react";
-import { ChoosePathButton } from "./PathInstructionsModal";
+import { ChooseFolderButton } from "./PathInstructionsModal";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
 import { DraftInput } from "./agent-config-primitives";
 import { InlineEditor } from "./InlineEditor";
@@ -726,7 +726,7 @@ export function ProjectProperties({ project, repositories, onUpdate, onFieldUpda
                   onChange={(e) => setWorkspaceCwd(e.target.value)}
                   placeholder="/absolute/path/to/workspace"
                 />
-                <ChoosePathButton />
+                <ChooseFolderButton initialPath={workspaceCwd} onPicked={setWorkspaceCwd} />
               </div>
               <div className="flex items-center gap-2">
                 <Button

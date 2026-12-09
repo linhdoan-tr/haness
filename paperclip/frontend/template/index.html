@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GoPlan — Workspace Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }
+  .od-nowrap  { white-space: nowrap; }
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+
+:root {
+  --bg: #ffffff;
+  --sidebar: #f6f6f3;
+  --sidebar-hover: #eceae4;
+  --active: #e9e7e0;
+  --surface: #f7f7f4;
+  --surface-2: #efeee9;
+  --border: #e8e7e1;
+  --border-strong: #d7d6cf;
+  --text: #201f1c;
+  --text-2: #6b6a62;
+  --text-3: #97958c;
+  --accent: #2f9e57;
+  --accent-soft: #dcf0e3;
+  --blue: #2f6fed;
+  --dark: #232220;
+  --focus: #2f6fed;
+  --radius: 10px;
+  --radius-lg: 18px;
+  --font: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+button { font: inherit; }
+:where(button, input, textarea, a):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* icon sizing helpers (each icon owns its geometry via the variable) */
+.ic-14 { --od-icon-size: 14px; }
+.ic-16 { --od-icon-size: 16px; }
+.ic-18 { --od-icon-size: 18px; }
+.ic-20 { --od-icon-size: 20px; }
+
+.app { display: flex; height: 100dvh; width: 100%; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: 236px;
+  flex: none;
+  height: 100%;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 12px;
+  overflow: hidden;
+}
+.ws-switch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--text);
+  text-align: left;
+}
+.ws-switch:hover { background: var(--sidebar-hover); }
+.ws-logo {
+  width: 22px; height: 22px; flex: none;
+  border-radius: 6px;
+  display: grid; place-items: center;
+  background: linear-gradient(140deg, #3fb46a, #248a4c);
+  color: #fff;
+}
+.ws-name {
+  font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ws-switch .chev { margin-left: auto; color: var(--text-3); }
+
+.nav { display: flex; flex-direction: column; gap: 1px; margin-top: 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 7px 9px;
+  border: 0; background: transparent; border-radius: 8px;
+  color: var(--text-2); font-size: 13px; font-weight: 500;
+  cursor: pointer; text-align: left;
+}
+.nav-item:hover { background: var(--sidebar-hover); color: var(--text); }
+.nav-item .od-icon { color: var(--text-3); }
+.nav-item:hover .od-icon { color: var(--text); }
+.nav-item.is-active { background: var(--active); color: var(--text); font-weight: 600; }
+.nav-item.is-active .od-icon { color: var(--text); }
+.nav-gap { height: 10px; }
+
+.recent { margin-top: 12px; display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.recent-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 9px 5px; }
+.recent-head > span { font-size: 11.5px; font-weight: 600; color: var(--text-3); letter-spacing: 0.01em; }
+.recent-add {
+  width: 22px; height: 22px; display: grid; place-items: center;
+  border: 0; background: transparent; color: var(--text-3); border-radius: 6px; cursor: pointer;
+}
+.recent-add:hover { background: var(--sidebar-hover); color: var(--text); }
+.recent-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 1px;
+  overflow-y: auto; min-height: 0;
+}
+.recent-item {
+  display: block; width: 100%; text-align: left;
+  border: 0; background: transparent; padding: 6px 9px; border-radius: 7px;
+  font-size: 12.8px; color: var(--text-2); cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.recent-item:hover { background: var(--sidebar-hover); color: var(--text); }
+.recent-item.is-current { color: var(--blue); font-weight: 500; }
+.recent-empty { padding: 6px 9px; font-size: 12px; color: var(--text-3); }
+
+.side-foot {
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.side-foot .avatar {
+  width: 24px; height: 24px; flex: none; border-radius: 50%;
+  background: var(--accent); color: #fff; display: grid; place-items: center;
+  font-size: 12px; font-weight: 700;
+}
+.side-foot .who { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.side-foot .collapse {
+  margin-left: auto; width: 28px; height: 28px; display: grid; place-items: center;
+  border: 0; background: transparent; border-radius: 7px; color: var(--text-3); cursor: pointer;
+}
+.side-foot .collapse:hover { background: var(--sidebar-hover); color: var(--text); }
+
+/* ---------- Main ---------- */
+.main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+.topbar {
+  flex: none; height: 54px; display: flex; align-items: center; gap: 12px;
+  padding: 0 16px; border-bottom: 1px solid var(--border);
+}
+.menu-btn {
+  display: none; width: 34px; height: 34px; flex: none;
+  display: none; place-items: center; border: 0; background: transparent;
+  border-radius: 8px; color: var(--text-2); cursor: pointer;
+}
+.menu-btn:hover { background: var(--surface); color: var(--text); }
+
+.search {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  width: min(340px, 42vw); height: 34px; padding: 0 11px;
+  background: var(--surface); border: 1px solid transparent; border-radius: 9px;
+  color: var(--text-3);
+}
+.search:focus-within { background: #fff; border-color: var(--border-strong); box-shadow: 0 0 0 3px rgba(0,0,0,0.04); }
+.search input {
+  flex: 1; min-width: 0; border: 0; background: transparent;
+  font-family: inherit; font-size: 13px; color: var(--text); outline: none;
+}
+.search input::placeholder { color: var(--text-3); }
+
+.top-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.credits {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px;
+  border: 1px solid var(--border); border-radius: 8px; background: #fff;
+  color: var(--text-2); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.credits:hover { border-color: var(--border-strong); color: var(--text); }
+.icon-btn {
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 0; background: transparent; border-radius: 8px; color: var(--text-2); cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface); color: var(--text); }
+
+.content { flex: 1; overflow-y: auto; }
+.content-inner {
+  width: 100%; max-width: 760px; margin: 0 auto;
+  padding: clamp(36px, 7vh, 84px) 24px 72px;
+}
+
+.hero { text-align: center; }
+.hero h1 {
+  font-size: clamp(26px, 3.2vw, 38px); font-weight: 600; letter-spacing: -0.03em;
+  line-height: 1.12; margin: 0 0 10px; color: var(--text);
+}
+.hero p { margin: 0; font-size: 13.5px; color: var(--text-3); }
+
+.composer {
+  margin-top: 30px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 12px 12px 10px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.composer:focus-within { border-color: var(--border-strong); box-shadow: 0 10px 30px -18px rgba(0,0,0,0.4); }
+.composer-top { display: flex; align-items: center; gap: 8px; padding: 2px 2px 4px; }
+.mode-chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 9px 0 7px;
+  border: 1px solid var(--border); background: #fff; border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer;
+}
+.mode-chip:hover { border-color: var(--border-strong); }
+.mode-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.mode-chip .chev { color: var(--text-3); }
+.composer textarea {
+  display: block; width: 100%; border: 0; background: transparent; resize: none;
+  font-family: inherit; font-size: 14.5px; line-height: 1.55; color: var(--text);
+  padding: 8px 6px; min-height: 52px; max-height: 180px; outline: none;
+}
+.composer textarea::placeholder { color: var(--text-3); }
+.composer-bottom { display: flex; align-items: center; gap: 4px; padding: 2px; margin-top: 2px; }
+.mini-btn {
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border: 0; background: transparent; border-radius: 8px; color: var(--text-2); cursor: pointer;
+}
+.mini-btn:hover { background: var(--surface-2); color: var(--text); }
+.composer-bottom .grow { flex: 1; }
+.send-btn {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: var(--dark); color: #fff; cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.send-btn:hover { background: #000; }
+.send-btn:active { transform: scale(0.93); }
+.send-btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+.workdir { display: flex; align-items: center; margin-top: 12px; }
+.workdir-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px;
+  border: 0; background: transparent; border-radius: 8px;
+  color: var(--text-2); font-size: 12.5px; font-weight: 500; cursor: pointer;
+}
+.workdir-btn:hover { background: var(--surface); color: var(--text); }
+.workdir-btn .od-icon, .workdir-btn .chev { color: var(--text-3); }
+
+.templates { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tpl {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 9px 10px; border: 1px solid transparent; border-radius: 14px;
+  background: transparent; text-align: left; color: inherit; cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.tpl:hover { background: var(--surface); border-color: var(--border); }
+.tpl-thumb {
+  width: 60px; height: 60px; flex: none; border-radius: 11px; overflow: hidden;
+  border: 1px solid var(--border); background: #fff;
+}
+.tpl-thumb svg { display: block; width: 100%; height: 100%; }
+.tpl-body { min-width: 0; }
+.tpl-body h3 { margin: 0 0 3px; font-size: 13.5px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+.tpl-body p {
+  margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--text-2);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.list-empty { display: none; padding: 22px 10px; text-align: center; font-size: 13px; color: var(--text-3); }
+.list-empty.show { display: block; }
+
+.scrim { display: none; position: fixed; inset: 0; background: rgba(20, 20, 18, 0.35); z-index: 40; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px);
+  background: var(--dark); color: #fff; font-size: 13px; padding: 10px 16px;
+  border-radius: 10px; box-shadow: 0 16px 40px -16px rgba(0,0,0,0.5);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 60; max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .menu-btn { display: grid; }
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; z-index: 50;
+    transform: translateX(-104%);
+    transition: transform 0.24s ease;
+    box-shadow: 0 0 50px rgba(0,0,0,0.14);
+  }
+  .app.sidebar-open .sidebar { transform: none; }
+  .app.sidebar-open .scrim { display: block; }
+  .search { width: auto; flex: 1; }
+  .content-inner { padding-top: 36px; }
+}
+@media (max-width: 520px) {
+  .content-inner { padding: 28px 16px 56px; }
+  .hero h1 { font-size: 24px; }
+  .tpl-thumb { width: 52px; height: 52px; }
+  .top-actions .icon-btn.optional { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+    <button class="ws-switch" type="button" aria-label="Switch workspace">
+      <span class="ws-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 17c3.5 0 4-2 4-5s1.5-5 5-5"/>
+          <circle cx="6" cy="17" r="2" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <span class="ws-name">GoPlan's workspace</span>
+      <svg class="od-icon ic-14 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+
+    <nav class="nav" aria-label="Primary">
+      <button class="nav-item is-active" type="button">
+        <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        Home
+      </button>
+      <button class="nav-item" type="button">
+        <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M22 20v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.5a3.5 3.5 0 0 1 0 6.8"/></svg>
+        Community
+      </button>
+      <div class="nav-gap"></div>
+      <button class="nav-item" type="button">
+        <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        All projects
+      </button>
+      <button class="nav-item" type="button">
+        <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>
+        Design systems
+      </button>
+      <button class="nav-item" type="button">
+        <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg>
+        Plugins
+      </button>
+      <button class="nav-item" type="button">
+        <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg>
+        Garden
+      </button>
+      <button class="nav-item" type="button">
+        <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <div class="recent">
+      <div class="recent-head">
+        <span>Recent projects</span>
+        <button class="recent-add" id="addProject" type="button" aria-label="Add project">
+          <svg class="od-icon ic-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <ul class="recent-list" id="recentList">
+        <li><button class="recent-item" type="button">nike.com</button></li>
+        <li><button class="recent-item" type="button">Nike.com Design System</button></li>
+        <li><button class="recent-item" type="button">Stripe | Financial infrastructure</button></li>
+        <li><button class="recent-item" type="button">Shopify Design System</button></li>
+        <li><button class="recent-item is-current" type="button">OpenDesign Video</button></li>
+        <li><button class="recent-item" type="button">Happy Dog</button></li>
+        <li><button class="recent-item" type="button">Website Luxury Restaurant</button></li>
+      </ul>
+    </div>
+
+    <div class="side-foot">
+      <span class="avatar" aria-hidden="true">G</span>
+      <span class="who">GoPlan</span>
+      <button class="collapse" type="button" aria-label="Collapse sidebar">
+        <svg class="od-icon ic-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M14 10l-2 2 2 2"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation">
+        <svg class="od-icon ic-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <div class="search">
+        <svg class="od-icon ic-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="search" id="searchInput" placeholder="Search" aria-label="Search projects and templates" autocomplete="off" />
+      </div>
+
+      <div class="top-actions">
+        <button class="credits" type="button" aria-label="Credits remaining, 50 percent">
+          <svg class="od-icon ic-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
+          <span>50%</span>
+        </button>
+        <button class="icon-btn optional" type="button" aria-label="History">
+          <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button class="icon-btn optional" type="button" aria-label="Help">
+          <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="content-inner">
+        <section class="hero">
+          <h1>Let's create Prototype</h1>
+          <p>Good work starts here</p>
+        </section>
+
+        <section class="composer" aria-label="Create a prototype">
+          <div class="composer-top">
+            <button class="mode-chip" type="button" aria-label="Creation mode: Prototype">
+              <span class="mode-dot" aria-hidden="true"></span>
+              Prototype
+              <svg class="od-icon ic-14 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+
+          <label for="promptInput" class="od-truncate" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Describe the prototype you want</label>
+          <textarea id="promptInput" rows="1" placeholder="Prototype a dashboard for tracking orders"></textarea>
+
+          <div class="composer-bottom">
+            <button class="mini-btn" type="button" aria-label="Attach file">
+              <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button class="mini-btn" type="button" aria-label="Add image">
+              <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg>
+            </button>
+            <span class="grow"></span>
+            <button class="mini-btn" type="button" aria-label="Options">
+              <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+            </button>
+            <button class="mini-btn" type="button" aria-label="Voice input">
+              <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg>
+            </button>
+            <button class="send-btn" id="sendBtn" type="button" aria-label="Generate prototype">
+              <svg class="od-icon ic-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <div class="workdir">
+          <button class="workdir-btn" id="workdirBtn" type="button">
+            <svg class="od-icon ic-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>
+            Working directory
+            <svg class="od-icon ic-14 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <ul class="templates" id="templateList">
+          <li>
+            <button class="tpl" type="button" data-title="Luxury Property Website" data-prompt="Design a luxury property website with large architectural photography and an elegant editorial layout.">
+              <span class="tpl-thumb" aria-hidden="true">
+                <svg viewBox="0 0 60 60">
+                  <rect width="60" height="60" fill="#e9ecec"/>
+                  <circle cx="46" cy="13" r="7" fill="#dfe4e2"/>
+                  <rect x="8" y="24" width="20" height="36" fill="#cabf9f"/>
+                  <rect x="30" y="16" width="22" height="44" fill="#b9ac8c"/>
+                  <g fill="#f1eee5">
+                    <rect x="12" y="29" width="4" height="5"/><rect x="20" y="29" width="4" height="5"/>
+                    <rect x="12" y="38" width="4" height="5"/><rect x="20" y="38" width="4" height="5"/>
+                    <rect x="12" y="47" width="4" height="5"/><rect x="20" y="47" width="4" height="5"/>
+                    <rect x="34" y="21" width="4" height="5"/><rect x="41" y="21" width="4" height="5"/><rect x="48" y="21" width="3" height="5"/>
+                    <rect x="34" y="30" width="4" height="5"/><rect x="41" y="30" width="4" height="5"/><rect x="48" y="30" width="3" height="5"/>
+                    <rect x="34" y="39" width="4" height="5"/><rect x="41" y="39" width="4" height="5"/><rect x="48" y="39" width="3" height="5"/>
+                    <rect x="34" y="48" width="4" height="5"/><rect x="41" y="48" width="4" height="5"/><rect x="48" y="48" width="3" height="5"/>
+                  </g>
+                </svg>
+              </span>
+              <span class="tpl-body">
+                <h3>Luxury Property Website</h3>
+                <p>Design a website for a luxury residential development, showcasing its character through large architectural photos and a refined layout.</p>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button class="tpl" type="button" data-title="New Hire Onboarding Guide" data-prompt="Create a new hire onboarding guide with a first-week schedule, team introductions, learning tasks, and an equipment checklist.">
+              <span class="tpl-thumb" aria-hidden="true">
+                <svg viewBox="0 0 60 60">
+                  <rect width="60" height="60" fill="#f4f3ee"/>
+                  <rect x="14" y="8" width="32" height="44" rx="3" fill="#ffffff" stroke="#e3e1da"/>
+                  <path d="M14 11a3 3 0 0 1 3-3h26a3 3 0 0 1 3 3v6H14z" fill="#d9e9df"/>
+                  <circle cx="22" cy="27" r="4" fill="#dfe6df"/>
+                  <rect x="29" y="23.5" width="13" height="2.6" rx="1.3" fill="#c7cec7"/>
+                  <rect x="29" y="29" width="9" height="2.6" rx="1.3" fill="#d8ddd8"/>
+                  <rect x="19" y="37" width="22" height="2.6" rx="1.3" fill="#dfe2dc"/>
+                  <rect x="19" y="42.5" width="18" height="2.6" rx="1.3" fill="#dfe2dc"/>
+                  <rect x="19" y="48" width="20" height="2.6" rx="1.3" fill="#dfe2dc"/>
+                </svg>
+              </span>
+              <span class="tpl-body">
+                <h3>New Hire Onboarding Guide</h3>
+                <p>Create a new hire onboarding guide with a first-week schedule, team introductions, learning tasks, and an equipment checklist.</p>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button class="tpl" type="button" data-title="Product Pricing Page" data-prompt="Design a product pricing page that compares plan prices and features and answers common purchase questions.">
+              <span class="tpl-thumb" aria-hidden="true">
+                <svg viewBox="0 0 60 60">
+                  <rect width="60" height="60" fill="#f4f3ee"/>
+                  <rect x="8" y="19" width="13" height="27" rx="2.5" fill="#ffffff" stroke="#e3e1da"/>
+                  <rect x="23.5" y="12" width="13" height="34" rx="2.5" fill="#2f9e57"/>
+                  <rect x="39" y="19" width="13" height="27" rx="2.5" fill="#ffffff" stroke="#e3e1da"/>
+                  <g fill="#d7dbd4"><rect x="11" y="25" width="7" height="2.2" rx="1.1"/><rect x="11" y="30" width="9" height="2.2" rx="1.1"/><rect x="11" y="37" width="6" height="2.2" rx="1.1"/></g>
+                  <g fill="#ffffff" opacity="0.92"><rect x="26.5" y="18" width="7" height="2.2" rx="1.1"/><rect x="26.5" y="24" width="9" height="2.2" rx="1.1"/><rect x="26.5" y="34" width="6" height="2.2" rx="1.1"/></g>
+                  <g fill="#d7dbd4"><rect x="42" y="25" width="7" height="2.2" rx="1.1"/><rect x="42" y="30" width="9" height="2.2" rx="1.1"/><rect x="42" y="37" width="6" height="2.2" rx="1.1"/></g>
+                </svg>
+              </span>
+              <span class="tpl-body">
+                <h3>Product Pricing Page</h3>
+                <p>Design a product pricing page that clearly compares plan prices and features and answers common purchase questions.</p>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button class="tpl" type="button" data-title="Gamified Habit App" data-prompt="Design a mobile habit app that turns daily habits into quests with experience points, levels, and daily streaks.">
+              <span class="tpl-thumb" aria-hidden="true">
+                <svg viewBox="0 0 60 60">
+                  <rect width="60" height="60" fill="#eef0ee"/>
+                  <rect x="18" y="7" width="24" height="46" rx="5" fill="#ffffff" stroke="#e3e1da"/>
+                  <circle cx="30" cy="25" r="8" fill="none" stroke="#e6e9e6" stroke-width="3"/>
+                  <circle cx="30" cy="25" r="8" fill="none" stroke="#2f9e57" stroke-width="3" stroke-linecap="round" stroke-dasharray="34 16" transform="rotate(-90 30 25)"/>
+                  <rect x="24" y="38" width="12" height="2.6" rx="1.3" fill="#dfe2dc"/>
+                  <rect x="24" y="43.5" width="8" height="2.6" rx="1.3" fill="#dfe2dc"/>
+                </svg>
+              </span>
+              <span class="tpl-body">
+                <h3>Gamified Habit App</h3>
+                <p>Design a mobile app that turns daily habits into quests, tracking progress with experience points, levels, and daily streaks.</p>
+              </span>
+            </button>
+          </li>
+        </ul>
+        <p class="list-empty" id="listEmpty">No matching projects or templates.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const app = document.getElementById('app');
+  const promptInput = document.getElementById('promptInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const searchInput = document.getElementById('searchInput');
+  const templateList = document.getElementById('templateList');
+  const listEmpty = document.getElementById('listEmpty');
+  const recentList = document.getElementById('recentList');
+  const toastEl = document.getElementById('toast');
+
+  const templateCards = Array.from(templateList.querySelectorAll('.tpl'));
+  let toastTimer = null;
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1900);
+  }
+
+  function autoGrow() {
+    promptInput.style.height = 'auto';
+    promptInput.style.height = Math.min(promptInput.scrollHeight, 180) + 'px';
+  }
+
+  function submitPrompt() {
+    const value = promptInput.value.trim();
+    if (!value) {
+      promptInput.focus();
+      toast('Describe your prototype first');
+      return;
+    }
+    sendBtn.disabled = true;
+    toast('Generating prototype…');
+    setTimeout(function () {
+      sendBtn.disabled = false;
+      toast('Prototype ready — demo template');
+    }, 1100);
+  }
+
+  // Navigation active state
+  Array.from(document.querySelectorAll('.nav-item')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      closeSidebar();
+    });
+  });
+
+  // Recent project selection (delegated from stable ancestor)
+  recentList.addEventListener('click', function (event) {
+    const item = event.target.closest('.recent-item');
+    if (!item) return;
+    document.querySelectorAll('.recent-item').forEach(function (i) { i.classList.remove('is-current'); });
+    item.classList.add('is-current');
+  });
+
+  // Add a project
+  document.getElementById('addProject').addEventListener('click', function () {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'recent-item is-current';
+    button.textContent = 'Untitled project';
+    li.appendChild(button);
+    recentList.prepend(li);
+    document.querySelectorAll('.recent-item').forEach(function (i) { if (i !== button) i.classList.remove('is-current'); });
+    toast('New project added — demo');
+    applyFilter();
+  });
+
+  // Apply a template prompt
+  templateCards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      const prompt = card.getAttribute('data-prompt') || card.getAttribute('data-title') || '';
+      promptInput.value = prompt;
+      autoGrow();
+      promptInput.focus();
+      promptInput.setSelectionRange(prompt.length, prompt.length);
+    });
+  });
+
+  // Search filters recent projects and templates
+  function applyFilter() {
+    const query = searchInput.value.trim().toLowerCase();
+    let recentVisible = 0;
+    let templateVisible = 0;
+
+    recentList.querySelectorAll('.recent-item').forEach(function (item) {
+      const match = !query || item.textContent.toLowerCase().indexOf(query) !== -1;
+      item.parentElement.style.display = match ? '' : 'none';
+      if (match) recentVisible += 1;
+    });
+
+    templateCards.forEach(function (card) {
+      const haystack = (card.getAttribute('data-title') || '') + ' ' + card.textContent;
+      const match = !query || haystack.toLowerCase().indexOf(query) !== -1;
+      card.parentElement.style.display = match ? '' : 'none';
+      if (match) templateVisible += 1;
+    });
+
+    listEmpty.classList.toggle('show', Boolean(query) && templateVisible === 0 && recentVisible === 0);
+  }
+  searchInput.addEventListener('input', applyFilter);
+
+  // Submit
+  sendBtn.addEventListener('click', submitPrompt);
+  promptInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      submitPrompt();
+    }
+  });
+  promptInput.addEventListener('input', autoGrow);
+
+  // Working directory feedback
+  document.getElementById('workdirBtn').addEventListener('click', function () {
+    toast('Working directory: /project — demo');
+  });
+
+  // Mobile sidebar
+  function closeSidebar() { app.classList.remove('sidebar-open'); }
+  document.getElementById('menuBtn').addEventListener('click', function () {
+    app.classList.toggle('sidebar-open');
+  });
+  document.getElementById('scrim').addEventListener('click', closeSidebar);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeSidebar();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 860) closeSidebar();
+  });
+
+  autoGrow();
+})();
+</script>
+</body>
+</html>

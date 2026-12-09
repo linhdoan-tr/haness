@@ -397,6 +397,10 @@ export {
   addProjectAccessMemberSchema,
   createProjectWorkspaceSchema,
   updateProjectWorkspaceSchema,
+  projectWorkspaceProfileConfigSchema,
+  createProjectWorkspaceProfileSchema,
+  updateProjectWorkspaceProfileDraftSchema,
+  publishProjectWorkspaceProfileSchema,
   projectExecutionWorkspacePolicySchema,
   projectWorkspaceRuntimeConfigSchema,
   type CreateProject,
@@ -404,6 +408,9 @@ export {
   type AddProjectAccessMember,
   type CreateProjectWorkspace,
   type UpdateProjectWorkspace,
+  type CreateProjectWorkspaceProfile,
+  type UpdateProjectWorkspaceProfileDraft,
+  type PublishProjectWorkspaceProfile,
   type ProjectExecutionWorkspacePolicy,
 } from "./project.js";
 

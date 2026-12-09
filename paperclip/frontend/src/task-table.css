@@ -1,0 +1,37 @@
+/* Semantic status colors used by task and execution cells. */
+:root {
+  --task-status-success-bg: #edf7f0;
+  --task-status-success-fg: #216b3d;
+  --task-status-success-border: #c8e6d1;
+  --task-status-danger-bg: #fef2f2;
+  --task-status-danger-fg: #b42318;
+  --task-status-danger-border: #fecdc9;
+  --task-status-info-bg: #eff6ff;
+  --task-status-info-fg: #2457a7;
+  --task-status-info-border: #c7ddfc;
+  --task-status-warning-bg: #fff8e8;
+  --task-status-warning-fg: #865410;
+  --task-status-warning-border: #f2dfb3;
+}
+.dark {
+  --task-status-success-bg: #162c20;
+  --task-status-success-fg: #a2dfb5;
+  --task-status-success-border: #2b5138;
+  --task-status-danger-bg: #361e1e;
+  --task-status-danger-fg: #ffb4ab;
+  --task-status-danger-border: #64332f;
+  --task-status-info-bg: #1b2940;
+  --task-status-info-fg: #afceff;
+  --task-status-info-border: #354e73;
+  --task-status-warning-bg: #332a18;
+  --task-status-warning-fg: #efd295;
+  --task-status-warning-border: #5e4d29;
+}
+.task-table-status { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; font-weight: 500; line-height: 16px; text-transform: capitalize; white-space: nowrap; }
+.task-table-status > svg { flex: none; }
+.task-table-status-neutral { background: var(--muted); color: var(--muted-foreground); }
+.task-table-status-success { background: var(--task-status-success-bg); color: var(--task-status-success-fg); border-color: var(--task-status-success-border); }
+.task-table-status-danger { background: var(--task-status-danger-bg); color: var(--task-status-danger-fg); border-color: var(--task-status-danger-border); }
+.task-table-status-info { background: var(--task-status-info-bg); color: var(--task-status-info-fg); border-color: var(--task-status-info-border); }
+.task-table-status-warning { background: var(--task-status-warning-bg); color: var(--task-status-warning-fg); border-color: var(--task-status-warning-border); }
+.task-data-table td { vertical-align: middle; }

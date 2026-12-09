@@ -1,0 +1,37 @@
+/* Source: frontend/template/index.html. Visual tokens only; no page composition. */
+:root {
+  --template-background: #ffffff;
+  --template-sidebar: #f6f6f3;
+  --template-sidebar-hover: #eceae4;
+  --template-active: #e9e7e0;
+  --template-surface: #f7f7f4;
+  --template-surface-2: #efeee9;
+  --template-border: #e8e7e1;
+  --template-border-strong: #d7d6cf;
+  --template-text: #201f1c;
+  --template-text-secondary: #6b6a62;
+  --template-text-tertiary: #97958c;
+  --template-accent: #2f9e57;
+  --template-accent-soft: #dcf0e3;
+  --template-blue: #2f6fed;
+  --template-dark: #232220;
+  --template-focus: #2f6fed;
+  --template-radius: 10px;
+  --template-radius-large: 18px;
+  --template-control-radius: 8px;
+  --template-font: "Instrument Sans", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --template-text-small: 12px;
+  --template-text-label: 13px;
+  --template-text-body: 14.5px;
+  --template-text-title: clamp(26px, 3.2vw, 38px);
+  --template-leading-body: 1.55;
+  --template-leading-title: 1.12;
+  --template-tracking-title: -0.03em;
+  --template-space-unit: 4px;
+  --template-shadow-focus: 0 0 0 3px rgb(0 0 0 / 4%);
+  --template-shadow-surface: 0 10px 30px -18px rgb(0 0 0 / 40%);
+  --template-motion-fast: 150ms;
+  --template-motion-normal: 180ms;
+  --template-motion-slow: 240ms;
+  --template-motion-ease: ease;
+}

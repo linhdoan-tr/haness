@@ -8,7 +8,7 @@ import {Button} from "@/components/ui/button";
 import {Card} from "@/components/ui/card";
 import {Separator} from "@/components/ui/separator";
 import {Tabs} from "@/components/ui/tabs";
-import {ChoosePathButton} from "../components/PathInstructionsModal";
+import {ChooseFolderButton} from "../components/PathInstructionsModal";
 import {MissingPluginTabPlaceholder} from "../components/MissingPluginTabPlaceholder";
 import {projectsApi} from "../api/projects";
 import {PageTabBar} from "../components/PageTabBar";
@@ -571,7 +571,13 @@ export function ProjectWorkspaceDetail() {
                                             />
                                         </Field>
                                         <div className="flex items-end">
-                                            <ChoosePathButton/>
+                                            <ChooseFolderButton
+                                                initialPath={form.cwd}
+                                                onPicked={(path) => setForm((current) => current ? {
+                                                    ...current,
+                                                    cwd: path
+                                                } : current)}
+                                            />
                                         </div>
                                     </div>
                                 )}

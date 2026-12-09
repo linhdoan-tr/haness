@@ -41,6 +41,12 @@ describe("governed workflow continuation",()=>{
     expect(fixture.run.status).toBe("queued");
     expect(mocks.create).not.toHaveBeenCalled();
   });
+  it("keeps the admitted profile repository when creating follow-up tasks", async () => {
+    const fixture = store();
+    Object.assign(fixture.run, { execution: { task: { ...task, repo: "C:/profile-repository" } } });
+    await agentTaskExecutor(fixture.db).approve(company, actor, runId, { workflowDefinitionId: workflowId });
+    expect(mocks.create).toHaveBeenCalledWith(company, actor, expect.objectContaining({ projectId: "project", repo: "C:/profile-repository" }));
+  });
   it("refuses a workflow from another company",async()=>{
     const fixture=store();
     await expect(agentTaskExecutor(fixture.db).approve(company,actor,runId,{workflowDefinitionId:"foreign"})).rejects.toThrow("Select a valid execution workflow");

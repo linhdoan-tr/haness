@@ -111,6 +111,7 @@ export type CreateAgentTaskInput = z.infer<typeof createAgentTaskSchema>;
 
 export const updateAgentTaskSchema = z
   .object({
+    expectedRevision: z.number().int().min(1).optional(),
     title: titleSchema.optional(),
     type: typeSchema.optional(),
     priority: z.enum(AGENT_TASK_PRIORITIES).optional(),

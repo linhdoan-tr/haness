@@ -1,4 +1,5 @@
 import { ExecutionCenter } from "@/components/ExecutionCenter";
+import { WorkspaceProfileRunDialog } from "@/components/WorkspaceProfileRunDialog";
 import { useEffect, useMemo, useState } from "react";
 import { AgentTaskAttachments } from "@/components/AgentTaskAttachments";
 import { WorkflowTaskTypePicker } from "@/components/WorkflowTaskTypePicker";
@@ -15,6 +16,7 @@ import type {
   AgentTaskStatus,
   AgentTaskTestCase,
   UpdateAgentTaskInput,
+  StartAgentTaskRunInput,
 } from "@paperclipai/shared";
 import { AGENT_TASK_INPUT_KINDS, AGENT_TASK_PRIORITIES, AGENT_TASK_STATUSES, agentTaskRunTerminal } from "@paperclipai/shared";
 import { Link, useNavigate, useParams } from "@/lib/router";
@@ -60,8 +62,9 @@ interface TaskForm {
   spec: AgentTaskSpecV1;
 }
 
-export function TaskDetail() {
-  const { id } = useParams<{ id: string }>();
+export function TaskDetail({ taskId, onClose }: { taskId?: string; onClose?: () => void } = {}) {
+  const { id: routeId } = useParams<{ id: string }>();
+  const id = taskId ?? routeId;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { selectedCompanyId } = useCompany();
@@ -107,12 +110,12 @@ export function TaskDetail() {
   const taskListHref = parentProjectHref ? `${parentProjectHref}/issues` : "/agent-tasks";
 
   useEffect(() => {
-    if (task) setBreadcrumbs([
+    if (task && !taskId) setBreadcrumbs([
       ...(parentProjectHref ? [{ label: "Projects", href: "/projects" }, { label: parentProject?.name ?? "Project", href: `${parentProjectHref}/overview` }] : []),
       { label: "Tasks", href: taskListHref },
       { label: task.title },
     ]);
-  }, [setBreadcrumbs, task, parentProjectHref, parentProject?.name, taskListHref]);
+  }, [setBreadcrumbs, task, parentProjectHref, parentProject?.name, taskListHref, taskId]);
 
   useEffect(() => {
     if (task && !dirty) {
@@ -131,6 +134,9 @@ export function TaskDetail() {
       });
     }
   }, [task, dirty]);
+
+  const [baseRevision, setBaseRevision] = useState<number | null>(null);
+  useEffect(() => { if (task && !dirty) setBaseRevision(task.revision); }, [task, dirty]);
 
   const saveMutation = useMutation({
     mutationFn: (payload: UpdateAgentTaskInput) => agentTasksApi.update(id!, payload),
@@ -153,6 +159,7 @@ export function TaskDetail() {
 
   // --- Execution: real runs of this task against its workflow ---
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  const [showRunWorkspace, setShowRunWorkspace] = useState(false);
   const runsQuery = useQuery({
     queryKey: ["agentTaskRuns", "list", id],
     queryFn: () => agentTaskRunsApi.list(id!),
@@ -181,8 +188,9 @@ export function TaskDetail() {
   }, [activeRun?.status]);
 
   const runMutation = useMutation({
-    mutationFn: () => agentTaskRunsApi.start(id!),
+    mutationFn: (input: StartAgentTaskRunInput) => agentTaskRunsApi.start(id!, input),
     onSuccess: async run => {
+      setShowRunWorkspace(false);
       setActiveRunId(run.id);
       setTab("run");
       await Promise.all([
@@ -238,6 +246,7 @@ export function TaskDetail() {
   function save() {
     if (!form) return;
     const payload: UpdateAgentTaskInput = {
+      expectedRevision: baseRevision ?? task?.revision,
       title: form.title.trim(),
       type: effectiveType.trim(),
       priority: form.priority,
@@ -255,7 +264,8 @@ export function TaskDetail() {
 
   return (
     <div className="min-w-0 max-w-full space-y-4">
-      <Button variant="ghost" size="sm" className="w-fit" onClick={() => navigate(taskListHref)}>
+      {showRunWorkspace && task.projectId ? <WorkspaceProfileRunDialog key={task.projectId} taskId={task.id} projectId={task.projectId} companyId={task.companyId} pending={runMutation.isPending} onClose={() => setShowRunWorkspace(false)} onRun={input => runMutation.mutate(input)} /> : null}
+      <Button variant="ghost" size="sm" className="w-fit" onClick={() => onClose ? onClose() : navigate(taskListHref)}>
         <ArrowLeft className="mr-1 h-4 w-4" />
         {parentProjectHref ? "Back to project tasks" : "Back to tasks"}
       </Button>
@@ -275,7 +285,7 @@ export function TaskDetail() {
             variant="outline"
             disabled={(!task.workflowDefinitionId && !task.assigneeAgentId) || dirty || uploading || runMutation.isPending}
             title={(!task.workflowDefinitionId && !task.assigneeAgentId) ? "Link a workflow or assign an agent first" : dirty ? "Save changes before running" : undefined}
-            onClick={() => runMutation.mutate()}
+            onClick={() => task.projectId ? setShowRunWorkspace(true) : runMutation.mutate({})}
           >
             <Play className="mr-1 h-4 w-4" />
             {runMutation.isPending ? "Starting…" : "Run task"}
@@ -483,7 +493,7 @@ export function TaskDetail() {
 
             <TabsContent value="run" className="space-y-4 pt-4">
               {activeRunQuery.isError ? <QueryErrorState error={activeRunQuery.error} action="load execution evidence" onRetry={() => {void activeRunQuery.refetch();}} retrying={activeRunQuery.isFetching}/> : null}
-              <ExecutionCenter run={activeRun ?? null} runs={runsQuery.data ?? []} activeRunId={activeRunId} onSelectRun={setActiveRunId} onRun={() => runMutation.mutate()} starting={runMutation.isPending} runDisabled={(!task.workflowDefinitionId && !task.assigneeAgentId) || dirty || uploading || blockedByDeps} workflows={(workflows ?? []).map(workflow=>({id:workflow.id,name:workflow.name}))} onChanged={refreshRun}/>
+              <ExecutionCenter run={activeRun ?? null} runs={runsQuery.data ?? []} activeRunId={activeRunId} onSelectRun={setActiveRunId} onRun={() => task.projectId ? setShowRunWorkspace(true) : runMutation.mutate({})} starting={runMutation.isPending} runDisabled={(!task.workflowDefinitionId && !task.assigneeAgentId) || dirty || uploading || blockedByDeps} workflows={(workflows ?? []).map(workflow=>({id:workflow.id,name:workflow.name}))} onChanged={refreshRun}/>
 
             </TabsContent>
           </Tabs>

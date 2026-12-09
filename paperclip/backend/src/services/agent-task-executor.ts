@@ -1,9 +1,14 @@
+import { workspaceEvidenceHash } from "./project-workspace-review.js";
+import { admitWorkspaceContext, assertWorkspaceLiveAccess } from "./project-workspace-context.js";
+import { canonicalWorkspaceHash, workspaceActorKey } from "./project-workspace-governance.js";
+import { projectWorkspaceProfiles, projectWorkspaceProfileVersions, projectWorkspaceSecurity, projectWorkspaceExecutionRequests } from "@paperclipai/db";
 import { resolveDshLaunch } from "../adapters/deepseek-harness/launch.js";
 import { mintGatewayToken } from "./kiro/token.js";
 import { budgetService } from "./budgets.js";
 import { createDshOutputCollector } from "../adapters/deepseek-harness/output-projection.js";
 import { requestAgentTaskScheduling } from "./agent-task-signals.js";
 import { taskBrief } from "./agent-task-brief.js";
+import { profileExecutionBrief, resolveProfileExecution } from "./project-profile-execution.js";
 import { execFile, spawn } from "node:child_process";
 import { agentTaskService } from "./agent-tasks.js";
 import { readFileSync } from "node:fs";
@@ -32,9 +37,10 @@ import type {
   WorkflowEdge,
   WorkflowGraph,
   WorkflowNode,
+  StartAgentTaskRunInput,
 } from "@paperclipai/shared";
 import { AGENT_TASK_PRIORITIES, emptyAgentTaskSpec, workflowGraphSchema } from "@paperclipai/shared";
-import { badRequest, notFound } from "../errors.js";
+import { badRequest, notFound, conflict } from "../errors.js";
 import type { AuthorizationActor } from "./authorization.js";
 import { persistActivity, publishActivity } from "./activity-log.js";
 import { issueService } from "./issues.js";
@@ -440,9 +446,19 @@ async function runViaDsh(system: string, prompt: string, cwd?: string, signal?:A
         signal?.removeEventListener("abort",terminate);
         if(signal?.aborted){reject(new Error("EXECUTION_LEASE_LOST"));return;}
         const answer = stdout.trim();
-        const diag = stderr.split(/\r?\n/).map(l => l.trim()).filter(Boolean).pop() ?? "";
+        // The real cause of a crash usually sits ABOVE the final stderr line (e.g. a
+        // Node "Node.js vX" crash footer), so surface the stderr tail — not just the
+        // last line — otherwise the diagnostic is useless. Bounded so it stays readable.
+        const diag = stderr
+          .split(/\r?\n/)
+          .map(l => l.trimEnd())
+          .filter(l => l.trim())
+          .slice(-40)
+          .join("\n")
+          .slice(-8000);
         if (code !== 0 || !answer) {
-          reject(new Error(diag || `dsh exited with code ${code}; no committed result was accepted`));
+          const summary = `dsh exited with code ${code}`;
+          reject(new Error(diag ? `${summary}\n\n${diag}` : `${summary}; no committed result was accepted`));
           return;
         }
         if(projectionError){reject(projectionError);return;}
@@ -948,10 +964,16 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
     if (!run) return;
     const task = await loadTask(companyId,run.taskId);
     const frozen = run.execution?.task;
-    const brief = taskBrief(frozen ?? task as unknown as {title:string;type:string;spec:Record<string,unknown>});
+    const brief = [run.execution?.workspaceContext?.manifest.instructions ?? "", taskBrief(frozen ?? task as unknown as {title:string;type:string;spec:Record<string,unknown>}), profileExecutionBrief(run.execution?.workspaceProfile)].filter(Boolean).join("\n\n");
     return executeAgentTaskRun(db,companyId,runId,{
       checkpointUrl: deps.checkpointUrl, storage: deps.storage,
-      checkAdmission: async node => {const block=await budgetService(db).getInvocationBlock(companyId,node?.agentId??null,{projectId:frozen?.projectId??task.projectId});if(block)throw badRequest(block.reason);},
+      checkAdmission: async node => {
+        const context=run.execution?.workspaceContext;
+        if(context && frozen?.projectId) {
+          const requester: AuthorizationActor=run.createdByUserId?{type:"board",userId:run.createdByUserId,source:"session"}:run.createdByAgentId?{type:"agent",agentId:run.createdByAgentId,companyId}:{type:"board",source:"local_implicit"};
+          await assertWorkspaceLiveAccess(db,companyId,frozen.projectId,requester,context.manifest.versionId,context.authEpoch);
+        }
+        const block=await budgetService(db).getInvocationBlock(companyId,node?.agentId??null,{projectId:frozen?.projectId??task.projectId});if(block)throw badRequest(block.reason);},
       context: async () => (await Promise.all([
         buildUpstreamContext(companyId,task),buildKnowledgeContext(companyId,task as unknown as {title:string;spec:Record<string,unknown>}),buildFeedbackContext(companyId,task.id,runId),
       ])).filter(Boolean).join("\n\n---\n\n"),
@@ -985,8 +1007,16 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
   }
 
   return {
-    async start(companyId: string, actor: AuthorizationActor, taskId: string, input: { model?: string }) {
+    async start(companyId: string, actor: AuthorizationActor, taskId: string, input: StartAgentTaskRunInput) {
       const task = await loadTask(companyId, taskId);
+      const requestHash=canonicalWorkspaceHash({taskId,input});
+      const requester=input.idempotencyKey?workspaceActorKey(actor):null;
+      const findRequest=async(connection:Db)=>input.idempotencyKey&&requester?(await connection.select().from(projectWorkspaceExecutionRequests).where(and(eq(projectWorkspaceExecutionRequests.companyId,companyId),eq(projectWorkspaceExecutionRequests.requester,requester),eq(projectWorkspaceExecutionRequests.idempotencyKey,input.idempotencyKey))))[0]:null;
+      const replay=await findRequest(db);
+      if(replay) {
+        if(replay.requestHash!==requestHash)throw conflict("IDEMPOTENCY_CONFLICT: this key was used with another request");
+        return this.get(companyId,replay.runId);
+      }
       const budgetBlock=await budgetService(db).getInvocationBlock(companyId,null,{projectId:task.projectId});
       if(budgetBlock)throw badRequest(budgetBlock.reason);
       // Dependency ordering: refuse to run while any declared dependency is unfinished.
@@ -1040,15 +1070,49 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
       const agentName = new Map(agentRows.map(a => [a.id, a.name]));
       if(agentIds.some(id=>!agentName.has(id)))throw badRequest("A bound agent is not available in this company");
 
+      // Resolve filesystem/context before taking the task lock. No external I/O in admission transactions.
+      const profileExecution = await resolveProfileExecution(db, companyId, actor, task.projectId, input);
+      if (!profileExecution && task.projectId) {
+        const primary = await db.select({config: projectWorkspaceProfileVersions.config}).from(projectWorkspaceProfiles)
+          .innerJoin(projectWorkspaceProfileVersions, and(eq(projectWorkspaceProfileVersions.profileId, projectWorkspaceProfiles.id),eq(projectWorkspaceProfileVersions.version, projectWorkspaceProfiles.currentPublishedVersion)))
+          .where(and(eq(projectWorkspaceProfiles.companyId,companyId),eq(projectWorkspaceProfiles.projectId,task.projectId),eq(projectWorkspaceProfiles.isPrimary,true)));
+        if(primary[0]?.config.hub) throw badRequest("CONTEXT_PREVIEW_REQUIRED: select the published workspace profile and confirm its effective context");
+      }
+      const workspaceContext = profileExecution?.profile.config.hub && task.projectId
+        ? await admitWorkspaceContext(db, companyId, task.projectId, actor, {
+            previewId: input.contextPreviewId ?? "", hash: input.contextPreviewHash ?? "", taskId,
+            versionId: profileExecution.profile.versionId, repositoryWorkspaceId: profileExecution.source.id,
+          }) : null;
       const result = await db.transaction(async transaction => {
         const tx = transaction as unknown as Db;
+        if(input.idempotencyKey&&requester) {
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${companyId+":"+requester+":"+input.idempotencyKey},0))`);
+          const prior=await findRequest(tx);
+          if(prior) {
+            if(prior.requestHash!==requestHash)throw conflict("IDEMPOTENCY_CONFLICT: this key was used with another request");
+            const [run]=await tx.select().from(agentTaskRuns).where(and(eq(agentTaskRuns.id,prior.runId),eq(agentTaskRuns.companyId,companyId)));
+            if(!run)throw notFound("Recorded execution not found");
+            return {run,publication:null};
+          }
+        }
         // The task row is the admission lock shared by all schedulers/workers.
-        const [lockedTask] = await tx.select({id:agentTasks.id}).from(agentTasks)
+        const [lockedTask] = await tx.select().from(agentTasks)
           .where(and(eq(agentTasks.id,taskId),eq(agentTasks.companyId,companyId))).for("update");
         if(!lockedTask) throw notFound("Task not found");
+        if(canonicalWorkspaceHash({title:lockedTask.title,type:lockedTask.type,spec:lockedTask.spec,repo:lockedTask.repo,branch:lockedTask.branch,projectId:lockedTask.projectId,workflowDefinitionId:lockedTask.workflowDefinitionId,dependsOnTaskIds:lockedTask.dependsOnTaskIds}) !== canonicalWorkspaceHash({title:task.title,type:task.type,spec:task.spec,repo:task.repo,branch:task.branch,projectId:task.projectId,workflowDefinitionId:task.workflowDefinitionId,dependsOnTaskIds:task.dependsOnTaskIds})) throw badRequest("TASK_CHANGED: reload the task before starting");
+        if(workspaceContext && task.projectId) {
+          const [security] = await tx.select().from(projectWorkspaceSecurity).where(and(eq(projectWorkspaceSecurity.companyId,companyId),eq(projectWorkspaceSecurity.projectId,task.projectId))).for("update");
+          if(!security || security.authEpoch!==workspaceContext.authEpoch || security.revokedVersionIds.includes(workspaceContext.manifest.versionId)) throw badRequest("CONTEXT_CHANGED: authorization changed during admission");
+        }
         const [activeRun] = await tx.select({id:agentTaskRuns.id}).from(agentTaskRuns)
           .where(and(eq(agentTaskRuns.taskId,taskId),eq(agentTaskRuns.companyId,companyId),inArray(agentTaskRuns.status,["queued","running","needs_review"]))).limit(1);
         if(activeRun) throw badRequest("Task already has an active execution. Resolve or reject it before starting another run.");
+        const frozenTask = {
+          title: task.title, type: task.type, spec: task.spec as unknown as Record<string, unknown>,
+          projectId: task.projectId, branch: task.branch,
+          repo: profileExecution ? profileExecution.source.repoUrl ?? profileExecution.source.cwd : task.repo,
+          ...(profileExecution ? { workspaceSource: profileExecution.source } : {}),
+        };
         const [run] = await tx
           .insert(agentTaskRuns)
           .values({
@@ -1056,7 +1120,7 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
             taskId,
             workflowDefinitionId: task.workflowDefinitionId,
             status: "queued",
-            execution: {version:1, graph, task:{title:task.title,type:task.type,spec:task.spec as unknown as Record<string,unknown>,projectId:task.projectId,repo:task.repo,branch:task.branch},checkpoint:{mode:checkpoint.mode,durable:checkpoint.mode==="postgres"},events:[]},
+            execution: {version:1, graph, task:frozenTask,...(workspaceContext ? {workspaceContext} : {}),...(profileExecution ? {workspaceProfile:profileExecution.profile} : {}),checkpoint:{mode:checkpoint.mode,durable:checkpoint.mode==="postgres"},events:[]},
             model: input.model ?? providerConfig().defaultModel,
             createdByUserId: actor.type === "board" ? actor.userId ?? null : null,
             createdByAgentId: actor.type === "agent" ? actor.agentId ?? null : null,
@@ -1086,16 +1150,17 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
           action: "agent_task.run_started",
           entityType: "agent_task",
           entityId: taskId,
-          details: { runId: run.id, workflowDefinitionId: task.workflowDefinitionId },
+          details: { runId: run.id, workflowDefinitionId: task.workflowDefinitionId, ...(profileExecution ? { workspaceProfileVersionId: profileExecution.profile.versionId, workspaceProfileSha256: profileExecution.profile.sha256, repositoryWorkspaceId: profileExecution.source.id } : {}) },
         });
+        if(input.idempotencyKey&&requester&&task.projectId) await tx.insert(projectWorkspaceExecutionRequests).values({companyId,projectId:task.projectId,taskId,runId:run.id,requester,idempotencyKey:input.idempotencyKey,requestHash});
         return { run, publication };
       });
-      publishActivity(result.publication);
+      if(result.publication) publishActivity(result.publication);
 
       // Fire-and-forget: run executes in the background, steps stream into the DB.
       void execute(companyId, result.run.id).catch(async error => {
         const message = error instanceof Error ? error.message : String(error);
-        await setRunStatus(db, result.run.id, "failed", { finishedAt: new Date(), error: message.slice(0, 2000) }).catch(() => {});
+        await setRunStatus(db, result.run.id, "failed", { finishedAt: new Date(), error: message.slice(0, 8000) }).catch(() => {});
       });
 
       return result.run;
@@ -1151,7 +1216,7 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
         .from(agentTaskRunSteps)
         .where(eq(agentTaskRunSteps.runId, runId))
         .orderBy(asc(agentTaskRunSteps.stepOrder));
-      return { ...run, steps: steps.map(({usage,...step})=>({...step,promptTokens:usage?.promptTokens??null,completionTokens:usage?.completionTokens??null})) };
+      return { ...run, ...(run.execution?.workspaceContext?{evidenceHash:workspaceEvidenceHash(run,steps)}:{}), steps: steps.map(({usage,...step})=>({...step,promptTokens:usage?.promptTokens??null,completionTokens:usage?.completionTokens??null})) };
     },
 
     /**
@@ -1227,7 +1292,7 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
         const waiting=await tx.select().from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.runId,runId),eq(agentTaskRunSteps.status,"waiting")));
         for(const step of waiting)await tx.update(agentTaskRunSteps).set({status:"skipped",evidence:{...step.evidence,...(step.evidence?.review?{review:{...step.evidence.review,decision:"rejected",actorId:actor.userId??"board",decidedAt:new Date().toISOString()}}:{})}}).where(eq(agentTaskRunSteps.id,step.id));
         await tx.update(agentTaskRuns).set({status:"cancelled",finishedAt:new Date()}).where(eq(agentTaskRuns.id,runId));
-        await tx.update(agentTasks).set({status:"cancelled",updatedAt:new Date()}).where(and(eq(agentTasks.id,run.taskId),eq(agentTasks.companyId,companyId)));
+        await tx.update(agentTasks).set({revision:sql`${agentTasks.revision} + 1`,status:"cancelled",updatedAt:new Date()}).where(and(eq(agentTasks.id,run.taskId),eq(agentTasks.companyId,companyId)));
         return persistActivity(tx,{companyId,actorType:"user",actorId:actor.userId??"board",agentId:null,runId:actor.runId??null,action:"agent_task.run_rejected",entityType:"agent_task",entityId:run.taskId,details:{runId}});
       });
       publishActivity(publication);

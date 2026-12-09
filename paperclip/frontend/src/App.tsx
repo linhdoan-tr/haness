@@ -330,6 +330,11 @@ function boardRoutes(streamlinedUiEnabled: boolean, combinedInboxTasksEnabled: b
             <Route path="projects" element={<Projects/>}/>
             <Route path="projects/:projectId" element={<ProjectDetail/>}/>
             <Route path="projects/:projectId/overview" element={<ProjectDetail/>}/>
+            <Route path="projects/:projectId/workspace" element={<ProjectDetail/>}/>
+            <Route path="projects/:projectId/planning" element={<ProjectDetail/>}/>
+            <Route path="projects/:projectId/executions" element={<ProjectDetail/>}/>
+            <Route path="projects/:projectId/activity" element={<ProjectDetail/>}/>
+
             <Route path="projects/:projectId/members" element={<ProjectDetail/>}/>
             <Route path="projects/:projectId/issues" element={<ProjectDetail/>}/>
             <Route path="projects/:projectId/issues/:filter" element={<ProjectDetail/>}/>
@@ -910,6 +915,11 @@ export function App() {
                     <Route path="projects" element={<UnprefixedBoardRedirect/>}/>
                     <Route path="projects/:projectId" element={<UnprefixedBoardRedirect/>}/>
                     <Route path="projects/:projectId/overview" element={<UnprefixedBoardRedirect/>}/>
+                    <Route path="projects/:projectId/workspace" element={<UnprefixedBoardRedirect/>}/>
+                    <Route path="projects/:projectId/planning" element={<UnprefixedBoardRedirect/>}/>
+                    <Route path="projects/:projectId/executions" element={<UnprefixedBoardRedirect/>}/>
+                    <Route path="projects/:projectId/activity" element={<UnprefixedBoardRedirect/>}/>
+
                     <Route path="projects/:projectId/members" element={<UnprefixedBoardRedirect/>}/>
                     <Route path="projects/:projectId/issues" element={<UnprefixedBoardRedirect/>}/>
                     <Route path="projects/:projectId/issues/:filter" element={<UnprefixedBoardRedirect/>}/>

@@ -1,3 +1,4 @@
+import { projectWorkspaceHubConfigSchema } from "../project-workspace-hub.js";
 import { z } from "zod";
 import { PROJECT_STATUSES, PROJECT_ICON_NAMES } from "../constants.js";
 import { envConfigSchema } from "./secret.js";
@@ -48,6 +49,36 @@ export const projectWorkspaceRuntimeConfigSchema = z.object({
 
 const projectWorkspaceSourceTypeSchema = z.enum(["local_path", "git_repo", "remote_managed", "non_git_path"]);
 const projectWorkspaceVisibilitySchema = z.enum(["default", "advanced"]);
+
+export const projectWorkspaceProfileConfigSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  taskType: z.enum(["analysis", "development", "testing", "release", "custom"]),
+  description: z.string().max(2000).nullable(),
+  repositoryWorkspaceIds: z.array(z.string().uuid()).max(50),
+  contextInstructions: z.string().max(20000),
+  hub: projectWorkspaceHubConfigSchema.optional(),
+}).strict();
+
+export const createProjectWorkspaceProfileSchema = z.object({
+  profileKey: z.string().trim().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  isPrimary: z.boolean().optional().default(false),
+  config: projectWorkspaceProfileConfigSchema,
+}).strict();
+
+export const updateProjectWorkspaceProfileDraftSchema = z.object({
+  expectedDraftRevision: z.number().int().min(1),
+  config: projectWorkspaceProfileConfigSchema,
+}).strict();
+
+export const publishProjectWorkspaceProfileSchema = z.object({
+  changeRequestId: z.string().uuid().optional(),
+  expectedDraftRevision: z.number().int().min(1),
+  changeSummary: z.string().trim().max(1000).nullable().optional(),
+}).strict();
+
+export type CreateProjectWorkspaceProfile = z.infer<typeof createProjectWorkspaceProfileSchema>;
+export type UpdateProjectWorkspaceProfileDraft = z.infer<typeof updateProjectWorkspaceProfileDraftSchema>;
+export type PublishProjectWorkspaceProfile = z.infer<typeof publishProjectWorkspaceProfileSchema>;
 
 const projectWorkspaceFields = {
   name: z.string().min(1).optional(),

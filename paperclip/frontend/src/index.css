@@ -1,3 +1,5 @@
+@import "./task-table.css";
+@import "./design-tokens.css";
 @import "./motion-tokens.css";
 @import "tailwindcss";
 
@@ -166,7 +168,7 @@
 }
 
 @theme inline {
-    --font-sans: "InterVariable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-sans: var(--template-font);
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
@@ -227,7 +229,7 @@
   --tracking-page-title: -0.025em;
   --control-height: calc(var(--spacing) * 9);
   --control-height-sm: calc(var(--spacing) * 8);
-  --control-radius: calc(var(--spacing) * 2);
+  --control-radius: var(--template-control-radius);
   --field-background: var(--background);
   --field-border: var(--input);
   --field-border-hover: var(--input);
@@ -246,31 +248,31 @@
     --composer-effort-hover-scale: 1.08;
     --composer-effort-press-scale: 1.16;
     --composer-effort-halo: 0 0 0 calc(var(--spacing) * 1.5) color-mix(in oklab, var(--tc-mode-ask) 14%, transparent);
-    --radius: 0.625rem;
+    --radius: var(--template-radius);
     --background: #ffffff;
     --background-alt: var(--muted);
-    --foreground: #262626;
+    --foreground: var(--template-text);
     --card: #ffffff;
     --card-foreground: var(--foreground);
     --popover: #ffffff;
     --popover-foreground: var(--foreground);
-    --primary: #202020;
+    --primary: var(--template-dark);
     --primary-foreground: #ffffff;
     --collection-filter-active: var(--color-blue-600);
     --collection-filter-badge: var(--color-blue-600);
     --collection-filter-badge-foreground: var(--color-white);
-    --secondary: #f4f4f4;
-    --secondary-foreground: #303030;
-    --muted: #f5f5f5;
+    --secondary: var(--template-surface-2);
+    --secondary-foreground: var(--template-text);
+    --muted: var(--template-surface);
     --muted-highlight: var(--muted);
-    --muted-foreground: #626262;
-    --accent: #ededed;
-    --accent-foreground: #262626;
+    --muted-foreground: var(--template-text-secondary);
+    --accent: var(--template-sidebar-hover);
+    --accent-foreground: var(--template-text);
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.985 0 0);
-    --border: #e8e8e8;
-    --input: #dedede;
-    --ring: #737373;
+    --border: var(--template-border);
+    --input: var(--template-border-strong);
+    --ring: var(--template-focus);
     --focus-ring-stroke-width: 1px;
     --focus-ring-halo-width: 2px;
     --focus-ring-halo: color-mix(in srgb, var(--ring) 20%, transparent);
@@ -284,12 +286,12 @@
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --sidebar: #f3f3f3;
+    --sidebar: var(--template-sidebar);
     --primary-sidebar-background: var(--sidebar);
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: #e7e7e7;
+    --sidebar-accent: var(--template-active);
     --sidebar-accent-foreground: #242424;
     --sidebar-border: var(--border);
     --sidebar-ring: var(--ring);
@@ -4884,8 +4886,8 @@ span.paperclip-mention-chip[data-mention-kind="external-object"] {
 html:has(.design-proposal-theme) {
     --font-mono: var(--font-paper-mono);
     --default-mono-font-family: var(--font-paper-mono);
-    --font-weight-medium: var(--font-weight-normal);
-    --font-weight-bold: var(--font-weight-semibold);
+    --font-weight-medium: 500;
+    --font-weight-bold: 700;
     --text-micro: var(--text-xs);
     --profile-popover-meta-line-height: calc(var(--text-xs) * var(--text-xs--line-height));
 }
@@ -6534,14 +6536,14 @@ html:has(.design-proposal-theme) .design-navigation-group-label {
 
 [data-canonical-toolbar] button:is([data-toolbar-primary], .design-new-task) {
     margin-inline-start: 0;
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--button-primary);
+    color: var(--button-primary-foreground);
     font-weight: var(--font-weight-semibold);
 }
 
 [data-canonical-toolbar] button:is([data-toolbar-primary], .design-new-task):hover {
-    background: color-mix(in oklab, var(--primary) 90%, var(--card));
-    color: var(--primary-foreground);
+    background: var(--button-primary-hover);
+    color: var(--button-primary-foreground);
 }
 
 [data-canonical-toolbar] :is(button:not([data-toolbar-clear]), a[data-slot="button"]) > svg {
@@ -8518,3 +8520,32 @@ html:has(.design-proposal-theme) .agent-markdown-name-field [data-slot="input"],
 .execution-node-failed { border-color: var(--destructive); }
 
 .execution-arrow { fill: var(--input); }
+
+/* Action colors belong to controls, independently of neutral navigation colors. */
+:root {
+    --button-primary: var(--template-dark);
+    --button-primary-hover: #000000;
+    --button-primary-foreground: #ffffff;
+    --button-soft: var(--template-accent-soft);
+    --button-soft-hover: #cae8d4;
+    --button-soft-foreground: #237a42;
+    --button-soft-border: #b8ddc5;
+    --button-success: #15803d;
+    --button-success-hover: #166534;
+    --button-warning: #fef3c7;
+    --button-warning-hover: #fde68a;
+    --button-warning-foreground: #92400e;
+}
+.dark {
+    --button-primary: #2563eb;
+    --button-primary-hover: #1d4ed8;
+    --button-soft: #172554;
+    --button-soft-hover: #1e3a8a;
+    --button-soft-foreground: #bfdbfe;
+    --button-soft-border: #1e40af;
+    --button-success: #15803d;
+    --button-success-hover: #166534;
+    --button-warning: #451a03;
+    --button-warning-hover: #78350f;
+    --button-warning-foreground: #fde68a;
+}

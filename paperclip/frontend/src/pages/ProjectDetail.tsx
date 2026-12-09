@@ -1,3 +1,5 @@
+import { ProjectHubOverview, ProjectWorkspaceHub, ProjectHubExecutions, ProjectHubActivity } from "../components/ProjectWorkspaceHub";
+import {TaskDetail} from "./TaskDetail";
 import {ProjectTaskCollection} from "../components/ProjectTaskCollection";
 import {useShowAgentCreatedTasks} from "../hooks/useShowAgentCreatedTasks";
 import {AddProjectRepositoryButton} from "../components/AddProjectRepositoryDialog";
@@ -35,6 +37,7 @@ import {PageSkeleton} from "../components/PageSkeleton";
 import {QueryErrorState, useQueryView} from "../components/QueryView";
 import {PageTabBar} from "../components/PageTabBar";
 import {ProjectWorkspacesContent} from "../components/ProjectWorkspacesContent";
+import {ProjectWorkspaceProfiles} from "../components/ProjectWorkspaceProfiles";
 import {SummarySlotCard} from "../components/SummarySlotCard";
 import {MembershipAction} from "../components/MembershipAction";
 import {useCoordinatorWorkspaceEnabled} from "../hooks/useCoordinatorWorkspaceEnabled";
@@ -60,7 +63,7 @@ import {useUpdateIssueMutation} from "../hooks/useUpdateIssueMutation";
 import {companyProjectsQuery} from "@/lib/company-projects-query";
 import type {ReactNode} from "react";
 import type {Project} from "@paperclipai/shared";
-import {Activity, ArrowLeft, ArrowRight, CheckSquare, GitBranch, Plus, Users, Wallet} from "lucide-react";
+import {ArrowLeft, ArrowRight, GitBranch, Plus} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {Card, CardContent} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
@@ -96,7 +99,7 @@ function accessMemberRole(
 
 /* ── Top-level tab types ── */
 
-type ProjectBaseTab = "overview" | "list" | "members" | "plugin-operations" | "workspaces" | "configuration" | "budget";
+type ProjectBaseTab = "overview" | "list" | "members" | "planning" | "executions" | "activity" | "plugin-operations" | "workspace-profiles" | "workspaces" | "configuration" | "budget";
 type ProjectPluginTab = `plugin:${string}`;
 type ProjectTab = ProjectBaseTab | ProjectPluginTab;
 
@@ -110,7 +113,9 @@ function resolveProjectTab(pathname: string, projectId: string): ProjectTab | nu
     if (projectsIdx === -1 || segments[projectsIdx + 1] !== projectId) return null;
     const tab = segments[projectsIdx + 2];
     if (tab === "overview") return "overview";
+    if (tab === "planning" || tab === "executions" || tab === "activity") return tab;
     if (tab === "members") return "members";
+    if (tab === "workspace") return "workspace-profiles";
     if (tab === "configuration") return "configuration";
     if (tab === "budget") return "budget";
     if (tab === "issues") return "list";
@@ -234,11 +239,22 @@ function ProjectTilePicker({
 
 /* ── Tasks tab content (agent tasks for this project) ── */
 
-function ProjectIssuesList({projectId, companyId}: { projectId: string; companyId: string }) {
+function ProjectIssuesList({projectId, companyId, createTaskRequest = 0}: {
+    projectId: string;
+    companyId: string;
+    createTaskRequest?: number;
+}) {
     const queryClient = useQueryClient();
-    const navigate = useNavigate();
+    const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
     const {pushToast} = useToastActions();
     const [createOpen, setCreateOpen] = useState(false);
+    const lastCreateTaskRequest = useRef(0);
+
+    useEffect(() => {
+        if (createTaskRequest <= lastCreateTaskRequest.current) return;
+        lastCreateTaskRequest.current = createTaskRequest;
+        setCreateOpen(true);
+    }, [createTaskRequest]);
 
     const tasksQuery = useQuery({
         queryKey: ["agentTasks", "list", companyId, projectId],
@@ -271,7 +287,7 @@ function ProjectIssuesList({projectId, companyId}: { projectId: string; companyI
             await queryClient.invalidateQueries({queryKey: ["agentTasks", "list"]});
             setCreateOpen(false);
             pushToast({title: "Task created", body: `${task.title} created as a draft.`, tone: "success"});
-            navigate(`/agent-tasks/${task.id}`);
+            setSelectedTaskId(task.id);
         },
         onError: error => pushToast({
             title: "Create failed",
@@ -299,20 +315,16 @@ function ProjectIssuesList({projectId, companyId}: { projectId: string; companyI
 
     return (
         <div className="min-w-0 max-w-full space-y-4">
-            <div className="flex items-center justify-end">
-                <Button size="sm" onClick={() => setCreateOpen(true)}>
-                    <Plus className="mr-1 h-4 w-4"/>
-                    New Task
-                </Button>
-            </div>
-
+            {selectedTaskId ? <TaskDetail key={selectedTaskId} taskId={selectedTaskId} onClose={() => setSelectedTaskId(null)}/> : null}
+            <div hidden={!!selectedTaskId}>
             {tasks.length === 0 ? (
                 <EmptyState placement="upper" message="No tasks in this project yet." action="New Task"
                             onAction={() => setCreateOpen(true)}/>
             ) : (
-                <ProjectTaskCollection tasks={tasks} />
+                <ProjectTaskCollection tasks={tasks} onOpenTask={setSelectedTaskId} onCreateTask={() => setCreateOpen(true)} />
             )}
 
+            </div>
             {createDialog}
         </div>
     );
@@ -395,20 +407,18 @@ function ProjectPluginOperationsList({
 
 /* ── Overview tab (new enterprise design, real data) ── */
 
-function OverviewStat({icon, label, value, tone}: {
-    icon: ReactNode;
+function OverviewStat({detail, label, value}: {
+    detail: ReactNode;
     label: string;
     value: ReactNode;
-    tone?: "green";
 }) {
     return (
-        <div className="flex items-center gap-3 p-4">
-            <div
-                className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${tone === "green" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-primary/10 text-primary"}`}>{icon}</div>
-            <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">{label}</p>
-                <p className="truncate font-mono text-xl font-semibold tabular-nums">{value}</p>
+        <div className="min-w-0 p-4">
+            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+            <div className="mt-1 flex items-baseline gap-2">
+                <p className="truncate text-2xl font-bold tracking-tight text-foreground tabular-nums">{value}</p>
             </div>
+            <div className="mt-1 text-xs text-muted-foreground">{detail}</div>
         </div>
     );
 }
@@ -421,7 +431,7 @@ function OverviewSection({title, action, children}: {
     return (
         <Card className="flex flex-col gap-3 p-4">
             <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold">{title}</h3>
+                <h3 className="text-base font-semibold text-foreground">{title}</h3>
                 {action}
             </div>
             {children}
@@ -457,6 +467,8 @@ function ProjectOverviewTab({project, companyId, onNavigateTab, budget}: {
 
     const issues = issuesQuery.data ?? [];
     const openCount = issues.filter((issue) => !["done", "cancelled"].includes(issue.status)).length;
+    const reviewCount = issues.filter((issue) => issue.status === "in_review").length;
+    const blockedCount = issues.filter((issue) => issue.status === "blocked").length;
     const members = membersQuery.data ?? [];
     const ts = (value: unknown) => new Date((value as string | number | Date) ?? 0).getTime();
     const recent = [...issues].sort((a, b) => ts(b.updatedAt) - ts(a.updatedAt)).slice(0, 6);
@@ -468,13 +480,27 @@ function ProjectOverviewTab({project, companyId, onNavigateTab, budget}: {
 
     return (
         <div className="space-y-5">
+            {reviewCount + blockedCount > 0 ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-amber-500 bg-amber-500/5 px-4 py-3">
+                    <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground">Project needs attention</p>
+                        <p className="text-xs text-muted-foreground">
+                            {reviewCount > 0 ? `${reviewCount} task${reviewCount === 1 ? "" : "s"} waiting for review` : ""}
+                            {reviewCount > 0 && blockedCount > 0 ? " · " : ""}
+                            {blockedCount > 0 ? `${blockedCount} blocked` : ""}
+                        </p>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={() => onNavigateTab("list")}>
+                        Review tasks <ArrowRight className="size-4" />
+                    </Button>
+                </div>
+            ) : null}
             <Card className="grid grid-cols-2 divide-x divide-y divide-border p-0 sm:grid-cols-4 sm:divide-y-0">
-                <OverviewStat icon={<CheckSquare className="size-5"/>} label="Tasks" value={formatNumber(taskTotal)}/>
-                <OverviewStat icon={<Activity className="size-5"/>} label="Open tasks" value={formatNumber(openCount)}
-                              tone="green"/>
-                <OverviewStat icon={<Users className="size-5"/>} label="Access members"
+                <OverviewStat detail="In this project" label="Tasks" value={formatNumber(taskTotal)}/>
+                <OverviewStat detail="Currently open" label="Open tasks" value={formatNumber(openCount)}/>
+                <OverviewStat detail="People and agents" label="Team members"
                               value={formatNumber(members.length)}/>
-                <OverviewStat icon={<Wallet className="size-5"/>} label="Budget"
+                <OverviewStat detail={project.budget ? "Project spending limit" : "No project limit"} label="Budget"
                               value={project.budget ? formatProjectBudget(project.budget) : "No limit"}/>
             </Card>
 
@@ -507,7 +533,7 @@ function ProjectOverviewTab({project, companyId, onNavigateTab, budget}: {
                     </OverviewSection>
 
                     <OverviewSection
-                        title="Repositories & workspaces"
+                        title="Repositories & runtime"
                         action={
                             <div className="flex flex-wrap items-center gap-2">
                             <AddProjectRepositoryButton project={project}/>
@@ -518,7 +544,7 @@ function ProjectOverviewTab({project, companyId, onNavigateTab, budget}: {
                         }
                     >
                         {workspaces.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">No repositories or workspaces linked yet.</p>
+                            <p className="text-sm text-muted-foreground">No repositories or runtime workspaces are linked yet.</p>
                         ) : (
                             <ul className="space-y-2">
                                 {workspaces.map((workspace) => (
@@ -540,7 +566,7 @@ function ProjectOverviewTab({project, companyId, onNavigateTab, budget}: {
 
                 <div className="space-y-4 lg:col-span-2">
                     <OverviewSection title="Details">
-                        <dl className="space-y-2 text-sm">
+                        <dl className="space-y-3 text-sm [&_dt]:font-medium [&_dd]:font-semibold [&_dd]:text-foreground">
                             <div className="flex items-center justify-between gap-2">
                                 <dt className="text-muted-foreground">Status</dt>
                                 <dd><StatusBadge status={project.status} label={projectStatusLabel(project.status)}/></dd>
@@ -678,6 +704,7 @@ export function ProjectDetail() {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const location = useLocation();
+    const [createTaskRequest, setCreateTaskRequest] = useState(0);
     const [fieldSaveStates, setFieldSaveStates] = useState<Partial<Record<ProjectConfigFieldKey, ProjectFieldSaveState>>>({});
     const [dismissedLeftProjectIds, setDismissedLeftProjectIds] = useState<Set<string>>(() => new Set());
     const fieldSaveRequestIds = useRef<Partial<Record<ProjectConfigFieldKey, number>>>({});
@@ -868,12 +895,20 @@ export function ProjectDetail() {
             navigate(`/projects/${canonicalProjectRef}?tab=${encodeURIComponent(activeTab)}`, {replace: true});
             return;
         }
+        if (activeTab === "planning" || activeTab === "executions" || activeTab === "activity") {
+            navigate(`/projects/${canonicalProjectRef}/${activeTab}${location.search}`, {replace: true});
+            return;
+        }
         if (activeTab === "overview") {
             navigate(`/projects/${canonicalProjectRef}/overview`, {replace: true});
             return;
         }
         if (activeTab === "members") {
             navigate(`/projects/${canonicalProjectRef}/members`, {replace: true});
+            return;
+        }
+        if (activeTab === "workspace-profiles") {
+            navigate(`/projects/${canonicalProjectRef}/workspace`, {replace: true});
             return;
         }
         if (activeTab === "configuration") {
@@ -1033,11 +1068,15 @@ export function ProjectDetail() {
             } catch {
             }
         }
+        if (cachedTab === "planning" || cachedTab === "executions" || cachedTab === "activity") return <Navigate to={`/projects/${canonicalProjectRef}/${cachedTab}`} replace/>;
         if (cachedTab === "overview") {
             return <Navigate to={`/projects/${canonicalProjectRef}/overview`} replace/>;
         }
         if (cachedTab === "members") {
             return <Navigate to={`/projects/${canonicalProjectRef}/members`} replace/>;
+        }
+        if (cachedTab === "workspace-profiles") {
+            return <Navigate to={`/projects/${canonicalProjectRef}/workspace`} replace/>;
         }
         if (cachedTab === "configuration") {
             return <Navigate to={`/projects/${canonicalProjectRef}/configuration`} replace/>;
@@ -1088,10 +1127,14 @@ export function ProjectDetail() {
             navigate(`/projects/${canonicalProjectRef}?tab=${encodeURIComponent(tab)}`);
             return;
         }
-        if (tab === "overview") {
+        if (tab === "planning" || tab === "executions" || tab === "activity") {
+            navigate(`/projects/${canonicalProjectRef}/${tab}`);
+        } else if (tab === "overview") {
             navigate(`/projects/${canonicalProjectRef}/overview`);
         } else if (tab === "members") {
             navigate(`/projects/${canonicalProjectRef}/members`);
+        } else if (tab === "workspace-profiles") {
+            navigate(`/projects/${canonicalProjectRef}/workspace`);
         } else if (tab === "workspaces") {
             navigate(`/projects/${canonicalProjectRef}/workspaces`);
         } else if (tab === "budget") {
@@ -1106,13 +1149,7 @@ export function ProjectDetail() {
     };
 
     return (
-        <div className="space-y-6">
-            <Button variant="outline" size="sm" asChild>
-                <Link to="/projects">
-                    <ArrowLeft aria-hidden="true"/>
-                    Back to projects
-                </Link>
-            </Button>
+        <div className="project-hub flex min-w-0 flex-col gap-5">
             {showLeftProjectNotice ? (
                 <div
                     className="flex flex-wrap items-center gap-3 border border-yellow-300/35 bg-yellow-300/10 px-3 py-2 text-sm text-yellow-900 dark:text-yellow-100">
@@ -1148,7 +1185,10 @@ export function ProjectDetail() {
                     </button>
                 </div>
             ) : null}
-            <div className="flex items-start gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+                <Button variant="ghost" size="icon" asChild>
+                    <Link to="/projects" aria-label="Back to projects" title="Back to projects"><ArrowLeft aria-hidden="true"/></Link>
+                </Button>
                 <div className="h-7 flex items-center">
                     <ProjectTilePicker
                         color={project.color ?? null}
@@ -1157,7 +1197,7 @@ export function ProjectDetail() {
                         onSelectColor={(color) => updateProject.mutate({color})}
                     />
                 </div>
-                <div className="min-w-0 space-y-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                     <InlineEditor
                         value={project.name}
                         onSave={(name) => updateProject.mutate({name})}
@@ -1200,7 +1240,22 @@ export function ProjectDetail() {
                         />
                     </div>
                 )}
+                <Button variant="outline" size="sm" onClick={() => navigate(`/projects/${canonicalProjectRef}/workspace?section=context`)}>Effective Context</Button>
+                <Button
+                    className={classicWorkspace ? "" : "ml-auto"}
+                    size="sm"
+                    onClick={() => {
+                        setCreateTaskRequest((request) => request + 1);
+                        handleTabChange("list");
+                    }}
+                >
+                    <Plus className="size-4" />
+                    Create task
+                </Button>
             </div>
+            {project.description?.trim() ? (
+                <p className="max-w-3xl text-sm text-muted-foreground">{project.description}</p>
+            ) : null}
 
             <SummarySlotCard
                 companyId={resolvedCompanyId}
@@ -1221,7 +1276,7 @@ export function ProjectDetail() {
                     entityId: project.id,
                     entityType: "project",
                 }}
-                className="flex flex-wrap gap-2"
+                className="flex flex-wrap gap-2 empty:hidden"
                 itemClassName="inline-flex"
                 missingBehavior="placeholder"
             />
@@ -1237,7 +1292,7 @@ export function ProjectDetail() {
                     entityId: project.id,
                     entityType: "project",
                 }}
-                className="flex flex-wrap gap-2"
+                className="flex flex-wrap gap-2 empty:hidden"
                 itemClassName="inline-flex"
             />
 
@@ -1246,12 +1301,15 @@ export function ProjectDetail() {
                     items={[
                         {value: "overview", label: "Overview"},
                         {value: "list", label: "Tasks"},
-                        {value: "members", label: "Members & Access"},
+                        {value: "planning", label: "Spec & Planning"},
+                        {value: "workspace-profiles", label: "Workspace"},
+                        {value: "executions", label: "Executions"},
+                        {value: "members", label: "Members"},
+                        {value: "activity", label: "Activity"},
 
                         ...(project.managedByPlugin ? [{value: "plugin-operations", label: "Plugin operations"}] : []),
-                        ...(showWorkspacesTab ? [{value: "workspaces", label: "Workspaces"}] : []),
-                        {value: "configuration", label: "Configuration"},
-                        {value: "budget", label: "Budget"},
+
+                        {value: "configuration", label: "Settings"},
                         ...pluginTabItems.map((item) => ({
                             value: item.value,
                             label: item.label,
@@ -1265,20 +1323,23 @@ export function ProjectDetail() {
 
 
             {activeTab === "overview" && project?.id && resolvedCompanyId && (
-                <ProjectOverviewTab
-                    project={project}
-                    companyId={resolvedCompanyId}
-                    onNavigateTab={handleTabChange}
-                    budget={projectBudgetSummary}
-                />
+                <ProjectHubOverview project={project} onNavigate={tab => handleTabChange(tab as ProjectTab)}/>
             )}
+
+            {activeTab === "planning" && <ProjectWorkspaceHub project={project} planning/>}
+            {activeTab === "executions" && <div className="space-y-4">{showWorkspacesTab ? <Button size="sm" variant="outline" onClick={() => handleTabChange("workspaces")}>Execution workspaces</Button> : null}<ProjectHubExecutions project={project}/></div>}
+            {activeTab === "activity" && <ProjectHubActivity project={project}/>}
 
             {activeTab === "members" && project?.id && resolvedCompanyId && (
                 <ProjectMembersTab project={project} companyId={resolvedCompanyId}/>
             )}
 
+            {activeTab === "workspace-profiles" && project?.id && resolvedCompanyId && (
+                <ProjectWorkspaceHub project={project}/>
+            )}
+
             {activeTab === "list" && project?.id && resolvedCompanyId && (
-                <ProjectIssuesList projectId={project.id} companyId={resolvedCompanyId}/>
+                <ProjectIssuesList projectId={project.id} companyId={resolvedCompanyId} createTaskRequest={createTaskRequest}/>
             )}
 
             {activeTab === "plugin-operations" && project?.id && resolvedCompanyId && project.managedByPlugin && (

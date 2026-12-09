@@ -23,6 +23,7 @@ export interface AgentTask {
   branch: string | null;
   ownerUserId: string | null;
   version: number;
+  revision: number;
   /** Other agent tasks that must complete before this one can run (dependency ordering). */
   dependsOnTaskIds: string[] | null;
   spec: AgentTaskSpecV1;

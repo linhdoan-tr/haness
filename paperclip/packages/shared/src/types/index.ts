@@ -410,6 +410,7 @@ export type {
   ProjectRepositoryOptions,
   ProjectEnvironmentOptions,
   ProjectGitAuthorization,
+  ProjectGitRepoCount,
   ProjectAccessMember,
   ProjectAccessSubjectType,
   ProjectDiscoverySummary,
@@ -421,6 +422,11 @@ export type {
   ProjectManagedByPlugin,
   ProjectVisibility,
   ProjectWorkspace,
+  ProjectWorkspaceTaskType,
+  ProjectWorkspaceProfileConfig,
+  ProjectWorkspaceProfile,
+  ProjectWorkspaceProfileVersion,
+  ProjectWorkspaceProfileView,
   ProjectWorkspaceProviderConfiguration,
 } from "./project.js";
 export type {

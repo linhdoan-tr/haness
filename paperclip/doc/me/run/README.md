@@ -48,6 +48,13 @@ Mở trình duyệt: **http://localhost:3100** (onboarding: `http://localhost:31
 | **Git for Windows (Git Bash)** | Các bước build POSIX (`mkdir -p`, `cp`, `&&`) chạy qua `C:/Program Files/Git/bin/bash.exe` (khai báo trong `.npmrc` `script-shell`). |
 | **Docker Postgres** | DB ngoài trên cổng **5433** (container `paperclip-postgres`, `postgres:16-alpine`). Chỉ cần cho **stage run**, không cần cho build. Khởi động: `docker start paperclip-postgres`. |
 
+> **Tự load `.env`:** script luôn đọc `paperclip/.env` **trước tiên** và nạp **toàn
+> bộ** `KEY=value` vào môi trường (biến nào đã có sẵn trong môi trường thì giữ
+> nguyên, không ghi đè); biến nào `.env` không có mới dùng default. Nhờ vậy
+> `DATABASE_URL`, `PORT`, `PAPERCLIP_RUNNER_BINARY`, `COREPACK_NPM_REGISTRY`,
+> `RAG_SERVICE_*`, … trong `.env` được áp cho cả build lẫn backend con. Stage
+> `check` in ra các key đã nạp (chỉ tên key, không in giá trị).
+
 Chạy riêng bước kiểm tra môi trường:
 
 ```powershell
@@ -76,9 +83,10 @@ Cờ bổ sung:
   - `dev`: full stack (server + UI) qua `pnpm dev`. Đây là cách phục vụ `http://localhost:3100/onboarding`.
   - `ui-only`: chỉ Vite UI dev server (`pnpm dev:ui`), không backend.
   - `preview`: serve `ui/dist` đã build bằng `vite preview` (phải chạy stage `web` trước).
-- `-Port <n>` — cổng dev stack (mặc định `3100`).
-- `-DatabaseUrl <conn>` — Postgres ngoài (mặc định `postgres://paperclip:paperclip@localhost:5433/paperclip`).
-- `-RunnerBinary <path>` — đường dẫn `paperclip-runnerd` (mặc định placeholder `C:\pv\paperclip-runnerd.placeholder.exe`, tạo rỗng nếu chưa có).
+- `-Port <n>` — cổng dev stack. Thứ tự ưu tiên: `-Port` → `PORT` trong `.env` → `3100`.
+- `-DatabaseUrl <conn>` — Postgres ngoài. Thứ tự: `-DatabaseUrl` → `DATABASE_URL` trong `.env` → `postgres://paperclip:paperclip@localhost:5433/paperclip`.
+- `-RunnerBinary <path>` — đường dẫn `paperclip-runnerd`. Thứ tự: `-RunnerBinary` → `PAPERCLIP_RUNNER_BINARY` trong `.env` → placeholder `C:\pv\paperclip-runnerd.placeholder.exe` (tạo rỗng nếu chưa có).
+- `-CorepackNpmRegistry <url>` — registry để Corepack tải pnpm đã ghim. Script **export `COREPACK_NPM_REGISTRY` trước mọi lệnh pnpm/corepack** nên máy mới (hoặc sau proxy/mirror) tải được pnpm (sửa lỗi `corepack ECONNRESET`). Thứ tự: `-CorepackNpmRegistry` → `COREPACK_NPM_REGISTRY` trong `.env` → `https://registry.npmjs.org`.
 - `-RagServiceUrl <url>` / `-RagServiceSecret <secret>` — RAG "Second Brain" service. **Đọc theo thứ tự ưu tiên: cờ truyền vào → biến môi trường `RAG_SERVICE_URL`/`RAG_SERVICE_SECRET` đang có → default dev** (`http://127.0.0.1:8900` / `change-me`). Nên nếu bạn `export`/`$env:` sẵn 2 biến này trước khi chạy, script lấy từ đó thay vì ép default. `RAG_SERVICE_SECRET` **phải khớp** secret của chính rag-service, nếu không HMAC token sẽ sai.
 - `-NoFrozenLockfile` — `pnpm install` không `--frozen-lockfile` (cho phép cập nhật lockfile).
 - `-SkipInstall` — bỏ qua stage install (khi `node_modules` đã sẵn sàng).

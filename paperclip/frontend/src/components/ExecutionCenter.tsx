@@ -1,4 +1,7 @@
+import { workspaceHubApi } from "@/api/workspace-hub";
+import { WorkspaceContextEvidence } from "./WorkspaceEffectiveContext";
 import { useMemo, useState } from "react";
+import { ExecutionTrace } from "./ExecutionTrace";
 import { useMutation } from "@tanstack/react-query";
 import { Activity, ArrowRight, CheckCircle2, Circle, CircleAlert, Clock, FileCode2, GitBranch, Loader2, Monitor, PauseCircle, Play, ShieldCheck, Terminal } from "lucide-react";
 import type { AgentTaskRun, AgentTaskRunStep, AgentTaskRunWithSteps } from "@paperclipai/shared";
@@ -33,10 +36,13 @@ function EvidenceText({value,empty="No evidence recorded yet."}:{value?:string|n
 export function ExecutionCenter({run,runs,activeRunId,onSelectRun,onRun,starting,runDisabled,workflows,onChanged}:{
   run:AgentTaskRunWithSteps|null;runs:AgentTaskRun[];activeRunId:string|null;onSelectRun:(id:string)=>void;onRun:()=>void;starting:boolean;runDisabled:boolean;workflows:WorkflowOption[];onChanged:()=>Promise<void>;
 }) {
+  const [reviewReason,setReviewReason]=useState("");
+  const review=useMutation({mutationFn:()=>workspaceHubApi.acceptExecution(run!.execution!.task.projectId!,run!.companyId,run!.id,run!.evidenceHash!,reviewReason),onSuccess:()=>onChanged()});
   const [selectedId,setSelectedId]=useState<string|null>(null);
   const [workflowId,setWorkflowId]=useState("");
   const [answers,setAnswers]=useState<Record<string,string[]>>({});
   const [tab,setTab]=useState("activity");
+  const [view,setView]=useState("trace");
   const steps=run?.steps??[];
   const waiting=run?.status==="needs_review"?steps.filter(step=>step.status==="waiting"):[];
   const proposals=run?.status==="cancelled"?[]:steps.flatMap(step=>step.spawnedTasks?[]:step.proposedTasks??[]);
@@ -60,13 +66,24 @@ export function ExecutionCenter({run,runs,activeRunId,onSelectRun,onRun,starting
         <Button onClick={onRun} disabled={runDisabled||starting||executing}><Play className="mr-2 h-4 w-4"/>{starting?"Starting…":runs.length?"New run":"Start execution"}</Button>
       </div>
     </div>
+    {run?.execution?.workspaceContext ? <details className="rounded-xl border border-border p-4"><summary className="cursor-pointer font-semibold">Context snapshot đã pin · auth epoch {run.execution.workspaceContext.authEpoch}</summary><div className="pt-4"><WorkspaceContextEvidence preview={run.execution.workspaceContext}/></div></details> : null}
+    {run?.status==="completed" && run.execution?.workspaceContext ? <section className="space-y-3 rounded-xl border border-border p-4"><h3 className="font-semibold">Human review kết quả</h3>{run.execution.completionReview ? <p className="text-sm text-muted-foreground">Evidence đã được {run.execution.completionReview.reviewedBy} chấp nhận: {run.execution.completionReview.reason}</p> : <><p className="text-sm text-muted-foreground">Run thành công chưa tự đánh dấu task Done. Một maintainer khác cần review evidence hiện tại.</p><label className="block space-y-1 text-sm">Nhận xét review<Textarea value={reviewReason} maxLength={2000} onChange={event=>setReviewReason(event.target.value)}/></label><Button disabled={!reviewReason.trim()||review.isPending||!run.evidenceHash} onClick={()=>review.mutate()}>Chấp nhận evidence & hoàn thành task</Button>{review.isError?<p role="alert" className="text-sm text-destructive">{describeError(review.error).body}</p>:null}</>}</section> : null}
     {!run?<div className="rounded-xl border border-dashed border-input p-8"><h3 className="font-medium">Ready to run</h3><p className="mt-2 max-w-prose text-sm text-muted-foreground">Save the task, then link a workflow or assign a single agent, and configure its project Git workspace. Each run preserves its specification, decisions and execution evidence.</p></div>:<>
       <div className="rounded-xl border border-border">
         <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
           <StateIcon status={run.status}/><StatusBadge status={run.status}/><span className="font-mono text-xs text-muted-foreground">{run.id}</span>
+          {run.execution?.workspaceProfile ? <Badge variant="secondary" title={`Baseline SHA-256: ${run.execution.workspaceProfile.sha256}`}>{run.execution.workspaceProfile.config.name} · v{run.execution.workspaceProfile.version}</Badge> : null}
           {run.startedAt?<span className="flex items-center gap-1 font-mono text-xs text-muted-foreground"><Clock className="h-3 w-3"/>{elapsed(run.startedAt,run.finishedAt)}</span>:null}
           <Badge variant="outline" className="sm:ml-auto">{run.execution?.checkpoint.durable?"Durable checkpoint":run.execution?"Memory checkpoint · restart recovery unavailable":"Legacy run"}</Badge>
         </div>
+        {run.execution?.workspaceProfile ? <details className="border-b border-border px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium">Workspace baseline</summary>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div><dt className="text-xs text-muted-foreground">Execution repository</dt><dd>{run.execution.task.workspaceSource?.name ?? "Not recorded"}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Baseline SHA-256</dt><dd className="break-all font-mono text-xs">{run.execution.workspaceProfile.sha256}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Frozen instructions</dt><dd className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{run.execution.workspaceProfile.config.contextInstructions || "No additional instructions."}</dd></div>
+          </dl>
+        </details> : null}
         <div className="grid grid-cols-2 gap-4 p-4 xl:grid-cols-4">
           <div><p className="text-xs text-muted-foreground">Workflow progress</p><p className="mt-1 font-mono text-lg">{completed}<span className="text-sm text-muted-foreground"> / {steps.length} steps</span></p><progress className="mt-2 h-1.5 w-full accent-primary" aria-label="Completed workflow steps" value={completed+skipped} max={steps.length||1}/>{skipped?<p className="mt-1 text-xs text-muted-foreground">{skipped} unselected steps skipped</p>:null}</div>
           <div><p className="text-xs text-muted-foreground">Human decisions</p><p className="mt-1 font-mono text-lg">{waiting.length}<span className="ml-2 font-sans text-sm text-muted-foreground">waiting</span></p><p className="mt-1 text-xs text-muted-foreground">{proposals.length} proposed tasks to review</p></div>
@@ -74,18 +91,42 @@ export function ExecutionCenter({run,runs,activeRunId,onSelectRun,onRun,starting
           <div><p className="flex items-center gap-1 text-xs text-muted-foreground"><GitBranch className="h-3 w-3"/>Working branch</p><p className="mt-2 break-all font-mono text-xs">{run.execution?.workspace?.branch||"No Git workspace recorded"}</p></div>
         </div>
       </div>
-      {run.error?<div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive"><strong>Execution needs attention</strong><p className="mt-1 whitespace-pre-wrap">{run.error}</p></div>:null}
+      {run.error?<div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive"><strong>Execution needs attention</strong><pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted/40 p-3 font-mono text-xs leading-relaxed text-foreground">{run.error}</pre></div>:null}
       {action.isError?<p role="alert" className="text-sm text-destructive">{describeError(action.error,{action:"update the execution"}).body}</p>:null}
-      {waiting.length||proposals.length?<section className="space-y-4 rounded-xl border border-input bg-accent/30 p-4">
-        <h3 className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4"/>Human review</h3>
-        {proposals.length?<div className="space-y-3"><p className="text-sm">Review {proposals.length} proposed tasks and select the workflow that will execute them.</p><ul className="list-disc space-y-1 pl-5 text-sm">{proposals.map((proposal,index)=><li key={`${proposal.key}-${index}`}>{proposal.title}{proposal.dependsOn.length?<span className="text-muted-foreground"> · depends on {proposal.dependsOn.join(", ")}</span>:null}</li>)}</ul>
+      {waiting.length||proposals.length?<section className="space-y-5 rounded-xl border border-border bg-card p-5 shadow-sm">
+        <div className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><ShieldCheck className="h-4 w-4"/></span><div><h3 className="font-semibold leading-tight">Human review</h3><p className="text-xs text-muted-foreground">The workflow is paused and waiting for your response.</p></div></div>
+        {proposals.length?<div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4"><p className="text-sm font-medium">Review {proposals.length} proposed task{proposals.length>1?"s":""} and choose the workflow that will run them.</p><ul className="space-y-1.5 text-sm">{proposals.map((proposal,index)=><li key={`${proposal.key}-${index}`} className="flex items-start gap-2"><Circle className="mt-1.5 h-1.5 w-1.5 shrink-0 fill-muted-foreground text-muted-foreground"/><span>{proposal.title}{proposal.dependsOn.length?<span className="text-muted-foreground"> · depends on {proposal.dependsOn.join(", ")}</span>:null}</span></li>)}</ul>
           <NativeSelect aria-label="Execution workflow for proposed tasks" value={workflowId} onChange={event=>setWorkflowId(event.target.value)}><option value="">Choose a workflow for child tasks</option>{workflows.map(workflow=><option key={workflow.id} value={workflow.id}>{workflow.name}</option>)}</NativeSelect></div>:null}
-        {waiting.map(step=><div key={step.id} className="space-y-2 border-t border-border pt-3">
-          <p className="text-sm font-medium">{step.nodeName} · {step.evidence?.review?.kind==="questions"?"Answers required":step.evidence?.review?.kind==="recovery"?"Recovery authorization":"Approval required"}</p>
-          {step.evidence?.review?.kind==="questions"?<><div className="space-y-3">{step.evidence.review.questions?.map((question,index)=><label key={index} className="block space-y-1.5 text-sm"><span>{question}</span><Textarea maxLength={4000} value={answers[step.id]?.[index]??""} onChange={event=>setAnswers(current=>{const next=[...(current[step.id]??[])];next[index]=event.target.value;return {...current,[step.id]:next};})}/></label>)}</div><Button disabled={action.isPending||step.evidence.review.questions?.some((_,index)=>!answers[step.id]?.[index]?.trim())} onClick={()=>action.mutate({kind:"answers",step})}>Submit answers & continue<ArrowRight className="ml-2 h-4 w-4"/></Button></>:step.evidence?.review?.kind==="recovery"?<><p className="text-sm text-muted-foreground">The worker stopped during this step. Inspect the retained workspace and side effects before authorizing another attempt.</p><Button variant="outline" disabled={action.isPending} onClick={()=>action.mutate({kind:"recover",step})}>Authorize recovery attempt</Button></>:<><EvidenceText value={run.execution?.graph.nodes.find(node=>node.id===step.nodeId)?.command||run.execution?.graph.nodes.find(node=>node.id===step.nodeId)?.integration?.url} empty="Continue the approved workflow after this checkpoint."/></>}
-        </div>)}
-        {waiting.some(step=>["approval","command"].includes(step.evidence?.review?.kind||""))||proposals.length?<div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3"><Button variant="outline" disabled={action.isPending||executing} onClick={()=>action.mutate({kind:"reject"})}>Reject execution</Button><Button disabled={action.isPending||executing||!!proposals.length&&!workflowId||!!run.error} onClick={()=>action.mutate({kind:"approve"})}>{action.isPending?"Updating…":"Approve & continue"}<ArrowRight className="ml-2 h-4 w-4"/></Button></div>:null}
+        {waiting.map(step=>{
+          const kind=step.evidence?.review?.kind;
+          const questions=step.evidence?.review?.questions??[];
+          const assumptions=step.clarifications?.assumptions??[];
+          const rounds=step.evidence?.clarification?.length??0;
+          return <div key={step.id} className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={kind==="questions"?"secondary":kind==="recovery"?"destructive":"outline"}>{kind==="questions"?"Answers required":kind==="recovery"?"Recovery authorization":"Approval required"}</Badge>
+              <span className="text-sm font-medium">{step.nodeName}</span>
+              {rounds>1?<span className="text-xs text-muted-foreground">· clarification round {rounds}</span>:null}
+            </div>
+            {kind==="questions"?<>
+              {assumptions.length?<div className="rounded-md border border-border bg-background p-3 text-xs"><p className="mb-1 font-medium">The agent is assuming:</p><ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">{assumptions.map((assumption,index)=><li key={index}>{assumption}</li>)}</ul></div>:null}
+              <div className="space-y-3">{questions.map((question,index)=><div key={index} className="rounded-md border border-border bg-background p-3"><label className="block space-y-2 text-sm"><span className="font-medium">{index+1}. {question}</span><Textarea rows={2} maxLength={4000} placeholder="Type your answer…" value={answers[step.id]?.[index]??""} onChange={event=>setAnswers(current=>{const next=[...(current[step.id]??[])];next[index]=event.target.value;return {...current,[step.id]:next};})}/></label></div>)}</div>
+              <div className="flex justify-end"><Button disabled={action.isPending||questions.some((_,index)=>!answers[step.id]?.[index]?.trim())} onClick={()=>action.mutate({kind:"answers",step})}>{action.isPending?"Sending…":"Submit answers & continue"}<ArrowRight className="ml-2 h-4 w-4"/></Button></div>
+            </>:kind==="recovery"?<>
+              <p className="text-sm text-muted-foreground">The worker stopped during this step. Inspect the retained workspace and side effects before authorizing another attempt.</p>
+              <div className="flex justify-end"><Button variant="outline" disabled={action.isPending} onClick={()=>action.mutate({kind:"recover",step})}>Authorize recovery attempt</Button></div>
+            </>:<EvidenceText value={run.execution?.graph.nodes.find(node=>node.id===step.nodeId)?.command||run.execution?.graph.nodes.find(node=>node.id===step.nodeId)?.integration?.url} empty="Continue the approved workflow after this checkpoint."/>}
+          </div>;
+        })}
+        {waiting.some(step=>["approval","command"].includes(step.evidence?.review?.kind||""))||proposals.length?<div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4"><Button variant="destructive" disabled={action.isPending||executing} onClick={()=>action.mutate({kind:"reject"})}>Reject execution</Button><Button variant="success" disabled={action.isPending||executing||!!proposals.length&&!workflowId||!!run.error} onClick={()=>action.mutate({kind:"approve"})}>{action.isPending?"Updating…":"Approve & continue"}<ArrowRight className="ml-2 h-4 w-4"/></Button></div>:null}
       </section>:null}
+      <Tabs value={view} onValueChange={setView}>
+        <TabsList variant="line" className="w-full justify-start border-b border-border pb-2">
+          <TabsTrigger value="trace" className="flex-none"><Activity className="mr-1 h-4 w-4"/>Execution trace</TabsTrigger>
+          <TabsTrigger value="workflow" className="flex-none"><GitBranch className="mr-1 h-4 w-4"/>Workflow & step evidence</TabsTrigger>
+        </TabsList>
+        <TabsContent value="trace"><ExecutionTrace key={run.id} run={run} onInspect={id=>{setSelectedId(id);setTab("activity");setView("workflow");}}/></TabsContent>
+        <TabsContent value="workflow" className="space-y-5">
       <section className="space-y-3"><div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Live workflow</h3><p className="text-xs text-muted-foreground">Select a step to inspect its evidence</p></div>
         <div className="overflow-x-auto rounded-xl border border-border bg-background p-4"><ExecutionGraph run={run} selectedId={selected?.id} onSelect={setSelectedId}/></div>
       </section>
@@ -105,6 +146,8 @@ export function ExecutionCenter({run,runs,activeRunId,onSelectRun,onRun,starting
           </Tabs></>:<p className="text-sm text-muted-foreground">Select a workflow step.</p>}
         </section>
       </div>
+        </TabsContent>
+      </Tabs>
     </>}
   </div>;
 }

@@ -1,30 +1,32 @@
 /**
- * Auto-provision local Git workspaces for a project.
+ * Auto-provision local directory workspaces for a project.
  *
- * Agent tasks (workflow and single-agent) run through `prepareTaskWorkspace`, which
- * requires a project_workspaces row with a local `cwd` (a Git repo). Previously a
- * fresh project had none, so tasks failed with PROJECT_WORKSPACE_REQUIRED. This
- * module makes a project usable out of the box:
- *   - a project created with no repository gets one empty local_path workspace
- *     (an initialized Git repo on `main`), marked primary;
- *   - a local_path workspace with a user-supplied cwd is initialized as a Git repo
- *     if it is not one already (its existing contents are never discarded);
- *   - a git_repo (remote) workspace is cloned into a local cwd, in the BACKGROUND,
- *     reusing the managed-checkout + Git-auth stack (never a hand-rolled clone).
+ * A project workspace is a DIRECTORY (its `cwd`), not necessarily a Git repo; it may
+ * contain zero or many nested Git repos. Agent tasks run through `prepareTaskWorkspace`,
+ * which needs a project_workspaces row with a local `cwd`. Previously a fresh project had
+ * none, so tasks failed with PROJECT_WORKSPACE_REQUIRED. This module makes a project
+ * usable out of the box WITHOUT forcing Git on it:
+ *   - a project created with no repository gets one empty local directory workspace
+ *     (sourceType "non_git_path"), marked primary — no `git init`;
+ *   - a local workspace with a user-supplied cwd just has its directory ensured to exist
+ *     (its contents are never discarded and never git-initialized);
+ *   - a git_repo (remote) workspace is cloned into a local cwd in the BACKGROUND, reusing
+ *     the managed-checkout + Git-auth stack (a cloned remote is naturally a Git repo that
+ *     then lives as a repo inside the workspace directory).
  *
- * Everything is best-effort: a provisioning failure is logged and never blocks
- * project or workspace creation. Runs at the route layer AFTER the DB transaction
- * commits — never inside a transaction (filesystem work is not transactional, and a
- * clone can take minutes).
+ * Everything is best-effort: a provisioning failure is logged and never blocks project or
+ * workspace creation. Runs at the route layer AFTER the DB transaction commits — never
+ * inside a transaction (filesystem work is not transactional, and a clone can take minutes).
  */
 
 import { randomUUID } from "node:crypto";
-import { mkdir, rm, stat } from "node:fs/promises";
+import { mkdir, rm, writeFile, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import { projectWorkspaces, type Db } from "@paperclipai/db";
-import { git } from "./agent-task-workspace.js";
+import type { ProjectGitRepoCount } from "@paperclipai/shared";
 import { materializeManagedProjectWorkspace } from "./managed-repository-checkout.js";
 import { createGitRemoteAuthProvider } from "./git-credentials.js";
 
@@ -48,37 +50,15 @@ export function isManagedWorkspaceDir(cwd: string | null | undefined): boolean {
   return resolved === root || resolved.startsWith(root + path.sep);
 }
 
-async function isGitRepo(cwd: string): Promise<boolean> {
-  try {
-    await stat(cwd);
-    await git(cwd, ["rev-parse", "--is-inside-work-tree"]);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const COMMIT_IDENTITY = ["-c", "user.name=Paperclip", "-c", "user.email=agent@paperclip.local"];
-
-/** Initialize an empty Git repo at `cwd` with a `main` branch and one commit. */
-export async function provisionEmptyLocalRepo(cwd: string, title: string): Promise<void> {
+/** Create an empty local directory workspace (NOT a Git repo) with a README seed. */
+export async function provisionEmptyWorkspaceDir(cwd: string, title: string): Promise<void> {
   await mkdir(cwd, { recursive: true });
-  await git(cwd, ["init"]);
-  const { writeFile } = await import("node:fs/promises");
   await writeFile(path.join(cwd, "README.md"), `# ${title || "Project workspace"}\n`, "utf8");
-  await git(cwd, ["add", "README.md"]);
-  await git(cwd, [...COMMIT_IDENTITY, "commit", "-m", "Initial commit"]);
-  await git(cwd, ["branch", "-M", "main"]);
 }
 
-/** Ensure a user-supplied directory is a Git repo on `main`, keeping its contents. */
-export async function ensureLocalGitRepo(cwd: string): Promise<void> {
-  if (await isGitRepo(cwd)) return;
+/** Ensure a workspace directory exists, keeping its contents. Never initializes Git. */
+export async function ensureWorkspaceDir(cwd: string): Promise<void> {
   await mkdir(cwd, { recursive: true });
-  await git(cwd, ["init"]);
-  await git(cwd, ["add", "-A"]).catch(() => undefined);
-  await git(cwd, [...COMMIT_IDENTITY, "commit", "--allow-empty", "-m", "Initial commit"]);
-  await git(cwd, ["branch", "-M", "main"]);
 }
 
 /** Remove a managed local workspace directory (never touches user-supplied paths). */
@@ -88,6 +68,60 @@ export async function removeManagedWorkspaceDir(cwd: string | null | undefined):
 }
 
 type WorkspaceRow = typeof projectWorkspaces.$inferSelect;
+
+const SKIPPED_SCAN_DIRS = new Set(["node_modules", ".venv", "__pycache__", ".turbo", ".next", "dist", "build"]);
+const SCAN_LIMIT = 50_000;
+const SCAN_MAX_DEPTH = 8;
+
+/**
+ * Count the nested Git repositories inside a workspace directory tree. A `.git` entry
+ * (a directory for a normal repo, or a file for a gitlink/submodule) marks one repo; the
+ * walk does not descend into a repo's `.git` or into heavy dirs, and is bounded by depth
+ * and a visit cap so a huge tree never blocks the request.
+ */
+export async function countGitReposInDir(root: string): Promise<number> {
+  if (!existsSync(root)) return 0;
+  let repos = 0;
+  let visited = 0;
+  const pending: Array<{ dir: string; depth: number }> = [{ dir: root, depth: 0 }];
+  while (pending.length) {
+    const { dir, depth } = pending.pop()!;
+    let entries;
+    try { entries = await readdir(dir, { withFileTypes: true }); } catch { continue; }
+    if (entries.some(e => e.name === ".git")) { repos += 1; continue; } // a repo root; don't descend further
+    for (const entry of entries) {
+      if (++visited > SCAN_LIMIT) return repos;
+      if (!entry.isDirectory() || SKIPPED_SCAN_DIRS.has(entry.name)) continue;
+      if (depth + 1 <= SCAN_MAX_DEPTH) pending.push({ dir: path.join(dir, entry.name), depth: depth + 1 });
+    }
+  }
+  return repos;
+}
+
+/**
+ * How many Git repositories a project's workspace directories currently hold. Each
+ * workspace directory is scanned for nested `.git` repos (see `countGitReposInDir`); a
+ * workspace can hold zero, one, or many. This is the "how many repos are in this
+ * workspace" check — it does NOT equate a workspace with a repo.
+ */
+export async function countProjectGitRepos(db: Db, companyId: string, projectId: string): Promise<ProjectGitRepoCount> {
+  const rows = await db
+    .select()
+    .from(projectWorkspaces)
+    .where(and(eq(projectWorkspaces.companyId, companyId), eq(projectWorkspaces.projectId, projectId)));
+  const byWorkspace = await Promise.all(
+    rows.map(async row => ({
+      workspaceId: row.id,
+      cwd: row.cwd,
+      repos: row.cwd ? await countGitReposInDir(row.cwd) : 0,
+    })),
+  );
+  return {
+    workspaces: rows.length,
+    gitRepos: byWorkspace.reduce((sum, w) => sum + w.repos, 0),
+    byWorkspace,
+  };
+}
 
 function logFailure(scope: string, workspaceId: string, error: unknown): void {
   // Best-effort: provisioning must never surface as a request error.
@@ -113,8 +147,8 @@ async function cloneRemoteWorkspace(db: Db, workspace: WorkspaceRow, responsible
 
 /**
  * Provision the local workspace(s) for a project after it (or a new workspace) was
- * created. Fast, safe work (empty init, local git-init) is awaited; a remote clone
- * is kicked off in the background so the request returns immediately. Idempotent and
+ * created. Fast, safe work (empty dir, ensure-exists) is awaited; a remote clone is
+ * kicked off in the background so the request returns immediately. Idempotent and
  * best-effort. Pass `only` to provision a single just-added workspace.
  */
 export async function provisionProjectWorkspaces(
@@ -135,20 +169,20 @@ export async function provisionProjectWorkspaces(
     return;
   }
 
-  // A project with no workspace at all gets one empty, primary local repo.
+  // A project with no workspace at all gets one empty, primary local DIRECTORY (no Git).
   if (rows.length === 0 && !options.only) {
     const id = randomUUID();
     const cwd = managedWorkspaceDir(companyId, projectId, id);
     try {
-      await provisionEmptyLocalRepo(cwd, "Local workspace");
+      await provisionEmptyWorkspaceDir(cwd, "Local workspace");
       await db.insert(projectWorkspaces).values({
         id,
         companyId,
         projectId,
         name: "Local workspace",
-        sourceType: "local_path",
+        sourceType: "non_git_path",
         cwd,
-        defaultRef: "main",
+        defaultRef: null,
         isPrimary: true,
       });
     } catch (error) {
@@ -162,8 +196,8 @@ export async function provisionProjectWorkspaces(
   for (const workspace of targets) {
     try {
       if (workspace.cwd) {
-        // Local path (possibly user-supplied): ensure it is a Git repo, keep contents.
-        await ensureLocalGitRepo(workspace.cwd);
+        // Local directory (possibly user-supplied): ensure it exists, keep contents, no Git.
+        await ensureWorkspaceDir(workspace.cwd);
       } else if (workspace.repoUrl) {
         // Remote repo: clone in the background so the request is not blocked for minutes.
         void cloneRemoteWorkspace(db, workspace, responsibleUserId).catch(error =>

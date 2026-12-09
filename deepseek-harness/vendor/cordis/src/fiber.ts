@@ -174,7 +174,13 @@ function emitPluginDisposed(context: Context, fiber: Fiber) {
  * config threw; `UNLOADING` — disposers are running; `DISPOSED` — the fiber
  * was removed and cannot restart.
  */
-export const enum FiberState {
+// A regular `enum` (not `const enum`): `@deepseek-ai/cordis` is consumed by surfaces
+// that run from source via tsx/esbuild (e.g. `apps/cli/src/profile-boot.ts` imports
+// `FiberState` as a VALUE). A `const enum` is erased from the built `lib` bundle and has
+// no runtime export there, so a cross-package value import fails to link at runtime
+// ("does not provide an export named 'FiberState'"). A regular enum always emits a
+// runtime object. The numeric members are unchanged, so existing inlined usages still match.
+export enum FiberState {
   PENDING,
   LOADING,
   ACTIVE,

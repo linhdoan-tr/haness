@@ -34,6 +34,7 @@ export { projectMemberships } from "./project_memberships.js";
 export { projectAccessMembers } from "./project_access_members.js";
 export { documentMemberships } from "./document_memberships.js";
 export { projectWorkspaces } from "./project_workspaces.js";
+export { projectWorkspaceProfiles, projectWorkspaceProfileVersions } from "./project_workspace_profiles.js";
 export { executionWorkspaces } from "./execution_workspaces.js";
 export { executionWorkspaceSnapshots } from "./execution_workspace_snapshots.js";
 export {
@@ -323,3 +324,5 @@ export { jiraConnections, jiraIssueLinks } from "./jira.js";
 export { gitlabConnections, projectGitlabRepos } from "./gitlab.js";
 export { kiroUserConnections } from "./kiro.js";
 export { knowledgeDocuments, ragIngestState } from "./knowledge.js";
+
+export { projectWorkspaceChanges, projectWorkspaceSecurity, projectWorkspaceContextSnapshots, projectWorkspaceExecutionRequests } from "./project_workspace_hub.js";

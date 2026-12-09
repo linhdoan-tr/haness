@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ListChecks, Plus } from "lucide-react";
+import { ListChecks, Plus, Search, X } from "lucide-react";
 import { useNavigate } from "@/lib/router";
 import { useCompany } from "@/context/CompanyContext";
 import { useBreadcrumbs } from "@/context/BreadcrumbContext";
 import { useToastActions } from "@/context/ToastContext";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { TaskTable, type TaskTableRow } from "@/components/TaskTable";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
 import { CreateAgentTaskDialog } from "@/components/CreateAgentTaskDialog";
@@ -20,40 +19,9 @@ import { agentTasksApi } from "@/api/agent-tasks";
 import { issuesApi } from "@/api/issues";
 import { workflowDefinitionsApi } from "@/api/workflow-definitions";
 import { agentsApi } from "@/api/agents";
-import { AGENT_TASK_STATUS_LABEL, agentTaskStatusVariant } from "@/lib/agent-task-meta";
+import { AGENT_TASK_STATUS_LABEL } from "@/lib/agent-task-meta";
 
 type TaskKind = "agent" | "issue";
-
-/** One row of the unified task list — an agent task or a core issue. */
-interface UnifiedRow {
-  key: string;
-  kind: TaskKind;
-  title: string;
-  sub: string;
-  projectId: string | null;
-  status: string;
-  statusLabel: string;
-  statusVariant: "default" | "outline" | "secondary" | "destructive";
-  updatedAt: string;
-  lastRunStatus: string | null;
-  lastRunAt: string | null;
-  href: string;
-}
-
-function relativeTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return "—";
-  const diff = Date.now() - then;
-  const min = Math.round(diff / 60000);
-  if (min < 1) return "just now";
-  if (min < 60) return `${min}m ago`;
-  const hr = Math.round(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const day = Math.round(hr / 24);
-  if (day < 30) return `${day}d ago`;
-  return new Date(iso).toLocaleDateString();
-}
 
 export function Tasks() {
   const { selectedCompanyId } = useCompany();
@@ -65,6 +33,7 @@ export function Tasks() {
   const [search, setSearch] = useState("");
   const [kindFilter, setKindFilter] = useState<"all" | TaskKind>("all");
   const [projectFilter, setProjectFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [createOpen, setCreateOpen] = useState(false);
 
   useEffect(() => {
@@ -73,7 +42,7 @@ export function Tasks() {
 
   const tasksQuery = useQuery({
     queryKey: ["agentTasks", "list", selectedCompanyId],
-    queryFn: () => agentTasksApi.list(selectedCompanyId!),
+    queryFn: () => agentTasksApi.listAll(selectedCompanyId!),
     enabled: !!selectedCompanyId,
   });
   const issuesQuery = useQuery({
@@ -110,8 +79,8 @@ export function Tasks() {
     onError: error => pushToast({ title: "Create failed", body: describeError(error, { action: "create the task" }).body, tone: "error" }),
   });
 
-  const rows = useMemo<UnifiedRow[]>(() => {
-    const agentRows: UnifiedRow[] = tasks.map(task => ({
+  const rows = useMemo<TaskTableRow[]>(() => {
+    const agentRows: TaskTableRow[] = tasks.map(task => ({
       key: `agent:${task.id}`,
       kind: "agent",
       title: task.title,
@@ -119,21 +88,19 @@ export function Tasks() {
       projectId: task.projectId ?? null,
       status: task.status,
       statusLabel: AGENT_TASK_STATUS_LABEL[task.status],
-      statusVariant: agentTaskStatusVariant(task.status),
       updatedAt: task.updatedAt,
       lastRunStatus: task.lastRunStatus ?? null,
       lastRunAt: task.lastRunAt ?? null,
       href: `/agent-tasks/${task.id}`,
     }));
-    const issueRows: UnifiedRow[] = issues.map(issue => ({
+    const issueRows: TaskTableRow[] = issues.map(issue => ({
       key: `issue:${issue.id}`,
       kind: "issue",
       title: issue.title ?? "Untitled",
       sub: issue.identifier ?? issue.id,
       projectId: issue.projectId ?? null,
       status: issue.status ?? "",
-      statusLabel: (issue.status ?? "").replace(/_/g, " "),
-      statusVariant: "outline",
+      statusLabel: (issue.status ?? "").replace(/_/g, " ").replace(/\b\w/g, char => char.toUpperCase()),
       updatedAt: issue.updatedAt ? new Date(issue.updatedAt).toISOString() : "",
       lastRunStatus: null,
       lastRunAt: null,
@@ -147,15 +114,16 @@ export function Tasks() {
     return rows.filter(row => {
       if (kindFilter !== "all" && row.kind !== kindFilter) return false;
       if (projectFilter !== "all" && (row.projectId ?? "") !== projectFilter) return false;
+      if (statusFilter !== "all" && row.status !== statusFilter) return false;
       if (!term) return true;
       return `${row.title} ${row.sub} ${row.statusLabel}`.toLowerCase().includes(term);
     });
-  }, [rows, search, kindFilter, projectFilter]);
+  }, [rows, search, kindFilter, projectFilter, statusFilter]);
 
   if (!selectedCompanyId) {
     return <EmptyState placement="upper" icon={ListChecks} message="Select an organization to view tasks." />;
   }
-  if (tasksQuery.isLoading || tasksView.kind === "reconnecting") {
+  if (tasksQuery.isLoading || issuesQuery.isLoading || tasksView.kind === "reconnecting") {
     return <PageSkeleton variant="issues-list" />;
   }
 
@@ -179,72 +147,22 @@ export function Tasks() {
         <QueryErrorState error={tasksView.error} action="load tasks" onRetry={tasksView.retry} retrying={tasksView.isFetching} />
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card interactive onClick={() => setKindFilter("all")}>
-          <CardContent className="py-2">
-            <div className="text-xs text-muted-foreground">All tasks</div>
-            <div className="text-2xl font-semibold">{agentCount + issueCount}</div>
-          </CardContent>
-        </Card>
-        <Card interactive onClick={() => setKindFilter(current => (current === "agent" ? "all" : "agent"))}>
-          <CardContent className="py-2">
-            <div className="text-xs text-muted-foreground">Agent tasks</div>
-            <div className="text-2xl font-semibold">{agentCount}</div>
-          </CardContent>
-        </Card>
-        <Card interactive onClick={() => setKindFilter(current => (current === "issue" ? "all" : "issue"))}>
-          <CardContent className="py-2">
-            <div className="text-xs text-muted-foreground">Issues</div>
-            <div className="text-2xl font-semibold">{issueCount}</div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Input className="max-w-xs" placeholder="Search task, ID, title…" value={search} onChange={event => setSearch(event.target.value)} />
-        <NativeSelect className="w-40" aria-label="Filter by kind" value={kindFilter} onChange={event => setKindFilter(event.target.value as "all" | TaskKind)}>
-          <option value="all">All kinds</option>
-          <option value="agent">Agent tasks</option>
-          <option value="issue">Issues</option>
-        </NativeSelect>
-        <NativeSelect className="w-48" aria-label="Filter by project" value={projectFilter} onChange={event => setProjectFilter(event.target.value)}>
-          <option value="all">All projects</option>
-          {(projects ?? []).map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
-        </NativeSelect>
-      </div>
-
-      {filtered.length === 0 ? (
-        <EmptyState placement="upper" message="No tasks match this view." action="Create task" onAction={() => setCreateOpen(true)} />
-      ) : (
-        <Card>
-          <CardContent className="px-0 py-0">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                    <th className="px-4 py-2 font-medium">Task</th>
-                    <th className="px-4 py-2 font-medium">Kind</th>
-                    <th className="px-4 py-2 font-medium">Project</th>
-                    <th className="px-4 py-2 font-medium">Status</th>
-                    <th className="px-4 py-2 font-medium">Last run</th>
-                    <th className="px-4 py-2 font-medium">Updated</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map(row => (
-                    <TaskRow
-                      key={row.key}
-                      row={row}
-                      projectLabel={row.projectId ? projectName.get(row.projectId) ?? "—" : "—"}
-                      onOpen={() => navigate(row.href)}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {issuesQuery.isError ? <QueryErrorState error={issuesQuery.error} action="load issues" onRetry={() => void issuesQuery.refetch()} retrying={issuesQuery.isFetching}/> : null}
+      <section className="overflow-hidden rounded-lg border border-border bg-background" aria-label="Task collection">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Task kind">
+            {([{value:"all",label:"All tasks",count:agentCount+issueCount},{value:"agent",label:"Agent tasks",count:agentCount},{value:"issue",label:"Issues",count:issueCount}] as const).map(item => <Button key={item.value} size="sm" variant={kindFilter===item.value?"secondary":"ghost"} aria-pressed={kindFilter===item.value} onClick={()=>setKindFilter(item.value)}>{item.label}<span className="ml-1 rounded bg-background/70 px-1.5 py-0.5 text-[11px] tabular-nums">{item.count}</span></Button>)}
+          </div>
+          <p className="text-xs text-muted-foreground">Across all projects</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
+          <div className="relative w-full sm:max-w-xs"><Search aria-hidden="true" className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"/><Input type="search" aria-label="Search tasks" className="pl-9" placeholder="Search by title or task ID…" value={search} onChange={event=>setSearch(event.target.value)}/></div>
+          <NativeSelect className="w-full sm:w-48" aria-label="Filter by project" value={projectFilter} onChange={event=>setProjectFilter(event.target.value)}><option value="all">All projects</option>{(projects??[]).map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</NativeSelect>
+          <NativeSelect className="w-full sm:w-44" aria-label="Filter by status" value={statusFilter} onChange={event=>setStatusFilter(event.target.value)}><option value="all">All statuses</option>{[...new Map(rows.map(row=>[row.status,row.statusLabel])).entries()].sort((a,b)=>a[1].localeCompare(b[1])).map(([value,label])=><option key={value} value={value}>{label}</option>)}</NativeSelect>
+          {search||projectFilter!=="all"||statusFilter!=="all"||kindFilter!=="all"?<Button variant="ghost" size="sm" onClick={()=>{setSearch("");setProjectFilter("all");setStatusFilter("all");setKindFilter("all");}}><X className="size-3.5"/>Clear filters</Button>:null}
+        </div>
+        <TaskTable rows={filtered} projectNames={projectName} filterKey={JSON.stringify([selectedCompanyId,search,kindFilter,projectFilter,statusFilter])} loading={tasksQuery.isFetching||issuesQuery.isFetching} onClear={()=>{setSearch("");setProjectFilter("all");setStatusFilter("all");setKindFilter("all");}} onCreate={()=>setCreateOpen(true)}/>
+      </section>
 
       {createOpen ? (
         <CreateAgentTaskDialog
@@ -258,49 +176,5 @@ export function Tasks() {
       ) : null}
     </div>
   );
-}
-
-function TaskRow({
-  row,
-  projectLabel,
-  onOpen,
-}: {
-  row: UnifiedRow;
-  projectLabel: string;
-  onOpen: () => void;
-}) {
-  return (
-    <tr className="cursor-pointer border-b border-border last:border-0 hover:bg-accent/40" onClick={onOpen}>
-      <td className="px-4 py-2.5">
-        <div className="text-xs font-medium text-primary">{row.sub}</div>
-        <div className="font-medium">{row.title}</div>
-      </td>
-      <td className="px-4 py-2.5">
-        <Badge variant={row.kind === "agent" ? "secondary" : "outline"}>{row.kind === "agent" ? "Agent task" : "Issue"}</Badge>
-      </td>
-      <td className="px-4 py-2.5 text-muted-foreground">{projectLabel}</td>
-      <td className="px-4 py-2.5">
-        <Badge variant={row.statusVariant}>{row.statusLabel}</Badge>
-      </td>
-      <td className="px-4 py-2.5">
-        {row.lastRunStatus ? (
-          <div className="flex flex-col">
-            <Badge variant={runStatusVariant(row.lastRunStatus)}>{row.lastRunStatus.replace(/_/g, " ")}</Badge>
-            {row.lastRunAt ? <span className="mt-0.5 text-xs text-muted-foreground">{relativeTime(row.lastRunAt)}</span> : null}
-          </div>
-        ) : (
-          <span className="text-xs text-muted-foreground">{row.kind === "agent" ? "Not run" : "—"}</span>
-        )}
-      </td>
-      <td className="px-4 py-2.5 text-xs text-muted-foreground">{relativeTime(row.updatedAt)}</td>
-    </tr>
-  );
-}
-
-function runStatusVariant(status: string): "default" | "outline" | "secondary" | "destructive" {
-  if (status === "completed") return "default";
-  if (status === "failed") return "destructive";
-  if (status === "running" || status === "queued") return "secondary";
-  return "outline";
 }
 

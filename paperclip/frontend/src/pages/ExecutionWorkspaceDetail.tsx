@@ -1,4 +1,5 @@
 import {useWorkspaceIsolationControls} from "@/hooks/useWorkspaceIsolationControls";
+import {ChooseFolderButton} from "../components/PathInstructionsModal";
 import {useEffect, useMemo, useState} from "react";
 import {Link, Navigate, useLocation, useNavigate, useParams} from "@/lib/router";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
@@ -1246,15 +1247,24 @@ export function ExecutionWorkspaceDetail() {
                                                     className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Paths
                                                 </div>
                                                 <Field label="Working directory">
-                                                    <Input
-                                                        className="font-mono"
-                                                        value={form.cwd}
-                                                        onChange={(event) => setForm((current) => current ? {
-                                                            ...current,
-                                                            cwd: event.target.value
-                                                        } : current)}
-                                                        placeholder="/absolute/path/to/workspace"
-                                                    />
+                                                    <div className="flex items-center gap-2">
+                                                        <Input
+                                                            className="font-mono"
+                                                            value={form.cwd}
+                                                            onChange={(event) => setForm((current) => current ? {
+                                                                ...current,
+                                                                cwd: event.target.value
+                                                            } : current)}
+                                                            placeholder="/absolute/path/to/workspace"
+                                                        />
+                                                        <ChooseFolderButton
+                                                            initialPath={form.cwd}
+                                                            onPicked={(path) => setForm((current) => current ? {
+                                                                ...current,
+                                                                cwd: path
+                                                            } : current)}
+                                                        />
+                                                    </div>
                                                 </Field>
 
                                                 <Field label="Provider path / ref">

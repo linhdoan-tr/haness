@@ -3,22 +3,51 @@
 Agent Tasks owns the workflow contract, human decisions and execution evidence.
 `agent-task-graph.ts` compiles the frozen workflow into LangGraph;
 `agent-task-runtime.ts` owns run leases, checkpoint lifecycle and step execution;
-`agent-task-workspace.ts` owns isolated Git workspaces and portable bundles.
+`agent-task-workspace.ts` owns isolated directory workspaces and portable snapshots.
 Provider-specific DSH JSON parsing remains under `adapters/deepseek-harness`.
 The core issue engine continues to own its own agent admission and governance.
 
 ## Running a workflow
 
-Configure the project's local Git workspace and select the task's repository/base
-branch. A run freezes the task specification and expanded workflow graph. Later
+### Published workspace profiles
+
+For a project task, Run task opens a workspace chooser. Select Project defaults
+to retain existing task repository behavior, or select a profile, a published
+version and an execution repository. Drafts cannot be selected. A profile with
+multiple repositories requires one explicit directory selection: the current
+engine copies one directory per run, rather than combining multiple repositories.
+
+The start-run API accepts optional `workspaceProfileVersionId` and
+`repositoryWorkspaceId`. Admission checks project read access and resolves the
+version and all scoped repositories inside the task's company and project.
+Missing scope, foreign repositories and a source without a local directory fail
+before run creation. Profile instructions are configuration, not access grants.
+
+The run's existing execution JSON stores the published config, version identity,
+selected source and a SHA-256 over that baseline. Step prompts receive the frozen
+instructions; publishing a newer version never rewrites an admitted run. The
+Execution Center shows the profile/version and exposes its baseline hash. Before
+the initial directory copy, the runtime checks that the source registration still
+matches the admitted directory and URL; it does not fall back to a different
+project repository. This freezes configuration, not repository file contents.
+Existing isolated workspace snapshots continue to govern resume and recovery.
+
+The profile editor retains the revision originally opened while another user
+updates the profile. Refreshes preserve local edits, stale saves/publishes are
+rejected, and Discard changes explicitly loads the latest known revision.
+
+### Default workspace execution
+
+Configure the project's local directory workspace and select the task's repository.
+A run freezes the task specification and expanded workflow graph. Later
 edits do not rewrite an active run. Existing runs without this versioned snapshot
 fail with `LEGACY_RUN_REQUIRES_NEW_RUN` when recovery is attempted; start a new run.
 
-The project repository stays on its current branch. Each run gets a separate
-`codex/task-<run-id>` worktree, and each executable step gets its own worktree.
-Completed changes are committed on those local execution branches and merged
-serially into the run branch. Nothing is pushed automatically. Merge conflicts
-stop execution and retain the branches for inspection.
+Each run gets an isolated directory copy, and each executable step gets its own
+copy with a baseline for change capture. Completed changes are merged serially
+into the run directory. Source directories may contain zero or multiple Git
+repositories; Git is not required for this isolation. Conflicts stop execution
+and retain the directories for inspection.
 
 An approval node persists a human wait and resumes into its actual successor.
 Command and integration nodes also require a human decision before side effects.

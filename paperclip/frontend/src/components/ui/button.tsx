@@ -9,17 +9,19 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-(--shadow-control) hover:bg-primary/90",
-        cta: "bg-primary text-primary-foreground shadow-(--shadow-control) hover:bg-primary/90",
+        default: "bg-(--button-primary) text-(--button-primary-foreground) shadow-(--shadow-control) hover:bg-(--button-primary-hover)",
+        cta: "bg-(--button-primary) text-(--button-primary-foreground) shadow-(--shadow-control) hover:bg-(--button-primary-hover)",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
-          "border border-border bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
+          "border border-border bg-muted text-foreground hover:bg-accent hover:text-accent-foreground aria-pressed:bg-(--button-soft) aria-pressed:text-(--button-soft-foreground) aria-pressed:border-(--button-soft-border)",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-accent",
+          "border-(--button-soft-border) bg-(--button-soft) text-(--button-soft-foreground) hover:bg-(--button-soft-hover)",
+        success: "bg-(--button-success) text-white hover:bg-(--button-success-hover)",
+        warning: "bg-(--button-warning) text-(--button-warning-foreground) hover:bg-(--button-warning-hover)",
         ghost:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+          "text-muted-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 aria-pressed:bg-(--button-soft) aria-pressed:text-(--button-soft-foreground)",
+        link: "text-(--button-soft-foreground) underline-offset-4 hover:underline",
       },
       size: {
         default: "h-(--control-height) px-3 py-1.5",

@@ -22,15 +22,28 @@ describe("durable agent task workflow", () => {
     expect(calls.filter(id=>id==="qa")).toHaveLength(1);
     expect(calls.indexOf("qa")).toBeGreaterThan(calls.indexOf("b2"));
   });
-  it("keeps the workflow interrupted until question answers are supplied", async () => {
+  it("re-invokes the node with the answers until it stops asking, then continues", async () => {
     const calls:string[]=[];
-    const compiled=buildExecutionGraph(graph([{id:"ba",type:"agent"},{id:"dev",type:"agent"}],[["ba","dev"]]),async node=>{calls.push(node.id);return node.id==="ba"?{text:"analysis",questions:["Which timezone?"]}:{text:"done"};},new MemorySaver());
+    // Models the round-aware runner contract: a node that asked questions returns the SAME
+    // questions on re-entry (so resume hits the interrupt) until answers arrive, then produces
+    // its final result. The gate marks the round answered; the graph re-invokes to continue.
+    const store:{asked?:boolean;answered?:boolean}={};
+    const gate=async (_node:unknown,kind:string,decision?:unknown)=>{ if(kind==="questions"&&decision) store.answered=true; };
+    const compiled=buildExecutionGraph(graph([{id:"ba",type:"agent"},{id:"dev",type:"agent"}],[["ba","dev"]]),async node=>{
+      calls.push(node.id);
+      if(node.id!=="ba") return {text:"done"};
+      if(store.answered) return {text:"resolved with the answer"};
+      store.asked=true;
+      return {text:"analysis",questions:["Which timezone?"]};
+    },new MemorySaver(),gate as never);
     const config={configurable:{thread_id:"questions-test"}};
-    await compiled.invoke({},config);
+    const first=await compiled.invoke({},config);
     expect(calls).toEqual(["ba"]);
+    expect((first as Record<string,unknown>).__interrupt__).toHaveLength(1);
     const result=await compiled.invoke(new Command({resume:{answers:["Asia/Bangkok"]}}),config);
-    expect(calls).toEqual(["ba","ba","dev"]);
-    expect(result.transcript.join("\n")).toContain("Asia/Bangkok");
+    // ba re-runs with answers (so it is NOT done at the first answer), then dev runs.
+    expect(calls).toEqual(["ba","ba","ba","dev"]);
+    expect(result.transcript.join("\n")).toContain("resolved with the answer");
   });
 });
 

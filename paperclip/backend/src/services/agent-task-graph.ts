@@ -33,15 +33,19 @@ export function buildExecutionGraph(graph: WorkflowGraph, run: (node: WorkflowNo
         await gate?.(node,kind,decision);
         if(node.type==="approval") return {transcript:[`Human approved: ${node.name}`]};
       }
-      const result=await run(node,state.transcript,state.artifacts);
-      let text=result.text;
-      if(result.questions?.length) {
+      let result=await run(node,state.transcript,state.artifacts);
+      // Clarification loop: each round the node emits questions, we interrupt for answers,
+      // then re-invoke the node — the runner replays persisted rounds and re-runs the agent
+      // with the answers, so answering continues the work instead of ending the run. The loop
+      // ends when the node returns no more questions (the runner caps the rounds).
+      while(result.questions?.length) {
         await gate?.(node,"questions",undefined,result.questions);
         const decision=interrupt({nodeId:node.id,kind:"questions",questions:result.questions}) as GateDecision;
         if(!decision?.answers||decision.answers.length!==result.questions.length||decision.answers.some(answer=>!answer.trim())) throw new Error("ANSWERS_REQUIRED");
         await gate?.(node,"questions",decision,result.questions);
-        text+=`\nHuman answers:\n${result.questions.map((q,i)=>`${q}: ${decision.answers![i]}`).join("\n")}`;
+        result=await run(node,state.transcript,state.artifacts);
       }
+      const text=result.text;
       return {transcript:text?[`### ${node.name}\n${text}`]:[],choices:result.choice?{[node.id]:result.choice}:{},artifacts:result.artifacts&&Object.keys(result.artifacts).length?result.artifacts:{}};
     });
   }

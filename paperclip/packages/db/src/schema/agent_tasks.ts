@@ -58,6 +58,7 @@ export const agentTasks = pgTable(
      */
     dependsOnTaskIds: jsonb("depends_on_task_ids").$type<string[]>(),
     version: integer("version").notNull().default(1),
+    revision: integer("revision").notNull().default(1),
     spec: jsonb("spec").$type<AgentTaskSpecV1>().notNull().default(emptySpec),
     createdByAgentId: uuid("created_by_agent_id").references(() => agents.id, { onDelete: "set null" }),
     createdByUserId: text("created_by_user_id"),

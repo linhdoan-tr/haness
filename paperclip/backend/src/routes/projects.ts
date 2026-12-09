@@ -1,3 +1,6 @@
+import { HttpError } from "../errors.js";
+import { registerProjectWorkspaceHubRoutes } from "./project-workspace-hub.js";
+import { projectWorkspaceGovernance } from "../services/project-workspace-governance.js";
 import {projectEnvironmentOptions} from "../services/project-environments.js";
 import {
     listProtectedEnvironmentKeyHolders,
@@ -6,7 +9,7 @@ import {
 import {projectGitAuthorizationService} from "../services/project-git-authorization.js";
 import {skillAccessRequestContext} from "../services/skill-access.js";
 import {createHash} from "node:crypto";
-import {and, eq, inArray, sql} from "drizzle-orm";
+import {and, desc, eq, inArray, isNotNull, sql} from "drizzle-orm";
 import type {Db} from "@paperclipai/db";
 import {
     activityLog,
@@ -15,6 +18,9 @@ import {
     companyMemberships,
     instanceUserRoles,
     projectAccessMembers,
+    projectWorkspaceProfiles,
+    projectWorkspaceProfileVersions,
+    projectWorkspaces,
     projects as projectsTable,
 } from "@paperclipai/db";
 import {projectToolContext} from "../services/project-tool-context.js";
@@ -31,6 +37,7 @@ import {
     addProjectAccessMemberSchema,
     createProjectSchema,
     createProjectWorkspaceSchema,
+    createProjectWorkspaceProfileSchema,
     deriveProjectUrlKey,
     findWorkspaceCommandDefinition,
     isUuidLike,
@@ -40,6 +47,8 @@ import {
     projectDiscoverySchema,
     updateProjectSchema,
     updateProjectWorkspaceSchema,
+    updateProjectWorkspaceProfileDraftSchema,
+    publishProjectWorkspaceProfileSchema,
     workspaceRuntimeControlTargetSchema,
 } from "@paperclipai/shared";
 import {trackProjectCreated} from "@paperclipai/shared/telemetry";
@@ -50,7 +59,7 @@ import {externalObjectService} from "../services/external-objects.js";
 import {instanceSettingsService} from "../services/instance-settings.js";
 import {assertBoard, assertCompanyAccess, getAccessibleResource, getActorInfo} from "./authz.js";
 import {ensureProjectAccessMember} from "../services/projects.js";
-import {provisionProjectWorkspaces, removeManagedWorkspaceDir} from "../services/project-workspace-provision.js";
+import {provisionProjectWorkspaces, removeManagedWorkspaceDir, countProjectGitRepos} from "../services/project-workspace-provision.js";
 import {
     buildWorkspaceRuntimeDesiredStatePatch,
     listConfiguredRuntimeServiceEntries,
@@ -206,7 +215,7 @@ export function projectRoutes(db: Db) {
         return false;
     }
 
-    async function assertCanManageProjectPrivacy(req: Request, res: Response, project: {
+    async function canManageProjectPrivacy(req: Request, project: {
         companyId: string; privacyOwnerUserId?: string | null; personalOwnerUserId?: string | null;
     }) {
         const actor = req.actor;
@@ -221,8 +230,16 @@ export function projectRoutes(db: Db) {
                     eq(companyMemberships.principalId, actor.userId), eq(companyMemberships.status, "active"))).limit(1);
             if (["owner", "admin"].includes(membership[0]?.role ?? "")) return true;
         }
-        res.status(403).json({error: "Only the project privacy owner or an administrator can change project access"});
         return false;
+    }
+
+    async function assertCanManageProjectPrivacy(req: Request, res: Response, project: {companyId: string; privacyOwnerUserId?: string | null; personalOwnerUserId?: string | null}) {
+        if(await canManageProjectPrivacy(req,project))return true;
+        res.status(403).json({error:"Only the project privacy owner or an administrator can change project access"});return false;
+    }
+    function redactProfileConfig(config: import("@paperclipai/shared").ProjectWorkspaceProfileConfig | null, sensitive: boolean) {
+        if(!config?.hub || sensitive)return config;
+        return {...config,hub:{...config.hub,resources:config.hub.resources.map(resource=>resource.classification!=="restricted"?resource:{...resource,name:"Restricted resource",owner:"",description:"",reference:"",revision:"",digest:undefined,content:"",paths:[],dependencies:[]})}};
     }
 
     async function addActorAsPrivateProjectPrincipal(req: Request, project: {
@@ -792,6 +809,235 @@ export function projectRoutes(db: Db) {
         if (!(await assertProjectReadAllowed(req, res, existing))) return;
         const workspaces = await svc.listWorkspaces(id);
         res.json(workspaces);
+    });
+
+    async function assertProfileRepositoriesBelongToProject(
+        companyId: string,
+        projectId: string,
+        repositoryWorkspaceIds: string[],
+    ) {
+        if (repositoryWorkspaceIds.length === 0) return;
+        const rows = await db.select({id: projectWorkspaces.id})
+            .from(projectWorkspaces)
+            .where(and(
+                eq(projectWorkspaces.companyId, companyId),
+                eq(projectWorkspaces.projectId, projectId),
+                inArray(projectWorkspaces.id, repositoryWorkspaceIds),
+            ));
+        if (rows.length !== new Set(repositoryWorkspaceIds).size) {
+            throw unprocessable("Profile repository bindings must belong to this project");
+        }
+    }
+
+    registerProjectWorkspaceHubRoutes(router, db, {
+        read: async (req, res) => {
+            const project = await getAccessibleResource(req, res, svc.getById(req.params.id as string), "Project not found");
+            if (!project || !(await assertProjectReadAllowed(req, res, project))) return null;
+            return project;
+        },
+        write: assertProjectWorkspaceWriteAllowed,
+        manage: async (req, res, project) => {
+            if (req.actor.type !== "board") { res.status(403).json({error: "Human project administrator required"}); return false; }
+            const full = await svc.getById(project.id);
+            return !!full && await assertCanManageProjectPrivacy(req, res, full);
+        },
+    });
+
+    router.get("/projects/:id/workspace-profiles", async (req, res) => {
+        const id = req.params.id as string;
+        const project = await getAccessibleResource(req, res, svc.getById(id), "Project not found");
+        if (!project || !(await assertProjectReadAllowed(req, res, project))) return;
+        const profiles = await db.select().from(projectWorkspaceProfiles)
+            .where(and(
+                eq(projectWorkspaceProfiles.companyId, project.companyId),
+                eq(projectWorkspaceProfiles.projectId, project.id),
+            ));
+        const publishedProfiles = profiles.filter(profile => profile.currentPublishedVersion !== null);
+        const versions = publishedProfiles.length
+            ? await db.select().from(projectWorkspaceProfileVersions).where(and(
+                eq(projectWorkspaceProfileVersions.companyId, project.companyId),
+                eq(projectWorkspaceProfileVersions.projectId, project.id),
+                inArray(projectWorkspaceProfileVersions.profileId, publishedProfiles.map(profile => profile.id)),
+            ))
+            : [];
+        const versionsByProfile = new Map(versions.map(version => [`${version.profileId}:${version.version}`, version]));
+        const sensitive=await canManageProjectPrivacy(req,project);
+        res.json(profiles.map(profile => {
+            const published = profile.currentPublishedVersion === null
+                ? null
+                : versionsByProfile.get(`${profile.id}:${profile.currentPublishedVersion}`) ?? null;
+            return {
+                ...profile,
+                draftConfig:redactProfileConfig(profile.draftConfig,sensitive),
+                publishedConfig: redactProfileConfig(published?.config ?? null,sensitive),
+                publishedAt: published?.publishedAt ?? null,
+            };
+        }));
+    });
+
+    router.post("/projects/:id/workspace-profiles", validate(createProjectWorkspaceProfileSchema), async (req, res) => {
+        const id = req.params.id as string;
+        const project = await getAccessibleResource(req, res, svc.getById(id), "Project not found");
+        if (!project || !(await assertProjectReadAllowed(req, res, project))) return;
+        if (!(await assertProjectWorkspaceWriteAllowed(req, res, project))) return;
+        const {profileKey, isPrimary, config} = req.body;
+        if(config.hub?.resources.some((resource: {classification:string})=>resource.classification==="restricted") && !(await canManageProjectPrivacy(req,project)))throw forbidden("Restricted registry metadata requires a project administrator");
+        await assertProfileRepositoriesBelongToProject(project.companyId, project.id, config.repositoryWorkspaceIds);
+        const duplicate = await db.select({id: projectWorkspaceProfiles.id})
+            .from(projectWorkspaceProfiles)
+            .where(and(
+                eq(projectWorkspaceProfiles.companyId, project.companyId),
+                eq(projectWorkspaceProfiles.projectId, project.id),
+                eq(projectWorkspaceProfiles.profileKey, profileKey),
+            )).limit(1);
+        if (duplicate.length) throw conflict("A workspace profile with this key already exists");
+        if (isPrimary) {
+            const primary = await db.select({id: projectWorkspaceProfiles.id})
+                .from(projectWorkspaceProfiles)
+                .where(and(
+                    eq(projectWorkspaceProfiles.projectId, project.id),
+                    eq(projectWorkspaceProfiles.isPrimary, true),
+                )).limit(1);
+            if (primary.length) throw conflict("This project already has a primary workspace profile");
+        }
+        const [profile] = await db.insert(projectWorkspaceProfiles).values({
+            companyId: project.companyId,
+            projectId: project.id,
+            profileKey,
+            isPrimary,
+            draftConfig: config,
+            draftRevision: 1,
+            draftBaseVersion: null,
+        }).returning();
+        const actor = getActorInfo(req);
+        await logActivity(db, {
+            companyId: project.companyId,
+            actorType: actor.actorType,
+            actorId: actor.actorId,
+            agentId: actor.agentId,
+            action: "project.workspace_profile_created",
+            entityType: "project",
+            entityId: project.id,
+            details: {profileId: profile.id, profileKey, isPrimary},
+        });
+        res.status(201).json({...profile, publishedConfig: null, publishedAt: null});
+    });
+
+    router.get("/projects/:id/workspace-profiles/:profileId/versions", async (req, res) => {
+        const id = req.params.id as string;
+        const profileId = req.params.profileId as string;
+        const project = await getAccessibleResource(req, res, svc.getById(id), "Project not found");
+        if (!project || !(await assertProjectReadAllowed(req, res, project))) return;
+        const profile = await db.select({id: projectWorkspaceProfiles.id})
+            .from(projectWorkspaceProfiles)
+            .where(and(
+                eq(projectWorkspaceProfiles.id, profileId),
+                eq(projectWorkspaceProfiles.companyId, project.companyId),
+                eq(projectWorkspaceProfiles.projectId, project.id),
+            )).limit(1);
+        if (!profile.length) {
+            res.status(404).json({error: "Workspace profile not found"});
+            return;
+        }
+        const versions = await db.select().from(projectWorkspaceProfileVersions)
+            .where(and(
+                eq(projectWorkspaceProfileVersions.companyId, project.companyId),
+                eq(projectWorkspaceProfileVersions.projectId, project.id),
+                eq(projectWorkspaceProfileVersions.profileId, profileId),
+            ))
+            .orderBy(desc(projectWorkspaceProfileVersions.version));
+        const sensitive=await canManageProjectPrivacy(req,project);
+        res.json(versions.map(version=>({...version,config:redactProfileConfig(version.config,sensitive)})));
+    });
+
+    router.patch(
+        "/projects/:id/workspace-profiles/:profileId/draft",
+        validate(updateProjectWorkspaceProfileDraftSchema),
+        async (req, res) => {
+            const id = req.params.id as string;
+            const profileId = req.params.profileId as string;
+            const project = await getAccessibleResource(req, res, svc.getById(id), "Project not found");
+            if (!project || !(await assertProjectReadAllowed(req, res, project))) return;
+            if (!(await assertProjectWorkspaceWriteAllowed(req, res, project))) return;
+            const existing = await db.select().from(projectWorkspaceProfiles)
+                .where(and(
+                    eq(projectWorkspaceProfiles.id, profileId),
+                    eq(projectWorkspaceProfiles.companyId, project.companyId),
+                    eq(projectWorkspaceProfiles.projectId, project.id),
+                )).limit(1);
+            const profile = existing[0];
+            if (!profile) {
+                res.status(404).json({error: "Workspace profile not found"});
+                return;
+            }
+            if((profile.draftConfig?.hub?.resources.some(resource=>resource.classification==="restricted") || req.body.config.hub?.resources.some((resource: {classification:string})=>resource.classification==="restricted")) && !(await canManageProjectPrivacy(req,project)))throw forbidden("Restricted registry metadata requires a project administrator");
+            await assertProfileRepositoriesBelongToProject(
+                project.companyId,
+                project.id,
+                req.body.config.repositoryWorkspaceIds,
+            );
+            const updated = await db.update(projectWorkspaceProfiles).set({
+                draftConfig: req.body.config,
+                draftRevision: sql`${projectWorkspaceProfiles.draftRevision} + 1`,
+                draftBaseVersion: profile.currentPublishedVersion,
+                updatedAt: new Date(),
+            }).where(and(
+                eq(projectWorkspaceProfiles.id, profile.id),
+                eq(projectWorkspaceProfiles.draftRevision, req.body.expectedDraftRevision),
+            )).returning();
+            if (!updated.length) throw new HttpError(412,"REVISION_MISMATCH: workspace profile changed; keep your draft and reload for comparison",{draftRevision:profile.draftRevision});
+            const actor = getActorInfo(req);
+            await logActivity(db, {
+                companyId: project.companyId,
+                actorType: actor.actorType,
+                actorId: actor.actorId,
+                agentId: actor.agentId,
+                action: "project.workspace_profile_draft_updated",
+                entityType: "project",
+                entityId: project.id,
+                details: {profileId, draftRevision: updated[0].draftRevision},
+            });
+            res.json(updated[0]);
+        },
+    );
+
+    router.post(
+        "/projects/:id/workspace-profiles/:profileId/publish",
+        validate(publishProjectWorkspaceProfileSchema),
+        async (req, res) => {
+            assertBoard(req);
+            const id = req.params.id as string;
+            const profileId = req.params.profileId as string;
+            const project = await getAccessibleResource(req, res, svc.getById(id), "Project not found");
+            if (!project || !(await assertProjectReadAllowed(req, res, project))) return;
+            if (!(await assertProjectWorkspaceWriteAllowed(req, res, project))) return;
+            const actor = getActorInfo(req);
+            const existing = await db.select({id: projectWorkspaceProfiles.id})
+                .from(projectWorkspaceProfiles)
+                .where(and(
+                    eq(projectWorkspaceProfiles.id, profileId),
+                    eq(projectWorkspaceProfiles.companyId, project.companyId),
+                    eq(projectWorkspaceProfiles.projectId, project.id),
+                )).limit(1);
+            if (!existing.length) {
+                res.status(404).json({error: "Workspace profile not found"});
+                return;
+            }
+            if (!(await assertCanManageProjectPrivacy(req, res, project))) return;
+            const version = await projectWorkspaceGovernance(db).publish(project.companyId, project.id, profileId, req.actor, req.body);
+            res.status(201).json(version);
+        },
+    );
+
+    // How many Git repos the project's workspace currently holds (local repos on this
+    // machine + remote repos). A quick "check the repo count" mechanism for the UI/API.
+    router.get("/projects/:id/git-repos", async (req, res) => {
+        const id = req.params.id as string;
+        const existing = await getAccessibleResource(req, res, svc.getById(id), "Project not found");
+        if (!existing) return;
+        if (!(await assertProjectReadAllowed(req, res, existing))) return;
+        const count = await countProjectGitRepos(db, existing.companyId, id);
+        res.json(count);
     });
 
     router.post("/projects/:id/workspaces", validate(createProjectWorkspaceSchema), async (req, res) => {

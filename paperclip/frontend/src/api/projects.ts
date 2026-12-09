@@ -4,8 +4,13 @@ import type {
     ProjectAccessMember,
     ProjectEnvironmentOptions,
     ProjectGitAuthorization,
+    ProjectGitRepoCount,
     ProjectRepositoryOptions,
     ProjectWorkspace,
+    ProjectWorkspaceProfileConfig,
+    ProjectWorkspaceProfile,
+    ProjectWorkspaceProfileView,
+    ProjectWorkspaceProfileVersion,
     WorkspaceOperation,
     WorkspaceRuntimeControlTarget,
 } from "@paperclipai/shared";
@@ -56,6 +61,42 @@ export const projectsApi = {
         ),
     listWorkspaces: (projectId: string, companyId?: string) =>
         api.get<ProjectWorkspace[]>(projectPath(projectId, companyId, "/workspaces")),
+    listWorkspaceProfiles: (projectId: string, companyId?: string) =>
+        api.get<ProjectWorkspaceProfileView[]>(projectPath(projectId, companyId, "/workspace-profiles")),
+    createWorkspaceProfile: (
+        projectId: string,
+        data: {profileKey: string; isPrimary?: boolean; config: ProjectWorkspaceProfileConfig},
+        companyId?: string,
+    ) => api.post<ProjectWorkspaceProfileView>(projectPath(projectId, companyId, "/workspace-profiles"), data),
+    updateWorkspaceProfileDraft: (
+        projectId: string,
+        profileId: string,
+        expectedDraftRevision: number,
+        config: ProjectWorkspaceProfileConfig,
+        companyId?: string,
+    ) => api.patch<ProjectWorkspaceProfile>(projectPath(projectId, companyId, `/workspace-profiles/${encodeURIComponent(profileId)}/draft`), {
+        expectedDraftRevision,
+        config,
+    }),
+    publishWorkspaceProfile: (
+        projectId: string,
+        profileId: string,
+        expectedDraftRevision: number,
+        changeSummary?: string | null,
+        companyId?: string,
+        changeRequestId?: string,
+    ) => api.post<ProjectWorkspaceProfileVersion>(
+        projectPath(projectId, companyId, `/workspace-profiles/${encodeURIComponent(profileId)}/publish`),
+        {expectedDraftRevision, changeSummary, changeRequestId},
+    ),
+    listWorkspaceProfileVersions: (projectId: string, profileId: string, companyId?: string) =>
+        api.get<ProjectWorkspaceProfileVersion[]>(projectPath(
+            projectId,
+            companyId,
+            `/workspace-profiles/${encodeURIComponent(profileId)}/versions`,
+        )),
+    gitRepoCount: (projectId: string, companyId?: string) =>
+        api.get<ProjectGitRepoCount>(projectPath(projectId, companyId, "/git-repos")),
     createWorkspace: (projectId: string, data: Record<string, unknown>, companyId?: string) =>
         api.post<ProjectWorkspace>(projectPath(projectId, companyId, "/workspaces"), data),
     updateWorkspace: (projectId: string, workspaceId: string, data: Record<string, unknown>, companyId?: string) =>

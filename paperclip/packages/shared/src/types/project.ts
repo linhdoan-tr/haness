@@ -1,3 +1,4 @@
+import type { ProjectWorkspaceHubConfig } from "../project-workspace-hub.js";
 import type { BudgetWindowKind, PauseReason, ProjectStatus } from "../constants.js";
 import type {
   ProjectExecutionWorkspacePolicy,
@@ -66,6 +67,64 @@ export interface ProjectWorkspace {
   runtimeServices?: WorkspaceRuntimeService[];
   createdAt: Date;
   updatedAt: Date;
+}
+
+export type ProjectWorkspaceTaskType = "analysis" | "development" | "testing" | "release" | "custom";
+
+/** Versioned configuration selected when admitting work into a project workspace. */
+export interface ProjectWorkspaceProfileConfig {
+  name: string;
+  taskType: ProjectWorkspaceTaskType;
+  description: string | null;
+  repositoryWorkspaceIds: string[];
+  contextInstructions: string;
+  hub?: ProjectWorkspaceHubConfig;
+}
+
+export interface ProjectWorkspaceProfile {
+  id: string;
+  companyId: string;
+  projectId: string;
+  profileKey: string;
+  isPrimary: boolean;
+  currentPublishedVersion: number | null;
+  draftConfig: ProjectWorkspaceProfileConfig | null;
+  draftRevision: number;
+  draftBaseVersion: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ProjectWorkspaceProfileVersion {
+  id: string;
+  companyId: string;
+  projectId: string;
+  profileId: string;
+  version: number;
+  config: ProjectWorkspaceProfileConfig;
+  changeSummary: string | null;
+  publishedByType: string;
+  publishedById: string | null;
+  publishedAt: Date;
+}
+
+export interface ProjectWorkspaceProfileView extends ProjectWorkspaceProfile {
+  publishedConfig: ProjectWorkspaceProfileConfig | null;
+  publishedAt: Date | null;
+}
+
+/**
+ * How many Git repositories live inside a project's workspace directories. A workspace is
+ * a directory that may contain zero, one, or many nested Git repos; this counts the repos
+ * found by scanning each workspace's directory tree, not the workspace rows themselves.
+ */
+export interface ProjectGitRepoCount {
+  /** Total project_workspaces rows for the project. */
+  workspaces: number;
+  /** Total nested Git repos found across all of the project's workspace directories. */
+  gitRepos: number;
+  /** Per-workspace breakdown of nested-repo counts. */
+  byWorkspace: Array<{ workspaceId: string; cwd: string | null; repos: number }>;
 }
 
 export type ProjectCodebaseOrigin = "local_folder" | "managed_checkout";

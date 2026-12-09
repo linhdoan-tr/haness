@@ -3690,6 +3690,20 @@
       "when": 1796709031672,
       "tag": "0528_windy_mandroid",
       "breakpoints": true
+    },
+    {
+      "idx": 529,
+      "version": "7",
+      "when": 1796756905690,
+      "tag": "0529_broad_mephisto",
+      "breakpoints": true
+    },
+    {
+      "idx": 530,
+      "version": "7",
+      "when": 1796783076059,
+      "tag": "0530_brainy_silver_centurion",
+      "breakpoints": true
     }
   ]
 }
