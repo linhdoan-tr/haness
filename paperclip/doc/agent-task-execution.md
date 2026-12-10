@@ -57,7 +57,8 @@ are company-scoped, transactional and activity-logged.
 
 When a step produces blocking questions, the model output is retained. Answering
 every question resumes the same graph with the answers in downstream context;
-finished model/tool work is not replayed just to collect the answers.
+an agent can continue its work with recorded answers. Commands/integrations retain
+their original result and are not repeated solely to collect answers.
 
 Approval of proposed child tasks requires an execution workflow in the same
 company. Children retain the project/repository/branch context and their declared
@@ -69,9 +70,13 @@ concurrency setting is `PAPERCLIP_AGENT_TASK_AUTO_RUN_CONCURRENCY` (default 2).
 No idle polling is installed. Admission and executable steps use the existing
 budget service to respect company/project/agent pauses and hard stops.
 
-Failed verification settles the run as failed and blocks the task. Its verdict remains
-visible; it cannot be approved into success. Change the task back to a preparation
-status to revise its specification, then start a new run.
+A failed command or structured verification verdict enters the configured bounded
+fix/review loop. If it has no valid retry target or exhausts its rounds, the run
+waits for human review and keeps downstream deployment pending. Failed evidence
+cannot be approved into success. Reject/close that run before admitting a corrected
+new run. Missing verification protocol evidence is a terminal failure. Checkpoint
+replay reconstructs the failure flag from persisted evidence rather than treating
+cached output as a pass.
 
 ## Executable node semantics
 
@@ -245,3 +250,7 @@ Files in `frontend/public/agent-templates/sdlc` provide nine workflow-role agent
 and five optional product/process/design/operations specialists. Generate JSON
 with `scripts/generate-sdlc-agents.mjs`; see the shipped README for mapping and
 setup. Import does not install Kiro credentials or prove runtime availability.
+
+
+Governed project baselines, context snapshots, task revisions and independent
+evidence review are described in [Project Workspace Hub](project-workspace-hub.md).

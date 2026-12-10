@@ -2,7 +2,7 @@ import { reviewWorkspaceExecution } from "../services/project-workspace-review.j
 import { workspaceExecutionReviewSchema } from "@paperclipai/shared";
 import type { Request, Response, Router } from "express";
 import { and, desc, eq } from "drizzle-orm";
-import { activityLog, agentTasks, agentTaskRuns, projectWorkspaceProfiles, projectWorkspaceSecurity, type Db } from "@paperclipai/db";
+import { activityLog, agentTasks, agentTaskRuns, projectWorkspaceProfiles, projectWorkspaceProfileVersions, projectWorkspaceSecurity, type Db } from "@paperclipai/db";
 import { workspaceChangeRequestSchema, workspaceContextPreviewSchema, workspaceReviewSchema, workspaceRollbackSchema, workspaceRevocationSchema } from "@paperclipai/shared";
 import { validate } from "../middleware/validate.js";
 import { projectWorkspaceGovernance } from "../services/project-workspace-governance.js";
@@ -26,7 +26,7 @@ export function registerProjectWorkspaceHubRoutes(router: Router, db: Db, guards
     const project = await guards.read(req, res); if (!project) return;
     const [tasks, profiles, security, runs, activity] = await Promise.all([
       db.select({id: agentTasks.id, title: agentTasks.title, status: agentTasks.status, priority: agentTasks.priority, updatedAt: agentTasks.updatedAt}).from(agentTasks).where(and(eq(agentTasks.companyId, project.companyId), eq(agentTasks.projectId, project.id))).orderBy(desc(agentTasks.updatedAt)).limit(200),
-      db.select({id: projectWorkspaceProfiles.id, currentPublishedVersion: projectWorkspaceProfiles.currentPublishedVersion, draftRevision: projectWorkspaceProfiles.draftRevision, isPrimary: projectWorkspaceProfiles.isPrimary}).from(projectWorkspaceProfiles).where(and(eq(projectWorkspaceProfiles.companyId, project.companyId), eq(projectWorkspaceProfiles.projectId, project.id))),
+      db.select({id: projectWorkspaceProfiles.id, currentPublishedVersion: projectWorkspaceProfiles.currentPublishedVersion, draftRevision: projectWorkspaceProfiles.draftRevision, isPrimary: projectWorkspaceProfiles.isPrimary,publishedVersionId:projectWorkspaceProfileVersions.id}).from(projectWorkspaceProfiles).leftJoin(projectWorkspaceProfileVersions,and(eq(projectWorkspaceProfileVersions.profileId,projectWorkspaceProfiles.id),eq(projectWorkspaceProfileVersions.version,projectWorkspaceProfiles.currentPublishedVersion))).where(and(eq(projectWorkspaceProfiles.companyId, project.companyId), eq(projectWorkspaceProfiles.projectId, project.id))),
       db.select().from(projectWorkspaceSecurity).where(and(eq(projectWorkspaceSecurity.companyId, project.companyId), eq(projectWorkspaceSecurity.projectId, project.id))),
       db.select({id: agentTaskRuns.id, taskId: agentTasks.id, title: agentTasks.title, status: agentTaskRuns.status, error: agentTaskRuns.error, startedAt: agentTaskRuns.startedAt, finishedAt: agentTaskRuns.finishedAt, createdAt: agentTaskRuns.createdAt}).from(agentTaskRuns).innerJoin(agentTasks, and(eq(agentTasks.id, agentTaskRuns.taskId), eq(agentTasks.companyId, agentTaskRuns.companyId))).where(and(eq(agentTaskRuns.companyId, project.companyId), eq(agentTasks.projectId, project.id))).orderBy(desc(agentTaskRuns.createdAt)).limit(50),
       db.select({id: activityLog.id, action: activityLog.action, actorId: activityLog.actorId, actorType: activityLog.actorType, createdAt: activityLog.createdAt}).from(activityLog).where(and(eq(activityLog.companyId, project.companyId), eq(activityLog.entityType, "project"), eq(activityLog.entityId, project.id))).orderBy(desc(activityLog.createdAt)).limit(50),

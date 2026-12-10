@@ -57,7 +57,7 @@ export interface WorkspaceChangeRequest {
 export interface WorkspaceContextManifest {
   schemaVersion: "hub.context/v1";
   companyId: string; projectId: string; profileId: string; versionId: string; version: number;
-  role: WorkspaceContextRole; authEpoch: number; taskId: string | null; taskHash: string | null;
+  role: WorkspaceContextRole; authEpoch: number; taskId: string | null; taskHash: string | null; workflowHash?: string | null;
   repositories: Array<{id: string; name: string; commit: string | null; directoryHash: string | null; reproducible: boolean}>;
   resources: Array<{id: string; kind: WorkspaceResource["kind"]; name: string; reference: string; revision: string; digest?: string; selection: "included" | "on_demand" | "excluded"; reason: string; content?: string}>;
   instructions: string; tokenBudget: number; estimatedTokens: number;

@@ -207,6 +207,18 @@ function collectWatchedSnapshot() {
   return snapshot;
 }
 
+function newestMtimeMs(target) {
+  const stat = statSync(target, { throwIfNoEntry: false });
+  if (!stat) return 0;
+  if (!stat.isDirectory()) return stat.mtimeMs;
+  let newest = stat.mtimeMs;
+  for (const entry of readdirSync(target)) {
+    if (["node_modules", ".git", "dist"].includes(entry)) continue;
+    newest = Math.max(newest, newestMtimeMs(path.join(target, entry)));
+  }
+  return newest;
+}
+
 function diffSnapshots(previous, next) {
   const changed = new Set();
 
@@ -388,6 +400,16 @@ async function maybePreflightMigrations(options = {}) {
 }
 
 async function buildPluginSdk() {
+  const packageRoot = path.join(repoRoot, "packages/plugins/sdk");
+  const output = statSync(path.join(packageRoot, "dist/index.js"), { throwIfNoEntry: false });
+  if (output) {
+    const newestInput = Math.max(
+      newestMtimeMs(path.join(packageRoot, "src")),
+      newestMtimeMs(path.join(packageRoot, "tsconfig.json")),
+      newestMtimeMs(path.join(repoRoot, "packages/shared/src")),
+    );
+    if (newestInput <= output.mtimeMs) return;
+  }
   console.log("[paperclip] building plugin sdk...");
   const result = await runPnpm(
     ["--filter", "@paperclipai/plugin-sdk", "build"],

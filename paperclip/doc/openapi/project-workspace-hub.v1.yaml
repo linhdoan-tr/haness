@@ -1,0 +1,154 @@
+openapi: 3.1.0
+info:
+  title: Paperclip Project Workspace Hub extension
+  version: 1.0.0
+  description: >-
+    Native /api extension for governed project profiles and local-pilot context.
+    Existing Paperclip authentication and project permissions apply. This is not
+    the proposed standalone /hub/v1 service. Unsupported production capabilities
+    are returned by the capability matrix and as readiness blockers.
+servers:
+  - url: /api
+paths:
+  /projects/{projectId}/workspace-hub:
+    parameters: [{$ref: '#/components/parameters/ProjectId'}]
+    get:
+      operationId: getProjectWorkspaceHub
+      responses:
+        '200': {description: Authorized task/run/activity windows, capability matrix, auth epoch and observation time}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /projects/{projectId}/context-previews:
+    parameters: [{$ref: '#/components/parameters/ProjectId'}]
+    post:
+      operationId: resolveWorkspaceContext
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [versionId]
+              properties:
+                versionId: {type: string, format: uuid}
+                repositoryWorkspaceId: {type: string, format: uuid}
+                taskId: {type: string, format: uuid}
+                role: {type: string, enum: [analyst, architect, developer, qa, reviewer], default: developer}
+      responses:
+        '201': {description: 'Immutable preview: id, hash, authEpoch, expiresAt and redacted manifest with blockers'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {description: Invalid or legacy profile scope}
+  /projects/{projectId}/workspace-profiles/{profileId}/changes:
+    parameters: [{$ref: '#/components/parameters/ProjectId'}, {$ref: '#/components/parameters/ProfileId'}]
+    get:
+      operationId: listWorkspaceChanges
+      responses:
+        '200': {description: Latest 100 change requests without immutable configuration bodies}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      operationId: requestWorkspaceReview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expectedDraftRevision, reason]
+              properties:
+                expectedDraftRevision: {type: integer, minimum: 1}
+                reason: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        '201': {description: Immutable configuration change proposal and SHA-256}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {description: Draft changed or no longer exists}
+  /projects/{projectId}/workspace-changes/{changeId}/review:
+    parameters:
+      - {$ref: '#/components/parameters/ProjectId'}
+      - {in: path, name: changeId, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: reviewWorkspaceChange
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision, configHash, reason]
+              properties:
+                decision: {type: string, enum: [approved, rejected]}
+                configHash: {$ref: '#/components/schemas/Sha256'}
+                reason: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        '200': {description: Review decision bound to exact configuration}
+        '403': {description: Human maintainer permission or independent reviewer required}
+        '409': {description: Stale proposal, hash mismatch or decision already recorded}
+  /projects/{projectId}/workspace-profiles/{profileId}/rollback:
+    parameters: [{$ref: '#/components/parameters/ProjectId'}, {$ref: '#/components/parameters/ProfileId'}]
+    post:
+      operationId: prepareWorkspaceRollback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [versionId, expectedDraftRevision, reason]
+              properties:
+                versionId: {type: string, format: uuid}
+                expectedDraftRevision: {type: integer, minimum: 1}
+                reason: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        '201': {description: New draft from historical config; published pointer and live denies unchanged}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {description: Draft exists or revision is stale}
+  /projects/{projectId}/workspace-revocations:
+    parameters: [{$ref: '#/components/parameters/ProjectId'}]
+    post:
+      operationId: revokeWorkspaceVersion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [versionId, reason]
+              properties:
+                versionId: {type: string, format: uuid}
+                reason: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        '200': {description: Persisted deny state and live authEpoch; repeating a revoke is idempotent}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /projects/{projectId}/executions/{runId}/review:
+    parameters:
+      - {$ref: '#/components/parameters/ProjectId'}
+      - {in: path, name: runId, required: true, schema: {type: string, format: uuid}}
+    post:
+      operationId: acceptWorkspaceExecutionEvidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [evidenceHash, reason]
+              properties:
+                evidenceHash: {$ref: '#/components/schemas/Sha256'}
+                reason: {type: string, minLength: 1, maxLength: 2000}
+      responses:
+        '200': {description: Latest successful evidence accepted and task completed atomically}
+        '403': {description: Maintainer permission, independent reviewer or live authorization missing}
+        '409': {description: Incomplete/stale execution or changed evidence}
+components:
+  parameters:
+    ProjectId: {in: path, name: projectId, required: true, schema: {type: string, format: uuid}}
+    ProfileId: {in: path, name: profileId, required: true, schema: {type: string, format: uuid}}
+  schemas:
+    Sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+  responses:
+    NotFound: {description: Missing or inaccessible project/resource; no private metadata disclosed}
+    Forbidden: {description: The current actor lacks the required live project permission}

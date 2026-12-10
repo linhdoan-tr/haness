@@ -883,7 +883,7 @@ export async function createApp(
     api.use(caseHandoffRoutes(db));
     api.use(workflowRoutes(db));
     api.use(workflowDefinitionRoutes(db));
-    api.use(agentTaskRoutes(db, {heartbeat: headlessHeartbeat, checkpointUrl: opts.agentTaskCheckpointUrl, storage: opts.storageService}));
+    api.use(agentTaskRoutes(db, {heartbeat: headlessHeartbeat, checkpointUrl: opts.agentTaskCheckpointUrl, storage: opts.storageService, localTrusted: opts.deploymentMode === "local_trusted"}));
     api.use(issueTreeControlRoutes(db, {pluginWorkerManager: workerManager}));
     api.use(fileResourceRoutes(db, {
         remoteFiles: createRemoteWorkspaceFiles(db, {
@@ -1459,7 +1459,7 @@ export async function createApp(
 
     // Feature (2): auto-orchestrator. Polls for `ready` agent tasks and runs them
     // automatically (parallel, per-company capped). OFF unless PAPERCLIP_AGENT_TASK_AUTO_RUN.
-    const agentTaskOrchestrator = createAgentTaskOrchestrator(db, {heartbeat: headlessHeartbeat, checkpointUrl: opts.agentTaskCheckpointUrl, storage: opts.storageService});
+    const agentTaskOrchestrator = createAgentTaskOrchestrator(db, {heartbeat: headlessHeartbeat, checkpointUrl: opts.agentTaskCheckpointUrl, storage: opts.storageService, localTrusted: opts.deploymentMode === "local_trusted"});
     agentTaskOrchestrator.start();
     // Resume any agent-task runs a crash/restart left mid-flight (durable Postgres
     // checkpointer continues them from the last completed node). One-shot at boot.

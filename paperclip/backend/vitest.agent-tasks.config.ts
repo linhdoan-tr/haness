@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: [
-      "backend/src/services/agent-task-{api-acceptance,approval,brief,durable,graph,workflow-type,workspace}.test.ts",
+      "backend/src/services/agent-task-{api-acceptance,approval,brief,durable,graph,outcome,workflow-type,workspace}.test.ts",
       "backend/src/adapters/deepseek-harness/output-projection.test.ts",
       "packages/shared/src/agent-task-spec.test.ts",
     ],

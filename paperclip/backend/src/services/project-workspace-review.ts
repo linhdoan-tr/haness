@@ -1,3 +1,5 @@
+import { agentTaskScopeHash } from "./agent-task-scope.js";
+import { persistedGateFailure } from "./agent-task-outcome.js";
 import { and, desc, eq } from "drizzle-orm";
 import { agentTasks, agentTaskRuns, agentTaskRunSteps, type Db } from "@paperclipai/db";
 import { conflict, forbidden, notFound } from "../errors.js";
@@ -20,6 +22,7 @@ export async function reviewWorkspaceExecution(db: Db, companyId: string, projec
     if (run.status !== "completed") throw conflict("EXECUTION_NOT_COMPLETE: review requires a successful run");
     const [task] = await tx.select().from(agentTasks).where(and(eq(agentTasks.companyId, companyId), eq(agentTasks.projectId, projectId), eq(agentTasks.id, run.taskId))).for("update");
     if (!task) throw notFound("Task not found");
+    if(!run.execution.taskScopeHash || run.execution.taskScopeHash!==agentTaskScopeHash(task))throw conflict("EVIDENCE_STALE: task scope or acceptance criteria changed after admission");
     const [latest] = await tx.select({id: agentTaskRuns.id}).from(agentTaskRuns).where(and(eq(agentTaskRuns.companyId, companyId), eq(agentTaskRuns.taskId, task.id))).orderBy(desc(agentTaskRuns.createdAt)).limit(1);
     if (latest?.id !== runId) throw conflict("EVIDENCE_STALE: a newer execution exists");
     await assertWorkspaceLiveAccess(tx, companyId, projectId, actor, run.execution.workspaceContext.manifest.versionId, run.execution.workspaceContext.authEpoch);
@@ -27,7 +30,7 @@ export async function reviewWorkspaceExecution(db: Db, companyId: string, projec
     const requester = run.createdByUserId ? `user:${run.createdByUserId}` : run.createdByAgentId ? `agent:${run.createdByAgentId}` : "local-board";
     if (run.execution.workspaceProfile?.config.hub?.separationOfDuties !== false && reviewer === requester) throw forbidden("SELF_APPROVAL_DENIED: another maintainer must review execution evidence");
     const steps = await tx.select().from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.companyId, companyId), eq(agentTaskRunSteps.runId, runId))).orderBy(agentTaskRunSteps.stepOrder);
-    if (workspaceEvidenceHash(run, steps) !== input.evidenceHash || steps.some(step => !["completed", "skipped"].includes(step.status) || step.verification?.pass === false)) throw conflict("EVIDENCE_CHANGED: review the current successful evidence");
+    if (workspaceEvidenceHash(run, steps) !== input.evidenceHash || steps.some(step => !["completed", "skipped"].includes(step.status) || !!persistedGateFailure(step))) throw conflict("EVIDENCE_CHANGED: review the current successful evidence");
     if (run.execution.completionReview) return {run, taskId: task.id, publication: null};
     const execution = {...run.execution, completionReview: {evidenceHash: input.evidenceHash, reviewedBy: reviewer, reviewedAt: new Date().toISOString(), reason: input.reason}};
     const [reviewed] = await tx.update(agentTaskRuns).set({execution, updatedAt: new Date()}).where(eq(agentTaskRuns.id, runId)).returning();

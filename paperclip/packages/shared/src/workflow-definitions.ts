@@ -82,6 +82,17 @@ export const workflowNodeSchema = z
     /** Config for a `debate` node: a bounded proponent⇄opponent exchange that resolves to one decision. */
     debate: z.object({ opponentRole: z.string().trim().max(64), rounds: z.number().int().min(1).max(6).default(2) }).strict().optional(),
     condition: z.string().max(2000).optional().default(""),
+    /**
+     * Review loop config. A quality-gate node (verification / command / integration, or an
+     * agent acting as reviewer) may name the dev node whose work it reviews: when the gate
+     * fails, execution loops back to that node with the gate's feedback so the agent fixes it.
+     * Absent → the loop target is inferred from the gate's incoming edges.
+     */
+    reviewsNodeId: z.string().trim().max(64).optional(),
+    /** Require a human decision on this node's result (inserts a human-review gate), in addition to any agent gate. */
+    humanReview: z.boolean().optional(),
+    /** Max automatic fix↔review rounds for this gate before escalating to a human. Absent → global default. */
+    reviewRounds: z.number().int().min(0).max(10).optional(),
     timeout: z.number().int().min(0).max(100_000).optional().default(60),
     retries: z.number().int().min(0).max(100).optional().default(2),
     x: z.number().min(0).max(100_000).default(0),
@@ -105,7 +116,18 @@ export const workflowGraphSchema = z
     nodes: z.array(workflowNodeSchema).max(200),
     edges: z.array(workflowEdgeSchema).max(500),
   })
-  .strict();
+  .strict()
+  .superRefine((graph, ctx) => {
+    const ids = new Set(graph.nodes.map((node) => node.id));
+    graph.nodes.forEach((node, index) => {
+      if (node.reviewsNodeId === undefined) return;
+      if (node.reviewsNodeId === node.id) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["nodes", index, "reviewsNodeId"], message: "A node cannot review itself" });
+      } else if (!ids.has(node.reviewsNodeId)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["nodes", index, "reviewsNodeId"], message: `reviewsNodeId "${node.reviewsNodeId}" does not match any node` });
+      }
+    });
+  });
 export type WorkflowGraph = z.infer<typeof workflowGraphSchema>;
 
 const emptyGraph: WorkflowGraph = { nodes: [], edges: [] };

@@ -1531,3 +1531,17 @@ tabs distinguish actual command results from model-written review verdicts.
 Waiting decisions show the command or integration target before approval; missing
 metrics or evidence are stated explicitly. File downloads retain their recorded
 version/hash. The layout stacks its activity/evidence panes on narrow screens.
+
+
+### Project Workspace Hub extension
+
+The project pages follow the supplied Project Workspace handoff: a warm neutral
+canvas, restrained green primary actions and a dark green local Workspace
+navigation. These colors are tokens in `frontend/src/workspace-hub.css`, scoped
+to `.project-hub`; company administration and the global sidebar keep their
+existing identity. The eight project tabs and ten Workspace sections operate on
+real project/profile APIs. Counts identify bounded response windows; no demo
+presence, readiness score or connector health is shown as live data. Resource
+forms use normal labels, token-based surfaces and existing form footers. Context
+and governance explain blockers, stale edits and exact-hash decisions. Mobile
+uses one content column and scroll regions for wide tables and local navigation.

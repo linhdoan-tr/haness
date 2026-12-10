@@ -1,3 +1,5 @@
+import { expandSubflows } from "./agent-task-graph.js";
+import type { WorkflowGraph } from "@paperclipai/shared";
 import { fingerprintWorkspaceDirectory } from "./project-workspace-fingerprint.js";
 import { and, eq } from "drizzle-orm";
 import { agentTasks, projects, projectWorkspaces, projectWorkspaceProfiles, projectWorkspaceProfileVersions, projectWorkspaceSecurity, projectWorkspaceContextSnapshots, workflowDefinitions, type Db } from "@paperclipai/db";
@@ -16,6 +18,7 @@ export const workspaceHubCapabilities: WorkspaceCapability[] = [
   {id: "scoped_filesystem_sandbox", status: "unsupported", evidence: "Local worktrees/copies do not enforce per-path permissions, process isolation or network egress."},
   {id: "external_credential_revocation", status: "unverified", evidence: "No verified credential broker/tool gateway for Git, CI or knowledge providers in this checkout."},
   {id: "external_source_materialization", status: "unsupported", evidence: "The Hub registry records references; it does not fetch or certify external source revisions."},
+  {id: "delegated_agent_admission", status: "unverified", evidence: "Hub context admission currently requires a human requester. Legacy agent task admission remains unchanged."},
   {id: "story_compiler", status: "unsupported", evidence: "Approved-revision compilation and Jira ownership synchronization are not implemented."},
 ];
 
@@ -76,11 +79,11 @@ export async function workspaceSecurityState(db: Db, companyId: string, projectI
   if (!state) throw notFound("Project security state not found");
   return state;
 }
-export async function assertWorkspaceLiveAccess(db: Db, companyId: string, projectId: string, actor: AuthorizationActor, versionId: string, epoch: number) {
+export async function assertWorkspaceLiveAccess(db: Db, companyId: string, projectId: string, actor: AuthorizationActor, versionId: string, epoch: number, operation: "read" | "execute" = "execute") {
   const [state] = await db.select().from(projectWorkspaceSecurity).where(and(eq(projectWorkspaceSecurity.companyId, companyId), eq(projectWorkspaceSecurity.projectId, projectId)));
   const [project] = await db.select({archivedAt: projects.archivedAt}).from(projects).where(and(eq(projects.companyId, companyId), eq(projects.id, projectId)));
   if (!state || !project || project.archivedAt || state.authEpoch !== epoch || state.revokedVersionIds.includes(versionId)) throw forbidden("WORKSPACE_AUTHORIZATION_REVOKED: context is stale or its published version is revoked");
-  const allowed = await accessService(db).decide({actor, action: "project:write_workspace", resource: {type: "issue", companyId, projectId, assigneeAgentId: actor.type === "agent" ? actor.agentId ?? null : null}, scope: {projectId}});
+  const allowed = await accessService(db).decide({actor, action: operation === "read" ? "project:read" : "project:write_workspace", resource: operation === "read" ? {type:"project",companyId,projectId} : {type: "issue", companyId, projectId, assigneeAgentId: actor.type === "agent" ? actor.agentId ?? null : null}, scope: {projectId}});
   if (!allowed.allowed) throw forbidden("WORKSPACE_AUTHORIZATION_REVOKED: execution permission is no longer available");
 }
 
@@ -118,13 +121,20 @@ export async function createWorkspaceContextPreview(db: Db, companyId: string, p
     }
   } else if (config.taskType !== "analysis") blockers.push({code: "REPOSITORY_REQUIRED", message: "Select a repository workspace for execution"});
   let taskHash: string | null = null;
+  let workflowHash: string | null = null;
   if (input.taskId) {
     const [task] = await db.select().from(agentTasks).where(and(eq(agentTasks.companyId, companyId), eq(agentTasks.projectId, projectId), eq(agentTasks.id, input.taskId)));
     if (!task) throw notFound("Task not found in this project");
     const [workflow] = task.workflowDefinitionId ? await db.select({graph: workflowDefinitions.graph}).from(workflowDefinitions).where(and(eq(workflowDefinitions.id, task.workflowDefinitionId), eq(workflowDefinitions.companyId, companyId))) : [];
-    taskHash = canonicalWorkspaceHash({title: task.title, type: task.type, spec: task.spec, repo: task.repo, branch: task.branch, workflow: workflow?.graph ?? null, dependencies: task.dependsOnTaskIds ?? []});
+    const expanded = workflow ? await expandSubflows(workflow.graph as WorkflowGraph, async id => {
+      const [child] = await db.select({graph:workflowDefinitions.graph}).from(workflowDefinitions).where(and(eq(workflowDefinitions.id,id),eq(workflowDefinitions.companyId,companyId)));
+      if(!child)throw notFound("Subflow is unavailable in this company");
+      return child.graph as WorkflowGraph;
+    }) : null;
+    workflowHash = expanded ? canonicalWorkspaceHash(expanded) : null;
+    taskHash = canonicalWorkspaceHash({title: task.title,assigneeAgentId:task.assigneeAgentId, type: task.type, spec: task.spec, repo: task.repo, branch: task.branch, workflow: expanded, dependencies: task.dependsOnTaskIds ?? []});
   }
-  const manifest: WorkspaceContextManifest = {schemaVersion: "hub.context/v1", companyId, projectId, profileId: version.profileId, versionId: version.id, version: version.version, role: input.role, authEpoch: state.authEpoch, taskId: input.taskId ?? null, taskHash, repositories, ...resolved, tokenBudget: config.hub!.tokenBudget};
+  const manifest: WorkspaceContextManifest = {schemaVersion: "hub.context/v1", companyId, projectId, profileId: version.profileId, versionId: version.id, version: version.version, role: input.role, authEpoch: state.authEpoch, taskId: input.taskId ?? null, taskHash, workflowHash, repositories, ...resolved, tokenBudget: config.hub!.tokenBudget};
   const hash = canonicalWorkspaceHash(manifest);
   const expiresAt = new Date(Date.now() + 5 * 60_000);
   const [snapshot] = await db.insert(projectWorkspaceContextSnapshots).values({companyId, projectId, profileId: version.profileId, version: version.version, requester: workspaceActorKey(actor), hash, authEpoch: state.authEpoch, manifest, expiresAt}).returning();
@@ -133,6 +143,7 @@ export async function createWorkspaceContextPreview(db: Db, companyId: string, p
 
 /** Start resolves again; the preview is evidence, never a credential. */
 export async function admitWorkspaceContext(db: Db, companyId: string, projectId: string, actor: AuthorizationActor, input: {previewId: string; hash: string; taskId: string; versionId: string; repositoryWorkspaceId?: string}) {
+  if(actor.type!=="board")throw forbidden("HUB_HUMAN_ADMISSION_REQUIRED: delegated execution requires a verified principal/credential gateway");
   const [preview] = await db.select().from(projectWorkspaceContextSnapshots).where(and(eq(projectWorkspaceContextSnapshots.id, input.previewId), eq(projectWorkspaceContextSnapshots.companyId, companyId), eq(projectWorkspaceContextSnapshots.projectId, projectId), eq(projectWorkspaceContextSnapshots.requester, workspaceActorKey(actor))));
   if (!preview || preview.hash !== input.hash || preview.manifest.versionId !== input.versionId || preview.manifest.taskId !== input.taskId || preview.expiresAt.getTime() <= Date.now()) throw conflict("CONTEXT_CHANGED: preview is missing, expired or belongs to different work");
   const fresh = await createWorkspaceContextPreview(db, companyId, projectId, actor, {versionId: input.versionId, taskId: input.taskId, role: preview.manifest.role, repositoryWorkspaceId: input.repositoryWorkspaceId});

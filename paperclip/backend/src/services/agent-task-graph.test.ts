@@ -45,6 +45,43 @@ describe("durable agent task workflow", () => {
     expect(calls).toEqual(["ba","ba","ba","dev"]);
     expect(result.transcript.join("\n")).toContain("resolved with the answer");
   });
+  it("loops a failed verification back to the dev node, then continues", async () => {
+    const calls:string[]=[]; let vRounds=0;
+    const compiled=buildExecutionGraph(graph([{id:"dev",type:"agent"},{id:"review",type:"verification"},{id:"done",type:"agent"}],[["dev","review"],["review","done"]]), async node=>{
+      calls.push(node.id);
+      if(node.id==="review"){vRounds++;return vRounds===1?{text:"NEEDS WORK",gateFail:{feedback:"fix X",issues:["X"]}}:{text:"LGTM"};}
+      return {text:node.id};
+    }, new MemorySaver());
+    await compiled.invoke({},{configurable:{thread_id:"review-loop"}});
+    // review fails once → work goes back to dev → dev re-runs → review passes → done.
+    expect(calls).toEqual(["dev","review","dev","review","done"]);
+  });
+  it("sends work back to the node the reviewer chose (LLM route), not just the direct predecessor", async () => {
+    const calls:string[]=[]; let n=0;
+    const compiled=buildExecutionGraph(graph([{id:"dev1",type:"agent"},{id:"dev2",type:"agent"},{id:"review",type:"verification"},{id:"done",type:"agent"}],[["dev1","dev2"],["dev2","review"],["review","done"]]), async node=>{
+      calls.push(node.id);
+      if(node.id==="review"){n++;return n===1?{text:"fix dev1",gateFail:{feedback:"dev1 is wrong",route:"dev1"}}:{text:"ok"};}
+      return {text:node.id};
+    }, new MemorySaver());
+    await compiled.invoke({},{configurable:{thread_id:"route-loop"}});
+    // The direct predecessor is dev2, but the reviewer routed to dev1 → the whole dev1→dev2→review path reruns.
+    expect(calls).toEqual(["dev1","dev2","review","dev1","dev2","review","done"]);
+  });
+  it("escalates to a human when review keeps failing past the budget", async () => {
+    const prev=process.env.PAPERCLIP_AGENT_TASK_REVIEW_ROUNDS; process.env.PAPERCLIP_AGENT_TASK_REVIEW_ROUNDS="1";
+    try {
+      const mk=()=>buildExecutionGraph(graph([{id:"dev",type:"agent"},{id:"review",type:"verification"},{id:"done",type:"agent"}],[["dev","review"],["review","done"]]), async node=>(node.id==="review"?{text:"NO",gateFail:{feedback:"still wrong"}}:{text:node.id}), new MemorySaver());
+      // Approve path: after the budget is spent, a human gate interrupts; approving continues.
+      const g=mk(); const okCfg={configurable:{thread_id:"review-escalate-ok"}};
+      const first=await g.invoke({},okCfg);
+      expect((first as Record<string,unknown>).__interrupt__).toHaveLength(1);
+      await g.invoke(new Command({resume:{approved:true}}),okCfg); // human approves → proceeds, no throw
+      // Reject path throws HUMAN_REJECTED.
+      const rg=mk(); const rejCfg={configurable:{thread_id:"review-escalate-rej"}};
+      await rg.invoke({},rejCfg);
+      await expect(rg.invoke(new Command({resume:{approved:false}}),rejCfg)).rejects.toThrow("HUMAN_REJECTED");
+    } finally { if(prev===undefined) delete process.env.PAPERCLIP_AGENT_TASK_REVIEW_ROUNDS; else process.env.PAPERCLIP_AGENT_TASK_REVIEW_ROUNDS=prev; }
+  });
 });
 
 describe("workflow execution contracts",()=>{

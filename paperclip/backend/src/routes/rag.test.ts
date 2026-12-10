@@ -11,7 +11,7 @@ vi.mock("./authz.js", () => ({
   assertCompanyAccess: mocks.access, assertBoardOrAgent: mocks.actor,
   getActorInfo: () => ({ actorType: "user", actorId: "operator", agentId: null, runId: null, agentApiKeyId: null }),
 }));
-import { ragRoutes } from "./rag";
+import { ragRoutes } from "./rag.js";
 import type { Db } from "@paperclipai/db";
 function app() {
   const app = express();

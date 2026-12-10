@@ -11,6 +11,9 @@
 .project-hub {
   --primary: var(--workspace-hub-green);
   --primary-foreground: var(--workspace-hub-green-foreground);
+  --button-primary: var(--workspace-hub-green);
+  --button-primary-foreground: var(--workspace-hub-green-foreground);
+  --button-primary-hover: color-mix(in srgb, var(--workspace-hub-green) 90%, var(--workspace-hub-green-foreground));
   --accent: var(--workspace-hub-soft);
   --ring: var(--workspace-hub-green);
   background: var(--workspace-hub-canvas);
@@ -20,3 +23,6 @@
 .hub-subnav { background: var(--workspace-hub-nav); color: var(--workspace-hub-nav-foreground); }
 .hub-subnav button:hover, .hub-subnav button[aria-current="page"] { background: var(--workspace-hub-nav-active); }
 .dark .project-hub { --workspace-hub-canvas: var(--background); --workspace-hub-soft: var(--secondary); --workspace-hub-green: var(--foreground); --workspace-hub-green-foreground: var(--background); }
+
+/* Fieldset defaults use min-content, which lets long workspace paths widen mobile pages. */
+.project-hub fieldset { min-inline-size: 0; }

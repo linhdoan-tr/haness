@@ -1382,6 +1382,7 @@ export function ProjectDetail() {
                         onArchive={(archived) => archiveProject.mutate(archived)}
                         archivePending={archiveProject.isPending}
                     />
+                    {resolvedCompanyId ? <details className="mt-6 rounded-xl border border-border p-4"><summary className="cursor-pointer font-semibold">Budget</summary><div className="pt-4"><BudgetPolicyCard summary={projectBudgetSummary} variant="plain" isSaving={budgetMutation.isPending} onSave={amount=>budgetMutation.mutate(amount)}/></div></details> : null}
                 </div>
             )}
 

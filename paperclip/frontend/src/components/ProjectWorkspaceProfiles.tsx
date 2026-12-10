@@ -120,7 +120,7 @@ export function ProjectWorkspaceProfiles({project, section = "resources"}: {proj
       await refreshProfiles();
       pushToast({title: "Draft saved", body: "The published profile is unchanged until you publish this draft.", tone: "success"});
     },
-    onError: error => { void profilesQuery.refetch(); pushToast({title: "Không lưu được draft", body: describeError(error, {action: "save the profile draft"}).body, tone: "error"}); },
+    onError: error => { void profilesQuery.refetch(); pushToast({title: "Could not save draft", body: describeError(error, {action: "save the profile draft"}).body, tone: "error"}); },
   });
 
   const publish = useMutation({
@@ -178,7 +178,7 @@ export function ProjectWorkspaceProfiles({project, section = "resources"}: {proj
     </div>;
   }
   if (profilesQuery.isError || workspacesQuery.isError) {
-    return <Card className="p-4 text-sm text-destructive">Could not load workspace profiles or project workspaces. Refresh and try again.</Card>;
+    return <Card className="space-y-3 p-4 text-sm text-destructive"><p>Could not load project profiles or workspaces.</p><Button size="sm" variant="outline" onClick={()=>{profilesQuery.refetch();workspacesQuery.refetch();}}>Retry</Button></Card>;
   }
 
   return (
@@ -186,12 +186,12 @@ export function ProjectWorkspaceProfiles({project, section = "resources"}: {proj
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold">Workspace profiles</h3>
-          <p className="text-sm text-muted-foreground">Cấu hình dùng chung theo loại công việc; execution dùng phiên bản đã publish.</p>
+          <p className="text-sm text-muted-foreground">Shared configuration by work type. Executions use a published version.</p>
         </div>
-        <Button size="sm" disabled={busy || creating || (!!selected && isDirty)} onClick={startCreate}><Plus className="size-4" />New profile</Button>
+        <Button size="sm" disabled={busy || creating || (!!selected && isDirty)} onClick={startCreate}><Plus className="size-4" />Create profile</Button>
       </div>
 
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.6fr)]">
+      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.6fr)]">
         <Card className="overflow-hidden p-0">
           {profiles.length === 0 ? (
             <div className="p-5 text-sm text-muted-foreground">No profiles yet. Create one for analysis, development, testing, or release work.</div>
@@ -240,7 +240,7 @@ export function ProjectWorkspaceProfiles({project, section = "resources"}: {proj
                     {creating ? "Create a draft configuration." : selected?.currentPublishedVersion ? `Published baseline v${selected.currentPublishedVersion}${selected.draftConfig ? ` · draft revision ${selected.draftRevision}` : ""}` : "Unpublished draft"}
                   </p>
                 </div>
-                {selected ? <Button size="sm" variant="outline" onClick={() => setShowHistory(value => !value)}><History className="size-4" />History</Button> : null}
+                {selected && !form.hub ? <Button size="sm" variant="outline" onClick={() => setShowHistory(value => !value)}><History className="size-4" />History</Button> : null}
               </div>
 
               {stale ? <p role="alert" className="rounded-md border border-border bg-muted p-3 text-sm">This profile changed while you were editing. Your edits are preserved. Discard changes to load the latest revision.</p> : null}
@@ -250,7 +250,7 @@ export function ProjectWorkspaceProfiles({project, section = "resources"}: {proj
                   <Input value={form.name} maxLength={120} onChange={event => updateForm({name: event.target.value})} placeholder="Backend development" />
                 </label>
                 <label className="space-y-1.5 text-sm">
-                  <span className="text-xs font-medium text-muted-foreground">Task type</span>
+                  <span className="text-xs font-medium text-muted-foreground">Work type</span>
                   <select value={form.taskType} onChange={event => updateForm({taskType: event.target.value as ProjectWorkspaceProfileConfig["taskType"]})} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <option value="analysis">Analysis</option>
                     <option value="development">Development</option>
@@ -261,7 +261,7 @@ export function ProjectWorkspaceProfiles({project, section = "resources"}: {proj
                 </label>
                 <label className="space-y-1.5 text-sm sm:col-span-2">
                   <span className="text-xs font-medium text-muted-foreground">Description</span>
-                  <Input value={form.description ?? ""} maxLength={2000} onChange={event => updateForm({description: event.target.value || null})} placeholder="What work should use this profile?" />
+                  <Input value={form.description ?? ""} maxLength={2000} onChange={event => updateForm({description: event.target.value || null})} placeholder="Which tasks should use this profile?" />
                 </label>
               </div>
 
@@ -293,20 +293,20 @@ export function ProjectWorkspaceProfiles({project, section = "resources"}: {proj
               </fieldset>
 
               <label className="block space-y-1.5">
-                <span className="text-xs font-medium text-muted-foreground">Shared context instructions</span>
+                <span className="text-xs font-medium text-muted-foreground">Shared instructions</span>
                 <Textarea value={form.contextInstructions} maxLength={20000} rows={5} onChange={event => updateForm({contextInstructions: event.target.value})} placeholder="Add instructions shared by tasks using this profile." />
-                <span className="block text-xs text-muted-foreground">Do not put credentials or secret values here.</span>
+                <span className="block text-xs text-muted-foreground">Do not enter credentials or secrets here.</span>
               </label>
 
               {section !== "history" ? <WorkspaceResourceEditor config={hub} kind={resourceKinds[section]} disabled={busy} repositories={workspaces.filter(workspace => form.repositoryWorkspaceIds.includes(workspace.id))} onChange={hub => updateForm({hub})}/> : null}
               {section === "policies" ? <div className="grid gap-4 sm:grid-cols-2">
                 <label className="space-y-1 text-sm">Token budget<Input type="number" min={500} max={128000} value={hub.tokenBudget} onChange={event => updateForm({hub:{...hub,tokenBudget:Number(event.target.value)}})}/></label>
-                <label className="space-y-1 text-sm">Mức rủi ro<select className="w-full rounded-md border border-input bg-background px-3 py-2" value={hub.risk} onChange={event => updateForm({hub:{...hub,risk:event.target.value as "standard"|"high"}})}><option value="standard">Standard · local pilot</option><option value="high">High · cần sandbox đã xác minh</option></select></label>
-                <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={hub.separationOfDuties} onChange={event => updateForm({hub:{...hub,separationOfDuties:event.target.checked}})}/>Người gửi và người duyệt phải khác nhau</label>
+                <label className="space-y-1 text-sm">Risk level<select className="w-full rounded-md border border-input bg-background px-3 py-2" value={hub.risk} onChange={event => updateForm({hub:{...hub,risk:event.target.value as "standard"|"high"}})}><option value="standard">Standard · local pilot</option><option value="high">High · verified sandbox required</option></select></label>
+                <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={hub.separationOfDuties} onChange={event => updateForm({hub:{...hub,separationOfDuties:event.target.checked}})}/>Require separate authors and reviewers</label>
               </div> : null}
-              {!form.hub ? <Button size="sm" variant="outline" onClick={() => updateForm({hub})}>Bật registry và governance cho draft này</Button> : null}
+              {!form.hub ? <Button size="sm" variant="outline" onClick={() => updateForm({hub})}>Enable registry and governance for this draft</Button> : null}
 
-              {showHistory && selected ? (
+              {showHistory && selected && !form.hub ? (
                 <div className="space-y-2 rounded-md border border-border p-3">
                   <h4 className="text-sm font-medium">Published history</h4>
                   {versionsQuery.isError ? <p role="alert" className="text-sm text-destructive">Could not load published history. Close and reopen History to retry.</p> : null}
@@ -326,7 +326,7 @@ export function ProjectWorkspaceProfiles({project, section = "resources"}: {proj
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                 <p className="text-xs text-muted-foreground">
-                  {selected?.isPrimary ? "Primary profile for this project" : "This profile is not the project default"}
+                  {selected?.isPrimary ? "Default project profile" : "This profile is not the default"}
                 </p>
                 <div className="flex flex-wrap justify-end gap-2">
                   <Button size="sm" variant="ghost" disabled={busy || (!isDirty && !stale)} onClick={() => {
@@ -338,7 +338,7 @@ export function ProjectWorkspaceProfiles({project, section = "resources"}: {proj
                   ) : selected ? (
                     <>
                       <Button size="sm" variant="outline" disabled={stale || !isDirty || !form.name.trim() || busy} onClick={() => saveDraft.mutate()}><Save className="size-4" />Save draft</Button>
-                      <Button size="sm" disabled={stale || !selected.draftConfig || isDirty || busy || !!form.hub} onClick={() => publish.mutate()}><Send className="size-4" />Publish version</Button>
+                      {!form.hub ? <Button size="sm" disabled={stale || !selected.draftConfig || isDirty || busy} onClick={() => publish.mutate()}><Send className="size-4" />Publish version</Button> : null}
                     </>
                   ) : null}
                 </div>

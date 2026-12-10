@@ -4,7 +4,7 @@ import { api } from "./client";
 const path = (projectId: string, companyId: string, suffix: string) => `/projects/${encodeURIComponent(projectId)}${suffix}?companyId=${encodeURIComponent(companyId)}`;
 export interface WorkspaceHubSummary {
   projectId: string; capabilities: WorkspaceCapability[]; authEpoch: number; revokedVersionIds: string[]; observedAt: string;
-  profiles: Array<{id: string; currentPublishedVersion: number | null; draftRevision: number; isPrimary: boolean}>;
+  profiles: Array<{id: string; currentPublishedVersion: number | null; draftRevision: number; isPrimary: boolean; publishedVersionId?: string | null}>;
   tasks: Array<{id: string; title: string; status: string; priority: string; updatedAt: string}>;
   runs: Array<{id: string; taskId: string; title: string; status: string; error: string | null; startedAt: string | null; finishedAt: string | null; createdAt: string}>;
   activity: Array<{id: string; action: string; actorId: string; actorType: string; createdAt: string}>;

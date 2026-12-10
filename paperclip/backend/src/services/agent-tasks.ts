@@ -1,3 +1,4 @@
+import { agentTaskScopeHash } from "./agent-task-scope.js";
 import { forbidden } from "../errors.js";
 import { HttpError } from "../errors.js";
 import type { SQL } from "drizzle-orm";
@@ -206,15 +207,16 @@ export function agentTaskService(db: Db) {
       const result = await db.transaction(async transaction => {
         const tx = transaction as unknown as Db;
         const existing = await loadTask(tx, companyId, id);
-        if(input.status==="completed") {
+        if(input.expectedRevision!==undefined && input.expectedRevision!==existing.revision) throw new HttpError(412,"REVISION_MISMATCH: reload or merge your draft before saving",{revision:existing.revision});
+        if((input.status??existing.status)==="completed" && (existing.status!=="completed" || agentTaskScopeHash({...existing,...input})!==agentTaskScopeHash(existing))) {
           const [latest]=await tx.select().from(agentTaskRuns).where(and(eq(agentTaskRuns.companyId,companyId),eq(agentTaskRuns.taskId,id))).orderBy(desc(agentTaskRuns.createdAt)).limit(1);
           if(latest?.execution?.workspaceContext&&!latest.execution.completionReview)throw forbidden("EVIDENCE_REVIEW_REQUIRED: a maintainer must accept the latest execution evidence");
+          if(latest?.execution?.workspaceContext&&latest.execution.taskScopeHash!==agentTaskScopeHash({...existing,...input}))throw forbidden("TASK_BASELINE_CHANGED: return to Draft before changing completed task scope");
           if(!latest?.execution?.completionReview&&existing.projectId) {
             const primary=await tx.select({config:projectWorkspaceProfileVersions.config}).from(projectWorkspaceProfiles).innerJoin(projectWorkspaceProfileVersions,and(eq(projectWorkspaceProfileVersions.profileId,projectWorkspaceProfiles.id),eq(projectWorkspaceProfileVersions.version,projectWorkspaceProfiles.currentPublishedVersion))).where(and(eq(projectWorkspaceProfiles.companyId,companyId),eq(projectWorkspaceProfiles.projectId,existing.projectId),eq(projectWorkspaceProfiles.isPrimary,true)));
             if(primary[0]?.config.hub)throw forbidden("EVIDENCE_REVIEW_REQUIRED: complete a context-bound execution and obtain maintainer review");
           }
         }
-        if(input.expectedRevision!==undefined && input.expectedRevision!==existing.revision) throw new HttpError(412,"REVISION_MISMATCH: reload or merge your draft before saving",{revision:existing.revision});
         const workflowType = await assertLinksInCompany(tx, companyId, {
           projectId: input.projectId ?? undefined,
           workflowDefinitionId: input.workflowDefinitionId === undefined ? existing.workflowDefinitionId : input.workflowDefinitionId,

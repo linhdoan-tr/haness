@@ -1,3 +1,4 @@
+import { persistedGateFailure } from "./agent-task-outcome.js";
 import { fingerprintWorkspaceDirectory } from "./project-workspace-fingerprint.js";
 import { randomUUID } from "node:crypto";
 import os from "node:os";
@@ -59,13 +60,13 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
     .where(and(eq(agentTaskRuns.id,runId),eq(agentTaskRuns.companyId,companyId),inArray(agentTaskRuns.status,["queued","running"]),or(isNull(agentTaskRuns.leaseExpiresAt),lt(agentTaskRuns.leaseExpiresAt,sql`now()`)))).returning();
   if(!claim) return;
   let leaseLost=false;
-  let admissionFailure: Error | null = null;
+  const admissionFailure: {error?: Error} = {};
   const cancellation=new AbortController();
   let signalDone!:()=>void;
   const done=new Promise<void>(resolve=>{signalDone=resolve;});
   activeExecutions.set(runId,{url:hooks.checkpointUrl,stop:()=>{leaseLost=true;cancellation.abort();},done});
   const heartbeat=setInterval(()=>{void db.update(agentTaskRuns).set({leaseExpiresAt:sql`now() + interval '60 seconds'`}).where(and(eq(agentTaskRuns.id,runId),eq(agentTaskRuns.leaseOwner,owner))).returning({id:agentTaskRuns.id}).then(rows=>{if(!rows.length){leaseLost=true;cancellation.abort();}
-      else if(claim.execution?.workspaceContext) {void hooks.checkAdmission?.().catch(error=>{admissionFailure=error instanceof Error?error:new Error(String(error));cancellation.abort();});}}).catch(()=>{leaseLost=true;cancellation.abort();});},15_000);
+      else if(claim.execution?.workspaceContext) {void hooks.checkAdmission?.().catch(error=>{admissionFailure.error=error instanceof Error?error:new Error(String(error));cancellation.abort();});}}).catch(()=>{leaseLost=true;cancellation.abort();});},15_000);
   heartbeat.unref?.();
   let execution=claim.execution as AgentTaskExecution|null;
   const stepScope=(id:string)=>and(eq(agentTaskRunSteps.id,id),eq(agentTaskRunSteps.companyId,companyId),eq(agentTaskRunSteps.runId,runId),sql`exists (select 1 from ${agentTaskRuns} where ${agentTaskRuns.id} = ${runId} and ${agentTaskRuns.leaseOwner} = ${owner})`);
@@ -98,7 +99,9 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
       if(leaseLost) throw new Error("EXECUTION_LEASE_LOST");
       const [step]=await db.select().from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.runId,runId),eq(agentTaskRunSteps.nodeId,node.id),eq(agentTaskRunSteps.companyId,companyId)));
       if(!step) throw new Error("EXECUTION_STEP_MISSING");
-      if(step.status==="completed") return {text:step.output||"",questions:step.clarifications?.questions,choice:node.type==="condition"?step.output||undefined:undefined};
+      if(step.status==="completed") return {text:step.output||"",questions:step.clarifications?.questions,choice:node.type==="condition"?step.output||undefined:undefined,gateFail:persistedGateFailure(step)};
+      const answeredRound=step.evidence?.clarification?.at(-1);
+      const resumeCommand=!!answeredRound?.answers?.length && (node.type==="command"||node.type==="integration");
       let evidence:AgentTaskStepEvidence={...step.evidence,machine:os.hostname(),runtime:node.type==="command"?"Shell":node.type==="integration"?"Integration":node.runtime||"DeepSeek Harness"};
       // Clarification: when the last round has a recorded output but no answers yet, re-surface
       // its questions from cache (no model call) so resume re-interrupts for the same answers.
@@ -117,12 +120,16 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
       }
       await hooks.checkAdmission?.(node);
       const cwd=execution!.workspace?await prepareNodeWorkspace(execution!.workspace,step.id):"";
-      evidence={...evidence,cwd,attempts:(evidence.attempts??0)+1};
+      evidence={...evidence,cwd,attempts:(evidence.attempts??0)+(resumeCommand?0:1)};
       await db.update(agentTaskRunSteps).set({status:"running",evidence,startedAt:step.startedAt??new Date()}).where(stepScope(step.id));
       await executionEvent(db,companyId,runId,"step_started",node.name,step.id);
       try {
         let result:{content:string;prompt?:string;promptTokens?:number;completionTokens?:number;toolCalls?:AgentTaskStepEvidence["toolCalls"];runtimeEvents?:AgentTaskStepEvidence["runtimeEvents"]};
-        if(node.type==="command"||node.type==="integration") {
+        let gateFail:{feedback?:string;issues?:string[];route?:string}|undefined;
+        if(resumeCommand && answeredRound) {
+          result={content:answeredRound.output+"\nHuman answers:\n"+answeredRound.questions.map((question,index)=>`${question}: ${answeredRound.answers![index]}`).join("\n")};
+          gateFail=persistedGateFailure(step);
+        } else if(node.type==="command"||node.type==="integration") {
           if(!cwd) throw new Error("COMMAND_WORKSPACE_REQUIRED");
           if(node.type==="integration"&&node.integration) {
             const target=new URL(node.integration.url);if(!["http:","https:"].includes(target.protocol)||target.username||target.password) throw new Error("INTEGRATION_URL_INVALID");
@@ -136,8 +143,11 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
             evidence.command=await runWorkspaceCommand(cwd,node.command,Math.min(node.timeout||10,120)*60_000,cancellation.signal);
           }
           await db.update(agentTaskRunSteps).set({evidence}).where(stepScope(step.id));
-          if(evidence.command.exitCode!==0) throw new Error(`COMMAND_FAILED: exit ${evidence.command.exitCode??"unknown"}`);
           result={content:evidence.command.stdout};
+          // A non-zero exit is a QA/check failure: hand it back to the dev node (gate loop) with the
+          // failing command's output, instead of hard-failing the whole run. The graph decides
+          // retry vs human-escalate vs hard-fail (if there is nothing to loop back to).
+          if(evidence.command.exitCode!==0) gateFail={feedback:`Command failed: ${evidence.command.value} (exit ${evidence.command.exitCode??"unknown"})`,issues:[(evidence.command.stderr||evidence.command.stdout||"").slice(-2000)].filter(Boolean)};
         } else {
           // Additive context layers (no-ops unless configured/emitted): summarise the shared
           // transcript to fit the budget, then append run enrichment and the authoritative
@@ -147,16 +157,24 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
           // Feed back the clarification questions this node asked and the human's answers so
           // the agent continues the work with them (instead of finishing on the question output).
           const clarificationBlock=(evidence.clarification??[]).filter(r=>r.answers?.length).map(r=>`# Clarifications you asked and the human's answers — use them to continue the task\n${r.questions.map((q,i)=>`Q: ${q}\nA: ${r.answers![i]??""}`).join("\n\n")}`).join("\n\n");
-          const priorForInvoke=[...compacted,...(enrichment?[enrichment]:[]),...(handoffBlock?[handoffBlock]:[]),...(clarificationBlock?[clarificationBlock]:[])];
+          // A reviewer/QA gate sent the work back: feed its feedback so the agent fixes exactly that.
+          const rf=evidence.reviewFeedback;
+          const reviewBlock=rf?`# Reviewer/QA feedback — a previous attempt did NOT pass; fix these before anything else:\n${rf.feedback??""}${rf.issues?.length?`\nSpecific issues:\n${rf.issues.map(i=>`- ${i}`).join("\n")}`:""}`:"";
+          if(rf) evidence={...evidence,reviewFeedback:undefined};
+          const priorForInvoke=[...compacted,...(enrichment?[enrichment]:[]),...(handoffBlock?[handoffBlock]:[]),...(clarificationBlock?[clarificationBlock]:[]),...(reviewBlock?[reviewBlock]:[])];
           result=await hooks.invoke(node,priorForInvoke,cwd,step,cancellation.signal);
         }
         if(leaseLost) throw new Error("EXECUTION_LEASE_LOST");
         const verdict=node.type==="verification"?hooks.parseVerification(result.content):null;
-        if(node.type==="verification"&&(!verdict||!verdict.pass)) {
-          await db.update(agentTaskRunSteps).set({verification:verdict,output:result.content,evidence}).where(stepScope(step.id));
-          throw new Error(verdict?"VERIFICATION_FAILED":"VERIFICATION_EVIDENCE_MISSING");
+        if(node.type==="verification"&&!verdict) {
+          // No/invalid verdict block is a protocol error (not a "did not pass"): hard-fail as before.
+          await db.update(agentTaskRunSteps).set({output:result.content,evidence}).where(stepScope(step.id));
+          throw new Error("VERIFICATION_EVIDENCE_MISSING");
         }
-        const questions=hooks.parseQuestions(result.content);
+        // A failing verdict hands the work back to the dev node (gate loop) instead of hard-failing.
+        // `route` = the step the reviewer chose to send the work back to (resolved by the graph).
+        if(node.type==="verification"&&verdict&&!verdict.pass) gateFail={feedback:verdict.feedback,issues:verdict.issues,route:verdict.route};
+        const questions=resumeCommand?null:hooks.parseQuestions(result.content);
         // Clarification round: pause for human answers instead of finishing. The node is
         // re-invoked with the Q&A injected once answers arrive (capture/merge runs only on the
         // final round). Bounded by a cap so the agent cannot loop on questions forever.
@@ -167,7 +185,7 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
           return {text:result.content,questions:questions.questions};
         }
         await hooks.checkAdmission?.(node);
-        if(admissionFailure) throw admissionFailure;
+        if(admissionFailure.error) throw admissionFailure.error;
         if(cwd&&execution!.workspace) {
           const changes=await captureNodeChanges(cwd);evidence.changes=changes;evidence.artifacts=await collectArtifacts(cwd,changes.files,hooks.storage?{storage:hooks.storage,companyId,runId}:undefined);
           // A single merge owner integrates completed branches; conflicts retain both branches.
@@ -190,13 +208,26 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
           const choice=labels.find(label=>label.trim()===result.content.trim());if(!choice) throw new Error("CONDITION_INVALID_CHOICE");
           return {text:result.content,choice,artifacts:producedArtifacts};
         }
-        return {text:result.content,questions:questions?.questions,artifacts:producedArtifacts};
+        return {text:result.content,questions:questions?.questions,artifacts:producedArtifacts,gateFail};
       } catch(error) {
         await db.update(agentTaskRunSteps).set({status:"failed",error:error instanceof Error?error.message:String(error),evidence,finishedAt:new Date()}).where(stepScope(step.id));throw error;
       }
-    },checkpoint.saver,async(node,kind,decision,questions)=>{
+    },checkpoint.saver,async(node,kind,decision,questions,reviewPayload)=>{
+      if(leaseLost)throw new Error("EXECUTION_LEASE_LOST");
       const [step]=await db.select().from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.runId,runId),eq(agentTaskRunSteps.nodeId,node.id)));
       if(!step) throw new Error("GATE_STEP_MISSING");
+      if(kind==="review_retry") {
+        // A quality gate sent the work back: write its feedback onto each dev node and make the
+        // dev node(s) AND this gate runnable again, so the dev re-runs with the feedback and the
+        // gate re-checks — a real fix↔review round inside this same run.
+        for(const pid of reviewPayload?.predecessorIds??[]) {
+          const [dev]=await db.select().from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.runId,runId),eq(agentTaskRunSteps.companyId,companyId),eq(agentTaskRunSteps.nodeId,pid)));
+          if(dev) await db.update(agentTaskRunSteps).set({status:"pending",output:null,finishedAt:null,evidence:{...dev.evidence,reviewFeedback:{feedback:reviewPayload?.feedback,issues:reviewPayload?.issues}}}).where(stepScope(dev.id));
+        }
+        await db.update(agentTaskRunSteps).set({status:"pending",output:null,finishedAt:null}).where(stepScope(step.id));
+        await executionEvent(db,companyId,runId,"auto_fix",`${node.name}: review chưa đạt — trả lại dev để sửa`,step.id);
+        return;
+      }
       // Re-entering a completed command must not replace its later question gate.
       if(kind==="command"&&step.output!==null) return;
       if(!decision&&step.evidence?.review?.kind===kind&&step.evidence.review.decision==="approved") return;
@@ -211,7 +242,9 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
       await db.update(agentTaskRunSteps).set({status:decision?(kind==="approval"?"completed":kind==="command"?"pending":"waiting"):"waiting",evidence:{...step.evidence,review:{...review,kind,questions,...(decision?{decision:"approved",answers:decision.answers}: {})},...(clarification?{clarification}:{})},...(decision&&kind==="approval"?{finishedAt:new Date(),output:"Human approved workflow continuation"}:{})}).where(stepScope(step.id));
       if(!decision) await executionEvent(db,companyId,runId,"waiting",`${node.name}: ${kind}`,step.id);
     });
-    const config={configurable:{thread_id:runId},recursionLimit:Math.max(25,execution.graph.nodes.length*3)};
+    const reviewCap=(()=>{const n=Number(process.env.PAPERCLIP_AGENT_TASK_REVIEW_ROUNDS);return Number.isFinite(n)&&n>=0?Math.min(Math.trunc(n),10):3;})();
+    // Headroom for the fix↔review cycle (each round may re-run dev + gate).
+    const config={configurable:{thread_id:runId},recursionLimit:Math.max(25,execution.graph.nodes.length*(4+reviewCap))};
     const state=await graph.getState(config);
     const decisions:Record<string,GateDecision>={};
     for(const task of state.tasks??[]) for(const pending of task.interrupts??[]) {
@@ -232,7 +265,7 @@ export async function executeAgentTaskRun(db:Db,companyId:string,runId:string,ho
       await executionEvent(db,companyId,runId,"completed","All executed workflow paths passed");await finish("completed",null);
     }
   } catch(error) {
-    const message=admissionFailure?.message ?? (error instanceof Error?error.message:String(error));
+    const message=admissionFailure.error?.message ?? (error instanceof Error?error.message:String(error));
     if(leaseLost) return;
     await finish("failed",message);
     await executionEvent(db,companyId,runId,"failed",message);

@@ -71,8 +71,8 @@ export function WorkspaceProfileRunDialog({ projectId, companyId, taskId, pendin
             </div>
           </> : null}
         </> : null}
-        {selectedVersion?.config.hub ? <div className="space-y-4 border-t border-border pt-4"><Button variant="outline" disabled={!selectedRepositoryId || context.isPending} onClick={() => context.mutate()}>{context.isPending ? "Đang resolve…" : "Kiểm tra Effective Context"}</Button>{context.isError ? <p role="alert" className="text-sm text-destructive">{describeError(context.error).body}</p> : null}{matchesContext && context.data ? <WorkspaceContextEvidence preview={context.data}/> : null}</div> : null}
-        {!profileId && primaryRequiresContext ? <p role="alert" className="text-sm text-destructive">Project này yêu cầu Hub baseline. Chọn profile đã publish và kiểm tra context trước khi chạy.</p> : null}
+        {selectedVersion?.config.hub ? <div className="space-y-4 border-t border-border pt-4"><Button variant="outline" disabled={!selectedRepositoryId || context.isPending} onClick={() => context.mutate()}>{context.isPending ? "Resolving…" : "Verification Effective Context"}</Button>{context.isError ? <p role="alert" className="text-sm text-destructive">{describeError(context.error).body}</p> : null}{matchesContext && context.data ? <WorkspaceContextEvidence preview={context.data}/> : null}</div> : null}
+        {!profileId && primaryRequiresContext ? <p role="alert" className="text-sm text-destructive">This project requires a Hub baseline. Select a published profile and validate its context before starting.</p> : null}
       </div>
       <DialogFooter className="sm:justify-between">
         <Button variant="outline" disabled={pending} onClick={onClose}>Cancel</Button>

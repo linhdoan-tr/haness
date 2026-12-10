@@ -131,7 +131,7 @@ export function agentTaskRoutes(db: Db, deps: AgentTaskExecutorDeps = {}) {
   router.get("/agent-task-runs/:id/steps/:stepId/artifacts/:index", async(req,res)=>{
     const companyId=res.locals.agentTaskRunCompanyId as string;
     const run=await executor.get(companyId,req.params.id as string);
-    if(run.execution?.workspaceContext&&run.execution.task.projectId) await assertWorkspaceLiveAccess(db,companyId,run.execution.task.projectId,req.actor,run.execution.workspaceContext.manifest.versionId,run.execution.workspaceContext.authEpoch);
+    if(run.execution?.workspaceContext&&run.execution.task.projectId) await assertWorkspaceLiveAccess(db,companyId,run.execution.task.projectId,req.actor,run.execution.workspaceContext.manifest.versionId,run.execution.workspaceContext.authEpoch,"read");
     const [step]=await db.select().from(agentTaskRunSteps).where(and(eq(agentTaskRunSteps.id,z.string().uuid().parse(req.params.stepId)),eq(agentTaskRunSteps.runId,req.params.id as string),eq(agentTaskRunSteps.companyId,companyId)));
     const artifact=step?.evidence?.artifacts?.[z.coerce.number().int().min(0).max(99).parse(req.params.index)];
     if(!artifact?.objectKey||!deps.storage) throw notFound("Stored artifact not found");

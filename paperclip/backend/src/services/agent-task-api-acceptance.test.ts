@@ -111,13 +111,15 @@ describe.runIf(!!process.env.PAPERCLIP_TEST_POSTGRES_ADMIN_URL)("agent task API 
     expect(done.steps.find((value:any)=>value.id===step.id).evidence.review.answers).toEqual(["Asia/Bangkok"]);
   },40_000);
 
-  it("keeps downstream deployment pending when an actual command fails",async()=>{
+  it("escalates an actual command failure without allowing downstream deployment",async()=>{
     const wf=await workflow("Fail closed",[{id:"test",name:"Failing test",type:"command",command:`node -e "console.error('intentional failure');process.exit(9)"`,timeout:1},{id:"deploy",name:"Must not deploy",type:"command",command:`node -e "console.log('should not run')"`}],[["test","deploy"]]);
     const item=await task("Stop on failed test",wf.id);const run=await json(`/agent-tasks/${item.id}/runs`,{});
     await wait(run.id,r=>r.status==="needs_review");await json(`/agent-task-runs/${run.id}/approve`,{});
-    let done:any;await vi.waitFor(async()=>{done=await json(`/agent-task-runs/${run.id}`);expect(done.status).toBe("failed");},{timeout:20000,interval:20});
+    let done:any;await vi.waitFor(async()=>{done=await json(`/agent-task-runs/${run.id}`);expect(done.status).toBe("needs_review");expect(done.steps.find((step:any)=>step.nodeId==="test").evidence?.review?.kind).toBe("approval");},{timeout:20000,interval:20});
     expect(done.steps.find((step:any)=>step.nodeId==="test").evidence.command.exitCode).toBe(9);
     expect(done.steps.find((step:any)=>step.nodeId==="deploy").status).toBe("pending");
+    expect((await request(`/agent-task-runs/${run.id}/approve`,{})).status).toBe(400);
+    await json(`/agent-task-runs/${run.id}/reject`,{});
   },40_000);
 
   it("respects company pauses before admitting automatic or manual work",async()=>{
@@ -138,14 +140,16 @@ describe.runIf(!!process.env.PAPERCLIP_TEST_POSTGRES_ADMIN_URL)("agent task API 
     expect(JSON.parse(done.steps[0].evidence.command.stdout)).toMatchObject({accepted:true,idempotencyKey:`${run.id}:${done.steps[0].id}`});
   },40_000);
 
-  it("settles failed verification as a failed run so a corrected run can be admitted",async()=>{
+  it("keeps failed verification at review and allows a corrected run after rejection",async()=>{
     const wf=await workflow("Verification failure",[{id:"verify",name:"Verification",type:"verification",runtime:"Direct DeepSeek"}],[]);
     const item=await task("Revise failed verification",wf.id);
     const [run]=await db.insert(agentTaskRuns).values({companyId,taskId:item.id,workflowDefinitionId:wf.id,status:"queued",execution:{version:1,graph:wf.graph,task:{title:item.title,type:item.type,spec:item.spec,projectId,repo:null,branch:null},checkpoint:{mode:"postgres",durable:true},events:[]}}).returning();
     await db.insert(agentTaskRunSteps).values({companyId,runId:run.id,nodeId:"verify",nodeName:"Verification",nodeType:"verification",stepOrder:0,status:"pending"});
     await executeAgentTaskRun(db,companyId,run.id,{checkpointUrl:isolated.connectionString,context:async()=>"",invoke:async()=>({content:"Acceptance criterion not met"}),parseQuestions:()=>null,parseVerification:()=>({pass:false,score:0,feedback:"Acceptance criterion not met",issues:["Missing behavior"]}),propose:async()=>{},unblock:async()=>{throw new Error("Failed verification must not unblock dependencies");}});
     const failed=await json(`/agent-task-runs/${run.id}`);
-    expect(failed.status).toBe("failed");expect(failed.error).toBe("VERIFICATION_FAILED");
+    expect(failed.status).toBe("needs_review");expect(failed.steps[0].verification.pass).toBe(false);
+    expect((await request(`/agent-task-runs/${run.id}/approve`,{})).status).toBe(400);
+    await json(`/agent-task-runs/${run.id}/reject`,{});
     expect(failed.steps[0].verification.pass).toBe(false);
     await db.update(workflowDefinitions).set({graph:workflowGraphSchema.parse({nodes:[{id:"revised",name:"Revised work",type:"command",command:"echo revised"}],edges:[]})}).where(eq(workflowDefinitions.id,wf.id));
     const retry=await json(`/agent-tasks/${item.id}/runs`,{});

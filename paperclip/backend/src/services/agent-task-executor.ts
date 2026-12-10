@@ -1,3 +1,5 @@
+import { agentTaskScopeHash } from "./agent-task-scope.js";
+import { persistedGateFailure } from "./agent-task-outcome.js";
 import { workspaceEvidenceHash } from "./project-workspace-review.js";
 import { admitWorkspaceContext, assertWorkspaceLiveAccess } from "./project-workspace-context.js";
 import { canonicalWorkspaceHash, workspaceActorKey } from "./project-workspace-governance.js";
@@ -40,7 +42,7 @@ import type {
   StartAgentTaskRunInput,
 } from "@paperclipai/shared";
 import { AGENT_TASK_PRIORITIES, emptyAgentTaskSpec, workflowGraphSchema } from "@paperclipai/shared";
-import { badRequest, notFound, conflict } from "../errors.js";
+import { badRequest, notFound, conflict, forbidden } from "../errors.js";
 import type { AuthorizationActor } from "./authorization.js";
 import { persistActivity, publishActivity } from "./activity-log.js";
 import { issueService } from "./issues.js";
@@ -62,6 +64,7 @@ import type { StorageService } from "../storage/types.js";
  * issue it creates. The default direct-dsh path needs none of this.
  */
 export interface AgentTaskExecutorDeps {
+  localTrusted?: boolean;
   heartbeat?: IssueAssignmentWakeupDeps;
   checkpointUrl?: string;
   storage?: StorageService;
@@ -296,10 +299,10 @@ const VERIFY_PROTOCOL_PROMPT = [
   "End your reply with EXACTLY one fenced verdict block:",
   "",
   "```paperclip:verdict",
-  '{"pass": true, "score": 90, "feedback": "What is solid and what (if anything) must change. When pass is false, give specific, actionable fixes the next attempt can act on.", "issues": ["Concrete unmet criterion or defect", "..."]}',
+  '{"pass": true, "score": 90, "feedback": "What is solid and what (if anything) must change. When pass is false, give specific, actionable fixes the next attempt can act on.", "issues": ["Concrete unmet criterion or defect", "..."], "route": "Name of the step to send the work back to"}',
   "```",
   "",
-  'Rules: the block is a valid JSON object; "pass" is a boolean (false if ANY acceptance criterion is unmet or cannot be confirmed); "score" is an integer 0-100; "feedback" is a short paragraph; "issues" is a list of specific problems (empty [] when pass is true). Do not wrap the block in extra prose.',
+  'Rules: the block is a valid JSON object; "pass" is a boolean (false if ANY acceptance criterion is unmet or cannot be confirmed); "score" is an integer 0-100; "feedback" is a short paragraph; "issues" is a list of specific problems (empty [] when pass is true). When pass is false, set "route" to the exact name of the step whose output must be fixed — use one of the "### <name>" step headers shown above; omit "route" (or leave it empty) to let the system pick. Do not wrap the block in extra prose.',
 ].join("\n");
 
 /**
@@ -337,6 +340,7 @@ function parseVerification(output: string): StepVerification | null {
       issues: Array.isArray(obj.issues)
         ? obj.issues.filter((v): v is string => typeof v === "string").map(v => v.slice(0, 500)).slice(0, 30)
         : [],
+      route: typeof obj.route === "string" && obj.route.trim() ? obj.route.trim().slice(0, 200) : undefined,
     };
   } catch {
     return null;
@@ -970,7 +974,8 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
       checkAdmission: async node => {
         const context=run.execution?.workspaceContext;
         if(context && frozen?.projectId) {
-          const requester: AuthorizationActor=run.createdByUserId?{type:"board",userId:run.createdByUserId,source:"session"}:run.createdByAgentId?{type:"agent",agentId:run.createdByAgentId,companyId}:{type:"board",source:"local_implicit"};
+          if(run.execution?.admissionMode==="local_trusted"&&!deps.localTrusted)throw forbidden("WORKSPACE_AUTHORIZATION_REVOKED: local-board execution cannot resume in authenticated mode");
+          const requester: AuthorizationActor=run.execution?.admissionMode==="local_trusted"&&deps.localTrusted?{type:"board",userId:run.createdByUserId??undefined,source:"local_implicit"}:run.createdByUserId?{type:"board",userId:run.createdByUserId,source:"session"}:{type:"none",source:"none"};
           await assertWorkspaceLiveAccess(db,companyId,frozen.projectId,requester,context.manifest.versionId,context.authEpoch);
         }
         const block=await budgetService(db).getInvocationBlock(companyId,node?.agentId??null,{projectId:frozen?.projectId??task.projectId});if(block)throw badRequest(block.reason);},
@@ -1083,6 +1088,7 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
             previewId: input.contextPreviewId ?? "", hash: input.contextPreviewHash ?? "", taskId,
             versionId: profileExecution.profile.versionId, repositoryWorkspaceId: profileExecution.source.id,
           }) : null;
+      if(workspaceContext?.manifest.workflowHash && workspaceContext.manifest.workflowHash!==canonicalWorkspaceHash(graph))throw conflict("CONTEXT_CHANGED: workflow or subflow changed after preview");
       const result = await db.transaction(async transaction => {
         const tx = transaction as unknown as Db;
         if(input.idempotencyKey&&requester) {
@@ -1120,7 +1126,7 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
             taskId,
             workflowDefinitionId: task.workflowDefinitionId,
             status: "queued",
-            execution: {version:1, graph, task:frozenTask,...(workspaceContext ? {workspaceContext} : {}),...(profileExecution ? {workspaceProfile:profileExecution.profile} : {}),checkpoint:{mode:checkpoint.mode,durable:checkpoint.mode==="postgres"},events:[]},
+            execution: {version:1, graph, task:frozenTask,taskScopeHash:agentTaskScopeHash(task),...(workspaceContext ? {workspaceContext,admissionMode:actor.source==="local_implicit"?"local_trusted" as const:"authenticated" as const} : {}),...(profileExecution ? {workspaceProfile:profileExecution.profile} : {}),checkpoint:{mode:checkpoint.mode,durable:checkpoint.mode==="postgres"},events:[]},
             model: input.model ?? providerConfig().defaultModel,
             createdByUserId: actor.type === "board" ? actor.userId ?? null : null,
             createdByAgentId: actor.type === "agent" ? actor.agentId ?? null : null,
@@ -1234,6 +1240,7 @@ export function agentTaskExecutor(db: Db, deps: AgentTaskExecutorDeps = {}) {
         if(!["needs_review","completed"].includes(run.status)) throw badRequest("This run is not awaiting approval");
         const steps=await tx.select().from(agentTaskRunSteps).where(eq(agentTaskRunSteps.runId,runId)).orderBy(asc(agentTaskRunSteps.stepOrder));
         if(steps.some(step=>step.verification?.pass===false)||run.error) throw badRequest("Failed verification cannot be approved; correct the task and run verification again");
+        if(steps.some(step=>!!persistedGateFailure(step)))throw badRequest("Failed command cannot be approved; correct the work and run the check again");
         const waiting=steps.filter(step=>step.status==="waiting"&&["approval","command"].includes(step.evidence?.review?.kind||""));
         const pending=steps.filter(step=>!step.spawnedTasks&&step.proposedTasks?.length);
         if(!waiting.length&&!pending.length) throw badRequest("No pending human approval");

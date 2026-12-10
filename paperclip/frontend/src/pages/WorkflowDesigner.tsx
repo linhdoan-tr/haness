@@ -291,6 +291,7 @@ export function WorkflowDesigner() {
             node={selectedNode}
             editable={!!editable}
             agents={agentOptions}
+            nodes={graph?.nodes ?? []}
             onChange={patch => selectedNode && updateNode(selectedNode.id, patch)}
             onDelete={() => selectedNode && deleteNode(selectedNode.id)}
           />
@@ -428,12 +429,14 @@ function NodeInspector({
   node,
   editable,
   agents,
+  nodes,
   onChange,
   onDelete,
 }: {
   node: WorkflowNode | null;
   editable: boolean;
   agents: { id: string; name: string; role: string }[];
+  nodes: WorkflowNode[];
   onChange: (patch: Partial<WorkflowNode>) => void;
   onDelete: () => void;
 }) {
@@ -558,6 +561,29 @@ function NodeInspector({
             <Input id="node-retries" type="number" min={0} value={0} disabled onChange={event => onChange({ retries: Math.max(0, Number(event.target.value) || 0) })} />
           </div>
         </div>
+        {node.type === "verification" || node.type === "command" || node.type === "integration" ? (
+          <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
+            <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Review loop</div>
+            <div className="space-y-1.5">
+              <Label htmlFor="node-reviews">Reviews node</Label>
+              <NativeSelect id="node-reviews" disabled={disabled} value={node.reviewsNodeId ?? ""} onChange={event => onChange({ reviewsNodeId: event.target.value || undefined })}>
+                <option value="">Infer from incoming connections</option>
+                {nodes.filter(other => other.id !== node.id && (other.type === "agent" || other.type === "command")).map(other => (
+                  <option key={other.id} value={other.id}>{other.name}</option>
+                ))}
+              </NativeSelect>
+              <p className="text-xs text-muted-foreground">When this gate does not pass, the work goes back to this node to be fixed, then is re-checked.</p>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="h-4 w-4 rounded border-border accent-primary" disabled={disabled} checked={!!node.humanReview} onChange={event => onChange({ humanReview: event.target.checked })} />
+              Require human review (ask a person to decide on this node's result)
+            </label>
+            <div className="space-y-1.5">
+              <Label htmlFor="node-review-rounds">Max fix rounds (before escalating to a human)</Label>
+              <Input id="node-review-rounds" type="number" min={0} max={10} placeholder="default" value={node.reviewRounds ?? ""} disabled={disabled} onChange={event => onChange({ reviewRounds: event.target.value === "" ? undefined : Math.min(10, Math.max(0, Number(event.target.value) || 0)) })} />
+            </div>
+          </div>
+        ) : null}
         {editable && node.type !== "start" && node.type !== "end" ? (
           <Button variant="destructive" size="sm" className="w-full" onClick={onDelete}>
             <Trash2 className="mr-1 h-4 w-4" />

@@ -39,6 +39,8 @@ export interface StepVerification {
   score: number | null;
   feedback: string;
   issues: string[];
+  /** When not passing, the step (name/id/role) the reviewer chose to send the work back to. */
+  route?: string;
 }
 
 /**
@@ -161,6 +163,8 @@ export interface AgentTaskExecution {
   version: 1;
   graph: WorkflowGraph;
   task: { title: string; type: string; spec: Record<string, unknown>; projectId: string | null; repo: string | null; branch: string | null; workspaceSource?: { id: string; name: string; cwd: string; repoUrl: string | null } };
+  admissionMode?: "local_trusted" | "authenticated";
+  taskScopeHash?: string;
   workspaceContext?: WorkspaceContextPreview;
   completionReview?: {evidenceHash: string; reviewedBy: string; reviewedAt: string; reason: string};
   workspaceProfile?: {
@@ -210,6 +214,11 @@ export interface AgentTaskStepEvidence {
    * node is not re-run against the model for a round whose output is already recorded).
    */
   clarification?: Array<{ questions: string[]; answers?: string[]; output: string }>;
+  /**
+   * Feedback a quality gate (review/QA/verification) left for this node to address when the
+   * work was sent back to it. Injected into the node's next prompt, then cleared once consumed.
+   */
+  reviewFeedback?: { feedback?: string; issues?: string[] };
   runtimeEvents?: Array<{ type: string; message: string; at: string }>;
   toolCalls?: Array<{ name: string; input?: string; output?: string; at: string }>;
 }

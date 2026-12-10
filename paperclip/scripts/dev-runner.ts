@@ -522,6 +522,9 @@ async function maybePreflightMigrations(options: {
 }
 
 async function buildPluginSdk() {
+    if (isWorkspaceBuildFresh("packages/plugins/sdk", ["packages/shared/src"])) {
+        return;
+    }
     console.log("[paperclip] building plugin sdk...");
     const result = await runPnpm(
         ["--filter", "@paperclipai/plugin-sdk", "build"],
@@ -535,6 +538,15 @@ async function buildPluginSdk() {
         console.error("[paperclip] plugin sdk build failed");
         process.exit(result.code);
     }
+}
+
+function isWorkspaceBuildFresh(packagePath: string, additionalInputs: string[] = []): boolean {
+    const packageRoot = path.join(repoRoot, packagePath);
+    const distIndex = path.join(packageRoot, "dist", "index.js");
+    const output = statSync(distIndex, {throwIfNoEntry: false});
+    if (!output) return false;
+    const inputs = [path.join(packageRoot, "src"), path.join(packageRoot, "tsconfig.json"), ...additionalInputs.map((entry) => path.join(repoRoot, entry))];
+    return inputs.every((input) => newestMtimeMs(input) <= output.mtimeMs);
 }
 
 async function getNativeRunnerRequired(): Promise<boolean> {
@@ -566,21 +578,7 @@ async function getNativeRunnerRequired(): Promise<boolean> {
     return requirement.nativeRunnerRequired;
 }
 
-async function buildPaperclipRunner() {
-    console.log("[paperclip] building paperclip runner...");
-    const typescriptResult = await runPnpm(
-        ["--filter", "@paperclipai/paperclip-runner", "build:typescript"],
-        {stdio: "inherit"},
-    );
-    if (typescriptResult.signal) {
-        exitForSignal(typescriptResult.signal);
-        return;
-    }
-    if (typescriptResult.code !== 0) {
-        console.error("[paperclip] paperclip runner build failed");
-        process.exit(typescriptResult.code);
-    }
-
+async function prepareNativeRunner() {
     const nativeRunnerRequired = await getNativeRunnerRequired();
     if (
         paperclipRunnerBinaryNeedsBuild({
@@ -719,7 +717,7 @@ async function stopChildForRestart() {
 }
 
 async function startServerChild() {
-    await buildPaperclipRunner();
+    await prepareNativeRunner();
     await buildPluginSdk();
 
     const serverScript = mode === "watch" ? "dev:watch" : "dev";
